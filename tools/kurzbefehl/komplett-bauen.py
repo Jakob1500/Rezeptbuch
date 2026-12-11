@@ -9,6 +9,7 @@ Zwischenablage → Mitteilung.
   1  Vorschau-Adresse wird mit der Aktion „URL“ gebaut statt als Text (Fehler „Keine Konvertierung von
      Formatierter Text in URL“, gefunden am 08.12.).
   2  Verständliche Schluss-Mitteilung statt Prüfinfo.
+  3  Beschreibung wird sofort gesichert; Blog und Ton werden einzeln gemeldet (1/3, 2/3, Schluss = 3/3).
 Aufruf: python3 tools/kurzbefehl/komplett-bauen.py [ziel.shortcut]
 Signieren am Mac: shortcuts sign -m anyone -i <ziel> -o "Kombuese Komplett.shortcut"
 """
@@ -36,10 +37,37 @@ p50 = A[50]["WFWorkflowActionParameters"]
 an = p50["WFNotificationActionBody"]["Value"]["attachmentsByRange"]
 zaehl, blog = an["{51, 1}"], an["{64, 1}"]
 s = "Rezept kopiert – jetzt Kombüse öffnen.\nTon-Zeichen: "
-p50["WFNotificationActionTitle"] = "Kombüse"
+p50["WFNotificationActionTitle"] = "Kombüse 3/3 – fertig"
 p50["WFNotificationActionBody"]["Value"] = {
     "string": s + "￼\nBlog: ￼",
     "attachmentsByRange": {"{%d, 1}" % len(s): zaehl, "{%d, 1}" % (len(s) + len("￼\nBlog: ")): blog}}
+
+
+# 3  Robust (Jakob, 11.12.): Die Beschreibung ist sofort gesichert; Blog und Ton werden danach einzeln
+#    versucht und gemeldet. Scheitert ein späterer Teil, liegt die Beschreibung trotzdem in der Zwischenablage.
+import uuid
+OBJ = "\ufffc"
+def var(n): return {"Type": "Variable", "VariableName": n}
+def text(*teile):
+    s, an = "", {}
+    for t in teile:
+        if isinstance(t, str): s += t
+        else: an["{%d, 1}" % len(s)] = t; s += OBJ
+    return {"Value": {"string": s, "attachmentsByRange": an}, "WFSerializationType": "WFTextTokenString"}
+def kopieren(*teile):
+    u = str(uuid.uuid4()).upper()
+    return [{"WFWorkflowActionIdentifier": "is.workflow.actions.gettext", "WFWorkflowActionParameters": {"UUID": u, "WFTextActionText": text(*teile)}},
+            {"WFWorkflowActionIdentifier": "is.workflow.actions.setclipboard", "WFWorkflowActionParameters": {"WFInput": {"Value": {"Type": "ActionOutput", "OutputUUID": u, "OutputName": "Text"}, "WFSerializationType": "WFTextTokenAttachment"}}}]
+def melden(titel, *teile):
+    return [{"WFWorkflowActionIdentifier": "is.workflow.actions.notification", "WFWorkflowActionParameters": {"WFNotificationActionTitle": titel, "WFNotificationActionBody": text(*teile), "WFNotificationActionSound": False}}]
+
+assert ident(25) == "is.workflow.actions.conditional" and ident(18) == "is.workflow.actions.setvariable" and ident(36) == "is.workflow.actions.getlastvideo"
+# vor dem Ton (Index 36): Beschreibung + Blog sichern und melden
+A[36:36] = kopieren("REZEPTBUCH\n", var("Link"), "\n###TEXT###\n", var("Inhalt"), "\n###BLOG###\n", var("BlogLink"), "\n", var("Blog")) + \
+           melden("Kombüse 2/3 – Blog", "Blog-Link: ", var("BlogLink"), "\n(leer = kein Blog in der Beschreibung)")
+# nach dem Laden der Beschreibung (Index 18): sofort sichern und melden
+A[19:19] = kopieren("REZEPTBUCH\n", var("Link"), "\n###TEXT###\n", var("Inhalt")) + \
+           melden("Kombüse 1/3 – Beschreibung", "Beschreibung ist kopiert. Jetzt folgen Blog und Ton.")
 
 ziel = sys.argv[1] if len(sys.argv) > 1 else "Kombuese-Komplett-unsigniert.shortcut"
 plistlib.dump(d, open(ziel, "wb"), fmt=plistlib.FMT_BINARY)
