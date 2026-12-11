@@ -3139,18 +3139,25 @@ a { color: var(--accent); }
     UI.tab = "neu"; UI.detail = null;
     return !!(caption && caption.length > 40);
   }
-  // Ton nur bei Bedarf (Jakob, 11.12.2026): Kombüse prüft mit den Kern-Regeln, ob Zutaten oder Zubereitung fehlen.
-  // Fehlende Mengen allein reichen nicht (Rezepte ohne Mengen sind möglich). Steht das Rezept woanders (Blog, Bio, DM),
-  // hilft der Ton nicht – dann kein Hinweis.
+  // Fehlt nach dem Einfügen Wesentliches, sagt Kombüse sofort, wie man es dazuholt (Jakob, 11.12.2026).
+  // Geprüft mit den Kern-Regeln: nur fehlende Zutaten oder Zubereitung zählen, fehlende Mengen allein nicht.
+  // Steht das Rezept laut Beschreibung im Blog oder im Profil-Link → Anleitung für den Blog; sonst bei Reels → Ton.
   function tonHinweis(id) {
     var e = S.recipes[id]; if (!e || !e.recipe) return false;
-    var u = (e.input && e.input.url) || "";
-    if (!/instagram\.com\/(reel|reels|tv)\//.test(u) || (e.input && e.input.transcript) || (e.recipe.elsewhere && e.recipe.elsewhere.wo)) return false;
-    var c = K.completeness(e.recipe);
+    var r = e.recipe, u = (e.input && e.input.url) || "", wo = r.elsewhere && r.elsewhere.wo;
+    var c = K.completeness(r);
     var fehlt = c.missing.filter(function (m) { return m === "Zutaten" || m === "Zubereitung" || m === "Teile der Zubereitung"; });
     if (c.enough || !fehlt.length) return false;
+    if (wo === "bio" || wo === "blog") {
+      if (e.input && e.input.blogHtml) return false;
+      sheet('<h2>Rezept steht auf dem Blog</h2><p class="small">Im Beitrag selbst fehlen: ' + esc(fehlt.join(", ")) + '.</p>' +
+        '<div class="note"><b>Blog dazuholen</b><span>1. In Instagram ' + (wo === "bio" ? 'das Profil öffnen und den Link antippen' : 'den Blog-Link aus der Beschreibung öffnen') + '.</span><span>2. In Safari auf „Teilen“ → „' + esc(SC_NAME) + '“.</span><span>3. Kombüse öffnen – der Blog wird diesem Rezept zugeordnet.</span></div>' +
+        '<button class="btn soft" data-a="close-sheet">Später</button>');
+      return true;
+    }
+    if (wo || !/instagram\.com\/(reel|reels|tv)\//.test(u) || (e.input && e.input.transcript)) return false;
     sheet('<h2>Rezept unvollständig</h2><p class="small">Es fehlen: ' + esc(fehlt.join(", ")) + '. Vielleicht wird es im Video gesagt.</p>' +
-      '<div class="note"><b>Ton dazuholen</b><span>1. Zurück zu Instagram, beim Reel auf Teilen → „Herunterladen“.</span><span>2. Den Beitrag noch einmal mit „Kombuese Komplett“ teilen.</span><span>Kombüse ergänzt dann dieses Rezept.</span></div>' +
+      '<div class="note"><b>Ton dazuholen</b><span>1. Zurück zu Instagram, beim Reel auf Teilen → „Herunterladen“.</span><span>2. Den Beitrag noch einmal mit „' + esc(SC_NAME) + '“ teilen.</span><span>Kombüse ergänzt dann dieses Rezept.</span></div>' +
       '<button class="btn soft" data-a="close-sheet">Ohne Ton behalten</button>');
     return true;
   }
