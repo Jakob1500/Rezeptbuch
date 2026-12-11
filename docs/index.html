@@ -6956,7 +6956,7 @@ root.RezeptKern = api;
   function A(input) { return K.analyse(input, { lernen: [ZENTRAL, S.lernen] }); }
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.31";
+  var APP_VERSION = "0.20.32";
   var BLS_HINWEIS = "Nährwerte: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS), Version 4.0, Karlsruhe, DOI 10.25826/Data20251217-134202-0, Lizenz CC BY 4.0 (creativecommons.org/licenses/by/4.0). Werte unverändert übernommen; Stück- und Löffelgewichte sind eigene Richtwerte der App. Berechnet, ohne Gewähr.";
 
   // ------------------------------------------------------------------ Symbole (eigene, schlichte Linien)
@@ -9607,11 +9607,26 @@ root.RezeptKern = api;
         if (!out.dupe && UEB_SPRACHEN[foreignLang(rS, S.recipes[out.id])]) setTimeout(function () { startTranslate(out.id, true); }, 900);
         if (!out.dupe) setTimeout(function () { titelSpracheFragen(out.id); }, 700);
       } catch (x) { /* egal */ }
-      setTimeout(function () { if (!out.dupe && ernaehrungFragen(out.id)) return; toast(out.dupe ? "Schon in der Kombüse" : gespeichertText(out.id, "In der Kombüse gespeichert")); }, 300);
+      setTimeout(function () { if (!out.dupe && tonHinweis(out.id)) return; if (!out.dupe && ernaehrungFragen(out.id)) return; toast(out.dupe ? "Schon in der Kombüse" : gespeichertText(out.id, "In der Kombüse gespeichert")); }, 300);
       return true;
     }
     UI.tab = "neu"; UI.detail = null;
     return !!(caption && caption.length > 40);
+  }
+  // Ton nur bei Bedarf (Jakob, 11.12.2026): Kombüse prüft mit den Kern-Regeln, ob Zutaten oder Zubereitung fehlen.
+  // Fehlende Mengen allein reichen nicht (Rezepte ohne Mengen sind möglich). Steht das Rezept woanders (Blog, Bio, DM),
+  // hilft der Ton nicht – dann kein Hinweis.
+  function tonHinweis(id) {
+    var e = S.recipes[id]; if (!e || !e.recipe) return false;
+    var u = (e.input && e.input.url) || "";
+    if (!/instagram\.com\/(reel|reels|tv)\//.test(u) || (e.input && e.input.transcript) || (e.recipe.elsewhere && e.recipe.elsewhere.wo)) return false;
+    var c = K.completeness(e.recipe);
+    var fehlt = c.missing.filter(function (m) { return m === "Zutaten" || m === "Zubereitung" || m === "Teile der Zubereitung"; });
+    if (c.enough || !fehlt.length) return false;
+    sheet('<h2>Rezept unvollständig</h2><p class="small">Es fehlen: ' + esc(fehlt.join(", ")) + '. Vielleicht wird es im Video gesagt.</p>' +
+      '<div class="note"><b>Ton dazuholen</b><span>1. Zurück zu Instagram, beim Reel auf Teilen → „Herunterladen“.</span><span>2. Den Beitrag noch einmal mit „Kombuese Komplett“ teilen.</span><span>Kombüse ergänzt dann dieses Rezept.</span></div>' +
+      '<button class="btn soft" data-a="close-sheet">Ohne Ton behalten</button>');
+    return true;
   }
   function blogWahlSheet(kandidaten) {
     var bp = UI.blogPending;

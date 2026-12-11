@@ -9,7 +9,7 @@ Zwischenablage → Mitteilung.
   1  Vorschau-Adresse wird mit der Aktion „URL“ gebaut statt als Text (Fehler „Keine Konvertierung von
      Formatierter Text in URL“, gefunden am 08.12.).
   2  Verständliche Schluss-Mitteilung statt Prüfinfo.
-  4  Ton-Hinweis nur, wenn die Beschreibung kein vollständiges Rezept enthält.
+  4  Ob Ton nötig ist, prüft Kombüse nach dem Einfügen mit allen Regeln des Kerns und zeigt dann die Anleitung.
   3  Beschreibung wird sofort gesichert; Blog und Ton werden einzeln gemeldet (1/3, 2/3, Schluss = 3/3).
 Aufruf: python3 tools/kurzbefehl/komplett-bauen.py [ziel.shortcut]
 Signieren am Mac: shortcuts sign -m anyone -i <ziel> -o "Kombuese Komplett.shortcut"
@@ -70,50 +70,8 @@ A[36:36] = kopieren("REZEPTBUCH\n", var("Link"), "\n###TEXT###\n", var("Inhalt")
 A[19:19] = kopieren("REZEPTBUCH\n", var("Link"), "\n###TEXT###\n", var("Inhalt")) + \
            melden("Kombüse 1/3 – Beschreibung", "Beschreibung ist kopiert. Jetzt folgen Blog und Ton.")
 
-# 4  Ton nur bei Bedarf (Jakob, 11.12.): grobe Prüfung, ob die Beschreibung ein vollständiges Rezept enthält
-#    (mind. 3 Zeilen mit Mengen und ein Hinweis auf Schritte). Fehlt etwas und gibt es noch keinen Ton,
-#    bittet eine Meldung: Reel in Instagram herunterladen und den Beitrag noch einmal teilen.
-#    Beim zweiten Teilen findet der Ton-Teil das frische Video; Kombüse ergänzt das schon gespeicherte Rezept.
-def aktion(ident, params, uid=None):
-    p = dict(params)
-    if uid: p["UUID"] = uid
-    return {"WFWorkflowActionIdentifier": "is.workflow.actions." + ident, "WFWorkflowActionParameters": p}
-def neu(): return str(uuid.uuid4()).upper()
-def ausgabe(u, n): return {"Value": {"Type": "ActionOutput", "OutputUUID": u, "OutputName": n}, "WFSerializationType": "WFTextTokenAttachment"}
-def wenn(g, bed, eingabe, **extra):
-    p = {"GroupingIdentifier": g, "WFControlFlowMode": 0, "WFCondition": bed, "WFInput": {"Type": "Variable", "Variable": eingabe}}
-    p.update(extra); return aktion("conditional", p)
-def ende(g): return aktion("conditional", {"GroupingIdentifier": g, "WFControlFlowMode": 2})
-def setze(name, wert):
-    u = neu()
-    return [aktion("gettext", {"WFTextActionText": text(wert)}, u),
-            aktion("setvariable", {"WFVariableName": name, "WFInput": ausgabe(u, "Text")})]
+# 4  Ob Ton nötig ist, entscheidet Kombüse selbst mit den Regeln des Kerns (App 0.20.32), nicht der Kurzbefehl.
 
-MENGEN = r"(?m)^\W{0,4}(\d+([.,/–-]\d+)?|½|¼|¾)\s?[A-Za-zÄÖÜäöüß]"
-SCHRITTE = r"(?i)(zubereitung|anleitung|so geht|schritt|method|instructions|directions|preparation|(^|\n)\W{0,4}1[.)] )"
-u_m, u_n, u_s, g1, g2 = neu(), neu(), neu(), neu(), neu()
-pruefung = setze("TonNoetig", "nein") + [
-    aktion("text.match", {"WFMatchTextPattern": MENGEN, "WFMatchTextCaseSensitive": False, "text": text(var("Inhalt"))}, u_m),
-    aktion("count", {"WFCountType": "Items", "Input": ausgabe(u_m, "Matches")}, u_n),
-    wenn(g1, 0, ausgabe(u_n, "Count"), WFNumberValue="3")] + setze("TonNoetig", "ja") + [ende(g1),
-    aktion("text.match", {"WFMatchTextPattern": SCHRITTE, "WFMatchTextCaseSensitive": False, "text": text(var("Inhalt"))}, u_s),
-    wenn(g2, 101, ausgabe(u_s, "Matches"))] + setze("TonNoetig", "ja") + [ende(g2)]
-
-u_j, u_t, g3, g4 = neu(), neu(), neu(), neu()
-hinweis = [
-    aktion("text.match", {"WFMatchTextPattern": "ja", "WFMatchTextCaseSensitive": False, "text": text(var("TonNoetig"))}, u_j),
-    wenn(g3, 100, ausgabe(u_j, "Matches")),
-    aktion("text.match", {"WFMatchTextPattern": r"\w{20,}|\w+\s+\w+\s+\w+", "WFMatchTextCaseSensitive": False, "text": text(var("Ton"))}, u_t),
-    wenn(g4, 101, ausgabe(u_t, "Matches")),
-    aktion("alert", {"WFAlertActionTitle": "Rezept unvollständig – Ton holen?",
-                     "WFAlertActionMessage": "Beschreibung und Blog sind schon kopiert. Für den Ton: Tippe in Instagram beim Reel auf Teilen → „Herunterladen“ und teile den Beitrag danach noch einmal mit „Kombuese Komplett“. Kombüse ergänzt dann das Rezept.",
-                     "WFAlertActionCancelButtonShown": False}),
-    ende(g4), ende(g3)]
-
-i_video = next(i for i, a in enumerate(A) if a["WFWorkflowActionIdentifier"].endswith("getlastvideo"))
-i_schluss = next(i for i, a in enumerate(A) if i > i_video and a["WFWorkflowActionIdentifier"].endswith("gettext"))
-A[i_schluss:i_schluss] = hinweis      # nach dem Ton-Teil, vor der Schluss-Übergabe
-A[i_video:i_video] = pruefung         # vor dem Ton-Teil
 
 ziel = sys.argv[1] if len(sys.argv) > 1 else "Kombuese-Komplett-unsigniert.shortcut"
 plistlib.dump(d, open(ziel, "wb"), fmt=plistlib.FMT_BINARY)
