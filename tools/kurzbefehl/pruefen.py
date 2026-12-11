@@ -22,6 +22,8 @@ for i, a in enumerate(A):
     if k == "conditional":
         g, m = p["GroupingIdentifier"], p["WFControlFlowMode"]
         if m == 0: offen.append(g)
+        elif m == 1:
+            if not offen or offen[-1] != g: fehler.append(f"{i}: Sonst passt nicht zum offenen Wenn")
         elif m == 2:
             if not offen or offen[-1] != g: fehler.append(f"{i}: Ende passt nicht zum offenen Wenn")
             else: offen.pop()

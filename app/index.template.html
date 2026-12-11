@@ -482,7 +482,7 @@ a { color: var(--accent); }
   function A(input) { return K.analyse(input, { lernen: [ZENTRAL, S.lernen] }); }
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.32";
+  var APP_VERSION = "0.20.33";
   var BLS_HINWEIS = "Nährwerte: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS), Version 4.0, Karlsruhe, DOI 10.25826/Data20251217-134202-0, Lizenz CC BY 4.0 (creativecommons.org/licenses/by/4.0). Werte unverändert übernommen; Stück- und Löffelgewichte sind eigene Richtwerte der App. Berechnet, ohne Gewähr.";
 
   // ------------------------------------------------------------------ Symbole (eigene, schlichte Linien)
@@ -2980,6 +2980,12 @@ a { color: var(--accent); }
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
+    { id: 2, version: "0.20.33", punkte: [
+      "Teilrezepte mit eigener Anleitung (z. B. „Frischkäse Zubereitung“) bekommen eine Überschrift – was am Vortag passieren muss, steht jetzt vorn.",
+      "Selbst gemachte Zutaten werden bei den Nährwerten nicht mehr doppelt gezählt.",
+      "„Ohne Öl anbraten“ fügt kein Öl mehr zu den Zutaten hinzu.",
+      "Kein Schritt geht mehr verloren, wenn er mit „…, sodass …“ weitergeht.",
+      "Persönliche Anmerkungen in Klammern verschwinden aus den Schritten, Titel werden richtig großgeschrieben." ] },
     { id: 1, version: "0.20.31", punkte: [
       "Du kannst jetzt auch ein Foto aus deinen Fotos als Titelbild wählen – nicht nur mit der Kamera.",
       "Schritte werden besser erkannt, z. B. „Backofen vorheizen“ steht jetzt am Anfang statt am Ende.",

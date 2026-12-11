@@ -948,6 +948,13 @@ check("Englisches Rezept mit „chopped“ bleibt vegan", K.analyse({ caption: "
   check("V7: Öl aus den Schritten mit geschätzt 1 EL", oel && oel.ausSchritt && oel.qty === 1 && oel.unit === "EL", st.ingredients.map(i => i.raw));
   check("V7: Speisestärke „bei Bedarf“ ist optional, ohne Menge", sta && sta.optional && sta.qty == null);
   check("V7: kein Pfeffer aus „Paprikapulver“", !st.ingredients.some(i => i.name === "Pfeffer"));
+  // Pasta-Test 11.12.2026 (selbst geschriebener Fall, kein fremder Text)
+  const pf = a("cremige champignon pasta\n\nZutaten:\n250 g Pasta\n300 g selbstgemachter Kräuterquark\n400 g Champignons\n\nselbstgemachter veganer Kräuter Quark:\n400 g Sojajoghurt\n2 EL Dill\n\nZubereitung:\nChampignons putzen (ich mach das nie) und ohne Öl in einer Pfanne anbraten.\nKräuterquark dazugeben und mit der gekochten Pasta verrühren.\n\nQuark Zubereitung:\nEin Tuch über einem Behälter befestigen, sodass eine Mulde entsteht. Sojajoghurt hineingeben und über Nacht abtropfen lassen. Mit Dill vermengen.");
+  check("Pasta: „ohne Öl“ ergibt keine Zutat Öl", !pf.ingredients.some(i => i.name === "Öl"), pf.ingredients.map(i => i.raw));
+  check("Pasta: „Kräuterquark“ ist das Teilrezept „Kräuter Quark“", pf.ingredients.some(i => /Kräuterquark/.test(i.name) && i.teilrezept), pf.ingredients.map(i => i.name + (i.teilrezept ? " [T]" : "")));
+  check("Pasta: Teilrezept mit Vorlauf steht vorn, mit Überschrift", pf.steps[0] === "## Quark (am Vortag)" && /Tuch/.test(pf.steps[1]) && pf.steps.includes("## Hauptgericht"), pf.steps);
+  check("Pasta: Ich-Klammer im Schritt entfernt", pf.steps.some(s => /^Champignons putzen und ohne Öl/.test(s)), pf.steps);
+  check("Pasta: Hauptwörter im Titel groß", pf.title === "Cremige Champignon Pasta", pf.title);
 }
 console.log(`\n${pass} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);

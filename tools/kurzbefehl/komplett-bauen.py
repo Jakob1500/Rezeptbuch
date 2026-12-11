@@ -12,7 +12,7 @@ Zwischenablage → Mitteilung.
   4  Ob Ton nötig ist, prüft Kombüse nach dem Einfügen mit allen Regeln des Kerns und zeigt dann die Anleitung.
   3  Beschreibung wird sofort gesichert; Blog und Ton werden einzeln gemeldet (1/3, 2/3, Schluss = 3/3).
 Aufruf: python3 tools/kurzbefehl/komplett-bauen.py [ziel.shortcut]
-Signieren am Mac: shortcuts sign -m anyone -i <ziel> -o "Kombuese Komplett.shortcut"
+Signieren am Mac: shortcuts sign -m anyone -i <ziel> -o "In die Kombüse.shortcut"
 """
 import os, plistlib, sys
 
@@ -37,11 +37,21 @@ assert ident(50) == "is.workflow.actions.notification"
 p50 = A[50]["WFWorkflowActionParameters"]
 an = p50["WFNotificationActionBody"]["Value"]["attachmentsByRange"]
 zaehl, blog = an["{51, 1}"], an["{64, 1}"]
-s = "Rezept kopiert – jetzt Kombüse öffnen.\nTon-Zeichen: "
-p50["WFNotificationActionTitle"] = "Kombüse 3/3 – fertig"
-p50["WFNotificationActionBody"]["Value"] = {
-    "string": s + "￼\nBlog: ￼",
-    "attachmentsByRange": {"{%d, 1}" % len(s): zaehl, "{%d, 1}" % (len(s) + len("￼\nBlog: ")): blog}}
+# 2b (Pasta-Test 11.12.): statt „Ton-Zeichen: 1“ klar „Ton: keiner“ / „Ton: übernommen“ – Wenn Anzahl < 2 … Sonst … Ende
+import copy, uuid as _u
+gruppe = str(_u.uuid4()).upper()
+def schluss(tontext):
+    n = copy.deepcopy(A[50]); q = n["WFWorkflowActionParameters"]; q["UUID"] = str(_u.uuid4()).upper()
+    s = "Rezept kopiert – jetzt Kombüse öffnen.\nTon: " + tontext + "\nBlog: "
+    q["WFNotificationActionTitle"] = "Kombüse 3/3 – fertig"
+    q["WFNotificationActionBody"]["Value"] = {"string": s + "￼", "attachmentsByRange": {"{%d, 1}" % len(s): blog}}
+    return n
+wenn = {"WFWorkflowActionIdentifier": "is.workflow.actions.conditional", "WFWorkflowActionParameters": {
+    "GroupingIdentifier": gruppe, "UUID": str(_u.uuid4()).upper(), "WFCondition": 0, "WFControlFlowMode": 0, "WFNumberValue": "2",
+    "WFInput": {"Type": "Variable", "Variable": {"Value": dict(zaehl), "WFSerializationType": "WFTextTokenAttachment"}}}}
+sonst = {"WFWorkflowActionIdentifier": "is.workflow.actions.conditional", "WFWorkflowActionParameters": {"GroupingIdentifier": gruppe, "UUID": str(_u.uuid4()).upper(), "WFControlFlowMode": 1}}
+ende = {"WFWorkflowActionIdentifier": "is.workflow.actions.conditional", "WFWorkflowActionParameters": {"GroupingIdentifier": gruppe, "UUID": str(_u.uuid4()).upper(), "WFControlFlowMode": 2}}
+A[50:51] = [wenn, schluss("keiner"), sonst, schluss("übernommen"), ende]
 
 
 # 3  Robust (Jakob, 11.12.): Die Beschreibung ist sofort gesichert; Blog und Ton werden danach einzeln
@@ -73,6 +83,6 @@ A[19:19] = kopieren("REZEPTBUCH\n", var("Link"), "\n###TEXT###\n", var("Inhalt")
 # 4  Ob Ton nötig ist, entscheidet Kombüse selbst mit den Regeln des Kerns (App 0.20.32), nicht der Kurzbefehl.
 
 
-ziel = sys.argv[1] if len(sys.argv) > 1 else "Kombuese-Komplett-unsigniert.shortcut"
+ziel = sys.argv[1] if len(sys.argv) > 1 else "In-die-Kombuese-unsigniert.shortcut"
 plistlib.dump(d, open(ziel, "wb"), fmt=plistlib.FMT_BINARY)
 print(ziel, len(A), "Aktionen")

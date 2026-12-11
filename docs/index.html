@@ -2290,7 +2290,9 @@ function resegment(text) {
 var t = String(text || "").replace(/[\u200B-\u200D\u2060-\u2064\uFEFF]/g, "");
 var lines = t.split(/\n/).filter(function (l) { return l.trim() && !isHashtagLine(l.trim()); });
 var longest = lines.reduce(function (m, l) { return Math.max(m, l.length); }, 0);
+t = t.replace(/^([A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß\- ]{2,30}?) (Zubereitung|Anleitung|zubereitung|anleitung):[ \t]*$/gm, "$1\u2060$2:");
 t = t.replace(new RegExp("([^\\n])\\s(" + SECTION_WORDS + ")\\s*:\\s*", "g"), "$1\n$2:\n");
+t = t.replace(/\u2060(Zubereitung|Anleitung|zubereitung|anleitung):/g, " $1:");
 if (longest < 220)
 return t;
 var echteZeilen = lines.length >= 8;
@@ -2385,9 +2387,11 @@ if (st.length < 100 && /\b(in (?:eine|die|den|das|einen)|auf (?:den|die|das)|dr�
 return true;
 if (lang === "en")
 return EN_IMP.test(st) || EN_ACT.test(st) || STEP_VERBS.test(st);
+var hauptsatz = stl.replace(/\([^)]*\)/g, " ").split(/,\s+(?:sodass|so dass|damit|bis|wenn|weil|da|dass|sobald|während)\b/)[0];
+var infHaupt = hauptsatz !== stl && DE_INF_END.test(hauptsatz);
 if (lang === "de")
-return DE_ACT.test(stl) || STEP_VERBS.test(st) || DE_VERBS.test(st) || DE_INF_END.test(st);
-return EN_IMP.test(st) || EN_ACT.test(st) || DE_ACT.test(stl) || STEP_VERBS.test(st) || DE_VERBS.test(st) || DE_INF_END.test(st);
+return DE_ACT.test(stl) || STEP_VERBS.test(st) || DE_VERBS.test(st) || DE_INF_END.test(st) || infHaupt;
+return EN_IMP.test(st) || EN_ACT.test(st) || DE_ACT.test(stl) || STEP_VERBS.test(st) || DE_VERBS.test(st) || DE_INF_END.test(st) || infHaupt;
 }
 function cleanSteps(raw, trusted) {
 var out = [], desc = [], ings = [];
@@ -2407,6 +2411,7 @@ joined.push(c);
 list = joined;
 list.forEach(function (st) {
 var t = clean(stripEmoji(st));
+t = clean(t.replace(/\s*\((?=[^()]*\b(?:ich|mir|mich|mein\w*|wir|uns|I|my|we)\b)[^()\d]{3,80}\)/g, "")).replace(/\s+([,.!?])/g, "$1");
 var lab = t.match(/^(?:\d+\s*[.)]\s*)?([A-ZÄÖÜ][A-Za-zÄÖÜäöüß&+' ]{1,28}?)\s+[–—-]\s+([A-ZÄÖÜ].{6,})$/);
 if (lab && lab[1].split(/\s+/).length <= 4 && !/\d/.test(lab[1])) {
 out.push("## " + lab[1].trim());
@@ -2423,7 +2428,7 @@ if (/^(euer|eure|deine?|your|xoxo|love|big love)\s+\S+$/i.test(t))
 return;
 if (/^## (zutaten|ingredients)$/i.test(t))
 return;
-if (!/\s/.test(t) && !/(en|ern|eln)[.!]?$/i.test(t) && !EN_IMP.test(t) && !(t === t.toUpperCase() && /[A-ZÄÖÜ]{4}/.test(t)))
+if (!/\s/.test(t) && !/^[A-ZÄÖÜ][a-zäöüß-]{3,}:$/.test(t) && !/(en|ern|eln)[.!]?$/i.test(t) && !EN_IMP.test(t) && !(t === t.toUpperCase() && /[A-ZÄÖÜ]{4}/.test(t)))
 return;
 var nachGruss = t.replace(/^(enjoy|genie(?:ß|ss)en|guten appetit|lass(?:t)? es (?:dir|euch) schmecken|viel spaß(?: beim nachkochen)?|bon app[ée]tit|eet smakelijk|smakelijk)\b[!.,\s]*/i, "");
 if (nachGruss !== t && (!nachGruss || CTA.test(nachGruss) || SCHLUSS_SATZ.test(nachGruss)))
@@ -2581,7 +2586,7 @@ r.title = titleFrom(rawLines);
 var lines = [];
 rawLines.forEach(function (l) {
 splitOnEmoji(l).forEach(function (p) {
-if (HEAD_STEP.test(clean(stripEmoji(p)))) {
+if (HEAD_STEP.test(clean(stripEmoji(p))) || /^\W*[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß\- ]{2,30}?\s+(?:zubereitung|anleitung)\s*:?\s*$/i.test(clean(stripEmoji(p)))) {
 lines.push(p);
 return;
 }
@@ -2614,6 +2619,13 @@ r.servings = sv;
 if (after)
 after.split(/\s*[,;]\s*(?=\d|[A-ZÄÖÜ])/).forEach(function (a) { if (looksLikeIngredient(a))
 ingredients.push(a); });
+return;
+}
+var teilKopf = plain.match(/^\W*([A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß\- ]{2,30}?)\s+(?:zubereitung|anleitung)\s*:?\s*$/i) || plain.match(/^\W*(?:zubereitung|anleitung)\s+(?:(?:für|vom|von|des|der)\s+(?:den|die|das)?\s*)?([A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß\- ]{2,30}?)\s*:\s*$/i);
+if (teilKopf && !/^(die|der|das|zur|zum|meine?|unsere?|einfache?|schnelle?)$/i.test(teilKopf[1].trim()) && (mode || ingredients.length)) {
+mode = "step";
+stepHeadingSeen = true;
+steps.push(teilKopf[1].trim().replace(/^./, function (c) { return c.toUpperCase(); }) + ":");
 return;
 }
 if (ZEIT_ZEILE.test(plain))
@@ -2856,7 +2868,12 @@ have[i.key] = i;
 r.ingredientsFromSteps = true;
 }
 }
-var rawSteps = expanded.map(function (s) { return cleanStep(String(s).replace(/(^|\s)#[^\s#]+/g, " ")); })
+var rawSteps = expanded.map(function (s) {
+var roh = clean(stripEmoji(String(s)));
+if (/^[A-ZÄÖÜ][A-Za-zÄÖÜäöüß\- ]{2,40}:$/.test(roh) && roh.split(/\s+/).length <= 4)
+return roh;
+return cleanStep(String(s).replace(/(^|\s)#[^\s#]+/g, " "));
+})
 .filter(function (s) { return s.length > 3 && !isHashtagLine(s) && !NOISE.test(s); });
 var cs = cleanSteps(rawSteps, trusted);
 r.steps = cs.steps;
@@ -4103,6 +4120,7 @@ i.gelernt = true;
 } });
 }
 finalize(r);
+titelGross(r);
 LERN = null;
 var c = completeness(r);
 return { recipe: r, trace: trace, completeness: c, next: suggestNext(r, c, input), ms: now() - t0, version: VERSION };
@@ -4146,6 +4164,30 @@ var SCHRITT_ZUTATEN = [
 { re: /\bsalz\b|\bsalt\b/i, zeile: "Salz", gruppe: /salz$|\bsalt\b/i },
 { re: /\bpfeffer\b|\bpepper\b(?! flakes)/i, zeile: "Pfeffer", gruppe: /pfeffer$|\bpepper\b/i, nicht: /paprika|chili|cayenne|bell pepper|red pepper|green pepper|pfefferkörner/i }
 ];
+var TITEL_TIPPFEHLER = { weihnachst: "weihnachts" };
+var TITEL_NOMEN_ENDE = /(pasta|nudeln|suppe|salat|bowl|curry|eintopf|auflauf|kuchen|torte|brot|brötchen|pfanne|soße|sauce|creme|markt|kekse|plätzchen|muffins?|waffeln|pizza|risotto|gnocchi|lasagne|burger|wraps?|tacos?|chili|dal|porridge|oats|granola|smoothie|dip|aufstrich|pesto|frischkäse|käse|ung|keit|heit)$/;
+function titelGross(r) {
+if (!r || !r.title || (r.titleOriginal && r.titleOriginal !== r.title) || !/\s[a-zäöü]/.test(r.title))
+return;
+if (langOfText((r.steps || []).filter(function (x) { return !/^## /.test(x); }).join(" ")) !== "de")
+return;
+var namen = {};
+(r.ingredients || []).forEach(function (i) { var w = String(i.name || "").split(/\s+/); var k = lower(w[w.length - 1] || ""); if (k.length >= 3)
+namen[k] = 1; });
+var alt = r.title;
+r.title = r.title.split(" ").map(function (w, k) {
+var lw = lower(w);
+Object.keys(TITEL_TIPPFEHLER).forEach(function (f) { if (lw.indexOf(f) === 0) {
+lw = TITEL_TIPPFEHLER[f] + lw.slice(f.length);
+w = (/^[A-ZÄÖÜ]/.test(w) ? TITEL_TIPPFEHLER[f].charAt(0).toUpperCase() + TITEL_TIPPFEHLER[f].slice(1) : TITEL_TIPPFEHLER[f]) + w.slice(f.length);
+} });
+if (!k || !/^[a-zäöü]/.test(w) || /^(mit|und|oder|aus|vom|von|im|in|zum|zur|ohne|à|a|la)$/.test(lw))
+return w;
+return namen[lw] || namen[lw + "s"] || namen[lw + "n"] || namen[lw + "en"] || TITEL_NOMEN_ENDE.test(lw) ? w.charAt(0).toUpperCase() + w.slice(1) : w;
+}).join(" ");
+if (r.title !== alt)
+r.titelAngepasst = alt;
+}
 function zutatenAusSchritten(r) {
 if (!r || !(r.steps || []).length || !(r.ingredients || []).length)
 return;
@@ -4157,7 +4199,7 @@ var schritt = null;
 r.steps.forEach(function (st) { if (!schritt && !/^## /.test(st)) {
 var t = String(st);
 var m = t.match(z.re);
-if (m && !(z.nicht && z.nicht.test(t.slice(Math.max(0, m.index - 12), m.index + 20))))
+if (m && !(z.nicht && z.nicht.test(t.slice(Math.max(0, m.index - 12), m.index + 20))) && !/\b(ohne|kein(?:e|en)?|without|no)\s+(?:\S+\s+)?$/i.test(t.slice(Math.max(0, m.index - 25), m.index)))
 schritt = t;
 } });
 if (!schritt)
@@ -5216,15 +5258,39 @@ return false;
 var gruppen = {};
 r.ingredients.forEach(function (i) { if (i.group)
 gruppen[normName(String(i.group).replace(/[„“”"]/g, ""))] = i.group; });
+var kern = function (x) { return String(x).replace(/\b(selbst ?gemacht\w*|hausgemacht\w*|homemade|vegan\w*|einfach\w*|schnell\w*|easy)\b/gi, " ").replace(/[\s-]+/g, ""); };
 r.ingredients.forEach(function (i) {
 if (i.group)
 return;
 var k = normName(String(i.name).replace(/[„“”"]/g, ""));
-Object.keys(gruppen).forEach(function (g) { if (g.length >= 4 && (k === g || k.indexOf(g) !== -1 || g.indexOf(k) !== -1 && k.length >= 4)) {
+Object.keys(gruppen).forEach(function (g) { var kk = kern(k), kg = kern(g); if (g.length >= 4 && (k === g || k.indexOf(g) !== -1 || g.indexOf(k) !== -1 && k.length >= 4 || kk.length >= 6 && kk === kg)) {
 i.teilrezept = gruppen[g];
 i.note = clean((i.note ? i.note + ", " : "") + "selbst gemacht, siehe „" + gruppen[g].replace(/[„“”"]/g, "") + "“");
 } });
 });
+(function () {
+var st = r.steps || [], teile = r.ingredients.filter(function (i) { return i.teilrezept; }).map(function (i) { return kern(normName(i.teilrezept)); });
+if (!teile.length || !st.length || /^## /.test(st[0]))
+return;
+for (var h = 1; h < st.length; h++) {
+if (!/^## /.test(st[h]))
+continue;
+var kh = kern(normName(st[h].slice(3)));
+if (kh.length < 4 || !teile.some(function (t) { return t.indexOf(kh) !== -1 || kh.indexOf(t) !== -1; }))
+continue;
+var ende = h + 1;
+while (ende < st.length && !/^## /.test(st[ende]))
+ende++;
+var block = st.slice(h, ende);
+if (!/(über nacht|am vortag|vorher|im voraus|mindestens \d+ (?:std|stunden)|overnight|the day before|ahead)/i.test(block.join(" ")))
+continue;
+if (/(über nacht|am vortag|overnight|the day before)/i.test(block.join(" ")) && !/vortag/i.test(block[0]))
+block[0] = block[0] + " (am Vortag)";
+r.steps = block.concat(["## Hauptgericht"], st.slice(0, h), st.slice(ende));
+r.teilrezeptVorgezogen = st[h].slice(3);
+return;
+}
+})();
 r.ingredients.forEach(function (i) {
 if (/^(champignons|pilze)$/i.test(i.name) && /^(oyster|king oyster|shiitake|chestnut|brown|enoki|portobello|cremini)$/i.test(i.note || "")) {
 var tr = translateIngredient(i.note + " mushrooms");
@@ -6956,7 +7022,7 @@ root.RezeptKern = api;
   function A(input) { return K.analyse(input, { lernen: [ZENTRAL, S.lernen] }); }
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.32";
+  var APP_VERSION = "0.20.33";
   var BLS_HINWEIS = "Nährwerte: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS), Version 4.0, Karlsruhe, DOI 10.25826/Data20251217-134202-0, Lizenz CC BY 4.0 (creativecommons.org/licenses/by/4.0). Werte unverändert übernommen; Stück- und Löffelgewichte sind eigene Richtwerte der App. Berechnet, ohne Gewähr.";
 
   // ------------------------------------------------------------------ Symbole (eigene, schlichte Linien)
@@ -9454,6 +9520,12 @@ root.RezeptKern = api;
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
+    { id: 2, version: "0.20.33", punkte: [
+      "Teilrezepte mit eigener Anleitung (z. B. „Frischkäse Zubereitung“) bekommen eine Überschrift – was am Vortag passieren muss, steht jetzt vorn.",
+      "Selbst gemachte Zutaten werden bei den Nährwerten nicht mehr doppelt gezählt.",
+      "„Ohne Öl anbraten“ fügt kein Öl mehr zu den Zutaten hinzu.",
+      "Kein Schritt geht mehr verloren, wenn er mit „…, sodass …“ weitergeht.",
+      "Persönliche Anmerkungen in Klammern verschwinden aus den Schritten, Titel werden richtig großgeschrieben." ] },
     { id: 1, version: "0.20.31", punkte: [
       "Du kannst jetzt auch ein Foto aus deinen Fotos als Titelbild wählen – nicht nur mit der Kamera.",
       "Schritte werden besser erkannt, z. B. „Backofen vorheizen“ steht jetzt am Anfang statt am Ende.",
