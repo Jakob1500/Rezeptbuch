@@ -483,7 +483,7 @@ a { color: var(--accent); }
   function A(input) { return K.analyse(input, { lernen: [ZENTRAL, S.lernen] }); }
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.36";
+  var APP_VERSION = "0.20.37";
   var BLS_HINWEIS = "Nährwerte: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS), Version 4.0, Karlsruhe, DOI 10.25826/Data20251217-134202-0, Lizenz CC BY 4.0 (creativecommons.org/licenses/by/4.0). Werte unverändert übernommen; Stück- und Löffelgewichte sind eigene Richtwerte der App. Berechnet, ohne Gewähr.";
 
   // ------------------------------------------------------------------ Symbole (eigene, schlichte Linien)
@@ -693,7 +693,9 @@ a { color: var(--accent); }
     return (h < 11 ? "Guten Morgen" : h < 17 ? "Hallo" : "Guten Abend") + n;
   }
   var UNIT_TEXT = { "Stk": "", "Pck": "Pck.", "Msp": "Msp.", "Messlöffel": "Messl." };
-  function unitText(u) { return Object.prototype.hasOwnProperty.call(UNIT_TEXT, u) ? UNIT_TEXT[u] : (u || ""); }
+  // Mehrzahl bei Stück-Einheiten: „2 Zehen“, „3 Scheiben“, „2 Dosen“ (12.12.2026)
+  var UNIT_PLURAL = { Zehe: "Zehen", Scheibe: "Scheiben", Dose: "Dosen", Prise: "Prisen", Stange: "Stangen", Zweig: "Zweige", Kugel: "Kugeln", Schale: "Schalen", Tasse: "Tassen", Spritzer: "Spritzer", Würfel: "Würfel", Becher: "Becher", Glas: "Gläser", Blatt: "Blätter", Bund: "Bund", Handvoll: "Handvoll" };
+  function unitText(u, q) { if (q != null && q > 1 && UNIT_PLURAL[u]) return UNIT_PLURAL[u]; return Object.prototype.hasOwnProperty.call(UNIT_TEXT, u) ? UNIT_TEXT[u] : (u || ""); }
   function ohneOk(r, liste) { return !(liste || []).some(function (w) { return K.enthaeltZutat(r, w); }); }
   function dietOk(r) {
     if (!ohneOk(r, S.prefs.ohne)) return false;
@@ -993,7 +995,7 @@ a { color: var(--accent); }
     katAnwenden(e);
   }
   // ------------------------------------------------------------------ Bearbeiten (die App lernt aus Korrekturen)
-  function ingLine(i) { return clean2((i.qty != null ? K.fmtQty(i.qty) + (i.qtyMax != null ? "-" + K.fmtQty(i.qtyMax) : "") + " " : "") + unitText(i.unit) + " " + i.name + (i.note ? ", " + i.note : "")); }
+  function ingLine(i) { return clean2((i.qty != null ? K.fmtQty(i.qty) + (i.qtyMax != null ? "-" + K.fmtQty(i.qtyMax) : "") + " " : "") + unitText(i.unit, i.qty) + " " + i.name + (i.note ? ", " + i.note : "")); }
   function applyEdit(r, ed) {
     if (ed.ingredients) r.ingredients = ed.ingredients.map(function (l) { return K.parseIngredientLine(l); }).filter(Boolean);
     if (ed.steps) { r.steps = ed.steps.slice(); r.stepsTranslated = r.stepsTranslated || false; }
@@ -1955,7 +1957,7 @@ a { color: var(--accent); }
     };
     sheet('<h2>' + esc(i.name) + ' ersetzen</h2><p class="small muted">Vorschläge, die beim Kochen meist gut gehen. Die Nährwerte vergleicht die App mit dem Bundeslebensmittelschlüssel.</p><div class="group">' +
       alt.map(function (x, k) {
-        var menge = i.qty != null && x.faktor ? clean2(K.fmtQty(K.rundeMenge ? K.rundeMenge(i.qty * x.faktor, i.unit) : i.qty * x.faktor) + " " + unitText(i.unit)) : "";
+        var menge = i.qty != null && x.faktor ? clean2(K.fmtQty(K.rundeMenge ? K.rundeMenge(i.qty * x.faktor, i.unit) : i.qty * x.faktor) + " " + unitText(i.unit, i.qty)) : "";
         return '<div class="row"><span class="main"><span class="title">' + esc((menge ? menge + " " : "") + x.name) + '</span><span class="sub">' + esc([x.hinweis, vgl(x)].filter(Boolean).join(" · ")) + '</span></span>' +
           '<button class="btn soft" style="width:auto" data-a="ersatz-nehmen" data-id="' + esc(id) + '" data-n="' + n + '" data-k="' + k + '">Nehmen</button></div>';
       }).join("") + '</div><button class="btn soft" data-a="close-sheet">Abbrechen</button>');
@@ -1963,7 +1965,7 @@ a { color: var(--accent); }
   function ersatzNehmen(id, n, k) {
     var e = S.recipes[id], r = e.recipe, i = r.ingredients[n], x = K.ersatzFuer(i)[k]; if (!x) return;
     var zeilen = r.ingredients.map(ingLine);
-    var q = i.qty != null && x.faktor ? K.fmtQty(K.rundeMenge ? K.rundeMenge(i.qty * x.faktor, i.unit) : i.qty * x.faktor) + " " + unitText(i.unit) + " " : "";
+    var q = i.qty != null && x.faktor ? K.fmtQty(K.rundeMenge ? K.rundeMenge(i.qty * x.faktor, i.unit) : i.qty * x.faktor) + " " + unitText(i.unit, i.qty) + " " : "";
     zeilen[n] = clean2(q + x.name + ", statt " + i.name + (x.faktor === 0 ? " – " + x.hinweis : ""));
     e.edit = { ingredients: zeilen, steps: (e.edit && e.edit.steps) || r.steps.slice(), at: Date.now() };
     applyEdit(r, e.edit); e.updatedAt = Date.now(); save("recipes"); closeSheet(); render();
@@ -2023,7 +2025,7 @@ a { color: var(--accent); }
       if ((i.group || "") !== lastGroup) { lastGroup = i.group || ""; gh = '<div class="row ing-group"><span class="main"><span class="small muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.04em">' + esc(lastGroup || "Weitere Zutaten") + '</span></span></div>'; }
       var weg = !orig && UI.abgehakt && UI.abgehakt[id] && UI.abgehakt[id][ingN];
       return gh + '<div class="row ing' + (weg ? ' erledigt' : '') + '"' + (orig ? '' : ' role="button" tabindex="0" aria-pressed="' + !!weg + '" data-a="abhaken" data-id="' + esc(id) + '" data-n="' + ingN + '"') + '><span class="dot' + (have ? " have" : "") + '"><span class="sr">' + (have ? "vorhanden" : "fehlt") + '</span></span>' +
-        '<span class="qty">' + esc(clean2(q + " " + unitText(i.unit))) + '</span><span class="main"><span>' + esc(name) + (i.optional ? ' <span class="muted small">(optional)</span>' : '') + '</span>' +
+        '<span class="qty">' + esc(clean2(q + " " + unitText(i.unit, i.qty))) + '</span><span class="main"><span>' + esc(name) + (i.optional ? ' <span class="muted small">(optional)</span>' : '') + '</span>' +
         ((i.note || i.qtyEstimated || i.ergaenzt || i.andereMenge) ? '<span class="sub">' + esc([i.note, i.qtyEstimated ? "Menge geschätzt (im Rezept nicht angegeben)" : "", i.ergaenzt ? (i.ergaenzt === "Blog" ? "nur im Blog" : "nur in der " + i.ergaenzt) + " – ergänzt" : "", i.andereMenge ? "anders: " + i.andereMenge : ""].filter(Boolean).join(" · ")) + '</span>' : '') + (!orig && i.doppelt && !i.doppelt.gewaehlt ? '<span class="doppelt" role="group" aria-label="Im Original doppelt aufgeführt"><span class="small muted">doppelt im Original:</span><button class="chip" data-a="doppelt-wahl" data-id="' + esc(id) + '" data-n="' + ingN + '" data-q="' + i.doppelt.erste + '">' + esc(sq(i, i.doppelt.erste, f)) + '</button><button class="chip" data-a="doppelt-wahl" data-id="' + esc(id) + '" data-n="' + ingN + '" data-q="' + i.doppelt.summe + '">' + esc(sq(i, i.doppelt.summe, f)) + '</button></span>' : '') + '</span>' +
         (!orig && K.ersatzFuer && K.ersatzFuer(i).length ? '<button class="ibtn tausch" data-a="ersatz" data-id="' + esc(id) + '" data-n="' + ingN + '" aria-label="' + esc(i.name) + ' ersetzen" title="Ersetzen">⇄</button>' : '') + '</div>';
     }).join("");
@@ -2032,7 +2034,7 @@ a { color: var(--accent); }
     var steps = stepList.map(function (s2, k) {
       if (/^## /.test(s2)) return '<li class="head">' + esc(s2.slice(3)) + '</li>';
       num++;
-      var seen = {}, chips = (sMap[k] || []).map(function (n) { var i = r.ingredients[n]; if (!i || seen[i.name]) return ""; seen[i.name] = 1; return '<span>' + esc(clean2((i.qty != null ? (i.qtyEstimated ? "≈" : "") + sq(i, i.qty, f) + " " : "") + unitText(i.unit) + " " + i.name)) + '</span>'; }).join("");
+      var seen = {}, chips = (sMap[k] || []).map(function (n) { var i = r.ingredients[n]; if (!i || seen[i.name]) return ""; seen[i.name] = 1; return '<span>' + esc(clean2((i.qty != null ? (i.qtyEstimated ? "≈" : "") + sq(i, i.qty, f) + " " : "") + unitText(i.unit, i.qty) + " " + i.name)) + '</span>'; }).join("");
       return '<li><span class="n">' + num + '</span><span>' + schrittHtml(s2) + '</span>' + (chips ? '<span class="ing-chips">' + chips + '</span>' : '') + '</li>';
     }).join("");
     var labelGroups = {};
@@ -2151,7 +2153,7 @@ a { color: var(--accent); }
     return r.ingredients.filter(function (i) {
       var w = [i.name, i.nameOriginal || "", i.key].join(" ").toLowerCase().split(/[\s-]+/).filter(function (x) { return x.length > 3; });
       return w.some(function (x) { return low.indexOf(x.slice(0, Math.max(4, x.length - 2))) !== -1; });
-    }).map(function (i) { return clean2((i.qty != null ? sq(i, i.qty, f) + " " : "") + unitText(i.unit) + " " + i.name); });
+    }).map(function (i) { return clean2((i.qty != null ? sq(i, i.qty, f) + " " : "") + unitText(i.unit, i.qty) + " " + i.name); });
   }
   // Schritte ohne Zwischenüberschriften; die Überschrift steht über dem Schritt
   // Kochmodus: „Alles bereitlegen“ + alle Schritte; jede Zutat kommt in mindestens einem Schritt vor (K.kochAblauf)
@@ -2167,7 +2169,7 @@ a { color: var(--accent); }
     var e = S.recipes[c.id], r = e.recipe, cl = cookList(r), k = c.step, last = k === cl.length - 1;
     var serv = UI.servings[c.id] || defaultServings(r), f = r.servings ? serv / r.servings : 1;
     var seenC = {}, idx = cl[k].zutaten || (K.stepIngredients(r)[cl[k].k] || []);
-    var ings = idx.map(function (n) { var i = r.ingredients[n]; if (!i || seenC[n]) return null; seenC[n] = 1; return clean2((i.qty != null ? (i.qtyEstimated ? "≈ " : "") + sq(i, i.qty, f) + " " : "") + unitText(i.unit) + " " + i.name) + ((cl[k].ergaenzt || []).indexOf(n) !== -1 ? " · im Rezept ohne eigenen Schritt" : ""); }).filter(Boolean);
+    var ings = idx.map(function (n) { var i = r.ingredients[n]; if (!i || seenC[n]) return null; seenC[n] = 1; return clean2((i.qty != null ? (i.qtyEstimated ? "≈ " : "") + sq(i, i.qty, f) + " " : "") + unitText(i.unit, i.qty) + " " + i.name) + ((cl[k].ergaenzt || []).indexOf(n) !== -1 ? " · im Rezept ohne eigenen Schritt" : ""); }).filter(Boolean);
     $("#layer").innerHTML = '<div class="cook" role="dialog" aria-modal="true" aria-label="Kochmodus"><div class="bar"><button class="iconbtn" data-a="cook-close" aria-label="Kochmodus beenden">' + ic("x") + '</button>' +
       '<span class="stepno">' + (cl[k].bereitlegen ? 'Vorbereitung' : 'Schritt ' + (cl[0].bereitlegen ? k : k + 1) + ' von ' + (cl[0].bereitlegen ? cl.length - 1 : cl.length)) + '</span><span style="width:44px"></span></div>' +
       '<div class="body"><div class="timers" id="timers" aria-live="polite"></div><div class="dots" aria-hidden="true">' + cl.map(function (_, j) { return '<i class="' + (j <= k ? "on" : "") + '"></i>'; }).join("") + '</div>' +
@@ -3016,6 +3018,10 @@ a { color: var(--accent); }
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
+    { id: 6, version: "0.20.37", punkte: [
+      "Alle Mengen in deutschen Einheiten: Tassen, Sticks, Pints, Quarts und fl oz werden in g und ml umgerechnet – das Original steht klein daneben.",
+      "Nährwerte genauer: „kleine Zwiebel“ und „große Kartoffeln“ zählen mit ihrer Größe, „1 Schale Erdbeeren“ und „1 Kugel Mozzarella“ haben jetzt ein Gewicht.",
+      "„2 Zehen“, „3 Scheiben“, „2 Dosen“ – Einheiten stehen jetzt in der Mehrzahl." ] },
     { id: 5, version: "0.20.36", punkte: [
       "Dein Kombüse-Profil: eine Profil-Nummer in den Einstellungen – ohne Konto, E-Mail oder Passwort. Mit „Sicherung laden“ wird ein zweites Gerät zum selben Profil.",
       "Nährwerte jetzt auch für Burger-Brötchen, Fleischersatz (z. B. Like Chicken, Veggie-Hack), Sushi-Reis, Panko, Kloßteig und mehr.",

@@ -971,7 +971,15 @@ check("Englisches Rezept mit „chopped“ bleibt vegan", K.analyse({ caption: "
   check("Korpus: Blog-Domain mit Rezeptname wird erkannt", lgs.elsewhere && lgs.elsewhere.wo === "blog" && lgs.elsewhere.url === "https://beispielblog.de" && lgs.title === "Vegane Pilzpfanne mit Langos", [lgs.title, lgs.elsewhere]);
   const kb = a("This Vegan Lentil Stew is in my cookbook (pg. 101)! Comment ‘BOOK’ and I’ll send you the link.");
   check("Korpus: Kochbuch mit Seite schlägt Kommentar-Link", kb.elsewhere && kb.elsewhere.wo === "kochbuch" && kb.elsewhere.seite === 101, kb.elsewhere);
-  check("Korpus: Dezimalkomma in Notiz bleibt", K.parseIngredientLine("1 Tasse Reis (1,5 Tassen Wasser)").note === "1,5 Tassen Wasser");
+  check("Korpus: Dezimalkomma in Notiz bleibt", /^1,5 Tassen Wasser/.test(K.parseIngredientLine("1 Tasse Reis (1,5 Tassen Wasser)").note), K.parseIngredientLine("1 Tasse Reis (1,5 Tassen Wasser)").note);
+  // Einheiten in deutsche Einheiten (12.12.2026)
+  const eh = l => { const x = K.parseIngredientLine(l); return [x.qty, x.unit, x.name].join(" "); };
+  check("Einheit: deutsche Tasse = 250 ml", eh("2 Tassen Milch") === "500 ml Milch", eh("2 Tassen Milch"));
+  check("Einheit: Tasse Mehl in Gramm", /^1[23]\d g Mehl$/.test(eh("1 Tasse Mehl")), eh("1 Tasse Mehl"));
+  check("Einheit: stick, pint, quart, fl oz", eh("1 stick butter") === "115 g Butter" && eh("1 pint cream") === "475 ml Sahne" && eh("1 quart stock") === "945 ml Brühe" && eh("2 fl oz lemon juice") === "59 ml Zitronensaft", [eh("1 stick butter"), eh("1 pint cream"), eh("1 quart stock"), eh("2 fl oz lemon juice")]);
+  check("Einheit: „14 oz can chickpeas“ = 1 Dose", eh("14 oz can chickpeas") === "1 Dose Kichererbsen", eh("14 oz can chickpeas"));
+  const gross = { ingredients: ["1 kleine Zwiebel", "2 große Kartoffeln"].map(l => K.parseIngredientLine(l)), servings: 1, steps: [] }; K.berechneNaehrwerte(gross, NW, null, {});
+  check("Gewicht: klein/groß zählt", (gross.nutrition.details.find(d => d.name === "Zwiebel") || {}).gramm < 60 && (gross.nutrition.details.find(d => d.name === "Kartoffeln") || {}).gramm > 250, gross.nutrition.details);
   // Prüf-Ampel (11.12.2026)
   const pc = "Burger\n\n2 Burger Buns\n400 g Tofu\n\nZubereitung:\n1. Den Tofu in einer Pfanne goldbraun braten.\n2. Die Buns mit dem Tofu füllen und servieren.";
   check("Ampel: vollständiges Rezept ist grün", K.pruefeRezept(a(pc), pc).ampel === "gruen", K.pruefeRezept(a(pc), pc));

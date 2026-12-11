@@ -64,12 +64,18 @@
     "stangen": "Stange", "stange": "Stange", "stalks": "Stange", "stalk": "Stange",
     "spritzer": "Spritzer", "schuss": "Schuss", "dash": "Spritzer",
     "ounces": "oz", "ounce": "oz", "oz": "oz",
-    "pounds": "lb", "pound": "lb", "lbs": "lb", "lb": "lb"
+    "pounds": "lb", "pound": "lb", "lbs": "lb", "lb": "lb",
+    // weitere US-/UK-Einheiten (12.12.2026): werden unten in g/ml umgerechnet
+    "fl oz": "floz", "fl. oz": "floz", "fl.oz": "floz", "fluid ounces": "floz", "fluid ounce": "floz",
+    "pints": "pint", "pint": "pint", "quarts": "quart", "quart": "quart", "qt": "quart", "gallons": "gallon", "gallon": "gallon",
+    "sticks": "stick", "stick": "stick", "inch": "inch", "inches": "inch", "zoll": "inch",
+    "tüten": "Pck", "tüte": "Pck", "tütchen": "Pck", "beutel": "Pck", "schalen": "Schale", "schale": "Schale", "kugeln": "Kugel", "kugel": "Kugel"
   };
   var UNIT_KEYS = Object.keys(UNIT_ALIASES).sort(function (a, b) { return b.length - a.length; });
 
   // Umrechnung angloamerikanischer Einheiten in metrische
-  var UNIT_CONVERT = { dl: { unit: "ml", f: 100 }, cup: { unit: "ml", f: 240 }, oz: { unit: "g", f: 28.35 }, lb: { unit: "g", f: 453.6 } };
+  var UNIT_CONVERT = { dl: { unit: "ml", f: 100 }, cup: { unit: "ml", f: 240 }, Tasse: { unit: "ml", f: 250 }, oz: { unit: "g", f: 28.35 }, lb: { unit: "g", f: 453.6 },
+    floz: { unit: "ml", f: 29.6 }, pint: { unit: "ml", f: 473 }, quart: { unit: "ml", f: 946 }, gallon: { unit: "l", f: 3.785 }, stick: { unit: "g", f: 113 } };
   // Gramm pro Cup für trockene Zutaten (Cookidoo und deutsche Küchen wiegen statt messen)
   var CUP_GRAMS = [
     [/(brown sugar|brauner zucker)/, 220], [/(powdered sugar|icing sugar|puderzucker)/, 120],
@@ -938,6 +944,8 @@
     // Formen aus echten Beiträgen (Testkorpus 11.12.2026): „1.Speisestärke“ (Listennummer), „Ggf bisschen wasser“, „Sojasoße ca. 1/8 Tasse“,
     // „Saft halber Zitrone“, „4 Vegane patties ODER“
     raw = raw.replace(/^\d{1,2}\.(?=[A-Za-zÄÖÜäöü])/, "").replace(/\s+(?:oder|or)\s*$/i, "");
+    // „14 oz can chickpeas“ = 1 Dose (14 oz) Kichererbsen (12.12.2026)
+    raw = raw.replace(/^(\d+(?:[.,]\d+)?)\s*(oz|ounces?|g|ml)\.?\s+(cans?|tins?|jars?|dosen?|gläser|glas)\b\s*(?:of\s+)?/i, function (m0, n, u, c) { return "1 " + c.replace(/s$/i, "") + " (" + n + " " + u.toLowerCase().replace(/^ounces?$/, "oz") + ") "; });
     var ggf = raw.match(/^(?:ggf\.?|gegebenenfalls|evtl\.?|eventuell)\s+/i); if (ggf) { res.optional = true; raw = raw.slice(ggf[0].length); }
     var bissl = raw.match(/^(?:ein(?:en)?\s+)?(bisschen|bissl|spritzer|schuss)\s+/i); if (bissl) { note.push(/spritzer/i.test(bissl[1]) ? "ein Spritzer" : /schuss/i.test(bissl[1]) ? "ein Schuss" : "etwas"); raw = raw.slice(bissl[0].length); }
     var hinten = raw.match(/^([A-Za-zÄÖÜäöüß][^\d()]{1,30}?)\s+(?:ca\.?\s*|etwa\s+)?(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?\s*(?:g|kg|ml|l|EL|TL|Tassen?|cups?|Prisen?|Stk\.?))\.?$/i);
@@ -1084,17 +1092,19 @@
     if (res.note && /[a-z]/i.test(res.note)) res.note = translateNote(res.note);
     if (res.note) { var na = notizAufraeumen(res.note); if (na !== res.note) { res.noteOriginal = res.note; res.note = na; } }
     if (/^Knoblauchzehen?$/.test(res.name) && res.unit === "Zehe") res.name = "Knoblauch";
+    if (res.unit === "inch" && res.qty != null) { res.note = (res.note ? res.note + "; " : "") + Math.round(res.qty * 2.5) + " cm"; res.unit = "Stk"; res.qty = 1; } // „1 inch ginger“ → 1 Stk Ingwer (ca. 3 cm)
 
     // Angloamerikanische Einheiten umrechnen, Original in der Notiz behalten
     if (res.qty != null && UNIT_CONVERT[res.unit]) {
       var c = UNIT_CONVERT[res.unit];
-      var orig = res.unit === "cup" ? fmtQty(res.qty) + (res.qty > 1 ? " Tassen" : " Tasse") : fmtQty(res.qty) + " " + res.unit;
+      var orig = res.unit === "cup" || res.unit === "Tasse" ? fmtQty(res.qty) + (res.qty > 1 ? " Tassen" : " Tasse") : res.unit === "floz" ? fmtQty(res.qty) + " fl oz" : res.unit === "stick" ? fmtQty(res.qty) + (res.qty > 1 ? " Sticks" : " Stick") : fmtQty(res.qty) + " " + res.unit;
       var factor = c.f, unit = c.unit;
-      if (res.unit === "cup") {
+      if (res.unit === "cup" || res.unit === "Tasse") {
+        if (res.unit === "Tasse") factor = 250;
         var ln = lower(res.name);
         for (var g = 0; g < CUP_GRAMS.length; g++) {
           if (CUP_GRAMS[g][0].test(ln) && !/(milk|milch|oil|öl|water|wasser|juice|saft|broth|brühe|cream$|sahne|drink|creme|sauce|passierte)/.test(ln)) {
-            factor = CUP_GRAMS[g][1]; unit = "g"; break;
+            factor = CUP_GRAMS[g][1] * (res.unit === "Tasse" ? 250 / 240 : 1); unit = "g"; break;
           }
         }
       }
@@ -4605,8 +4615,17 @@
       case "Bund": return q * 25;
       case "Handvoll": return q * 30;
       case "Scheibe": return q * (entry.stk ? Math.min(entry.stk, 50) : 30);
-      case "Blatt": case "Zweig": case "Spritzer": case "Schuss": return q * 1;
-      case "Stange": case "Stk": case "": return entry.stk ? q * entry.stk : ing.nwStk ? q * ing.nwStk : null;
+      case "Blatt": case "Zweig": return q * 1;
+      case "Spritzer": return q * 5 * d;
+      case "Schuss": return q * 10 * d;
+      case "Schale": return q * (entry.stk && entry.stk >= 150 ? entry.stk : 400); // „1 Schale Erdbeeren“ ≈ 400–500 g
+      case "Kugel": return q * (entry.stk || 125); // Mozzarella
+      case "Stange": case "Stk": case "":
+        var stk = entry.stk || ing.nwStk; if (!stk) return null;
+        // „1 kleine Zwiebel“, „2 große Kartoffeln“: Größe zählt (12.12.2026)
+        var gr = lower((ing.note || "") + " " + (ing.raw || ""));
+        var f = /\b(sehr groß|riesig|extra groß|xl)\w*/.test(gr) ? 2 : /\bgroß\w*|\blarge\b|\bbig\b/.test(gr) ? 1.5 : /\bklein\w*|\bsmall\b|\bmini\b/.test(gr) ? 0.6 : /\bmittel\w*|\bmedium\b/.test(gr) ? 1 : 1;
+        return q * stk * f;
       default: return null;
     }
   }
