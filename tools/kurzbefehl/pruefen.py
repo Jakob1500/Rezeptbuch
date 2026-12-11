@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Statische Prüfung einer Kurzbefehl-Datei (unsigniert): Variablen vor Gebrauch gesetzt, Ausgaben verweisen auf
+frühere Aktionen, Wenn/Ende-Paare vollständig, nur Aktionen aus dem erprobten Bestand."""
+import plistlib, sys
+ERPROBT = {"gettext", "setvariable", "text.match", "conditional", "url.expand", "getitemfromlist", "url", "downloadurl",
+           "setclipboard", "notification", "getlastvideo", "date", "gettimebetweendates", "encodemedia", "deletephotos", "count"}
+d = plistlib.load(open(sys.argv[1], "rb")); A = d["WFWorkflowActions"]
+gesetzt, uuids, offen, fehler = set(), {}, [], []
+def walk(x, i):
+    if isinstance(x, dict):
+        if x.get("Type") == "Variable" and "VariableName" in x and x["VariableName"] not in gesetzt:
+            fehler.append(f"{i}: Variable „{x['VariableName']}“ vor dem Setzen benutzt")
+        if x.get("Type") == "ActionOutput" and x.get("OutputUUID") not in uuids:
+            fehler.append(f"{i}: Ausgabe {x.get('OutputName')} verweist auf keine frühere Aktion")
+        for v in x.values(): walk(v, i)
+    elif isinstance(x, list):
+        for v in x: walk(v, i)
+for i, a in enumerate(A):
+    k = a["WFWorkflowActionIdentifier"].replace("is.workflow.actions.", ""); p = a["WFWorkflowActionParameters"]
+    if k not in ERPROBT and not k.startswith("com.apple.ShortcutsActions.TranscribeAudio"): fehler.append(f"{i}: Aktion {k} nicht erprobt")
+    walk({kk: vv for kk, vv in p.items() if kk != "UUID"}, i)
+    if k == "conditional":
+        g, m = p["GroupingIdentifier"], p["WFControlFlowMode"]
+        if m == 0: offen.append(g)
+        elif m == 2:
+            if not offen or offen[-1] != g: fehler.append(f"{i}: Ende passt nicht zum offenen Wenn")
+            else: offen.pop()
+    if k == "setvariable": gesetzt.add(p["WFVariableName"])
+    if "UUID" in p: uuids[p["UUID"]] = i
+if offen: fehler.append(f"{len(offen)} Wenn-Blöcke nicht geschlossen")
+print(f"{sys.argv[1]}: {len(A)} Aktionen, {len(fehler)} Fehler"); [print("  ", f) for f in fehler]
+sys.exit(1 if fehler else 0)
