@@ -712,7 +712,7 @@ check("Ü: Brüche vor der Übersetzung", K.vorUebersetzung("Add 3½ cups water"
   check("Blog: Tomaten aus der Dose im Konserven-Gang", z("800 g Tomaten, geschälte (aus der Dose)").aisle === "Trockenware & Konserven");
   const ld = (j) => K.analyse({ caption: "", blogHtml: '<script type="application/ld+json">' + JSON.stringify(Object.assign({ "@type": "Recipe" }, j)) + "</script>", blogUrl: j.url || "https://www.chefkoch.de/rezepte/1/x.html", url: j.url || "https://www.chefkoch.de/rezepte/1/x.html" }).recipe;
   const ck = ld({ name: "Pizza alla puttanesca von Henglein", recipeIngredient: ["90 g Mini-Tomaten (rote)", "90 g Mini-Tomaten (gelbe)", "1 Pck. Pizzateig (350 g)"], recipeInstructions: [{ text: "Den Pizzateig ausrollen und mit Tomaten belegen." }, { text: "12 Minuten backen." }, { text: "Guten Appetit!" }, { text: "Eure Lieblingsgerichte von Chefkoch jetzt einfach gekocht & würzig lecker!" }], recipeYield: "1" });
-  check("Blog: Chefkoch-Titel ohne „von …“", ck.title === "Pizza alla puttanesca", ck.title);
+  check("Blog: Chefkoch-Titel ohne „von …“", ck.title === "Pizza alla Puttanesca", ck.title);
   check("Blog: zwei gleichnamige Zutaten bleiben", ck.ingredients.filter(i => /Mini-Tomaten/.test(i.name)).length === 2);
   check("Blog: Grußformel und Werbung keine Schritte", ck.steps.length === 2, ck.steps);
   const kg = ld({ name: "Seitan", url: "https://blog.example/seitan", recipeIngredient: ["250 g Kichererbsen", "425 g Seitan-Fix"], recipeInstructions: [{ text: "Alles verkneten." }, { text: "45 Minuten dämpfen." }], recipeYield: ["1.25", "1.25 kg"], nutrition: { calories: "165 kcal", servingSize: "100 g", sodiumContent: "720 mg" } });
@@ -981,6 +981,14 @@ check("Englisches Rezept mit „chopped“ bleibt vegan", K.analyse({ caption: "
   check("Ampel: Englisches „Step 1:“ ohne Method-Kopf ergibt Schritte (K5)", a("Pancakes\nIngredients\n1 cup flour\n1 egg\nStep 1: Whisk everything.\nStep 2: Cook in a pan.").steps.length === 2);
   check("Rabattcode ist keine Zutat (K3)", !a("Granola\nZutaten:\n200 g Haferflocken\n50 g Nüsse\nMit meinem Code GRANOLA10 spart ihr 10 %\nZubereitung:\nAlles mischen und backen.").ingredients.some(i => /Code/i.test(i.name)));
   check("„Alles pürieren“ nimmt Kräuter in Menge mit", /Basilikum/.test(a("Pesto\nZutaten:\nBasilikum 50 g\nPinienkerne 30 g\nOlivenöl 100 ml\nZubereitung:\n1. Alles im Mixer fein pürieren.").steps[0]));
+  // Runde 2 (11.12.2026, spät)
+  const zwei = a("2 schnelle Dips 🥣\n1) Kräuterquark\n250 g Quark\n1 Bund Schnittlauch\nAlles verrühren.\n2) Guacamole\n2 Avocados\n1 Limette\nAvocados zerdrücken und mit Limettensaft würzen.");
+  check("K4: zwei Rezepte in einem Beitrag = zwei Abschnitte", zwei.title === "Schnelle Dips" && zwei.steps.filter(x => /^## /.test(x)).join("|") === "## Kräuterquark|## Guacamole" && zwei.ingredients.filter(i => i.group === "Guacamole").length === 2, [zwei.title, zwei.steps]);
+  check("Titel: fremde Gerichtsnamen groß, deutsche Eigenschaftswörter klein", a("veganer crunchy sushi burrito\nZutaten:\n200 g Reis\n2 Noriblätter\nZubereitung:\nReis kochen und auf den Noriblättern verteilen.").title === "Veganer Crunchy Sushi Burrito");
+  check("Titel: GROSSBUCHSTABEN werden normal geschrieben", a("KICHERERBSEN EINTOPF\nZutaten:\n1 Dose Kichererbsen\n500 ml Gemüsebrühe\nZubereitung:\nAlles aufkochen und 10 Minuten köcheln lassen.").title === "Kichererbsen Eintopf");
+  const bun = a("Burger\nZutaten:\n2 Burger Buns\n400 g Like Chicken\nZubereitung:\nChicken braten und in die Buns legen."); K.berechneNaehrwerte(bun, NW, null, {});
+  check("Nährwerte: Burger Buns und Like Chicken werden zugeordnet", bun.nutrition.details.some(d => /Buns/.test(d.name)) && bun.nutrition.details.some(d => /Like Chicken/.test(d.name)), bun.nutrition.details.map(d => d.name));
+  check("Englisch: „Then scramble the eggs“ bleibt ein Schritt", a("Rice\nIngredients:\n2 cups rice\n2 eggs\nHeat oil in a wok. Then scramble the eggs and set aside. Add rice and stir fry for 5 minutes.").steps.some(x => /scramble/i.test(x)));
   check("Korpus: „Sojasoße ca. 1/8 Tasse“ → Menge vorn", (x => x.unit && x.name === "Sojasoße")(K.parseIngredientLine("Sojasoße ca. 1/8 Tasse")), K.parseIngredientLine("Sojasoße ca. 1/8 Tasse"));
 }
 console.log(`\n${pass} bestanden, ${fail} fehlgeschlagen`);

@@ -483,7 +483,7 @@ a { color: var(--accent); }
   function A(input) { return K.analyse(input, { lernen: [ZENTRAL, S.lernen] }); }
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.35";
+  var APP_VERSION = "0.20.36";
   var BLS_HINWEIS = "Nährwerte: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS), Version 4.0, Karlsruhe, DOI 10.25826/Data20251217-134202-0, Lizenz CC BY 4.0 (creativecommons.org/licenses/by/4.0). Werte unverändert übernommen; Stück- und Löffelgewichte sind eigene Richtwerte der App. Berechnet, ohne Gewähr.";
 
   // ------------------------------------------------------------------ Symbole (eigene, schlichte Linien)
@@ -616,7 +616,7 @@ a { color: var(--accent); }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* optional */ }
 
   // ------------------------------------------------------------------ Zustand
-  var S = { fotos: {}, recipes: {}, pantry: {}, shopping: { list: [], done: {}, extra: [] }, follow: {}, zuord: {}, lernen: null, plan: {}, listen: {}, meta: { guides: {}, lastBackup: 0, lastChange: 0, setupAsked: false, examples: false },
+  var S = { konto: null, fotos: {}, recipes: {}, pantry: {}, shopping: { list: [], done: {}, extra: [] }, follow: {}, zuord: {}, lernen: null, plan: {}, listen: {}, meta: { guides: {}, lastBackup: 0, lastChange: 0, setupAsked: false, examples: false },
     prefs: { name: "", persons: 2, diet: "alles", theme: "system", onboarded: false, nutrition: true, showOriginal: false, ohne: [] } };
   var UI = { tab: "rezepte", detail: null, q: "", filter: {}, servings: {}, showOrig: {}, draft: null, importRes: null, showHave: false, sort: "neu", cook: null, cat: null, ohne: [], timers: [], chip: null, homeSuche: false };
 
@@ -2477,7 +2477,9 @@ a { color: var(--accent); }
   // Profil: Name, Haushalt, Ernährung, Darstellung – bleibt auf dem Gerät
   function profileFields() {
     var p = S.prefs;
-    return '<section class="sec"><div class="sec-head"><h2>Profil</h2><span class="small muted">bleibt auf diesem Gerät</span></div>' +
+    return '<section class="sec"><div class="sec-head"><h2>Profil</h2><span class="small muted">bleibt auf deinen Geräten</span></div>' +
+      '<div class="group"><div class="row">' + ic("person") + '<span class="main"><span class="title">Dein Kombüse-Profil · ' + esc(kontoNummer()) + '</span><span class="sub">Kein Konto bei uns, keine E-Mail, kein Passwort. Alles liegt auf deinem iPhone. Auf ein zweites Gerät kommt es mit „Sicherung laden“ – dann ist es dasselbe Profil.</span></span></div>' +
+      '<div class="row" aria-disabled="true" style="opacity:.6">' + ic("cloud") + '<span class="main"><span class="title">Automatischer Abgleich</span><span class="sub">Kommt später und bleibt freiwillig: verschlüsselt, Server in der EU, nur du kannst die Daten lesen.</span></span></div></div>' +
       '<div class="field"><label for="pname">Vorname (für die Begrüßung, freiwillig)</label><input class="input" id="pname" value="' + esc(p.name) + '" autocomplete="given-name"></div>' +
       '<div class="group"><div class="row"><span class="main"><span class="title">Personen im Haushalt</span><span class="sub">Rezepte werden darauf umgerechnet</span></span>' +
       '<span class="stepper" role="group" aria-label="Personen"><button data-a="pref-persons" data-d="-1" aria-label="Weniger">−</button><output>' + p.persons + '</output><button data-a="pref-persons" data-d="1" aria-label="Mehr">+</button></span></div></div>' +
@@ -2748,8 +2750,19 @@ a { color: var(--accent); }
   }
 
   // ------------------------------------------------------------------ Sicherung (eine Datei, wird ersetzt)
+  // ------------------------------------------------------------------ Lokales Profil („Konto“, Jakob 11.12.)
+  // Das Profil lebt nur auf den Geräten des Nutzers. Eine zufällige Profil-Nummer verbindet Geräte über die Sicherungsdatei.
+  // Später kann ein Server-Abgleich dazukommen: gleiche Schnittstelle (senden/laden), Inhalt Ende-zu-Ende verschlüsselt, Server in der EU.
+  function neueId() { try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (e) { /* weiter */ } return "k" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+  function kontoSicherstellen() {
+    if (S.konto && S.konto.id) return;
+    S.konto = { id: neueId(), erstellt: Date.now(), abgleich: "datei", server: null, geraete: 1 };
+    save("konto");
+  }
+  function kontoNummer() { var id = String((S.konto && S.konto.id) || "").replace(/[^a-z0-9]/gi, "").toUpperCase(); return id ? "K-" + id.slice(0, 4) + "-" + id.slice(4, 8) : "–"; }
+  var ABGLEICH = { datei: { name: "Sicherungsdatei (iCloud Drive)", senden: function () { doBackup(); }, laden: function () { var f = $("#restorefile"); if (f) f.click(); } } };
   function backupData() {
-    return JSON.stringify({ app: "rezeptbuch", version: 1, erstellt: new Date().toISOString(), recipes: S.recipes, pantry: S.pantry, shopping: S.shopping, follow: S.follow, zuord: S.zuord, lernen: S.lernen, prefs: S.prefs, plan: S.plan, listen: S.listen, fotos: S.fotos }, null, 0);
+    return JSON.stringify({ app: "rezeptbuch", version: 1, erstellt: new Date().toISOString(), konto: S.konto ? { id: S.konto.id, erstellt: S.konto.erstellt } : null, recipes: S.recipes, pantry: S.pantry, shopping: S.shopping, follow: S.follow, zuord: S.zuord, lernen: S.lernen, prefs: S.prefs, plan: S.plan, listen: S.listen, fotos: S.fotos }, null, 0);
   }
   function doBackup() {
     if (/claude|claudeusercontent/.test(location.hostname)) { toast("Sichern funktioniert in der installierten App, nicht in dieser Vorschau"); return; }
@@ -2770,6 +2783,13 @@ a { color: var(--accent); }
   function restore(text) {
     var j; try { j = JSON.parse(text); } catch (e) { toast("Die Datei ist keine Kombüse-Sicherung"); return; }
     if (!j || j.app !== "rezeptbuch") { toast("Die Datei ist keine Kombüse-Sicherung"); return; }
+    // Profil übernehmen: neues Gerät ohne eigene Rezepte wird Teil desselben Profils
+    if (j.konto && j.konto.id && S.konto && j.konto.id !== S.konto.id) {
+      var eigene = Object.keys(S.recipes).some(function (k) { return !S.recipes[k].example; });
+      if (!eigene) { S.konto.id = j.konto.id; S.konto.erstellt = j.konto.erstellt || S.konto.erstellt; S.konto.geraete = (S.konto.geraete || 1) + 1; }
+      else { S.konto.verknuepft = (S.konto.verknuepft || []).filter(function (x) { return x !== j.konto.id; }).concat([j.konto.id]); }
+      save("konto");
+    }
     var added = 0, newer = 0;
     Object.keys(j.recipes || {}).forEach(function (id) {
       var a = S.recipes[id], b = j.recipes[id];
@@ -2996,6 +3016,11 @@ a { color: var(--accent); }
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
+    { id: 5, version: "0.20.36", punkte: [
+      "Dein Kombüse-Profil: eine Profil-Nummer in den Einstellungen – ohne Konto, E-Mail oder Passwort. Mit „Sicherung laden“ wird ein zweites Gerät zum selben Profil.",
+      "Nährwerte jetzt auch für Burger-Brötchen, Fleischersatz (z. B. Like Chicken, Veggie-Hack), Sushi-Reis, Panko, Kloßteig und mehr.",
+      "Titel einheitlich: Gerichtsnamen wie „Sushi Burrito“ oder „Shawarma“ bleiben und werden großgeschrieben.",
+      "Zwei Rezepte in einem Beitrag („1) … 2) …“) bekommen je einen eigenen Abschnitt." ] },
     { id: 4, version: "0.20.35", punkte: [
       "Neu: Prüf-Ampel. Die App vergleicht jedes Rezept mit der Beschreibung. Fehlt etwas oder passt etwas nicht, steht oben im Rezept ein Hinweis – mit „Beschreibung ansehen“, „Korrigieren“ oder „Passt so“.",
       "Abschalten kannst du die Ampel in den Einstellungen.",
@@ -3659,9 +3684,10 @@ a { color: var(--accent); }
 
   // ------------------------------------------------------------------ Start
   dbOpen().then(function () {
-    return Promise.all(["fotos", "recipes", "pantry", "shopping", "follow", "zuord", "meta", "prefs", "lernen", "plan", "listen"].map(function (k) { return dbGet(k).then(function (v) { if (v) S[k] = (k === "meta" || k === "prefs") ? Object.assign(S[k], v) : v; }); }));
+    return Promise.all(["fotos", "recipes", "pantry", "shopping", "follow", "zuord", "meta", "prefs", "lernen", "plan", "listen", "konto"].map(function (k) { return dbGet(k).then(function (v) { if (v) S[k] = (k === "meta" || k === "prefs") ? Object.assign(S[k], v) : v; }); }));
   }).then(function () {
     if (!S.lernen || S.lernen.app !== "rezeptbuch-lernen") S.lernen = K.neuerLernspeicher();
+    kontoSicherstellen();
     // Was Jakob zentral übernommen hat, lokal abräumen (nicht doppelt zählen, nicht erneut senden)
     try { if (K.lernAbgleich(S.lernen, ZENTRAL)) save("lernen"); } catch (x) { /* Lernspeicher bleibt */ }
     verworfenAufraeumen();
