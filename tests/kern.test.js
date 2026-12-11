@@ -972,6 +972,15 @@ check("Englisches Rezept mit „chopped“ bleibt vegan", K.analyse({ caption: "
   const kb = a("This Vegan Lentil Stew is in my cookbook (pg. 101)! Comment ‘BOOK’ and I’ll send you the link.");
   check("Korpus: Kochbuch mit Seite schlägt Kommentar-Link", kb.elsewhere && kb.elsewhere.wo === "kochbuch" && kb.elsewhere.seite === 101, kb.elsewhere);
   check("Korpus: Dezimalkomma in Notiz bleibt", K.parseIngredientLine("1 Tasse Reis (1,5 Tassen Wasser)").note === "1,5 Tassen Wasser");
+  // Prüf-Ampel (11.12.2026)
+  const pc = "Burger\n\n2 Burger Buns\n400 g Tofu\n\nZubereitung:\n1. Den Tofu in einer Pfanne goldbraun braten.\n2. Die Buns mit dem Tofu füllen und servieren.";
+  check("Ampel: vollständiges Rezept ist grün", K.pruefeRezept(a(pc), pc).ampel === "gruen", K.pruefeRezept(a(pc), pc));
+  const kaputt = a(pc); kaputt.ingredients = kaputt.ingredients.filter(i => !/Buns/.test(i.name)); kaputt.steps = kaputt.steps.slice(1);
+  const pk = K.pruefeRezept(kaputt, pc);
+  check("Ampel: fehlende Zutat und fehlender Schritt werden gemeldet", pk.ampel !== "gruen" && pk.hinweise.some(x => x.art === "verloren") && pk.hinweise.some(x => x.art === "schritt-verloren"), pk);
+  check("Ampel: Englisches „Step 1:“ ohne Method-Kopf ergibt Schritte (K5)", a("Pancakes\nIngredients\n1 cup flour\n1 egg\nStep 1: Whisk everything.\nStep 2: Cook in a pan.").steps.length === 2);
+  check("Rabattcode ist keine Zutat (K3)", !a("Granola\nZutaten:\n200 g Haferflocken\n50 g Nüsse\nMit meinem Code GRANOLA10 spart ihr 10 %\nZubereitung:\nAlles mischen und backen.").ingredients.some(i => /Code/i.test(i.name)));
+  check("„Alles pürieren“ nimmt Kräuter in Menge mit", /Basilikum/.test(a("Pesto\nZutaten:\nBasilikum 50 g\nPinienkerne 30 g\nOlivenöl 100 ml\nZubereitung:\n1. Alles im Mixer fein pürieren.").steps[0]));
   check("Korpus: „Sojasoße ca. 1/8 Tasse“ → Menge vorn", (x => x.unit && x.name === "Sojasoße")(K.parseIngredientLine("Sojasoße ca. 1/8 Tasse")), K.parseIngredientLine("Sojasoße ca. 1/8 Tasse"));
 }
 console.log(`\n${pass} bestanden, ${fail} fehlgeschlagen`);

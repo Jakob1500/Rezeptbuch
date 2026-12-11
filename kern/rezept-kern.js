@@ -931,6 +931,7 @@
     raw = raw.replace(/\b(handful|pinch|bunch|clove|sprig)[’'](s)\b/gi, function (m0, w) { return w.toLowerCase() + "s"; }); // „Handful’s of Spinach“ (V5, Lern-Export 1)
     raw = tippfehler(raw);
     if (/^(?:fein\s+|grob\s+|klein\s+)?(gehackt|gewürfelt|geschnitten|gerieben|geschält|püriert|zerdrückt|gepresst|halbiert|geviertelt)\.?$/i.test(raw)) return null; // „…, gehackt“ allein ist keine Zutat (K1)
+    if (/\b(code|rabattcode|gutschein\w*|discount|promo)\b/i.test(raw) && /(%|spar|save|off\b|rabatt)/i.test(raw)) return null; // Werbe-/Rabattzeile ist keine Zutat (K3)
     var klammerZeile = raw.match(/^\(([^()]{2,40})\)$/); if (klammerZeile) raw = klammerZeile[1] + ", optional"; // „(Eisbergsalat)“
     var res = { raw: raw, qty: null, qtyMax: null, unit: "", name: "", note: "", optional: false };
     var note = [];
@@ -1986,7 +1987,9 @@
         if (/^\s*\d{1,2}\s*[.):]\s*\S/.test(stripEmoji(lines[li + 1] || ""))) { mode = "step"; stepHeadingSeen = true; }
         return;
       }
-      if (HEAD_ING.test(plain) && (plain.length < 50 || /^\W*[a-zäöüß' ]+\s*(\([^)]*\))?\s*:/i.test(plain))) {
+      // „Zutaten für Dip mixen.“ ist ein Schritt, keine Überschrift (Prüf-Ampel, 11.12.2026)
+      var kopfIstSatz = mode === "step" && /[.!]$/.test(plain) && !/:/.test(plain) && DE_INF_END.test(plain.replace(/[.!]+$/, ""));
+      if (!kopfIstSatz && HEAD_ING.test(plain) && (plain.length < 50 || /^\W*[a-zäöüß' ]+\s*(\([^)]*\))?\s*:/i.test(plain))) {
         mode = "ing";
         if (/^\W*für (den|die|das) /i.test(plain)) ingredients.push(GROUP_MARK + groupName(plain));
         var after = plain.replace(HEAD_ING, "").replace(/^\s*(\([^)]*\))?[\s:]*/, "");
@@ -2003,6 +2006,8 @@
         steps.push(teilKopf[1].trim().replace(/^./, function (c) { return c.toUpperCase(); }) + ":"); // cleanSteps macht daraus „## …“
         return;
       }
+      // „Step 1: Whisk everything.“ ohne „Method“-Kopf beginnt die Schritte (K5, 11.12.2026)
+      if (/^\W*(?:step|schritt)\s*\d{1,2}\s*[:.)]\s+\S/i.test(plain) && (mode === "ing" || ingredients.length)) { mode = "step"; steps.push(plain.replace(/^\W*(?:step|schritt)\s*\d{1,2}\s*[:.)]\s+/i, "")); return; }
       if (ZEIT_ZEILE.test(plain)) return;
       if (HEAD_STEP.test(plain) && (plain.length < 60 || /^\W*[a-zäöüß' ]+\s*:/i.test(plain))) {
         mode = "step"; stepHeadingSeen = true;
@@ -3245,6 +3250,80 @@
     { re: /\bsalz\b|\bsalt\b/i, zeile: "Salz", gruppe: /salz$|\bsalt\b/i },
     { re: /\bpfeffer\b|\bpepper\b(?! flakes)/i, zeile: "Pfeffer", gruppe: /pfeffer$|\bpepper\b/i, nicht: /paprika|chili|cayenne|bell pepper|red pepper|green pepper|pfefferkörner/i }
   ];
+  // ------------------------------------------------------------------ Prüf-Ampel (11.12.2026, Jakob: „Schritt 3 ist gut“)
+  // Prüft ein fertiges Rezept gegen die Original-Beschreibung. Ändert nichts, gibt nur Hinweise:
+  // { ampel: "gruen" | "gelb" | "rot", hinweise: [{ art, text }] }. Erfindet nichts dazu.
+  var NAEHR_ZEILE = /\b(kcal|kalorien|calories|protein|eiweiß|fett|fat|carbs?|kohlenhydrate|ballaststoffe|fib(?:re|er)|zucker|sugar|makros?|macros?)\b/i;
+  function pruefeRezept(r, caption) {
+    var h = [];
+    if (!r) return { ampel: "gruen", hinweise: h };
+    var schluessel = function (x) { return lower(String(x || "")).replace(/[^a-zäöüß0-9]/g, ""); };
+    var zut = (r.ingredients || []).map(function (i) { return schluessel(i.raw || "") + "|" + schluessel(i.name) + "|" + schluessel(i.nameOriginal || ""); }).join("#");
+    var schr = schluessel(((r.steps || []).join(" ") + " " + (r.stepsOriginal || []).join(" ")).replace(/\s*\([^)]*\)/g, ""));
+    // Englische Schritte fehlen ganz (z. B. „Step 1:“ ohne „Method“): dann zählt das als fehlende Schritte
+    var enSchritte = String(caption || "").split(/\n/).filter(function (z) { return /^\W*(?:step\s*)?\d{1,2}\s*[.):]\s+\S/i.test(clean(stripEmoji(z))) && langOfText(z) === "en"; });
+    if (enSchritte.length >= 2 && !(r.steps || []).length) h.push({ art: "schritt-verloren", text: enSchritte.length + " Schritte aus der Beschreibung fehlen: „" + clean(stripEmoji(enSchritte[0])) + "“ …" });
+    // 1. Mengenzeilen aus dem Original, die im Rezept nicht mehr vorkommen
+    var verloren = [], schrittWeg = [];
+    if (caption && (r.ingredients || []).length) {
+      String(caption).split(/\n/).forEach(function (z) {
+        var t = clean(stripEmoji(z)).replace(BULLET_RE, "").replace(/^\d{1,2}\.(?=[A-Za-zÄÖÜäöü])/, "");
+        if (!t || NAEHR_ZEILE.test(t)) return;
+        // Nummerierte Zeile oder Satz = Schritt: muss (sinngemäß) bei den Schritten stehen
+        var nummer = /^\d{1,2}\s*[.)]\s+/.test(t), satz = /[.!]$/.test(t) && t.split(/\s+/).length >= 2;
+        if (nummer || satz || isStepLike(t)) {
+          var ohneNr = t.replace(/^(?:schritt|step)?\s*\d{1,2}\s*[.):]?\s+/i, "");
+          var ks = schluessel(ohneNr.replace(/\s*\([^)]*\)/g, ""));
+          var schrittArtig = (isStepLike(ohneNr) || DE_INF_END.test(ohneNr.replace(/\s*\([^)]*\)/g, "").replace(/[.!]+$/, ""))) && ohneNr.split(/\s+/).length <= 30 &&
+            !/\?/.test(ohneNr) && !/\b(ich|wir|uns|euch|ihr|mein\w*|unser\w*|hab|habe)\b/i.test(ohneNr) && !/^(tipp|tip|hinweis|note|info|ps|zubereitung|so geht)\b/i.test(ohneNr);
+          if (ks.length >= 10 && !/:$/.test(t) && schrittArtig && langOfText(ohneNr) !== "en" && !/^(heute|today|hier|here|this|these|dies\w*|unser\w*|mein\w*|ich|wir)\b/i.test(ohneNr) &&
+              schr.indexOf(ks.slice(0, 14)) === -1 && zut.indexOf(ks.slice(0, 14)) === -1) schrittWeg.push(t);
+          return;
+        }
+        if (t.length > 70) return;
+        var q = readQuantity(t); if (!q || q.fromWord) return;
+        var p = parseIngredientLine(t); if (!p || !p.name) return;
+        if (/(pflanzenpunkte|portionen|personen|servings|serves|stück|points)\s*$/i.test(t) && findServings(t) !== null || /pflanzenpunkte|points/i.test(t)) return;
+        // „1 Frühlingszwiebel + Sesam“: jeder Teil für sich
+        if (/\s[+&]\s/.test(t) && t.split(/\s[+&]\s/).every(function (teil) { var pt = parseIngredientLine(teil); var kt = pt && schluessel(pt.name); return kt && kt.length >= 3 && zut.indexOf(kt) !== -1; })) return;
+        var k = schluessel(t), kn = schluessel(p.name), ko = schluessel(p.nameOriginal || "");
+        if (zut.indexOf(k) !== -1 || kn.length >= 3 && zut.indexOf(kn) !== -1 || ko.length >= 3 && zut.indexOf(ko) !== -1 || schr.indexOf(k) !== -1) return;
+        verloren.push(t);
+      });
+    }
+    if (schrittWeg.length) h.push({ art: "schritt-verloren", text: (schrittWeg.length === 1 ? "Dieser Schritt aus der Beschreibung fehlt: " : schrittWeg.length + " Schritte aus der Beschreibung fehlen: ") + schrittWeg.slice(0, 2).map(function (x) { return "„" + x + "“"; }).join(", ") + (schrittWeg.length > 2 ? " …" : "") });
+    if (verloren.length) h.push({ art: "verloren", text: (verloren.length === 1 ? "Diese Zeile aus der Beschreibung fehlt im Rezept: " : verloren.length + " Zeilen aus der Beschreibung fehlen im Rezept: ") + verloren.slice(0, 3).map(function (x) { return "„" + x + "“"; }).join(", ") + (verloren.length > 3 ? " …" : "") });
+    // 1b. Zutat, die eigentlich ein Schritt oder eine Überschrift ist
+    var kopfZeilen = {}; String(caption || "").split(/\n/).forEach(function (z) { var t = clean(stripEmoji(z)).replace(BULLET_RE, "").replace(/^\d{1,2}\./, ""); var m = t.match(/^([^:\d]{2,40}):\s*$/); if (m) kopfZeilen[schluessel(m[1])] = 1; });
+    (r.ingredients || []).forEach(function (i) {
+      var nm = String(i.name || "");
+      if (nm.split(/\s+/).length > 6 || DE_INF_END.test(nm.replace(/\s*\([^)]*\)/g, "")) && nm.split(/\s+/).length > 3) h.push({ art: "zutat-schritt", text: "„" + nm + "“ steht bei den Zutaten, sieht aber aus wie ein Schritt." });
+      else if (!i.qty && !i.unit && kopfZeilen[schluessel(nm)]) h.push({ art: "zutat-kopf", text: "„" + nm + "“ ist im Original eine Überschrift, steht aber als Zutat da." });
+    });
+    // 1c. Teilrezept doppelt (Produkt und seine Zutaten zählen beide)
+    var gruppenK = {}; (r.ingredients || []).forEach(function (i) { if (i.group) gruppenK[schluessel(i.group)] = i.group; });
+    (r.ingredients || []).forEach(function (i) { if (!i.group && !i.teilrezept && gruppenK[schluessel(i.name)]) h.push({ art: "teilrezept", text: "„" + i.name + "“ ist ein eigener Abschnitt – Nährwerte könnten doppelt zählen." }); });
+    // 2. Zutaten ohne Schritte / Schritte ohne Zutaten
+    var c = completeness(r);
+    if ((r.ingredients || []).length && !(r.steps || []).length && !r.elsewhere) h.push({ art: "schritte", text: "Es gibt Zutaten, aber keine Schritte." });
+    if (!(r.ingredients || []).length && (r.steps || []).length) h.push({ art: "zutaten", text: "Es gibt Schritte, aber keine Zutatenliste." });
+    // 3. Reihenfolge: Vorheizen erst am Ende, Abschnitt ohne Inhalt
+    var st = r.steps || [];
+    st.forEach(function (x, k) { if (/^## /.test(x) && (k === st.length - 1 || /^## /.test(st[k + 1]))) h.push({ art: "abschnitt", text: "Der Abschnitt „" + x.slice(3) + "“ hat keine Schritte." }); });
+    var vh = -1; st.forEach(function (x, k) { if (/vorheiz|preheat/i.test(x)) vh = k; });
+    if (vh > 0 && vh >= st.length - 2 && st.length > 3) h.push({ art: "reihenfolge", text: "„Vorheizen“ steht erst am Ende – besser zuerst erledigen." });
+    // 4. Zutatengruppe ohne Zutaten
+    var gr = {}; (r.ingredients || []).forEach(function (i) { if (i.group) gr[i.group] = (gr[i.group] || 0) + 1; });
+    // 5. Nährwerte unplausibel (nur wenn berechnet)
+    var n = r.nutrition;
+    if (n && n.reliable && n.perServing && n.values && n.values.kcal && (n.values.kcal < 80 || n.values.kcal > 2500) && (r.ingredients || []).length >= 4)
+      h.push({ art: "naehrwerte", text: "Die Nährwerte wirken unplausibel (" + n.values.kcal + " kcal pro Portion) – vielleicht fehlt eine Zutat oder eine Menge." });
+    var unbekannt = (r.ingredients || []).filter(function (i) { return (i.qty || i.unit) && (!i.aisle || i.aisle === "Sonstiges") && !i.teilrezept; }).map(function (i) { return i.name; });
+    if (unbekannt.length >= 3) h.push({ art: "unbekannt", text: "Diese Zutaten kennt die App noch nicht: " + unbekannt.slice(0, 4).join(", ") + (unbekannt.length > 4 ? " …" : "") + "." });
+    var rot = verloren.length >= 3 || schrittWeg.length >= 2 || h.some(function (x) { return x.art === "zutaten" || x.art === "schritte"; }) && !c.enough;
+    return { ampel: rot ? "rot" : h.length ? "gelb" : "gruen", hinweise: h, verloren: verloren };
+  }
+
   // Deutscher Titel in Kleinschreibung („Cremige vegane weihnachstmarkt pasta“): Hauptwörter groß, bekannte Tippfehler weg (Pasta-Test, 11.12.2026).
   // Nur Wörter, die sicher Hauptwörter sind: Zutaten des Rezepts und Gerichtsnamen (auch als Wortende) – sonst bleibt das Wort, wie es ist.
   var TITEL_TIPPFEHLER = { weihnachst: "weihnachts" };
@@ -3602,7 +3681,7 @@
       if (/^## /.test(st) || !VAGE_ALLES.test(st) || /\(/.test(st)) return st;
       if (!map.vageInfo || !map.vageInfo[si]) return st;
       if (!map.vageInfo[si].neu) return st; // „alles“ = was schon verarbeitet wurde: Zutaten stehen als Hinweis unter dem Schritt
-      var namen = (map[si] || []).map(function (n) { return ings[n]; }).filter(function (i) { return i && !isSpice(i) && !/^(salz|pfeffer|salt|pepper)/.test(i.key || ""); }).map(function (i) { return i.name; });
+      var namen = (map[si] || []).map(function (n) { return ings[n]; }).filter(function (i) { return i && !(isSpice(i) && !(/^(bund|handvoll|handful|bunch)/i.test(i.unit || "") || i.unit === "g" && i.qty >= 10)) && !/^(salz|pfeffer|salt|pepper)/.test(i.key || ""); }).map(function (i) { return i.name; }); // Kräuter in Menge (50 g Basilikum, 1 Bund Koriander) gehören dazu (Prüf-Ampel 11.12.)
       namen = uniq(namen);
       if (namen.length < 2 || namen.length > 8 || namen.some(function (x) { return x.length > 28; })) { r.logik.vage.push(st.slice(0, 80)); return st; }
       erg.push(si);
@@ -3685,7 +3764,7 @@
       var bisher = []; for (var k = start; k < si; k++) erste[k].forEach(function (n) { if (bisher.indexOf(n) === -1) bisher.push(n); });
       if (bisher.length) {
         // Zutaten, die in keinem Schritt vorkommen, landen logisch hier („Cashews einweichen. Alles mixen.“ -> auch Wasser, Zitrone)
-        var nirgends = []; ings.forEach(function (i, n) { if (!erste.some(function (h) { return h.indexOf(n) !== -1; }) && !isSpice(i) && !/^(salz|pfeffer|salt|pepper)/.test(i.key || "") && !i.optional && (!head || !i.group || lower(i.group) === head || head.indexOf(lower(i.group).slice(0, 4)) !== -1)) nirgends.push(n); });
+        var nirgends = []; ings.forEach(function (i, n) { if (!erste.some(function (h) { return h.indexOf(n) !== -1; }) && !(isSpice(i) && !(/^(bund|handvoll|handful|bunch)/i.test(i.unit || "") || i.unit === "g" && i.qty >= 10)) && !/^(salz|pfeffer|salt|pepper)/.test(i.key || "") && !i.optional && (!head || !i.group || lower(i.group) === head || head.indexOf(lower(i.group).slice(0, 4)) !== -1)) nirgends.push(n); });
         // nur beim Mixen/Pürieren gehören die übrigen Zutaten sicher dazu
         var mixen = /(mix|pürier|blend|shake|mixer|zerkleiner)/i.test(st);
         bisher.concat(mixen ? nirgends : []).forEach(function (n) { if (res[si].indexOf(n) === -1) res[si].push(n); });
@@ -3695,7 +3774,7 @@
       var gruppe = head ? Object.keys(ings.reduce(function (o, i) { if (i.group) o[lower(i.group)] = 1; return o; }, {})).filter(function (g) { return g.split(/[\s-]+/).some(function (w) { return w.length > 3 && head.indexOf(w.replace(/(e|en|s)$/, "")) !== -1; }); })[0] : "";
       var sp = spaeter(si);
       ings.forEach(function (i, n) {
-        if (isSpice(i) || /^(salz|pfeffer|salt|pepper)/.test(i.key || "") || sp[n] || res[si].indexOf(n) !== -1) return;
+        if (isSpice(i) && !(/^(bund|handvoll|handful|bunch)/i.test(i.unit || "") || i.unit === "g" && i.qty >= 10) || /^(salz|pfeffer|salt|pepper)/.test(i.key || "") || sp[n] || res[si].indexOf(n) !== -1) return;
         if (gruppe && lower(i.group || "") !== gruppe) return;
         if (!gruppe && head && i.group) return;
         res[si].push(n); used[n] = 1;
@@ -5541,7 +5620,7 @@
     analyse: analyse, istFehlerseite: istFehlerseite, doppeltWahl: doppeltWahl,
     parseText: parseText, parseTranscript: parseTranscript, parseSchemaOrg: parseSchemaOrg,
     parseIngredientLine: parseIngredientLine, parseDuration: parseDuration,
-    classify: classify, completeness: completeness, focusFromNutrition: focusFromNutrition,
+    classify: classify, completeness: completeness, pruefeRezept: pruefeRezept, focusFromNutrition: focusFromNutrition,
     teilenDiagnose: teilenDiagnose, lerneTeilenFehler: lerneTeilenFehler, lerneTitel: lerneTitel, mehrereRezepte: mehrereRezepte, titelSignal: titelSignal, zeitAnalyse: zeitAnalyse, schrittArbeiten: schrittArbeiten, pruefeSchrittLogik: pruefeSchrittLogik,
     berechneNaehrwerte: berechneNaehrwerte, pruefeNaehrwerte: pruefeNaehrwerte, eigenerNaehrwert: eigenerNaehrwert, kcalAusNaehrstoffen: kcalAusNaehrstoffen, NW_FELDER: NW_FELDER, findNutrientEntry: findNutrientEntry, NUTRIENT_KEYS: NUTRIENT_KEYS,
     normName: normName, fmtQty: fmtQty, rundeMenge: rundeMenge, skalierHinweis: skalierHinweis, schrittTimer: schrittTimer, enthaeltZutat: enthaeltZutat, guessAisle: guessAisle, geraete: geraete, vorheizHinweis: vorheizHinweis, fmtIngredient: fmtIngredient,

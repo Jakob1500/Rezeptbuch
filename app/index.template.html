@@ -483,7 +483,7 @@ a { color: var(--accent); }
   function A(input) { return K.analyse(input, { lernen: [ZENTRAL, S.lernen] }); }
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.34";
+  var APP_VERSION = "0.20.35";
   var BLS_HINWEIS = "Nährwerte: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS), Version 4.0, Karlsruhe, DOI 10.25826/Data20251217-134202-0, Lizenz CC BY 4.0 (creativecommons.org/licenses/by/4.0). Werte unverändert übernommen; Stück- und Löffelgewichte sind eigene Richtwerte der App. Berechnet, ohne Gewähr.";
 
   // ------------------------------------------------------------------ Symbole (eigene, schlichte Linien)
@@ -1742,6 +1742,23 @@ a { color: var(--accent); }
     return '<div class="group"><div class="row"><span class="main"><span class="title">Nährwerte und Kalorien anzeigen</span><span class="sub">Ausgeschaltet blendet die App kcal, Nährwerte und Labels wie „proteinreich“ überall aus. Gut, wenn du dich beim Kochen lieber nicht mit Zahlen beschäftigen möchtest.</span></span>' +
       '<button class="toggle" role="switch" aria-checked="' + showNutri() + '" aria-label="Nährwerte und Kalorien anzeigen" data-a="nutri-toggle"></button></div></div>';
   }
+  // Prüf-Ampel (Jakob, 11.12.): Hinweise, wenn das Rezept nicht zur Beschreibung passt – abschaltbar
+  function pruefAn() { return S.prefs.pruefen !== false; }
+  function pruefRow() {
+    return '<div class="group"><div class="row"><span class="main"><span class="title">Rezepte prüfen (Ampel)</span><span class="sub">Die App vergleicht jedes Rezept mit der Beschreibung und sagt Bescheid, wenn etwas fehlt oder nicht passt. Ändern tut sie nichts.</span></span>' +
+      '<button class="toggle" role="switch" aria-checked="' + pruefAn() + '" aria-label="Rezepte prüfen" data-a="pruef-toggle"></button></div></div>';
+  }
+  function pruefung(e) {
+    if (!pruefAn() || !e || e.example || e.pruefOk || !K.pruefeRezept) return null;
+    try { var p = K.pruefeRezept(e.recipe, e.input && (e.input.caption || "")); return p.ampel === "gruen" ? null : p; } catch (x) { return null; }
+  }
+  function pruefBox(id, e) {
+    var p = pruefung(e); if (!p) return "";
+    return '<div class="note ' + (p.ampel === "rot" ? "warn" : "info") + '"><b>' + (p.ampel === "rot" ? "🔴 Bitte prüfen – hier passt etwas nicht" : "🟡 Bitte kurz prüfen") + '</b>' +
+      '<ul style="margin:6px 0 0;padding-left:18px">' + p.hinweise.slice(0, 4).map(function (x) { return '<li>' + esc(x.text) + '</li>'; }).join("") + '</ul>' +
+      '<div class="btnrow">' + (e.input && e.input.caption ? '<button class="btn soft" data-a="pruef-original" data-id="' + esc(id) + '">Beschreibung ansehen</button>' : '') +
+      '<button class="btn soft" data-a="edit" data-id="' + esc(id) + '">Korrigieren</button><button class="btn soft" data-a="pruef-ok" data-id="' + esc(id) + '">Passt so</button></div></div>';
+  }
   // Originalfassung (Englisch usw.) nur auf Wunsch
   function showOrigAllowed() { return S.prefs.showOriginal === true; }
   function origRow() {
@@ -2066,7 +2083,7 @@ a { color: var(--accent); }
       '<button class="iconbtn" data-a="more" data-id="' + esc(id) + '" aria-label="Mehr">' + ic("more") + '</button></div></header>' +
       '<section class="hero">' + (S.fotos && S.fotos[id] ? '<img class="titelbild" src="' + S.fotos[id] + '" alt="Dein Foto von ' + esc(titleOf(e)) + '">' : '') + '<div class="tags">' + (r.labels || []).filter(function (l) { return l.gruppe === "Gang"; }).map(function (l) { return '<span class="tag">' + esc(l.label) + '</span>'; }).join("") +
       (r.titleGuessed ? '<span class="badge warn">Titel vorgeschlagen</span>' : '') + (e.example ? '<span class="badge">Beispiel</span>' : '') + (orig ? '<span class="badge">Original</span>' : '') + '</div>' +
-      '<h1>' + esc(orig && r.titleOriginal ? r.titleOriginal : titleOf(e)) + '</h1>' + (meta.length ? '<p class="small muted">' + esc(meta.join(" · ")) + '</p>' : '') + '</section>' +
+      '<h1>' + esc(orig && r.titleOriginal ? r.titleOriginal : titleOf(e)) + '</h1>' + (meta.length ? '<p class="small muted">' + esc(meta.join(" · ")) + '</p>' : '') + '</section>' + pruefBox(id, e) +
       (function () { var za = zeitAnzeige(e); return '<div class="facts"><button class="fact" style="border:0;font:inherit;color:inherit;background:none" data-a="zeit" data-id="' + esc(id) + '" aria-label="Zeit: ' + (za.min ? za.min + ' Minuten, ' + za.art : 'unbekannt') + '. Antippen, um deine Zeit einzutragen"><b>' + (za.min && /geschätzt/.test(za.art) ? '<span class="tiny">ca. </span>' : '') + fmtMin(za.min) + '</b><span>' + (za.min ? minUnit(za.min) + (r.timeOvernight ? " + über Nacht" : "") + (za.art === "bei dir" ? " bei dir" : "") : (r.timeOvernight ? "über Nacht" : "Zeit unbekannt")) + '</span></button>'; })() +
       (showNutri() ? '<div class="fact"><b>' + (n && n.reliable && n.perServing ? n.values.kcal : "–") + '</b><span>kcal pro ' + (n && n.perUnit === "Stück" ? "Stück" : "Portion") + '</span></div>' :
         '<div class="fact"><b>' + esc(r.difficulty || "–") + '</b><span>Aufwand</span></div>') +
@@ -2465,7 +2482,7 @@ a { color: var(--accent); }
       '<div class="group"><div class="row"><span class="main"><span class="title">Personen im Haushalt</span><span class="sub">Rezepte werden darauf umgerechnet</span></span>' +
       '<span class="stepper" role="group" aria-label="Personen"><button data-a="pref-persons" data-d="-1" aria-label="Weniger">−</button><output>' + p.persons + '</output><button data-a="pref-persons" data-d="1" aria-label="Mehr">+</button></span></div></div>' +
       '<div class="field"><label>Ernährung</label><div class="seg" role="group" aria-label="Ernährung">' + [["alles", "Alles"], ["pescetarisch", "Pesce\u00adtarisch"], ["vegetarisch", "Vege\u00adtarisch"], ["vegan", "Vegan"]].map(function (x) {
-        return '<button data-a="pref-diet" data-v="' + x[0] + '" aria-pressed="' + (p.diet === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' + nutriRow() + origRow() +
+        return '<button data-a="pref-diet" data-v="' + x[0] + '" aria-pressed="' + (p.diet === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' + nutriRow() + origRow() + pruefRow() +
       '<div class="field"><label>Titel englischer Rezepte</label><div class="seg" role="group" aria-label="Titel englischer Rezepte">' + [["fragen", "Fragen"], ["de", "Deutsch"], ["en", "Englisch"]].map(function (x) {
         return '<button data-a="pref-titelsprache" data-v="' + x[0] + '" aria-pressed="' + ((p.titelSprache || "fragen") === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
       '<div class="field"><label>Darstellung</label><div class="seg" role="group" aria-label="Darstellung">' + [["system", "Wie iPhone"], ["hell", "Hell"], ["dunkel", "Dunkel"]].map(function (x) {
@@ -2979,6 +2996,10 @@ a { color: var(--accent); }
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
+    { id: 4, version: "0.20.35", punkte: [
+      "Neu: Prüf-Ampel. Die App vergleicht jedes Rezept mit der Beschreibung. Fehlt etwas oder passt etwas nicht, steht oben im Rezept ein Hinweis – mit „Beschreibung ansehen“, „Korrigieren“ oder „Passt so“.",
+      "Abschalten kannst du die Ampel in den Einstellungen.",
+      "„Alles pürieren“ zählt jetzt auch Kräuter wie Basilikum mit, „Step 1:“ ohne Überschrift wird erkannt, Rabattcodes landen nicht mehr bei den Zutaten." ] },
     { id: 3, version: "0.20.34", punkte: [
       "„Neu“ ist jetzt das + oben bei „Rezepte“ – unten ist Platz für Neues.",
       "Alle auf Instagram gespeicherten Rezepte holst du unter Einstellungen → „Alle aus Instagram holen“ auf einen Schlag.",
@@ -3144,7 +3165,7 @@ a { color: var(--accent); }
         if (!out.dupe && UEB_SPRACHEN[foreignLang(rS, S.recipes[out.id])]) setTimeout(function () { startTranslate(out.id, true); }, 900);
         if (!out.dupe) setTimeout(function () { titelSpracheFragen(out.id); }, 700);
       } catch (x) { /* egal */ }
-      setTimeout(function () { if (!out.dupe && tonHinweis(out.id)) return; if (!out.dupe && ernaehrungFragen(out.id)) return; toast(out.dupe ? "Schon in der Kombüse" : gespeichertText(out.id, "In der Kombüse gespeichert")); }, 300);
+      setTimeout(function () { if (!out.dupe && tonHinweis(out.id)) return; if (!out.dupe && ernaehrungFragen(out.id)) return; toast(out.dupe ? "Schon in der Kombüse" : pruefung(S.recipes[out.id]) ? "Gespeichert – bitte kurz prüfen" : gespeichertText(out.id, "In der Kombüse gespeichert")); }, 300);
       return true;
     }
     UI.tab = "neu"; UI.detail = null;
@@ -3504,6 +3525,9 @@ a { color: var(--accent); }
       case "pantry": var on = el.getAttribute("aria-checked") !== "true"; setHave(el.dataset.k, on); el.setAttribute("aria-checked", String(on)); break;
       case "rename": renameSheet(id); break;
       case "edit": editSheet(id); break;
+      case "pruef-ok": if (S.recipes[id]) { S.recipes[id].pruefOk = true; save("recipes"); render(); toast("Alles klar – Hinweis ausgeblendet"); } break;
+      case "pruef-toggle": S.prefs.pruefen = !pruefAn(); save("prefs"); el.setAttribute("aria-checked", String(pruefAn())); render(); break;
+      case "pruef-original": if (S.recipes[id] && S.recipes[id].input) sheet('<h2>Beschreibung aus dem Beitrag</h2><p class="small muted">So stand es im Original. Fehlt etwas im Rezept, tippe auf „Korrigieren“.</p><div class="group" style="padding:12px;white-space:pre-wrap;font-size:.9rem;max-height:55vh;overflow:auto">' + esc(S.recipes[id].input.caption || "") + '</div><div class="btnrow"><button class="btn accent" data-a="edit" data-id="' + esc(id) + '">Korrigieren</button><button class="btn soft" data-a="close-sheet">Schließen</button></div>'); break;
       case "nw-add": nwStart(el.dataset); break;
       case "fehler-del": S.lernen.fehler.splice(+el.dataset.n, 1); save("lernen"); lernSheet(); break;
       case "titel-del": S.lernen.titel.splice(+el.dataset.n, 1); save("lernen"); lernSheet(); break;

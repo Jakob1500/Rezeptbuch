@@ -1413,6 +1413,8 @@ raw = raw.replace(/\b(handful|pinch|bunch|clove|sprig)[’'](s)\b/gi, function (
 raw = tippfehler(raw);
 if (/^(?:fein\s+|grob\s+|klein\s+)?(gehackt|gewürfelt|geschnitten|gerieben|geschält|püriert|zerdrückt|gepresst|halbiert|geviertelt)\.?$/i.test(raw))
 return null;
+if (/\b(code|rabattcode|gutschein\w*|discount|promo)\b/i.test(raw) && /(%|spar|save|off\b|rabatt)/i.test(raw))
+return null;
 var klammerZeile = raw.match(/^\(([^()]{2,40})\)$/);
 if (klammerZeile)
 raw = klammerZeile[1] + ", optional";
@@ -2661,7 +2663,8 @@ stepHeadingSeen = true;
 }
 return;
 }
-if (HEAD_ING.test(plain) && (plain.length < 50 || /^\W*[a-zäöüß' ]+\s*(\([^)]*\))?\s*:/i.test(plain))) {
+var kopfIstSatz = mode === "step" && /[.!]$/.test(plain) && !/:/.test(plain) && DE_INF_END.test(plain.replace(/[.!]+$/, ""));
+if (!kopfIstSatz && HEAD_ING.test(plain) && (plain.length < 50 || /^\W*[a-zäöüß' ]+\s*(\([^)]*\))?\s*:/i.test(plain))) {
 mode = "ing";
 if (/^\W*für (den|die|das) /i.test(plain))
 ingredients.push(GROUP_MARK + groupName(plain));
@@ -2683,6 +2686,11 @@ return;
 }
 stepHeadingSeen = true;
 steps.push(teilKopf[1].trim().replace(/^./, function (c) { return c.toUpperCase(); }) + ":");
+return;
+}
+if (/^\W*(?:step|schritt)\s*\d{1,2}\s*[:.)]\s+\S/i.test(plain) && (mode === "ing" || ingredients.length)) {
+mode = "step";
+steps.push(plain.replace(/^\W*(?:step|schritt)\s*\d{1,2}\s*[:.)]\s+/i, ""));
 return;
 }
 if (ZEIT_ZEILE.test(plain))
@@ -4268,6 +4276,96 @@ var SCHRITT_ZUTATEN = [
 { re: /\bsalz\b|\bsalt\b/i, zeile: "Salz", gruppe: /salz$|\bsalt\b/i },
 { re: /\bpfeffer\b|\bpepper\b(?! flakes)/i, zeile: "Pfeffer", gruppe: /pfeffer$|\bpepper\b/i, nicht: /paprika|chili|cayenne|bell pepper|red pepper|green pepper|pfefferkörner/i }
 ];
+var NAEHR_ZEILE = /\b(kcal|kalorien|calories|protein|eiweiß|fett|fat|carbs?|kohlenhydrate|ballaststoffe|fib(?:re|er)|zucker|sugar|makros?|macros?)\b/i;
+function pruefeRezept(r, caption) {
+var h = [];
+if (!r)
+return { ampel: "gruen", hinweise: h };
+var schluessel = function (x) { return lower(String(x || "")).replace(/[^a-zäöüß0-9]/g, ""); };
+var zut = (r.ingredients || []).map(function (i) { return schluessel(i.raw || "") + "|" + schluessel(i.name) + "|" + schluessel(i.nameOriginal || ""); }).join("#");
+var schr = schluessel(((r.steps || []).join(" ") + " " + (r.stepsOriginal || []).join(" ")).replace(/\s*\([^)]*\)/g, ""));
+var enSchritte = String(caption || "").split(/\n/).filter(function (z) { return /^\W*(?:step\s*)?\d{1,2}\s*[.):]\s+\S/i.test(clean(stripEmoji(z))) && langOfText(z) === "en"; });
+if (enSchritte.length >= 2 && !(r.steps || []).length)
+h.push({ art: "schritt-verloren", text: enSchritte.length + " Schritte aus der Beschreibung fehlen: „" + clean(stripEmoji(enSchritte[0])) + "“ …" });
+var verloren = [], schrittWeg = [];
+if (caption && (r.ingredients || []).length) {
+String(caption).split(/\n/).forEach(function (z) {
+var t = clean(stripEmoji(z)).replace(BULLET_RE, "").replace(/^\d{1,2}\.(?=[A-Za-zÄÖÜäöü])/, "");
+if (!t || NAEHR_ZEILE.test(t))
+return;
+var nummer = /^\d{1,2}\s*[.)]\s+/.test(t), satz = /[.!]$/.test(t) && t.split(/\s+/).length >= 2;
+if (nummer || satz || isStepLike(t)) {
+var ohneNr = t.replace(/^(?:schritt|step)?\s*\d{1,2}\s*[.):]?\s+/i, "");
+var ks = schluessel(ohneNr.replace(/\s*\([^)]*\)/g, ""));
+var schrittArtig = (isStepLike(ohneNr) || DE_INF_END.test(ohneNr.replace(/\s*\([^)]*\)/g, "").replace(/[.!]+$/, ""))) && ohneNr.split(/\s+/).length <= 30 &&
+!/\?/.test(ohneNr) && !/\b(ich|wir|uns|euch|ihr|mein\w*|unser\w*|hab|habe)\b/i.test(ohneNr) && !/^(tipp|tip|hinweis|note|info|ps|zubereitung|so geht)\b/i.test(ohneNr);
+if (ks.length >= 10 && !/:$/.test(t) && schrittArtig && langOfText(ohneNr) !== "en" && !/^(heute|today|hier|here|this|these|dies\w*|unser\w*|mein\w*|ich|wir)\b/i.test(ohneNr) &&
+schr.indexOf(ks.slice(0, 14)) === -1 && zut.indexOf(ks.slice(0, 14)) === -1)
+schrittWeg.push(t);
+return;
+}
+if (t.length > 70)
+return;
+var q = readQuantity(t);
+if (!q || q.fromWord)
+return;
+var p = parseIngredientLine(t);
+if (!p || !p.name)
+return;
+if (/(pflanzenpunkte|portionen|personen|servings|serves|stück|points)\s*$/i.test(t) && findServings(t) !== null || /pflanzenpunkte|points/i.test(t))
+return;
+if (/\s[+&]\s/.test(t) && t.split(/\s[+&]\s/).every(function (teil) { var pt = parseIngredientLine(teil); var kt = pt && schluessel(pt.name); return kt && kt.length >= 3 && zut.indexOf(kt) !== -1; }))
+return;
+var k = schluessel(t), kn = schluessel(p.name), ko = schluessel(p.nameOriginal || "");
+if (zut.indexOf(k) !== -1 || kn.length >= 3 && zut.indexOf(kn) !== -1 || ko.length >= 3 && zut.indexOf(ko) !== -1 || schr.indexOf(k) !== -1)
+return;
+verloren.push(t);
+});
+}
+if (schrittWeg.length)
+h.push({ art: "schritt-verloren", text: (schrittWeg.length === 1 ? "Dieser Schritt aus der Beschreibung fehlt: " : schrittWeg.length + " Schritte aus der Beschreibung fehlen: ") + schrittWeg.slice(0, 2).map(function (x) { return "„" + x + "“"; }).join(", ") + (schrittWeg.length > 2 ? " …" : "") });
+if (verloren.length)
+h.push({ art: "verloren", text: (verloren.length === 1 ? "Diese Zeile aus der Beschreibung fehlt im Rezept: " : verloren.length + " Zeilen aus der Beschreibung fehlen im Rezept: ") + verloren.slice(0, 3).map(function (x) { return "„" + x + "“"; }).join(", ") + (verloren.length > 3 ? " …" : "") });
+var kopfZeilen = {};
+String(caption || "").split(/\n/).forEach(function (z) { var t = clean(stripEmoji(z)).replace(BULLET_RE, "").replace(/^\d{1,2}\./, ""); var m = t.match(/^([^:\d]{2,40}):\s*$/); if (m)
+kopfZeilen[schluessel(m[1])] = 1; });
+(r.ingredients || []).forEach(function (i) {
+var nm = String(i.name || "");
+if (nm.split(/\s+/).length > 6 || DE_INF_END.test(nm.replace(/\s*\([^)]*\)/g, "")) && nm.split(/\s+/).length > 3)
+h.push({ art: "zutat-schritt", text: "„" + nm + "“ steht bei den Zutaten, sieht aber aus wie ein Schritt." });
+else if (!i.qty && !i.unit && kopfZeilen[schluessel(nm)])
+h.push({ art: "zutat-kopf", text: "„" + nm + "“ ist im Original eine Überschrift, steht aber als Zutat da." });
+});
+var gruppenK = {};
+(r.ingredients || []).forEach(function (i) { if (i.group)
+gruppenK[schluessel(i.group)] = i.group; });
+(r.ingredients || []).forEach(function (i) { if (!i.group && !i.teilrezept && gruppenK[schluessel(i.name)])
+h.push({ art: "teilrezept", text: "„" + i.name + "“ ist ein eigener Abschnitt – Nährwerte könnten doppelt zählen." }); });
+var c = completeness(r);
+if ((r.ingredients || []).length && !(r.steps || []).length && !r.elsewhere)
+h.push({ art: "schritte", text: "Es gibt Zutaten, aber keine Schritte." });
+if (!(r.ingredients || []).length && (r.steps || []).length)
+h.push({ art: "zutaten", text: "Es gibt Schritte, aber keine Zutatenliste." });
+var st = r.steps || [];
+st.forEach(function (x, k) { if (/^## /.test(x) && (k === st.length - 1 || /^## /.test(st[k + 1])))
+h.push({ art: "abschnitt", text: "Der Abschnitt „" + x.slice(3) + "“ hat keine Schritte." }); });
+var vh = -1;
+st.forEach(function (x, k) { if (/vorheiz|preheat/i.test(x))
+vh = k; });
+if (vh > 0 && vh >= st.length - 2 && st.length > 3)
+h.push({ art: "reihenfolge", text: "„Vorheizen“ steht erst am Ende – besser zuerst erledigen." });
+var gr = {};
+(r.ingredients || []).forEach(function (i) { if (i.group)
+gr[i.group] = (gr[i.group] || 0) + 1; });
+var n = r.nutrition;
+if (n && n.reliable && n.perServing && n.values && n.values.kcal && (n.values.kcal < 80 || n.values.kcal > 2500) && (r.ingredients || []).length >= 4)
+h.push({ art: "naehrwerte", text: "Die Nährwerte wirken unplausibel (" + n.values.kcal + " kcal pro Portion) – vielleicht fehlt eine Zutat oder eine Menge." });
+var unbekannt = (r.ingredients || []).filter(function (i) { return (i.qty || i.unit) && (!i.aisle || i.aisle === "Sonstiges") && !i.teilrezept; }).map(function (i) { return i.name; });
+if (unbekannt.length >= 3)
+h.push({ art: "unbekannt", text: "Diese Zutaten kennt die App noch nicht: " + unbekannt.slice(0, 4).join(", ") + (unbekannt.length > 4 ? " …" : "") + "." });
+var rot = verloren.length >= 3 || schrittWeg.length >= 2 || h.some(function (x) { return x.art === "zutaten" || x.art === "schritte"; }) && !c.enough;
+return { ampel: rot ? "rot" : h.length ? "gelb" : "gruen", hinweise: h, verloren: verloren };
+}
 var TITEL_TIPPFEHLER = { weihnachst: "weihnachts" };
 var TITEL_NOMEN_ENDE = /(pasta|nudeln|suppe|salat|bowl|curry|eintopf|auflauf|kuchen|torte|brot|brötchen|pfanne|soße|sauce|creme|markt|kekse|plätzchen|muffins?|waffeln|pizza|risotto|gnocchi|lasagne|burger|wraps?|tacos?|chili|dal|porridge|oats|granola|smoothie|dip|aufstrich|pesto|frischkäse|käse|ung|keit|heit)$/;
 function titelGross(r) {
@@ -4706,7 +4804,7 @@ if (!map.vageInfo || !map.vageInfo[si])
 return st;
 if (!map.vageInfo[si].neu)
 return st;
-var namen = (map[si] || []).map(function (n) { return ings[n]; }).filter(function (i) { return i && !isSpice(i) && !/^(salz|pfeffer|salt|pepper)/.test(i.key || ""); }).map(function (i) { return i.name; });
+var namen = (map[si] || []).map(function (n) { return ings[n]; }).filter(function (i) { return i && !(isSpice(i) && !(/^(bund|handvoll|handful|bunch)/i.test(i.unit || "") || i.unit === "g" && i.qty >= 10)) && !/^(salz|pfeffer|salt|pepper)/.test(i.key || ""); }).map(function (i) { return i.name; });
 namen = uniq(namen);
 if (namen.length < 2 || namen.length > 8 || namen.some(function (x) { return x.length > 28; })) {
 r.logik.vage.push(st.slice(0, 80));
@@ -4809,7 +4907,7 @@ erste[k].forEach(function (n) { if (bisher.indexOf(n) === -1)
 bisher.push(n); });
 if (bisher.length) {
 var nirgends = [];
-ings.forEach(function (i, n) { if (!erste.some(function (h) { return h.indexOf(n) !== -1; }) && !isSpice(i) && !/^(salz|pfeffer|salt|pepper)/.test(i.key || "") && !i.optional && (!head || !i.group || lower(i.group) === head || head.indexOf(lower(i.group).slice(0, 4)) !== -1))
+ings.forEach(function (i, n) { if (!erste.some(function (h) { return h.indexOf(n) !== -1; }) && !(isSpice(i) && !(/^(bund|handvoll|handful|bunch)/i.test(i.unit || "") || i.unit === "g" && i.qty >= 10)) && !/^(salz|pfeffer|salt|pepper)/.test(i.key || "") && !i.optional && (!head || !i.group || lower(i.group) === head || head.indexOf(lower(i.group).slice(0, 4)) !== -1))
 nirgends.push(n); });
 var mixen = /(mix|pürier|blend|shake|mixer|zerkleiner)/i.test(st);
 bisher.concat(mixen ? nirgends : []).forEach(function (n) { if (res[si].indexOf(n) === -1)
@@ -4822,7 +4920,7 @@ var gruppe = head ? Object.keys(ings.reduce(function (o, i) { if (i.group)
 o[lower(i.group)] = 1; return o; }, {})).filter(function (g) { return g.split(/[\s-]+/).some(function (w) { return w.length > 3 && head.indexOf(w.replace(/(e|en|s)$/, "")) !== -1; }); })[0] : "";
 var sp = spaeter(si);
 ings.forEach(function (i, n) {
-if (isSpice(i) || /^(salz|pfeffer|salt|pepper)/.test(i.key || "") || sp[n] || res[si].indexOf(n) !== -1)
+if (isSpice(i) && !(/^(bund|handvoll|handful|bunch)/i.test(i.unit || "") || i.unit === "g" && i.qty >= 10) || /^(salz|pfeffer|salt|pepper)/.test(i.key || "") || sp[n] || res[si].indexOf(n) !== -1)
 return;
 if (gruppe && lower(i.group || "") !== gruppe)
 return;
@@ -6957,7 +7055,7 @@ AISLES: AISLES,
 analyse: analyse, istFehlerseite: istFehlerseite, doppeltWahl: doppeltWahl,
 parseText: parseText, parseTranscript: parseTranscript, parseSchemaOrg: parseSchemaOrg,
 parseIngredientLine: parseIngredientLine, parseDuration: parseDuration,
-classify: classify, completeness: completeness, focusFromNutrition: focusFromNutrition,
+classify: classify, completeness: completeness, pruefeRezept: pruefeRezept, focusFromNutrition: focusFromNutrition,
 teilenDiagnose: teilenDiagnose, lerneTeilenFehler: lerneTeilenFehler, lerneTitel: lerneTitel, mehrereRezepte: mehrereRezepte, titelSignal: titelSignal, zeitAnalyse: zeitAnalyse, schrittArbeiten: schrittArbeiten, pruefeSchrittLogik: pruefeSchrittLogik,
 berechneNaehrwerte: berechneNaehrwerte, pruefeNaehrwerte: pruefeNaehrwerte, eigenerNaehrwert: eigenerNaehrwert, kcalAusNaehrstoffen: kcalAusNaehrstoffen, NW_FELDER: NW_FELDER, findNutrientEntry: findNutrientEntry, NUTRIENT_KEYS: NUTRIENT_KEYS,
 normName: normName, fmtQty: fmtQty, rundeMenge: rundeMenge, skalierHinweis: skalierHinweis, schrittTimer: schrittTimer, enthaeltZutat: enthaeltZutat, guessAisle: guessAisle, geraete: geraete, vorheizHinweis: vorheizHinweis, fmtIngredient: fmtIngredient,
@@ -7134,7 +7232,7 @@ root.RezeptKern = api;
   function A(input) { return K.analyse(input, { lernen: [ZENTRAL, S.lernen] }); }
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.34";
+  var APP_VERSION = "0.20.35";
   var BLS_HINWEIS = "Nährwerte: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS), Version 4.0, Karlsruhe, DOI 10.25826/Data20251217-134202-0, Lizenz CC BY 4.0 (creativecommons.org/licenses/by/4.0). Werte unverändert übernommen; Stück- und Löffelgewichte sind eigene Richtwerte der App. Berechnet, ohne Gewähr.";
 
   // ------------------------------------------------------------------ Symbole (eigene, schlichte Linien)
@@ -8393,6 +8491,23 @@ root.RezeptKern = api;
     return '<div class="group"><div class="row"><span class="main"><span class="title">Nährwerte und Kalorien anzeigen</span><span class="sub">Ausgeschaltet blendet die App kcal, Nährwerte und Labels wie „proteinreich“ überall aus. Gut, wenn du dich beim Kochen lieber nicht mit Zahlen beschäftigen möchtest.</span></span>' +
       '<button class="toggle" role="switch" aria-checked="' + showNutri() + '" aria-label="Nährwerte und Kalorien anzeigen" data-a="nutri-toggle"></button></div></div>';
   }
+  // Prüf-Ampel (Jakob, 11.12.): Hinweise, wenn das Rezept nicht zur Beschreibung passt – abschaltbar
+  function pruefAn() { return S.prefs.pruefen !== false; }
+  function pruefRow() {
+    return '<div class="group"><div class="row"><span class="main"><span class="title">Rezepte prüfen (Ampel)</span><span class="sub">Die App vergleicht jedes Rezept mit der Beschreibung und sagt Bescheid, wenn etwas fehlt oder nicht passt. Ändern tut sie nichts.</span></span>' +
+      '<button class="toggle" role="switch" aria-checked="' + pruefAn() + '" aria-label="Rezepte prüfen" data-a="pruef-toggle"></button></div></div>';
+  }
+  function pruefung(e) {
+    if (!pruefAn() || !e || e.example || e.pruefOk || !K.pruefeRezept) return null;
+    try { var p = K.pruefeRezept(e.recipe, e.input && (e.input.caption || "")); return p.ampel === "gruen" ? null : p; } catch (x) { return null; }
+  }
+  function pruefBox(id, e) {
+    var p = pruefung(e); if (!p) return "";
+    return '<div class="note ' + (p.ampel === "rot" ? "warn" : "info") + '"><b>' + (p.ampel === "rot" ? "🔴 Bitte prüfen – hier passt etwas nicht" : "🟡 Bitte kurz prüfen") + '</b>' +
+      '<ul style="margin:6px 0 0;padding-left:18px">' + p.hinweise.slice(0, 4).map(function (x) { return '<li>' + esc(x.text) + '</li>'; }).join("") + '</ul>' +
+      '<div class="btnrow">' + (e.input && e.input.caption ? '<button class="btn soft" data-a="pruef-original" data-id="' + esc(id) + '">Beschreibung ansehen</button>' : '') +
+      '<button class="btn soft" data-a="edit" data-id="' + esc(id) + '">Korrigieren</button><button class="btn soft" data-a="pruef-ok" data-id="' + esc(id) + '">Passt so</button></div></div>';
+  }
   // Originalfassung (Englisch usw.) nur auf Wunsch
   function showOrigAllowed() { return S.prefs.showOriginal === true; }
   function origRow() {
@@ -8717,7 +8832,7 @@ root.RezeptKern = api;
       '<button class="iconbtn" data-a="more" data-id="' + esc(id) + '" aria-label="Mehr">' + ic("more") + '</button></div></header>' +
       '<section class="hero">' + (S.fotos && S.fotos[id] ? '<img class="titelbild" src="' + S.fotos[id] + '" alt="Dein Foto von ' + esc(titleOf(e)) + '">' : '') + '<div class="tags">' + (r.labels || []).filter(function (l) { return l.gruppe === "Gang"; }).map(function (l) { return '<span class="tag">' + esc(l.label) + '</span>'; }).join("") +
       (r.titleGuessed ? '<span class="badge warn">Titel vorgeschlagen</span>' : '') + (e.example ? '<span class="badge">Beispiel</span>' : '') + (orig ? '<span class="badge">Original</span>' : '') + '</div>' +
-      '<h1>' + esc(orig && r.titleOriginal ? r.titleOriginal : titleOf(e)) + '</h1>' + (meta.length ? '<p class="small muted">' + esc(meta.join(" · ")) + '</p>' : '') + '</section>' +
+      '<h1>' + esc(orig && r.titleOriginal ? r.titleOriginal : titleOf(e)) + '</h1>' + (meta.length ? '<p class="small muted">' + esc(meta.join(" · ")) + '</p>' : '') + '</section>' + pruefBox(id, e) +
       (function () { var za = zeitAnzeige(e); return '<div class="facts"><button class="fact" style="border:0;font:inherit;color:inherit;background:none" data-a="zeit" data-id="' + esc(id) + '" aria-label="Zeit: ' + (za.min ? za.min + ' Minuten, ' + za.art : 'unbekannt') + '. Antippen, um deine Zeit einzutragen"><b>' + (za.min && /geschätzt/.test(za.art) ? '<span class="tiny">ca. </span>' : '') + fmtMin(za.min) + '</b><span>' + (za.min ? minUnit(za.min) + (r.timeOvernight ? " + über Nacht" : "") + (za.art === "bei dir" ? " bei dir" : "") : (r.timeOvernight ? "über Nacht" : "Zeit unbekannt")) + '</span></button>'; })() +
       (showNutri() ? '<div class="fact"><b>' + (n && n.reliable && n.perServing ? n.values.kcal : "–") + '</b><span>kcal pro ' + (n && n.perUnit === "Stück" ? "Stück" : "Portion") + '</span></div>' :
         '<div class="fact"><b>' + esc(r.difficulty || "–") + '</b><span>Aufwand</span></div>') +
@@ -9116,7 +9231,7 @@ root.RezeptKern = api;
       '<div class="group"><div class="row"><span class="main"><span class="title">Personen im Haushalt</span><span class="sub">Rezepte werden darauf umgerechnet</span></span>' +
       '<span class="stepper" role="group" aria-label="Personen"><button data-a="pref-persons" data-d="-1" aria-label="Weniger">−</button><output>' + p.persons + '</output><button data-a="pref-persons" data-d="1" aria-label="Mehr">+</button></span></div></div>' +
       '<div class="field"><label>Ernährung</label><div class="seg" role="group" aria-label="Ernährung">' + [["alles", "Alles"], ["pescetarisch", "Pesce\u00adtarisch"], ["vegetarisch", "Vege\u00adtarisch"], ["vegan", "Vegan"]].map(function (x) {
-        return '<button data-a="pref-diet" data-v="' + x[0] + '" aria-pressed="' + (p.diet === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' + nutriRow() + origRow() +
+        return '<button data-a="pref-diet" data-v="' + x[0] + '" aria-pressed="' + (p.diet === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' + nutriRow() + origRow() + pruefRow() +
       '<div class="field"><label>Titel englischer Rezepte</label><div class="seg" role="group" aria-label="Titel englischer Rezepte">' + [["fragen", "Fragen"], ["de", "Deutsch"], ["en", "Englisch"]].map(function (x) {
         return '<button data-a="pref-titelsprache" data-v="' + x[0] + '" aria-pressed="' + ((p.titelSprache || "fragen") === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
       '<div class="field"><label>Darstellung</label><div class="seg" role="group" aria-label="Darstellung">' + [["system", "Wie iPhone"], ["hell", "Hell"], ["dunkel", "Dunkel"]].map(function (x) {
@@ -9630,6 +9745,10 @@ root.RezeptKern = api;
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
+    { id: 4, version: "0.20.35", punkte: [
+      "Neu: Prüf-Ampel. Die App vergleicht jedes Rezept mit der Beschreibung. Fehlt etwas oder passt etwas nicht, steht oben im Rezept ein Hinweis – mit „Beschreibung ansehen“, „Korrigieren“ oder „Passt so“.",
+      "Abschalten kannst du die Ampel in den Einstellungen.",
+      "„Alles pürieren“ zählt jetzt auch Kräuter wie Basilikum mit, „Step 1:“ ohne Überschrift wird erkannt, Rabattcodes landen nicht mehr bei den Zutaten." ] },
     { id: 3, version: "0.20.34", punkte: [
       "„Neu“ ist jetzt das + oben bei „Rezepte“ – unten ist Platz für Neues.",
       "Alle auf Instagram gespeicherten Rezepte holst du unter Einstellungen → „Alle aus Instagram holen“ auf einen Schlag.",
@@ -9795,7 +9914,7 @@ root.RezeptKern = api;
         if (!out.dupe && UEB_SPRACHEN[foreignLang(rS, S.recipes[out.id])]) setTimeout(function () { startTranslate(out.id, true); }, 900);
         if (!out.dupe) setTimeout(function () { titelSpracheFragen(out.id); }, 700);
       } catch (x) { /* egal */ }
-      setTimeout(function () { if (!out.dupe && tonHinweis(out.id)) return; if (!out.dupe && ernaehrungFragen(out.id)) return; toast(out.dupe ? "Schon in der Kombüse" : gespeichertText(out.id, "In der Kombüse gespeichert")); }, 300);
+      setTimeout(function () { if (!out.dupe && tonHinweis(out.id)) return; if (!out.dupe && ernaehrungFragen(out.id)) return; toast(out.dupe ? "Schon in der Kombüse" : pruefung(S.recipes[out.id]) ? "Gespeichert – bitte kurz prüfen" : gespeichertText(out.id, "In der Kombüse gespeichert")); }, 300);
       return true;
     }
     UI.tab = "neu"; UI.detail = null;
@@ -10155,6 +10274,9 @@ root.RezeptKern = api;
       case "pantry": var on = el.getAttribute("aria-checked") !== "true"; setHave(el.dataset.k, on); el.setAttribute("aria-checked", String(on)); break;
       case "rename": renameSheet(id); break;
       case "edit": editSheet(id); break;
+      case "pruef-ok": if (S.recipes[id]) { S.recipes[id].pruefOk = true; save("recipes"); render(); toast("Alles klar – Hinweis ausgeblendet"); } break;
+      case "pruef-toggle": S.prefs.pruefen = !pruefAn(); save("prefs"); el.setAttribute("aria-checked", String(pruefAn())); render(); break;
+      case "pruef-original": if (S.recipes[id] && S.recipes[id].input) sheet('<h2>Beschreibung aus dem Beitrag</h2><p class="small muted">So stand es im Original. Fehlt etwas im Rezept, tippe auf „Korrigieren“.</p><div class="group" style="padding:12px;white-space:pre-wrap;font-size:.9rem;max-height:55vh;overflow:auto">' + esc(S.recipes[id].input.caption || "") + '</div><div class="btnrow"><button class="btn accent" data-a="edit" data-id="' + esc(id) + '">Korrigieren</button><button class="btn soft" data-a="close-sheet">Schließen</button></div>'); break;
       case "nw-add": nwStart(el.dataset); break;
       case "fehler-del": S.lernen.fehler.splice(+el.dataset.n, 1); save("lernen"); lernSheet(); break;
       case "titel-del": S.lernen.titel.splice(+el.dataset.n, 1); save("lernen"); lernSheet(); break;
