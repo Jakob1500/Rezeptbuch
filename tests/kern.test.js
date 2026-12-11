@@ -955,6 +955,24 @@ check("Englisches Rezept mit „chopped“ bleibt vegan", K.analyse({ caption: "
   check("Pasta: Teilrezept mit Vorlauf steht vorn, mit Überschrift", pf.steps[0] === "## Quark (am Vortag)" && /Tuch/.test(pf.steps[1]) && pf.steps.includes("## Hauptgericht"), pf.steps);
   check("Pasta: Ich-Klammer im Schritt entfernt", pf.steps.some(s => /^Champignons putzen und ohne Öl/.test(s)), pf.steps);
   check("Pasta: Hauptwörter im Titel groß", pf.title === "Cremige Champignon Pasta", pf.title);
+  // Testkorpus 11.12.2026 – selbst geschriebene Fälle in der Art echter Beiträge (Tippfehler, Abschnitte ohne „Zutaten:“)
+  const bg = a("vegan crispy burger | simpel udn schnell\n\nRezept (ergibt zwei Burger)\n\n2 Burger Buns\n\nselbstgemachte „chicken“ patties\n400g Like Chicken\n1TL Orgenao\n\nPanade:\nPanko eurer wahl (z.B. Paniermehl)\n1TL Paprikapulver\n\nSoße/ bzw Caeser Salad:\n200g Sojajoghurt\noptional 50g vegane Mayo\nsalz & pfeffer mach geschmack\n(Eisbergsalat)\n\nZubereitung:\nPatties formen und im Airfyer backen.\noptional: Tofu in Salzwasser 3min kochen (blanchieren).");
+  const gr = [...new Set(bg.ingredients.map(i => i.group).filter(Boolean))];
+  check("Korpus: Abschnitte ohne „Zutaten:“ werden Gruppen", gr.join("|") === "Selbstgemachte chicken patties|Panade|Soße bzw. Caesar Salad", gr);
+  check("Korpus: „2 Burger Buns“ ist Zutat, nicht Portionszahl", bg.ingredients.some(i => /Burger Buns/.test(i.name)), bg.ingredients.map(i => i.name));
+  check("Korpus: Tippfehler Orgenao → Oregano", bg.ingredients.some(i => i.name === "Oregano"), bg.ingredients.map(i => i.name));
+  check("Korpus: „optional 50g vegane Mayo“ und „(Eisbergsalat)“ optional", bg.ingredients.filter(i => /Mayo|Eisbergsalat/.test(i.name) && i.optional).length === 2, bg.ingredients.map(i => i.name + (i.optional ? "?" : "")));
+  check("Korpus: Like Chicken ist vegan", bg.diet.includes("vegan"), bg.diet);
+  check("Korpus: „optional: … kochen“ bleibt Schritt", bg.steps.some(x => /^Optional: Tofu/.test(x)) && !bg.ingredients.some(i => /Salzwasser/.test(i.name)), bg.steps);
+  check("Korpus: Airfyer im Schritt korrigiert", bg.steps.some(x => /Airfryer/.test(x)), bg.steps);
+  check("Korpus: Titelzeile wird kein Schritt", !bg.steps.some(x => /simpel/i.test(x)), bg.steps);
+  check("Korpus: „…, gehackt“ wird kein Hackfleisch", !a("Dip\n\n400g Sojajoghurt\nca. 5 Knoblauchzehen, gehackt\n\nZubereitung:\nAlles verrühren.").ingredients.some(i => /Hack/.test(i.name)));
+  const lgs = a("Langos aus dem Airfryer?? 🫠\n\nFür die Langos:\n* 150 g Mehl\n* 90 ml Wasser\n\n👉🏻 Das ganze Rezept findet ihr auf beispielblog.de unter „Vegane Pilzpfanne mit Langos“.");
+  check("Korpus: Blog-Domain mit Rezeptname wird erkannt", lgs.elsewhere && lgs.elsewhere.wo === "blog" && lgs.elsewhere.url === "https://beispielblog.de" && lgs.title === "Vegane Pilzpfanne mit Langos", [lgs.title, lgs.elsewhere]);
+  const kb = a("This Vegan Lentil Stew is in my cookbook (pg. 101)! Comment ‘BOOK’ and I’ll send you the link.");
+  check("Korpus: Kochbuch mit Seite schlägt Kommentar-Link", kb.elsewhere && kb.elsewhere.wo === "kochbuch" && kb.elsewhere.seite === 101, kb.elsewhere);
+  check("Korpus: Dezimalkomma in Notiz bleibt", K.parseIngredientLine("1 Tasse Reis (1,5 Tassen Wasser)").note === "1,5 Tassen Wasser");
+  check("Korpus: „Sojasoße ca. 1/8 Tasse“ → Menge vorn", (x => x.unit && x.name === "Sojasoße")(K.parseIngredientLine("Sojasoße ca. 1/8 Tasse")), K.parseIngredientLine("Sojasoße ca. 1/8 Tasse"));
 }
 console.log(`\n${pass} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);

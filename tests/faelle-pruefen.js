@@ -22,6 +22,8 @@ fs.readdirSync(dir).filter(f => f.endsWith(".json")).forEach(f => {
   if (soll.zutaten && r.ingredients.length !== soll.zutaten) fehler.push(`${r.ingredients.length} Zutaten statt ${soll.zutaten}`);
   if (soll.schritte && st.length !== soll.schritte) fehler.push(`${st.length} Schritte statt ${soll.schritte}`);
   if (soll.abschnitte && soll.abschnitte.join("|") !== heads.join("|")) fehler.push(`Abschnitte ${JSON.stringify(heads)} statt ${JSON.stringify(soll.abschnitte)}`);
+  const gruppen = [...new Set(r.ingredients.map(i => i.group).filter(Boolean))];
+  if (soll.gruppen && soll.gruppen.join("|") !== gruppen.join("|")) fehler.push(`Zutatengruppen ${JSON.stringify(gruppen)} statt ${JSON.stringify(soll.gruppen)}`);
   if (soll.ernaehrung && !r.diet.includes(soll.ernaehrung)) fehler.push(`Ernährung ${r.diet} ohne ${soll.ernaehrung}`);
   if (soll.kategorie && r.category !== soll.kategorie) fehler.push(`Kategorie ${r.category} statt ${soll.kategorie}`);
   (soll.zutatNamen || []).forEach(n => { if (!r.ingredients.some(i => i.name === n)) fehler.push(`Zutat „${n}“ fehlt`); });

@@ -758,7 +758,7 @@
   function translateNote(note) {
     if (!note || !/[a-z]/i.test(note)) return note;
     if (!DEUTSCHE_ZUSAETZE) { DEUTSCHE_ZUSAETZE = {}; Object.keys(EN_WORDS).forEach(function (k) { DEUTSCHE_ZUSAETZE[lower(EN_WORDS[k])] = 1; }); }
-    return note.split(/\s*([,;])\s*/).map(function (seg) {
+    return note.split(/\s*([,;])\s*(?!\d)|(?<!\d)\s*([,;])\s*/).filter(function (x) { return x != null; }).map(function (seg) {
       if (seg === "," || seg === ";") return seg;
       if (/[äöüß]/i.test(seg) || langOfText(seg) === "de") return seg;
       seg = seg.replace(/^for\s+(\d+(?:\s*[-–]\s*\d+)?)\s*(hours?|minutes?|mins?)\b/i, function (_, n, u) { return n + " " + (/^h/i.test(u) ? "Std." : "Min."); });
@@ -776,7 +776,7 @@
       });
       if (!any) { if (DEUTSCHE_ZUSAETZE[low]) return seg; var ti = translateIngredient(low); return ti ? chooseDisplay(ti.display) : seg; }
       return out.replace(/\band\b/g, "und").replace(/\bwith\b/g, "mit");
-    }).join("").replace(/\s*,\s*/g, ", ").replace(/\s*;\s*/g, "; ");
+    }).join("").replace(/\s*,\s*/g, ", ").replace(/(\d), (?=\d)/g, "$1,").replace(/\s*;\s*/g, "; ");
   }
 
   /**
@@ -793,7 +793,7 @@
   var NOTIZ_EN = { "from a can": "aus der Dose", "from a tin": "aus der Dose", "on the vine": "an der Rispe", "on the vine if possible": "an der Rispe, wenn möglich", "if possible": "wenn möglich",
     "water": "Wasser", "boiling water": "kochendes Wasser", "kochend water": "kochendes Wasser", "store-bought": "gekauft", "or homemade": "oder selbst gemacht", "any kind": "beliebige Sorte", "any": "beliebig", "approximately": "ca." };
   function notizAufraeumen(note) {
-    return String(note).split(/\s*[,;]\s*/).map(function (seg) {
+    return String(note).split(/\s*;\s*|(?<!\d)\s*,\s*|\s*,\s*(?!\d)/).map(function (seg) {
       var low = lower(seg).trim();
       if (NOTIZ_EN[low]) return NOTIZ_EN[low];
       seg = seg.replace(/\b(kochend|warm|kalt|heiß) water\b/i, function (m0, w) { return w + "es Wasser"; });
@@ -919,12 +919,30 @@
   }
   // Adjektiv-Endungen, nach denen in der nächsten Zeile noch das Nomen kommt („toskanische“ | „Würzmischung“)
   var ADJ_ENDE = /^(toskanisch|italienisch|mediterran|scharf|mild|süß|frisch|getrocknet|gemahlen|geräuchert|rot|grün|gelb|weiß|schwarz|braun|grob|fein|vegan|griechisch|asiatisch|indisch|orientalisch|mexikanisch)(e|en|er|es)$/i;
+  // Häufige Tippfehler in Beiträgen (Testkorpus 11.12.2026) – nur ganze Wörter, nur eindeutige Fälle
+  var TIPPFEHLER = [[/\borgenao\b|\boregeno\b|\borégano\b/gi, "Oregano"], [/\bpriese\b/gi, "Prise"], [/\bmach (geschmack|belieben|bedarf)\b/gi, "nach $1"],
+    [/\bnoriblatter\b/gi, "Noriblätter"], [/\bsaitan\b/gi, "Seitan"], [/\bmajo\b/gi, "Mayo"], [/\bedelsüsse\b/gi, "edelsüß"], [/\bzitronen saft\b/gi, "Zitronensaft"],
+    [/\blimetten saft\b/gi, "Limettensaft"], [/\bpflanzen milch\b/gi, "Pflanzenmilch"], [/\bairfyer\b|\bairfrier\b|\bairfreyer\b/gi, "Airfryer"], [/\bcaeser\b/gi, "Caesar"],
+    [/\budn\b/g, "und"], [/\bknobluach\b/gi, "Knoblauch"], [/\bzwiebl\b/gi, "Zwiebel"], [/\bteelöfel\b/gi, "Teelöffel"], [/\besslöfel\b/gi, "Esslöffel"], [/\bpaprikapulfer\b/gi, "Paprikapulver"]];
+  function tippfehler(t) { t = String(t || ""); TIPPFEHLER.forEach(function (x) { t = t.replace(x[0], function (m0, a) { var w = x[1].replace("$1", a || ""); return /^[a-zäöü]/.test(m0) && !/^(Oregano|Noriblätter|Seitan|Mayo|Zitronensaft|Limettensaft|Pflanzenmilch|Airfryer|Caesar|Knoblauch|Zwiebel|Teelöffel|Esslöffel|Paprikapulver|Prise)$/.test(w) ? w.toLowerCase() : w; }); }); return t; }
   function parseIngredientLine(line) {
     var raw = clean(stripEmoji(String(line || "")).replace(/[\u200b-\u200f\u2060-\u2064\ufeff]/g, "").replace(BULLET_RE, "").replace(/[„“”"«»]/g, ""));
     if (!raw) return null;
     raw = raw.replace(/\b(handful|pinch|bunch|clove|sprig)[’'](s)\b/gi, function (m0, w) { return w.toLowerCase() + "s"; }); // „Handful’s of Spinach“ (V5, Lern-Export 1)
+    raw = tippfehler(raw);
+    if (/^(?:fein\s+|grob\s+|klein\s+)?(gehackt|gewürfelt|geschnitten|gerieben|geschält|püriert|zerdrückt|gepresst|halbiert|geviertelt)\.?$/i.test(raw)) return null; // „…, gehackt“ allein ist keine Zutat (K1)
+    var klammerZeile = raw.match(/^\(([^()]{2,40})\)$/); if (klammerZeile) raw = klammerZeile[1] + ", optional"; // „(Eisbergsalat)“
     var res = { raw: raw, qty: null, qtyMax: null, unit: "", name: "", note: "", optional: false };
     var note = [];
+    // Formen aus echten Beiträgen (Testkorpus 11.12.2026): „1.Speisestärke“ (Listennummer), „Ggf bisschen wasser“, „Sojasoße ca. 1/8 Tasse“,
+    // „Saft halber Zitrone“, „4 Vegane patties ODER“
+    raw = raw.replace(/^\d{1,2}\.(?=[A-Za-zÄÖÜäöü])/, "").replace(/\s+(?:oder|or)\s*$/i, "");
+    var ggf = raw.match(/^(?:ggf\.?|gegebenenfalls|evtl\.?|eventuell)\s+/i); if (ggf) { res.optional = true; raw = raw.slice(ggf[0].length); }
+    var bissl = raw.match(/^(?:ein(?:en)?\s+)?(bisschen|bissl|spritzer|schuss)\s+/i); if (bissl) { note.push(/spritzer/i.test(bissl[1]) ? "ein Spritzer" : /schuss/i.test(bissl[1]) ? "ein Schuss" : "etwas"); raw = raw.slice(bissl[0].length); }
+    var hinten = raw.match(/^([A-Za-zÄÖÜäöüß][^\d()]{1,30}?)\s+(?:ca\.?\s*|etwa\s+)?(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?\s*(?:g|kg|ml|l|EL|TL|Tassen?|cups?|Prisen?|Stk\.?))\.?$/i);
+    if (hinten && !/\b(je|pro|für|for)\s*$/i.test(hinten[1])) raw = hinten[2] + " " + hinten[1];
+    raw = raw.replace(/^saft\s+(?:einer\s+)?halbe[nr]?\s+(zitrone|limette|orange)\b/i, "Saft von ½ $1");
+    if (ggf || bissl) res.raw = raw;
     if (/\b(optional|nach belieben|nach geschmack|to taste)\b/i.test(raw)) res.optional = /optional/i.test(raw);
 
     var rest = vorbereiteZeile(raw).replace(/^optional\s*:?\s*/i, "")
@@ -1442,7 +1460,7 @@
 
   var TITLE_BAD = /^(https?:|www\.|\(?\s*(?:recipe|rezept)\b|comment|kommentier|i'?m curious|follow|.*\bi used\b|.*:\s*\d+$|rezept|zum rezept|das rezept|recipe|portionen|servings|perfekt (für|zum)|schnell gemacht|kann kochen|comment|kommentier|werbung|anzeige|unbezahlt|gewinnspiel|ad\b|follow|folge|save|speicher|abspeicher|nachmach|nachkoch|merk dir|teil das|teil \d|part \d|step by step|veganuary|must try|naja|glaubst|aufmerksam|mit den produkten|mit \w+ so |etwas |some |& so|und so|schwierigkeit|zubereitungszeit|dauer|what you need|was brauchen|[\d\s\/]+$)|\b(gewinnspiel|anzeige)\b|^[^(]*\)|^[\wäöüÄÖÜß-]+:\s/i;
   var TITLE_SENTENCE = /^(ich|du|ihr|wir|er|sie|es|man|dieser|diese|dieses|der|die|das|wenn|als|falls|endlich|heute|hier|hört|habt|kennt|ein|eine|i|i'm|we|you|this|these|if|when|my|our|the|so|und|aber|oder|davon|durch|kombiniert|probier|teste|a fun|what a)\b/i;
-  var FOOD_HINT = /(pasta|nudel|salat|salad|suppe|soup|curry|bowl|kuchen|cake|brot|bread|tofu|bohnen|beans|linsen|gnocchi|lasagn|porridge|oats|smoothie|latte|sauce|soße|dip|pesto|pfanne|auflauf|steak|burger|pizza|tortilla|quesadilla|wrap|cookies|kekse|muffin|brownie|risotto|eintopf|gulasch|chili|noodle|udon|ramen|rolls|focaccia|naan|toast|pancake|pfannkuchen|waffel|eis\b|ice cream|tiramisu|cheesecake|hummus|falafel|bratling|schnitzel|frikadell|spieße|manti|maultasch|zimtschnecke|schnecken|stew|pot pie|\bpie\b|schmortopf|knödel|spiesjes|moqueca|fufu|\bdal\b|shawarma|kofta|katsu|tarte|quiche|gratin|omelett|shakshuka|bolognese|carbonara|spaghetti|orzo|couscous|bulgur|quinoa|wedges|nuggets|dumplings|teigtaschen|sushi|poke|granola|müsli|pudding|mousse|crumble|riegel|strudel|brötchen|teewurst|aufstrich|chutney|kichererbsen|chickpeas|auberginen|kofta|steaks?|bowls?|porridge|tacos|burrito|enchilada|lasagne|wraps?|sandwich|bagel|gemüse|ofengemüse)/i;
+  var FOOD_HINT = /(braten|kloß|klöße|klößen|knödel|langos|schnitzel|gulasch|frikadelle|bratling|strudel|plätzchen|pasta|nudel|salat|salad|suppe|soup|curry|bowl|kuchen|cake|brot|bread|tofu|bohnen|beans|linsen|gnocchi|lasagn|porridge|oats|smoothie|latte|sauce|soße|dip|pesto|pfanne|auflauf|steak|burger|pizza|tortilla|quesadilla|wrap|cookies|kekse|muffin|brownie|risotto|eintopf|gulasch|chili|noodle|udon|ramen|rolls|focaccia|naan|toast|pancake|pfannkuchen|waffel|eis\b|ice cream|tiramisu|cheesecake|hummus|falafel|bratling|schnitzel|frikadell|spieße|manti|maultasch|zimtschnecke|schnecken|stew|pot pie|\bpie\b|schmortopf|knödel|spiesjes|moqueca|fufu|\bdal\b|shawarma|kofta|katsu|tarte|quiche|gratin|omelett|shakshuka|bolognese|carbonara|spaghetti|orzo|couscous|bulgur|quinoa|wedges|nuggets|dumplings|teigtaschen|sushi|poke|granola|müsli|pudding|mousse|crumble|riegel|strudel|brötchen|teewurst|aufstrich|chutney|kichererbsen|chickpeas|auberginen|kofta|steaks?|bowls?|porridge|tacos|burrito|enchilada|lasagne|wraps?|sandwich|bagel|gemüse|ofengemüse)/i;
 
   function cleanTitle(t) {
     t = clean(stripEmoji(t).replace(/[#@][^\s]+/g, " ").replace(/\*+/g, " "));
@@ -1801,7 +1819,7 @@
     list.forEach(function (st) {
       var t = clean(stripEmoji(st));
       // Erzählende Klammer ohne Kochangabe weg: „(ich hab die einfach nicht geputzt)“ (Pasta-Test, 11.12.2026)
-      t = clean(t.replace(/\s*\((?=[^()]*\b(?:ich|mir|mich|mein\w*|wir|uns|I|my|we)\b)[^()\d]{3,80}\)/g, "")).replace(/\s+([,.!?])/g, "$1");
+      t = clean(tippfehler(t).replace(/\s*\((?=[^()]*\b(?:ich|mir|mich|mein\w*|wir|uns|I|my|we)\b)[^()\d]{3,80}\)(?:\s*\.(?=\s+(?:und|and)\b))?/g, "")).replace(/\s+([,.!?])/g, "$1");
       // "Prep – Tear the mushrooms." / "Cook the base – Heat …": kurzer Abschnittsname vor einem Gedankenstrich
       var lab = t.match(/^(?:\d+\s*[.)]\s*)?([A-ZÄÖÜ][A-Za-zÄÖÜäöüß&+' ]{1,28}?)\s+[–—-]\s+([A-ZÄÖÜ].{6,})$/);
       if (lab && lab[1].split(/\s+/).length <= 4 && !/\d/.test(lab[1])) { out.push("## " + lab[1].trim()); t = lab[2]; }
@@ -1826,7 +1844,8 @@
       // Zutatenzeile mitten in den Schritten
       var q = readQuantity(t);
       if (q && !q.fromWord && t.length < 90 && (readUnit(q.rest) || /^\s*(x\s|[A-Za-zÄÖÜäöü])/.test(q.rest)) && !EN_IMP.test(q.rest.replace(/^[^A-Za-z]+/, "")) && !DE_VERBS.test(t) && !/[.!]$/.test(t) && !/\b(min|mins|minuten|minutes|°|grad|sek|sec)\b/i.test(t)) { ings.push(t); return; }
-      if (/^(gewürze|spices|toppings?|optional)\s*:/i.test(t) && t.length < 120) { ings.push.apply(ings, t.replace(/^[^:]+:\s*/, "").split(/\s*,\s*/)); return; }
+      if (/^optional\s*:/i.test(t) && (isStepLike(t.replace(/^[^:]+:\s*/, "")) || DE_INF_END.test(t.replace(/\s*\([^)]*\)/g, "").replace(/[.!]+$/, "")) || t.length > 50)) t = "Optional: " + t.replace(/^[^:]+:\s*/, "");
+      else if (/^(gewürze|spices|toppings?|optional)\s*:/i.test(t) && t.length < 120) { ings.push.apply(ings, t.replace(/^[^:]+:\s*/, "").split(/\s*,\s*/)); return; }
       if (/^(a\s+)?(drizzle|splash|pinch|handful|squeeze|dash|sprinkle|knob|glug|lots|plenty|dollop) of\b/i.test(t) && !/[.!]$/.test(t) && t.length < 140) { ings.push.apply(ings, t.split(/\s*,\s*/)); return; } // "Drizzle of balsamic, lots of black pepper"
       if (caps) t = capsToSentence(t);
       t = capsToSentence(t.replace(/\b([A-ZÄÖÜ]{3,})\b/, function (w) { return w; }));
@@ -1884,6 +1903,12 @@
     if (/(pinned comment|pinned (?:in|below|in the) comments?|(?:method|instructions|steps?) (?:are |is )?(?:in the |in )comments?|angepinnte[nm]? kommentar|recipe (?:is )?in (?:the )?comments?|recipes? (?:are )?pinned|rezept (?:steht |ist )?in den kommentaren|rezept im kommentar|first comment|ersten kommentar|comment the recipe back)/.test(t)) return { wo: "kommentar" };
     // Vollständiger Blog-Link hat Vorrang vor „Kommentiere … für DM“ (V3, Lern-Export 1)
     if ((r.links || []).length) return { wo: "blog", url: r.links[0] };
+    // „Das ganze Rezept findet ihr auf zuckerjagdwurst.com unter „Vegane Pilzpfanne mit Airfryer-Langos““ (Testkorpus 11.12.2026)
+    var dom = normalizeFancy(text).match(/(?:rezept|recipe)\w*[^.\n]{0,40}?\b(?:auf|bei|unter|on|at)\s+(?:www\.)?([a-z0-9-]+\.(?:com|de|at|ch|net|org|eu|blog|tv|io|co|me|ca|nl|fr|it|es|com\.au|co\.uk))\b(?:[^\n„“"]{0,25}?(?:unter|als|titled|called)\s+[„“"]([^„“"\n]{4,80})[“”"])?/i);
+    if (dom && !/instagram|tiktok|youtube|facebook/i.test(dom[1])) return { wo: "blog", url: "https://" + dom[1].toLowerCase(), titel: dom[2] ? clean(dom[2]) : "" };
+    // Kochbuch mit Seitenzahl ist genauer als „Kommentiere … für den Link zum Buch“ (Testkorpus 11.12.2026)
+    if ((m = t.match(/(?:pg\.?|page|seite|s\.)\s*(\d{1,3})\b/)) && /(cookbook|kochbuch|my book|mein buch|book|simply plants|buch)/.test(t) && /\b(is in|is from|ist in|steht in|aus meinem|from my)\b/.test(t)) return { wo: "kochbuch", seite: +m[1] };
+
     if ((m = t.match(/(?:comment|kommentier\w*|schreib\w*)\s+[„"“'‘]([^"”“'’]{2,25})["”“'’]/)) && /(dm|nachricht|message|recipe|rezept|link)/.test(t)) return { wo: "nachricht", stichwort: m[1] };
     var mRoh = normalizeFancy(text);
     if ((m = mRoh.match(/(?:[Cc]omment|[Kk]ommentier\w*|[Ss]chreib\w*)\s+(?:mir\s+)?(?:(?:das wort|the word|einfach)\s+)?([A-ZÄÖÜ][A-ZÄÖÜ0-9]{2,19})\b/)) && /(dm|nachricht|message|recipe|rezept|link|schick|send)/i.test(t)) return { wo: "nachricht", stichwort: m[1] };
@@ -1926,8 +1951,20 @@
     }).filter(function (l) { return l && !isHashtagLine(l); });
     var r = emptyRecipe();
     var src = origin || "caption";
+    // Zeilen direkt nach einer Leerzeile (beenden einen Zutaten-Abschnitt ohne Überschrift, Testkorpus 11.12.2026)
+    var nachLeer = {}; (function () { var leer = false; String(text || "").split(/\n/).forEach(function (z) { var c = clean(stripEmoji(z)); if (!c) { leer = true; return; } if (leer) nachLeer[c] = 1; leer = false; }); })();
 
     r.title = titleFrom(rawLines);
+    // Kein Titel in Zeile 1 (Werbung davor): erste Zeile in GROSSBUCHSTABEN mit Gerichtswort, sonst „This Vegan Persian Fesenjan is in …“ (Testkorpus 11.12.2026)
+    var ersteZeile = clean(stripEmoji(rawLines[0] || ""));
+    if (!r.title || /\?|\b(grab|shop|buy|order|kauf\w*|werbung|anzeige|sponsored)\b/i.test(ersteZeile)) {
+      var capsT = rawLines.map(function (l) { return clean(stripEmoji(l)); }).filter(function (l) { return l.length >= 6 && l.length <= 60 && l === l.toUpperCase() && /[A-ZÄÖÜ]{4}/.test(l) && !/\d/.test(l) && !HEAD_ING.test(l) && !HEAD_STEP.test(l) && (hasFoodWord(lower(l)) || !!titleFrom([capsToSentence(l)])); })[0];
+      if (capsT) r.title = titleFrom([capsToSentence(capsT)]) || capsToSentence(capsT);
+      else if (!r.title) {
+        var thisM = clean(stripEmoji(rawLines.slice(0, 3).join(" "))).match(/\b(?:This|These|Diese[rsn]?)\s+((?:[A-Z][\w’'-]*\s+){0,3}[A-Z][\w’'-]*)\s+(?:is|are|ist|sind)\s+(?:in|from|aus)\b/);
+        if (thisM && /(recipe|rezept|cookbook|kochbuch|pg\.|seite)/i.test(text)) r.title = thisM[1];
+      }
+    }
     var lines = [];
     rawLines.forEach(function (l) {
       splitOnEmoji(l).forEach(function (p) {
@@ -1958,9 +1995,11 @@
         return;
       }
       // „Frischkäse Zubereitung:“ / „Zubereitung Frischkäse:“ – Schritte eines Teilrezepts mit eigener Überschrift (Pasta-Test, 11.12.2026)
-      var teilKopf = plain.match(/^\W*([A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß\- ]{2,30}?)\s+(?:zubereitung|anleitung)\s*:?\s*$/i) || plain.match(/^\W*(?:zubereitung|anleitung)\s+(?:(?:für|vom|von|des|der)\s+(?:den|die|das)?\s*)?([A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß\- ]{2,30}?)\s*:\s*$/i);
-      if (teilKopf && !/^(die|der|das|zur|zum|meine?|unsere?|einfache?|schnelle?)$/i.test(teilKopf[1].trim()) && (mode || ingredients.length)) {
-        mode = "step"; stepHeadingSeen = true;
+      var teilKopf = plain.replace(/^\(optional\)\s*/i, "").match(/^\W*([A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß\- ]{2,30}?)\s+(?:zubereitung|anleitung)\s*:?\s*$/i) || plain.match(/^\W*(?:zubereitung|anleitung)\s+(?:(?:für|vom|von|des|der)\s+(?:den|die|das)?\s*)?([A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß\- ]{2,30}?)\s*:\s*$/i);
+      if (teilKopf && !/^(die|der|das|zur|zum|meine?|unsere?|einfache?|schnelle?)$/i.test(teilKopf[1].trim()) && (mode || ingredients.length || loose.length)) {
+        mode = "step";
+        if (!stepHeadingSeen && !steps.length) { stepHeadingSeen = true; return; } // erste „… Zubereitung:“-Zeile ist die Zubereitung selbst
+        stepHeadingSeen = true;
         steps.push(teilKopf[1].trim().replace(/^./, function (c) { return c.toUpperCase(); }) + ":"); // cleanSteps macht daraus „## …“
         return;
       }
@@ -2018,27 +2057,56 @@
 
     // Keine Überschriften gefunden: Zeilen nach Form verteilen
     if (!ingredients.length) {
-      var lastIng = false, kopf = "";
+      var lastIng = false, kopf = "", kopfSicher = false;
       var istKopf = function (p) { return p === p.toUpperCase() && /[A-ZÄÖÜ]{3}/.test(p) && !/\d/.test(p) && p.split(/\s+/).length <= 5 && !HEAD_ING.test(p) && !HEAD_STEP.test(p); };
       loose.forEach(function (l, i) {
         var p = clean(stripEmoji(l));
         if (i === 0 && r.title && p.indexOf(r.title) !== -1) return;
         // Abschnitt in GROSSBUCHSTABEN ("VEGANER „KASHK“", "SCHALOTTEN-TOPPING", "SUPPE"); der erste ist meist der Gerichtsname
         if (istKopf(p)) { kopf = lower(p) === lower(r.title || "") || cleanTitle(p) === r.title ? "" : p; kopfNeu = true; lastIng = false; return; }
+        // Titelzeile (vor der Übersetzung) ist kein Schritt: „Vegan crispy chicken burger | high protein …“ (Testkorpus 11.12.2026)
+        if (i === 0 && p === clean(stripEmoji(rawLines[0] || "")) && !/[.!]$/.test(p) && !readQuantity(p)) return;
+        // „Nasspanade:“, „zwiebel Salat:“, „->Selbstgemachter Patty: (ergibt 4 patties)“, „2.Nasspanade:“ – Abschnitt ohne „Zutaten:“-Kopf
+        var pk = p.replace(/^(?:-+>|→|=>)\s*/, "").replace(/^\d{1,2}\.(?=[A-Za-zÄÖÜäöü])/, "");
+        var kd = pk.match(/^\(?(optional)?\)?\s*([A-Za-zÄÖÜäöüß„“"][^:\d]{1,38}?)\s*:\s*(\([^)]*\))?\s*$/i);
+        if (kd && kd[2].split(/\s+/).length <= 5 && !HEAD_ING.test(kd[2]) && !HEAD_STEP.test(kd[2]) && !/^(rezept|recipe|nährwerte|makros?|macros?|tipp|tip|hinweis|note)\b/i.test(kd[2]) && !/kcal|protein/i.test(kd[2])) {
+          var naechste = clean(stripEmoji(loose[i + 1] || ""));
+          if (naechste && !(isStepLike(naechste) && /[.!]$/.test(naechste))) {
+            kopf = tippfehler(kd[2]).replace(/\s*\/\s*(?:bzw\.?|oder)\s*/i, " bzw. ").replace(/\s+optional$/i, " (optional)").replace(/^./, function (c) { return c.toUpperCase(); }) + (kd[1] ? " (optional)" : ""); kopfNeu = true; kopfSicher = true; lastIng = false; return;
+          }
+        }
+        // „(optional) Karamellisierte Zwiebel“ vor Mengenzeilen = Abschnitt
+        var ko = p.match(/^\(optional\)\s+([A-Za-zÄÖÜäöüß][^:\d]{2,38})$/i);
+        if (ko && readQuantity(clean(stripEmoji(loose[i + 1] || "")).replace(BULLET_RE, ""))) { kopf = ko[1] + " (optional)"; kopfNeu = true; kopfSicher = true; lastIng = false; return; }
+        // „selbstgemachte „chicken“ patties“, „Marinierter Tofu (meine empfehlung)“: Name ohne Menge nach einer Leerzeile, danach zwei Mengenzeilen
+        var mz = function (x) { var q = readQuantity(clean(stripEmoji(x || "")).replace(BULLET_RE, "")); return q && !q.fromWord; };
+        var kopfOhne = p.replace(/[„“”"]/g, "").replace(/\s*\([^)]*\)\s*/g, " ").trim();
+        if (!readQuantity(p.replace(BULLET_RE, "")) && !/[.!:,]$/.test(p) && kopfOhne.split(/\s+/).length >= 2 && kopfOhne.split(/\s+/).length <= 4 && mz(loose[i + 1]) &&
+            (/^(selbst ?gemacht|hausgemacht|homemade|marinierte?[rns]?|eingelegte?[rns]?)/i.test(kopfOhne) || nachLeer[p] && mz(loose[i + 2]) && /\((?:meine?|unsere?|my|our)\b/i.test(p))) {
+          kopf = kopfOhne.replace(/^./, function (c) { return c.toUpperCase(); }); kopfNeu = true; kopfSicher = true; lastIng = false; return;
+        }
+        // „oder noch besser arabisches Brot“: Alternative zur Zutat davor
+        if (lastIng && /^\(?(?:oder|or)\b/i.test(p) && !/[.!]$/.test(p) && ingredients.length && String(ingredients[ingredients.length - 1]).indexOf(GROUP_MARK) !== 0) {
+          ingredients[ingredients.length - 1] = String(ingredients[ingredients.length - 1]).replace(/\s*$/, "") + " (" + p.replace(/^\(|\)$/g, "") + ")"; return;
+        }
         var kopfSetzen = function (ziel) {
-          if (ziel === "ing") { if (kopf && kopfNeu && ingredients.length) { ingredients.push(GROUP_MARK + groupName(kopf)); aktGruppe = kopf; gruppeOffen = true; } else if (kopfNeu) { aktGruppe = ""; } }
+          if (ziel === "ing") { if (kopf && kopfNeu && (ingredients.length || kopfSicher)) { ingredients.push(GROUP_MARK + groupName(kopf)); aktGruppe = kopf; gruppeOffen = true; } else if (kopfNeu) { aktGruppe = ""; } }
           else if (kopf && kopfNeu) { steps.push(kopf); gruppeOffen = false; }
           else if (gruppeOffen && aktGruppe) { steps.push(aktGruppe); gruppeOffen = false; } // erster Schritt nach den Zutaten eines Abschnitts
           kopfNeu = false;
         };
-        if (findServings(p) && p.split(/\s+/).length <= 5) return;
+        if (findServings(p) && p.split(/\s+/).length <= 5 && (/(für|for|serves|makes|ergibt|reicht|portion|person|serving|yield)/i.test(p) || new RegExp("^\\(?\\d{1,2}\\s+(?:kleine |große |mini )?(?:" + PIECE_WORDS + ")\\)?$", "i").test(p) || !readQuantity(p))) return; // „2 Burger Buns“ ist eine Zutat (Testkorpus 11.12.2026)
+        // „1.Speisestärke“, „3.Panko oder …“: Listennummer ohne Leerzeichen in der Zutatenliste
+        if (/^\d{1,2}\.(?=[A-Za-zÄÖÜäöü])/.test(p) && !isStepLike(p.replace(/^\d{1,2}\./, ""))) { l = p = p.replace(/^\d{1,2}\./, ""); }
         if (SUBHEAD_WORD.test(p.replace(/:\s*$/, ""))) { lastIng = false; ingredients.push(GROUP_MARK + groupName(p)); return; }
         if (/\b\d+\s*kcal\b|^\s*[EKF]:\s*\d|\b(eiweiß|protein|kohlenhydrate|fett)\s*:?\s*\d+\s*g\b/i.test(p)) return; // Nährwert-Angaben
-        var mengeVorn = (function () { var q = readQuantity(p.replace(BULLET_RE, "")); return q && !q.fromWord && /^\s*[A-Za-zÄÖÜäöü]/.test(q.rest || "") && !/^\s*(min|minuten|minutes|std|stunden|grad|°)/i.test(q.rest || ""); })();
+        var mengeVorn = (function () { var q = readQuantity(p.replace(BULLET_RE, "").replace(/^(?:optional|ggf\.?|evtl\.?)\s*:?\s*/i, "")); return q && !q.fromWord && /^\s*[A-Za-zÄÖÜäöü]/.test(q.rest || "") && !/^\s*(min|minuten|minutes|std|stunden|grad|°)/i.test(q.rest || ""); })();
+        if (nachLeer[p] && aktGruppe && gruppeOffen && !kopfNeu && (mengeVorn || looksLikeIngredient(l))) { ingredients.push(GROUP_MARK); aktGruppe = ""; gruppeOffen = false; kopf = ""; }
         if ((looksLikeIngredient(l) || (mengeVorn && p.length <= 90 && !/[.!]$/.test(p))) && !(isStepLike(p) && /[.!]$/.test(p))) { kopfSetzen("ing"); ingredients.push(l); lastIng = true; return; }
         if (src === "ocr" && p.split(/\s+/).length <= 4 && !/[.!?:]$/.test(p)) { var oi = parseIngredientLine(p); if (oi && (oi.aisle !== "Sonstiges" || oi.nameOriginal)) { ingredients.push(l); lastIng = true; return; } }
         // kurze Zeile mitten in einer Zutatenliste ("Gurke, Tomaten nach Belieben")
-        if (lastIng && p.length < 45 && !/[.!]$/.test(p) && !/^(so|und|dann|jetzt)\b/i.test(p) && !isStepLike(p)) { kopfSetzen("ing"); ingredients.push(l); return; }
+        var kurz = p.replace(/\s*\([^)]*\)/g, "").length < 45;
+        if ((lastIng || kopfNeu && kopf) && kurz && !/[.!]$/.test(p) && !/^(so|und|dann|jetzt)\b/i.test(p) && !isStepLike(p.replace(/\s*\([^)]*\)/g, ""))) { kopfSetzen("ing"); ingredients.push(l); lastIng = true; return; }
         lastIng = false;
         if (/^\s*(?:\d+\s*[.)]|[-•]\s*\S.{30,})/.test(stripEmoji(l)) || p.length > 50 || (ingredients.length && (isStepLike(p) || (/[a-zäöüß](en|ern|eln)[.!]$/.test(p) && p.split(/\s+/).length >= 3 && !/^(ich|wir|du|ihr|man)\b/i.test(p))))) { kopfSetzen("step"); steps.push(l); }
       });
@@ -2419,7 +2487,7 @@
   // ---------------------------------------------------------------------------
 
   // Zusätze, die eine Zutat als pflanzlich ausweisen ("vegane Mayo", "Butter (vegan)", "plant-based cheese", "Soja-Hack")
-  var VEG_ZUSATZ = /(^|[^a-zäöüß])(vegan\w*|pflanzlich\w*|plant[- ]?based|dairy[- ]?free|egg[- ]?free|milchfrei|eifrei|veggie|soja[- ]?\w*|seitan|tofu\w*|erbsenprotein|lupinen\w*|hafer[- ]?\w*|mandel[- ]?\w*|kokos[- ]?\w*|cashew[- ]?\w*|oat|almond|coconut|soy)([^a-zäöüß]|$)|ersatz|alternative|analog/i;
+  var VEG_ZUSATZ = /(^|[^a-zäöüß])(vegan\w*|pflanzlich\w*|plant[- ]?based|dairy[- ]?free|egg[- ]?free|milchfrei|eifrei|veggie|soja[- ]?\w*|seitan|tofu\w*|erbsenprotein|lupinen\w*|hafer[- ]?\w*|mandel[- ]?\w*|kokos[- ]?\w*|cashew[- ]?\w*|oat|almond|coconut|soy)([^a-zäöüß]|$)|ersatz|alternative|analog|\blike[- ]?(?:chicken|meat|beef|hack|kebab|burger)|\bbeyond\b|\bplanted\b|garden gourmet|vegetarian butcher|rügenwalder|vegini|veggi[e]?[- ]?hack|sojagranulat|sojaschnetzel/i;
   function veganAngabeImText(t) {
     t = lower(t || "");
     if (/vegan\w*\s+(möglich|option|variante|version|alternative)|(can be|easily|make it)\s+(made\s+)?vegan|auch vegan|für eine vegane|vegan zubereiten|veganisier/.test(t)) return false;
@@ -3962,6 +4030,9 @@
         r.timeTotal = za.total; r.timeEstimated = true; r.provenance.timeTotal = "korrigiert";
       }
     }
+    // Blog nennt den Rezeptnamen („… unter „Vegane Pilzpfanne mit Airfryer-Langos““): der ist der Titel; eine Frage ist kein Titel
+    if (r.elsewhere && r.elsewhere.titel && hasFoodWord(r.elsewhere.titel)) { r.title = r.elsewhere.titel; r.titleGuessed = false; }
+    else if (r.title && /\?\s*$/.test(r.title) && r.dishTitle && r.dishTitle !== r.title) { r.title = r.dishTitle; r.titleGuessed = true; }
     // Titel ist nur eine Zutat ("Stückige Tomaten"): Gerichtsname aus dem Text bevorzugen
     if (r.title && r.dishTitle && lower(r.dishTitle) !== lower(r.title) && r.ingredients.some(function (i) { return lower(i.name) === lower(r.title) || lower(i.raw) === lower(r.title); })) { r.title = r.dishTitle; r.titleGuessed = true; }
     // Allgemeiner Ein-Wort-Titel ("Curry", "Kuchen"): genaueren Namen aus Text oder Hashtag nehmen
@@ -4003,7 +4074,7 @@
     else titelHauptzutat(r);
     // R8: Kein Rezept im Beitrag (keine Zutaten, keine Schritte): keinen Titel raten – kommt später vom Blog
     r.keinRezept = !r.ingredients.length && !r.steps.length;
-    if (r.keinRezept && (r.titleGuessed || GENERIC_TITLE.test(clean(r.title || "")))) { r.title = ""; r.titleOriginal = null; r.titleGuessed = false; }
+    if (r.keinRezept && (r.titleGuessed && !(r.elsewhere && r.title && hasFoodWord(r.title)) || GENERIC_TITLE.test(clean(r.title || "")))) { r.title = ""; r.titleOriginal = null; r.titleGuessed = false; }
     // doppelte Zutaten zusammenfassen
     var seen = {};
     r.ingredients = r.ingredients.filter(function (i) {

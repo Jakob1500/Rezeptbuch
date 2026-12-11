@@ -31,7 +31,14 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   const obSeiten = []; // Erstbefragung: eine Frage pro Seite
   for (let k = 0; k < 6 && (await page.$('[data-a="ob-wahl"]')); k++) { obSeiten.push((await page.innerText("#layer .sheet h2")).trim()); await page.$eval('[data-a="ob-weiter"]', e => e.click()); await page.waitForTimeout(250); }
   check("Erstbefragung: drei Fragen, dann Abschluss", obSeiten.length === 3 && !!(await page.$('[data-a="onboard-save"]')), obSeiten.join(" / "));
-  await page.$eval('[data-a="onboard-save"]:not([data-sc])', e => e.click()); await page.waitForTimeout(300); await coachWeg();
+  await page.$eval('[data-a="onboard-save"]:not([data-sc])', e => e.click()); await page.waitForTimeout(300);
+  // Erster Gebrauch: Angebot, alle gespeicherten Instagram-Rezepte zu holen (0.20.34)
+  check("Erster Gebrauch: Instagram-Export wird angeboten", !!(await page.$('.sheet [data-a="export-spaeter"]')) && !!(await page.$('.sheet label[for="expfile"]')));
+  await klick('.sheet [data-a="export-spaeter"]'); await page.waitForTimeout(200); await coachWeg();
+  check("Reiter „Neu“ ist weg, + oben bei Rezepte", !(await page.$('.tabbar [data-t="neu"]')) && !!(await page.$('#add-neu')));
+  await klick('#add-neu'); await page.waitForTimeout(250); await coachWeg();
+  check("+ öffnet „Hinzufügen“ ohne Export-Abschnitt", !!(await page.$('#paste')) && !(await page.$('#app label[for="expfile"]')));
+  await klick('#app [data-a="tab"][data-t="rezepte"]'); await page.waitForTimeout(250); await coachWeg();
   await klick('[data-a="close-sheet"]');
   await page.evaluate((c) => { location.hash = "u=" + encodeURIComponent("https://www.instagram.com/p/TEST1/") + "&t=" + encodeURIComponent(c); }, caption);
   await page.waitForTimeout(1500);

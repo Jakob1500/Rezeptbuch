@@ -168,7 +168,7 @@ textarea.input { min-height: 140px; resize: vertical; line-height: 1.4; }
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; transform: translate3d(0, 0, 0); will-change: transform; background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px);
   padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
-.tabbar nav { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); height: var(--tabbar-h); }
+.tabbar nav { max-width: 640px; margin: 0 auto; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; height: var(--tabbar-h); }
 .tab { border: 0; background: none; display: grid; justify-items: center; align-content: center; gap: 3px; color: var(--muted); font-size: 0.7rem; font-weight: 600; position: relative; }
 .tab svg { width: 24px; height: 24px; }
 .tab[aria-current="page"] { color: var(--ink); }
@@ -471,6 +471,7 @@ a { color: var(--accent); }
 
 <div class="app" id="app" aria-live="polite"></div>
 <div class="tabbar"><nav id="tabs" aria-label="Bereiche"></nav></div>
+<input type="file" id="expfile" accept=".zip,.json,application/zip,application/json" multiple class="sr" aria-label="Instagram-Export auswählen">
 <div id="layer"></div>
 <div id="coach"></div>
 
@@ -1202,7 +1203,7 @@ if (!DEUTSCHE_ZUSAETZE) {
 DEUTSCHE_ZUSAETZE = {};
 Object.keys(EN_WORDS).forEach(function (k) { DEUTSCHE_ZUSAETZE[lower(EN_WORDS[k])] = 1; });
 }
-return note.split(/\s*([,;])\s*/).map(function (seg) {
+return note.split(/\s*([,;])\s*(?!\d)|(?<!\d)\s*([,;])\s*/).filter(function (x) { return x != null; }).map(function (seg) {
 if (seg === "," || seg === ";")
 return seg;
 if (/[äöüß]/i.test(seg) || langOfText(seg) === "de")
@@ -1237,12 +1238,12 @@ var ti = translateIngredient(low);
 return ti ? chooseDisplay(ti.display) : seg;
 }
 return out.replace(/\band\b/g, "und").replace(/\bwith\b/g, "mit");
-}).join("").replace(/\s*,\s*/g, ", ").replace(/\s*;\s*/g, "; ");
+}).join("").replace(/\s*,\s*/g, ", ").replace(/(\d), (?=\d)/g, "$1,").replace(/\s*;\s*/g, "; ");
 }
 var NOTIZ_EN = { "from a can": "aus der Dose", "from a tin": "aus der Dose", "on the vine": "an der Rispe", "on the vine if possible": "an der Rispe, wenn möglich", "if possible": "wenn möglich",
 "water": "Wasser", "boiling water": "kochendes Wasser", "kochend water": "kochendes Wasser", "store-bought": "gekauft", "or homemade": "oder selbst gemacht", "any kind": "beliebige Sorte", "any": "beliebig", "approximately": "ca." };
 function notizAufraeumen(note) {
-return String(note).split(/\s*[,;]\s*/).map(function (seg) {
+return String(note).split(/\s*;\s*|(?<!\d)\s*,\s*|\s*,\s*(?!\d)/).map(function (seg) {
 var low = lower(seg).trim();
 if (NOTIZ_EN[low])
 return NOTIZ_EN[low];
@@ -1399,13 +1400,41 @@ out.push(p === clean(stripEmoji(String(l)).replace(BULLET_RE, "")) ? l : p);
 return out;
 }
 var ADJ_ENDE = /^(toskanisch|italienisch|mediterran|scharf|mild|süß|frisch|getrocknet|gemahlen|geräuchert|rot|grün|gelb|weiß|schwarz|braun|grob|fein|vegan|griechisch|asiatisch|indisch|orientalisch|mexikanisch)(e|en|er|es)$/i;
+var TIPPFEHLER = [[/\borgenao\b|\boregeno\b|\borégano\b/gi, "Oregano"], [/\bpriese\b/gi, "Prise"], [/\bmach (geschmack|belieben|bedarf)\b/gi, "nach $1"],
+[/\bnoriblatter\b/gi, "Noriblätter"], [/\bsaitan\b/gi, "Seitan"], [/\bmajo\b/gi, "Mayo"], [/\bedelsüsse\b/gi, "edelsüß"], [/\bzitronen saft\b/gi, "Zitronensaft"],
+[/\blimetten saft\b/gi, "Limettensaft"], [/\bpflanzen milch\b/gi, "Pflanzenmilch"], [/\bairfyer\b|\bairfrier\b|\bairfreyer\b/gi, "Airfryer"], [/\bcaeser\b/gi, "Caesar"],
+[/\budn\b/g, "und"], [/\bknobluach\b/gi, "Knoblauch"], [/\bzwiebl\b/gi, "Zwiebel"], [/\bteelöfel\b/gi, "Teelöffel"], [/\besslöfel\b/gi, "Esslöffel"], [/\bpaprikapulfer\b/gi, "Paprikapulver"]];
+function tippfehler(t) { t = String(t || ""); TIPPFEHLER.forEach(function (x) { t = t.replace(x[0], function (m0, a) { var w = x[1].replace("$1", a || ""); return /^[a-zäöü]/.test(m0) && !/^(Oregano|Noriblätter|Seitan|Mayo|Zitronensaft|Limettensaft|Pflanzenmilch|Airfryer|Caesar|Knoblauch|Zwiebel|Teelöffel|Esslöffel|Paprikapulver|Prise)$/.test(w) ? w.toLowerCase() : w; }); }); return t; }
 function parseIngredientLine(line) {
 var raw = clean(stripEmoji(String(line || "")).replace(/[\u200b-\u200f\u2060-\u2064\ufeff]/g, "").replace(BULLET_RE, "").replace(/[„“”"«»]/g, ""));
 if (!raw)
 return null;
 raw = raw.replace(/\b(handful|pinch|bunch|clove|sprig)[’'](s)\b/gi, function (m0, w) { return w.toLowerCase() + "s"; });
+raw = tippfehler(raw);
+if (/^(?:fein\s+|grob\s+|klein\s+)?(gehackt|gewürfelt|geschnitten|gerieben|geschält|püriert|zerdrückt|gepresst|halbiert|geviertelt)\.?$/i.test(raw))
+return null;
+var klammerZeile = raw.match(/^\(([^()]{2,40})\)$/);
+if (klammerZeile)
+raw = klammerZeile[1] + ", optional";
 var res = { raw: raw, qty: null, qtyMax: null, unit: "", name: "", note: "", optional: false };
 var note = [];
+raw = raw.replace(/^\d{1,2}\.(?=[A-Za-zÄÖÜäöü])/, "").replace(/\s+(?:oder|or)\s*$/i, "");
+var ggf = raw.match(/^(?:ggf\.?|gegebenenfalls|evtl\.?|eventuell)\s+/i);
+if (ggf) {
+res.optional = true;
+raw = raw.slice(ggf[0].length);
+}
+var bissl = raw.match(/^(?:ein(?:en)?\s+)?(bisschen|bissl|spritzer|schuss)\s+/i);
+if (bissl) {
+note.push(/spritzer/i.test(bissl[1]) ? "ein Spritzer" : /schuss/i.test(bissl[1]) ? "ein Schuss" : "etwas");
+raw = raw.slice(bissl[0].length);
+}
+var hinten = raw.match(/^([A-Za-zÄÖÜäöüß][^\d()]{1,30}?)\s+(?:ca\.?\s*|etwa\s+)?(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?\s*(?:g|kg|ml|l|EL|TL|Tassen?|cups?|Prisen?|Stk\.?))\.?$/i);
+if (hinten && !/\b(je|pro|für|for)\s*$/i.test(hinten[1]))
+raw = hinten[2] + " " + hinten[1];
+raw = raw.replace(/^saft\s+(?:einer\s+)?halbe[nr]?\s+(zitrone|limette|orange)\b/i, "Saft von ½ $1");
+if (ggf || bissl)
+res.raw = raw;
 if (/\b(optional|nach belieben|nach geschmack|to taste)\b/i.test(raw))
 res.optional = /optional/i.test(raw);
 var rest = vorbereiteZeile(raw).replace(/^optional\s*:?\s*/i, "")
@@ -2019,7 +2048,7 @@ return [i.name, i.nameOriginal, i.key].some(function (n) { return n && (" " + lo
 }
 var TITLE_BAD = /^(https?:|www\.|\(?\s*(?:recipe|rezept)\b|comment|kommentier|i'?m curious|follow|.*\bi used\b|.*:\s*\d+$|rezept|zum rezept|das rezept|recipe|portionen|servings|perfekt (für|zum)|schnell gemacht|kann kochen|comment|kommentier|werbung|anzeige|unbezahlt|gewinnspiel|ad\b|follow|folge|save|speicher|abspeicher|nachmach|nachkoch|merk dir|teil das|teil \d|part \d|step by step|veganuary|must try|naja|glaubst|aufmerksam|mit den produkten|mit \w+ so |etwas |some |& so|und so|schwierigkeit|zubereitungszeit|dauer|what you need|was brauchen|[\d\s\/]+$)|\b(gewinnspiel|anzeige)\b|^[^(]*\)|^[\wäöüÄÖÜß-]+:\s/i;
 var TITLE_SENTENCE = /^(ich|du|ihr|wir|er|sie|es|man|dieser|diese|dieses|der|die|das|wenn|als|falls|endlich|heute|hier|hört|habt|kennt|ein|eine|i|i'm|we|you|this|these|if|when|my|our|the|so|und|aber|oder|davon|durch|kombiniert|probier|teste|a fun|what a)\b/i;
-var FOOD_HINT = /(pasta|nudel|salat|salad|suppe|soup|curry|bowl|kuchen|cake|brot|bread|tofu|bohnen|beans|linsen|gnocchi|lasagn|porridge|oats|smoothie|latte|sauce|soße|dip|pesto|pfanne|auflauf|steak|burger|pizza|tortilla|quesadilla|wrap|cookies|kekse|muffin|brownie|risotto|eintopf|gulasch|chili|noodle|udon|ramen|rolls|focaccia|naan|toast|pancake|pfannkuchen|waffel|eis\b|ice cream|tiramisu|cheesecake|hummus|falafel|bratling|schnitzel|frikadell|spieße|manti|maultasch|zimtschnecke|schnecken|stew|pot pie|\bpie\b|schmortopf|knödel|spiesjes|moqueca|fufu|\bdal\b|shawarma|kofta|katsu|tarte|quiche|gratin|omelett|shakshuka|bolognese|carbonara|spaghetti|orzo|couscous|bulgur|quinoa|wedges|nuggets|dumplings|teigtaschen|sushi|poke|granola|müsli|pudding|mousse|crumble|riegel|strudel|brötchen|teewurst|aufstrich|chutney|kichererbsen|chickpeas|auberginen|kofta|steaks?|bowls?|porridge|tacos|burrito|enchilada|lasagne|wraps?|sandwich|bagel|gemüse|ofengemüse)/i;
+var FOOD_HINT = /(braten|kloß|klöße|klößen|knödel|langos|schnitzel|gulasch|frikadelle|bratling|strudel|plätzchen|pasta|nudel|salat|salad|suppe|soup|curry|bowl|kuchen|cake|brot|bread|tofu|bohnen|beans|linsen|gnocchi|lasagn|porridge|oats|smoothie|latte|sauce|soße|dip|pesto|pfanne|auflauf|steak|burger|pizza|tortilla|quesadilla|wrap|cookies|kekse|muffin|brownie|risotto|eintopf|gulasch|chili|noodle|udon|ramen|rolls|focaccia|naan|toast|pancake|pfannkuchen|waffel|eis\b|ice cream|tiramisu|cheesecake|hummus|falafel|bratling|schnitzel|frikadell|spieße|manti|maultasch|zimtschnecke|schnecken|stew|pot pie|\bpie\b|schmortopf|knödel|spiesjes|moqueca|fufu|\bdal\b|shawarma|kofta|katsu|tarte|quiche|gratin|omelett|shakshuka|bolognese|carbonara|spaghetti|orzo|couscous|bulgur|quinoa|wedges|nuggets|dumplings|teigtaschen|sushi|poke|granola|müsli|pudding|mousse|crumble|riegel|strudel|brötchen|teewurst|aufstrich|chutney|kichererbsen|chickpeas|auberginen|kofta|steaks?|bowls?|porridge|tacos|burrito|enchilada|lasagne|wraps?|sandwich|bagel|gemüse|ofengemüse)/i;
 function cleanTitle(t) {
 t = clean(stripEmoji(t).replace(/[#@][^\s]+/g, " ").replace(/\*+/g, " "));
 t = t.replace(/^\(?\s*(werbung|anzeige|ad|unbezahlte werbung)\s*[\/|]?\s*(ad)?\s*\)?\s*[:\-–|]?\s*/i, "");
@@ -2411,7 +2440,7 @@ joined.push(c);
 list = joined;
 list.forEach(function (st) {
 var t = clean(stripEmoji(st));
-t = clean(t.replace(/\s*\((?=[^()]*\b(?:ich|mir|mich|mein\w*|wir|uns|I|my|we)\b)[^()\d]{3,80}\)/g, "")).replace(/\s+([,.!?])/g, "$1");
+t = clean(tippfehler(t).replace(/\s*\((?=[^()]*\b(?:ich|mir|mich|mein\w*|wir|uns|I|my|we)\b)[^()\d]{3,80}\)(?:\s*\.(?=\s+(?:und|and)\b))?/g, "")).replace(/\s+([,.!?])/g, "$1");
 var lab = t.match(/^(?:\d+\s*[.)]\s*)?([A-ZÄÖÜ][A-Za-zÄÖÜäöüß&+' ]{1,28}?)\s+[–—-]\s+([A-ZÄÖÜ].{6,})$/);
 if (lab && lab[1].split(/\s+/).length <= 4 && !/\d/.test(lab[1])) {
 out.push("## " + lab[1].trim());
@@ -2447,7 +2476,9 @@ if (q && !q.fromWord && t.length < 90 && (readUnit(q.rest) || /^\s*(x\s|[A-Za-z�
 ings.push(t);
 return;
 }
-if (/^(gewürze|spices|toppings?|optional)\s*:/i.test(t) && t.length < 120) {
+if (/^optional\s*:/i.test(t) && (isStepLike(t.replace(/^[^:]+:\s*/, "")) || DE_INF_END.test(t.replace(/\s*\([^)]*\)/g, "").replace(/[.!]+$/, "")) || t.length > 50))
+t = "Optional: " + t.replace(/^[^:]+:\s*/, "");
+else if (/^(gewürze|spices|toppings?|optional)\s*:/i.test(t) && t.length < 120) {
 ings.push.apply(ings, t.replace(/^[^:]+:\s*/, "").split(/\s*,\s*/));
 return;
 }
@@ -2530,6 +2561,11 @@ if (/(pinned comment|pinned (?:in|below|in the) comments?|(?:method|instructions
 return { wo: "kommentar" };
 if ((r.links || []).length)
 return { wo: "blog", url: r.links[0] };
+var dom = normalizeFancy(text).match(/(?:rezept|recipe)\w*[^.\n]{0,40}?\b(?:auf|bei|unter|on|at)\s+(?:www\.)?([a-z0-9-]+\.(?:com|de|at|ch|net|org|eu|blog|tv|io|co|me|ca|nl|fr|it|es|com\.au|co\.uk))\b(?:[^\n„“"]{0,25}?(?:unter|als|titled|called)\s+[„“"]([^„“"\n]{4,80})[“”"])?/i);
+if (dom && !/instagram|tiktok|youtube|facebook/i.test(dom[1]))
+return { wo: "blog", url: "https://" + dom[1].toLowerCase(), titel: dom[2] ? clean(dom[2]) : "" };
+if ((m = t.match(/(?:pg\.?|page|seite|s\.)\s*(\d{1,3})\b/)) && /(cookbook|kochbuch|my book|mein buch|book|simply plants|buch)/.test(t) && /\b(is in|is from|ist in|steht in|aus meinem|from my)\b/.test(t))
+return { wo: "kochbuch", seite: +m[1] };
 if ((m = t.match(/(?:comment|kommentier\w*|schreib\w*)\s+[„"“'‘]([^"”“'’]{2,25})["”“'’]/)) && /(dm|nachricht|message|recipe|rezept|link)/.test(t))
 return { wo: "nachricht", stichwort: m[1] };
 var mRoh = normalizeFancy(text);
@@ -2582,7 +2618,24 @@ return /^[^#@\s]/.test(l) ? l.replace(/(\s+[#@][^\s#@]+)+\s*$/, "") : l;
 }).filter(function (l) { return l && !isHashtagLine(l); });
 var r = emptyRecipe();
 var src = origin || "caption";
+var nachLeer = {};
+(function () { var leer = false; String(text || "").split(/\n/).forEach(function (z) { var c = clean(stripEmoji(z)); if (!c) {
+leer = true;
+return;
+} if (leer)
+nachLeer[c] = 1; leer = false; }); })();
 r.title = titleFrom(rawLines);
+var ersteZeile = clean(stripEmoji(rawLines[0] || ""));
+if (!r.title || /\?|\b(grab|shop|buy|order|kauf\w*|werbung|anzeige|sponsored)\b/i.test(ersteZeile)) {
+var capsT = rawLines.map(function (l) { return clean(stripEmoji(l)); }).filter(function (l) { return l.length >= 6 && l.length <= 60 && l === l.toUpperCase() && /[A-ZÄÖÜ]{4}/.test(l) && !/\d/.test(l) && !HEAD_ING.test(l) && !HEAD_STEP.test(l) && (hasFoodWord(lower(l)) || !!titleFrom([capsToSentence(l)])); })[0];
+if (capsT)
+r.title = titleFrom([capsToSentence(capsT)]) || capsToSentence(capsT);
+else if (!r.title) {
+var thisM = clean(stripEmoji(rawLines.slice(0, 3).join(" "))).match(/\b(?:This|These|Diese[rsn]?)\s+((?:[A-Z][\w’'-]*\s+){0,3}[A-Z][\w’'-]*)\s+(?:is|are|ist|sind)\s+(?:in|from|aus)\b/);
+if (thisM && /(recipe|rezept|cookbook|kochbuch|pg\.|seite)/i.test(text))
+r.title = thisM[1];
+}
+}
 var lines = [];
 rawLines.forEach(function (l) {
 splitOnEmoji(l).forEach(function (p) {
@@ -2621,9 +2674,13 @@ after.split(/\s*[,;]\s*(?=\d|[A-ZÄÖÜ])/).forEach(function (a) { if (looksLike
 ingredients.push(a); });
 return;
 }
-var teilKopf = plain.match(/^\W*([A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß\- ]{2,30}?)\s+(?:zubereitung|anleitung)\s*:?\s*$/i) || plain.match(/^\W*(?:zubereitung|anleitung)\s+(?:(?:für|vom|von|des|der)\s+(?:den|die|das)?\s*)?([A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß\- ]{2,30}?)\s*:\s*$/i);
-if (teilKopf && !/^(die|der|das|zur|zum|meine?|unsere?|einfache?|schnelle?)$/i.test(teilKopf[1].trim()) && (mode || ingredients.length)) {
+var teilKopf = plain.replace(/^\(optional\)\s*/i, "").match(/^\W*([A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß\- ]{2,30}?)\s+(?:zubereitung|anleitung)\s*:?\s*$/i) || plain.match(/^\W*(?:zubereitung|anleitung)\s+(?:(?:für|vom|von|des|der)\s+(?:den|die|das)?\s*)?([A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß\- ]{2,30}?)\s*:\s*$/i);
+if (teilKopf && !/^(die|der|das|zur|zum|meine?|unsere?|einfache?|schnelle?)$/i.test(teilKopf[1].trim()) && (mode || ingredients.length || loose.length)) {
 mode = "step";
+if (!stepHeadingSeen && !steps.length) {
+stepHeadingSeen = true;
+return;
+}
 stepHeadingSeen = true;
 steps.push(teilKopf[1].trim().replace(/^./, function (c) { return c.toUpperCase(); }) + ":");
 return;
@@ -2720,7 +2777,7 @@ return;
 loose.push(line);
 });
 if (!ingredients.length) {
-var lastIng = false, kopf = "";
+var lastIng = false, kopf = "", kopfSicher = false;
 var istKopf = function (p) { return p === p.toUpperCase() && /[A-ZÄÖÜ]{3}/.test(p) && !/\d/.test(p) && p.split(/\s+/).length <= 5 && !HEAD_ING.test(p) && !HEAD_STEP.test(p); };
 loose.forEach(function (l, i) {
 var p = clean(stripEmoji(l));
@@ -2732,9 +2789,45 @@ kopfNeu = true;
 lastIng = false;
 return;
 }
+if (i === 0 && p === clean(stripEmoji(rawLines[0] || "")) && !/[.!]$/.test(p) && !readQuantity(p))
+return;
+var pk = p.replace(/^(?:-+>|→|=>)\s*/, "").replace(/^\d{1,2}\.(?=[A-Za-zÄÖÜäöü])/, "");
+var kd = pk.match(/^\(?(optional)?\)?\s*([A-Za-zÄÖÜäöüß„“"][^:\d]{1,38}?)\s*:\s*(\([^)]*\))?\s*$/i);
+if (kd && kd[2].split(/\s+/).length <= 5 && !HEAD_ING.test(kd[2]) && !HEAD_STEP.test(kd[2]) && !/^(rezept|recipe|nährwerte|makros?|macros?|tipp|tip|hinweis|note)\b/i.test(kd[2]) && !/kcal|protein/i.test(kd[2])) {
+var naechste = clean(stripEmoji(loose[i + 1] || ""));
+if (naechste && !(isStepLike(naechste) && /[.!]$/.test(naechste))) {
+kopf = tippfehler(kd[2]).replace(/\s*\/\s*(?:bzw\.?|oder)\s*/i, " bzw. ").replace(/\s+optional$/i, " (optional)").replace(/^./, function (c) { return c.toUpperCase(); }) + (kd[1] ? " (optional)" : "");
+kopfNeu = true;
+kopfSicher = true;
+lastIng = false;
+return;
+}
+}
+var ko = p.match(/^\(optional\)\s+([A-Za-zÄÖÜäöüß][^:\d]{2,38})$/i);
+if (ko && readQuantity(clean(stripEmoji(loose[i + 1] || "")).replace(BULLET_RE, ""))) {
+kopf = ko[1] + " (optional)";
+kopfNeu = true;
+kopfSicher = true;
+lastIng = false;
+return;
+}
+var mz = function (x) { var q = readQuantity(clean(stripEmoji(x || "")).replace(BULLET_RE, "")); return q && !q.fromWord; };
+var kopfOhne = p.replace(/[„“”"]/g, "").replace(/\s*\([^)]*\)\s*/g, " ").trim();
+if (!readQuantity(p.replace(BULLET_RE, "")) && !/[.!:,]$/.test(p) && kopfOhne.split(/\s+/).length >= 2 && kopfOhne.split(/\s+/).length <= 4 && mz(loose[i + 1]) &&
+(/^(selbst ?gemacht|hausgemacht|homemade|marinierte?[rns]?|eingelegte?[rns]?)/i.test(kopfOhne) || nachLeer[p] && mz(loose[i + 2]) && /\((?:meine?|unsere?|my|our)\b/i.test(p))) {
+kopf = kopfOhne.replace(/^./, function (c) { return c.toUpperCase(); });
+kopfNeu = true;
+kopfSicher = true;
+lastIng = false;
+return;
+}
+if (lastIng && /^\(?(?:oder|or)\b/i.test(p) && !/[.!]$/.test(p) && ingredients.length && String(ingredients[ingredients.length - 1]).indexOf(GROUP_MARK) !== 0) {
+ingredients[ingredients.length - 1] = String(ingredients[ingredients.length - 1]).replace(/\s*$/, "") + " (" + p.replace(/^\(|\)$/g, "") + ")";
+return;
+}
 var kopfSetzen = function (ziel) {
 if (ziel === "ing") {
-if (kopf && kopfNeu && ingredients.length) {
+if (kopf && kopfNeu && (ingredients.length || kopfSicher)) {
 ingredients.push(GROUP_MARK + groupName(kopf));
 aktGruppe = kopf;
 gruppeOffen = true;
@@ -2753,8 +2846,11 @@ gruppeOffen = false;
 }
 kopfNeu = false;
 };
-if (findServings(p) && p.split(/\s+/).length <= 5)
+if (findServings(p) && p.split(/\s+/).length <= 5 && (/(für|for|serves|makes|ergibt|reicht|portion|person|serving|yield)/i.test(p) || new RegExp("^\\(?\\d{1,2}\\s+(?:kleine |große |mini )?(?:" + PIECE_WORDS + ")\\)?$", "i").test(p) || !readQuantity(p)))
 return;
+if (/^\d{1,2}\.(?=[A-Za-zÄÖÜäöü])/.test(p) && !isStepLike(p.replace(/^\d{1,2}\./, ""))) {
+l = p = p.replace(/^\d{1,2}\./, "");
+}
 if (SUBHEAD_WORD.test(p.replace(/:\s*$/, ""))) {
 lastIng = false;
 ingredients.push(GROUP_MARK + groupName(p));
@@ -2762,7 +2858,13 @@ return;
 }
 if (/\b\d+\s*kcal\b|^\s*[EKF]:\s*\d|\b(eiweiß|protein|kohlenhydrate|fett)\s*:?\s*\d+\s*g\b/i.test(p))
 return;
-var mengeVorn = (function () { var q = readQuantity(p.replace(BULLET_RE, "")); return q && !q.fromWord && /^\s*[A-Za-zÄÖÜäöü]/.test(q.rest || "") && !/^\s*(min|minuten|minutes|std|stunden|grad|°)/i.test(q.rest || ""); })();
+var mengeVorn = (function () { var q = readQuantity(p.replace(BULLET_RE, "").replace(/^(?:optional|ggf\.?|evtl\.?)\s*:?\s*/i, "")); return q && !q.fromWord && /^\s*[A-Za-zÄÖÜäöü]/.test(q.rest || "") && !/^\s*(min|minuten|minutes|std|stunden|grad|°)/i.test(q.rest || ""); })();
+if (nachLeer[p] && aktGruppe && gruppeOffen && !kopfNeu && (mengeVorn || looksLikeIngredient(l))) {
+ingredients.push(GROUP_MARK);
+aktGruppe = "";
+gruppeOffen = false;
+kopf = "";
+}
 if ((looksLikeIngredient(l) || (mengeVorn && p.length <= 90 && !/[.!]$/.test(p))) && !(isStepLike(p) && /[.!]$/.test(p))) {
 kopfSetzen("ing");
 ingredients.push(l);
@@ -2777,9 +2879,11 @@ lastIng = true;
 return;
 }
 }
-if (lastIng && p.length < 45 && !/[.!]$/.test(p) && !/^(so|und|dann|jetzt)\b/i.test(p) && !isStepLike(p)) {
+var kurz = p.replace(/\s*\([^)]*\)/g, "").length < 45;
+if ((lastIng || kopfNeu && kopf) && kurz && !/[.!]$/.test(p) && !/^(so|und|dann|jetzt)\b/i.test(p) && !isStepLike(p.replace(/\s*\([^)]*\)/g, ""))) {
 kopfSetzen("ing");
 ingredients.push(l);
+lastIng = true;
 return;
 }
 lastIng = false;
@@ -3240,7 +3344,7 @@ r.source.blogAuthor = textOf(author);
 markProvenance(r, "blog");
 return r;
 }
-var VEG_ZUSATZ = /(^|[^a-zäöüß])(vegan\w*|pflanzlich\w*|plant[- ]?based|dairy[- ]?free|egg[- ]?free|milchfrei|eifrei|veggie|soja[- ]?\w*|seitan|tofu\w*|erbsenprotein|lupinen\w*|hafer[- ]?\w*|mandel[- ]?\w*|kokos[- ]?\w*|cashew[- ]?\w*|oat|almond|coconut|soy)([^a-zäöüß]|$)|ersatz|alternative|analog/i;
+var VEG_ZUSATZ = /(^|[^a-zäöüß])(vegan\w*|pflanzlich\w*|plant[- ]?based|dairy[- ]?free|egg[- ]?free|milchfrei|eifrei|veggie|soja[- ]?\w*|seitan|tofu\w*|erbsenprotein|lupinen\w*|hafer[- ]?\w*|mandel[- ]?\w*|kokos[- ]?\w*|cashew[- ]?\w*|oat|almond|coconut|soy)([^a-zäöüß]|$)|ersatz|alternative|analog|\blike[- ]?(?:chicken|meat|beef|hack|kebab|burger)|\bbeyond\b|\bplanted\b|garden gourmet|vegetarian butcher|rügenwalder|vegini|veggi[e]?[- ]?hack|sojagranulat|sojaschnetzel/i;
 function veganAngabeImText(t) {
 t = lower(t || "");
 if (/vegan\w*\s+(möglich|option|variante|version|alternative)|(can be|easily|make it)\s+(made\s+)?vegan|auch vegan|für eine vegane|vegan zubereiten|veganisier/.test(t))
@@ -5142,6 +5246,14 @@ r.timeEstimated = true;
 r.provenance.timeTotal = "korrigiert";
 }
 }
+if (r.elsewhere && r.elsewhere.titel && hasFoodWord(r.elsewhere.titel)) {
+r.title = r.elsewhere.titel;
+r.titleGuessed = false;
+}
+else if (r.title && /\?\s*$/.test(r.title) && r.dishTitle && r.dishTitle !== r.title) {
+r.title = r.dishTitle;
+r.titleGuessed = true;
+}
 if (r.title && r.dishTitle && lower(r.dishTitle) !== lower(r.title) && r.ingredients.some(function (i) { return lower(i.name) === lower(r.title) || lower(i.raw) === lower(r.title); })) {
 r.title = r.dishTitle;
 r.titleGuessed = true;
@@ -5211,7 +5323,7 @@ r.titelAusSignal = true;
 else
 titelHauptzutat(r);
 r.keinRezept = !r.ingredients.length && !r.steps.length;
-if (r.keinRezept && (r.titleGuessed || GENERIC_TITLE.test(clean(r.title || "")))) {
+if (r.keinRezept && (r.titleGuessed && !(r.elsewhere && r.title && hasFoodWord(r.title)) || GENERIC_TITLE.test(clean(r.title || "")))) {
 r.title = "";
 r.titleOriginal = null;
 r.titleGuessed = false;
@@ -7022,7 +7134,7 @@ root.RezeptKern = api;
   function A(input) { return K.analyse(input, { lernen: [ZENTRAL, S.lernen] }); }
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.33";
+  var APP_VERSION = "0.20.34";
   var BLS_HINWEIS = "Nährwerte: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS), Version 4.0, Karlsruhe, DOI 10.25826/Data20251217-134202-0, Lizenz CC BY 4.0 (creativecommons.org/licenses/by/4.0). Werte unverändert übernommen; Stück- und Löffelgewichte sind eigene Richtwerte der App. Berechnet, ohne Gewähr.";
 
   // ------------------------------------------------------------------ Symbole (eigene, schlichte Linien)
@@ -7320,7 +7432,7 @@ root.RezeptKern = api;
   var GUIDES = {
     start: { t: "Kombüse", s: [
       ["book", "Hier sammelst du Rezepte aus Instagram. Alles bleibt auf deinem iPhone.", "Willkommen in der Kombüse"],
-      ["share", "Auf Instagram bei einem Rezept auf Teilen tippen und „In die Kombüse“ wählen. Den Kurzbefehl dafür richtest du einmal unter „Neu“ ein.", "Rezepte speichern"],
+      ["share", "Auf Instagram bei einem Rezept auf Teilen tippen und „In die Kombüse“ wählen. Den Kurzbefehl dafür richtest du einmal über das + oben ein.", "Rezepte speichern"],
       ["sparkle", "Zutaten, Schritte, Zeit, Nährwerte und ob es vegan ist. Englische Rezepte übersetzt die App auf Deutsch – ohne Internet.", "Den Rest erkennt die App"],
       ["bag", "Portionen umrechnen, im Kochmodus mit Timer kochen und nur das einkaufen, was dir noch fehlt.", "Kochen und Einkaufen"],
       ["info", "Stimmt etwas nicht, tippe im Rezept auf „Problem melden“. Gesammelt schickst du alles über „An Jakob schicken“.", "Hilf beim Testen"]] },
@@ -7329,7 +7441,7 @@ root.RezeptKern = api;
     rezepte: { t: "So funktioniert dein Rezeptbuch", s: [["share", "Auf Instagram bei einem Rezept auf Teilen tippen und „In die Kombüse“ wählen."], ["sparkle", "Die App erkennt Zutaten, Schritte, Zeit und Labels von selbst."], ["search", "Hier findest du alles wieder: suchen oder nach Labels filtern."]] },
     einkauf: { t: "Einkaufsliste", s: [["tap", "Auf eine Zutat tippen kopiert sie, zum Beispiel für eine Liefer-App."], ["check", "Den Kreis antippen, wenn du sie hast. Die App merkt sich das für deinen Vorrat."], ["scale", "Gleiche Zutaten aus mehreren Rezepten werden zusammengerechnet."]] },
     vorrat: { t: "Vorrat", s: [["jar", "Was du immer zu Hause hast, steht nie auf der Einkaufsliste."], ["check", "Schalter an heißt: habe ich. Du kannst das jederzeit ändern."]] },
-    neu: { t: "Rezept hinzufügen", s: [["share", "Am schnellsten: in Instagram teilen und „In die Kombüse“ wählen."], ["copy", "Oder hier Text einfügen, etwa eine Caption oder ein Rezept von einer Webseite."], ["file", "Deinen Instagram-Export kannst du auf einmal einlesen. Es kommen nur neue Rezepte dazu."]] },
+    neu: { t: "Rezept hinzufügen", s: [["share", "Am schnellsten: in Instagram teilen und „In die Kombüse“ wählen."], ["copy", "Oder hier Text einfügen, etwa eine Caption oder ein Rezept von einer Webseite."], ["file", "Alle gespeicherten Instagram-Rezepte auf einmal holst du unter Einstellungen → „Alle aus Instagram holen“."]] },
     kochen: { t: "Kochmodus", s: [["clock", "Zeiten im Schritt werden zum Timer: antippen startet ihn."], ["flame", "Braucht ein späterer Schritt den Ofen, erinnert dich die App rechtzeitig ans Vorheizen."], ["info", "Der Bildschirm bleibt an. Den Ton am Ende hörst du, solange die App offen ist."]] },
     extra: { t: "Eigene Einträge", s: [["plus", "Unter „Was noch?“ trägst du ein, was nicht aus einem Rezept kommt, zum Beispiel Spülmittel."], ["check", "Abhaken, Kopieren und Teilen funktionieren wie bei den anderen Zutaten."]] },
     ohne: { t: "Zutat ausschließen", s: [["search", "Zutat eintippen und „Ausschließen“ antippen: Rezepte damit verschwinden aus der Liste."], ["gear", "Dauerhaft geht das in den Einstellungen unter „Zutaten, die du nie willst“."]] },
@@ -7354,13 +7466,13 @@ root.RezeptKern = api;
   // Wohin der Pfeil in der echten App zeigt – je Schritt ein CSS-Selektor (null = ohne), {z, tab} wechselt vorher den Reiter.
   // Gibt es die Stelle gerade nicht (z. B. leere Einkaufsliste), zeigt das Fenster wie bisher Symbol oder Bild.
   var ZIELE = {
-    start: [null, '.tab[data-t="neu"]', null, '.tab[data-t="einkauf"]', '[data-a="settings"]'],
+    start: [null, '#add-neu', null, '.tab[data-t="einkauf"]', '[data-a="settings"]'],
     kategorien: ['#app .toolbar', '#app .catgrid .cat:not([disabled])', '[data-a="liste-zeigen"]'],
     naehrwert: ['#nw-such', '[data-a="nw-tab"][data-t="eigen"]', null],
-    rezepte: ['.tab[data-t="neu"]', null, '[data-a="home-suche"]'],
+    rezepte: ['#add-neu', null, '[data-a="home-suche"]'],
     einkauf: ['#app [data-a="copy-item"]', '#app .check[data-a="done"]', null],
     vorrat: ['.tab[data-t="vorrat"]', '#app .toggle[data-a="pantry"]'],
-    neu: ['#app [data-a="setup"]', '#paste', '#app label[for="expfile"]'],
+    neu: ['#app [data-a="setup"]', '#paste', null],
     kochen: ['[data-a="timer-start"]', null, null],
     extra: ['#extra-q', null],
     ohne: ['#ohne-q', null],
@@ -7879,7 +7991,7 @@ root.RezeptKern = api;
   }
 
   // ------------------------------------------------------------------ Tabs
-  var TABS = [["rezepte", "Rezepte", "book"], ["kategorien", "Kategorien", "grid"], ["einkauf", "Einkauf", "bag"], ["vorrat", "Vorrat", "jar"], ["neu", "Neu", "plus"]];
+  var TABS = [["rezepte", "Rezepte", "book"], ["kategorien", "Kategorien", "grid"], ["einkauf", "Einkauf", "bag"], ["vorrat", "Vorrat", "jar"]]; // „Neu“ ist seit 0.20.34 der +-Knopf oben bei „Rezepte“ (Jakob, 11.12.)
   function renderTabs() {
     var shopCount = S.shopping.list.length ? shoppingItems().filter(function (i) { return !i.have && !S.shopping.done[i.key]; }).length : 0;
     $("#tabs").innerHTML = TABS.map(function (t) {
@@ -8122,11 +8234,12 @@ root.RezeptKern = api;
     var all = entries();
     var mine = sichtbare(all);
     var head = '<header class="topbar"><h1>Rezepte</h1><div class="acts">' +
+      '<button class="iconbtn" data-a="tab" data-t="neu" id="add-neu" aria-label="Rezept hinzufügen">' + ic("plus") + '</button>' +
       '<button class="iconbtn" data-a="' + (UI.homeSuche ? 'suche-zu' : 'home-suche') + '" aria-label="' + (UI.homeSuche ? 'Suche schließen' : 'Rezepte suchen') + '">' + ic(UI.homeSuche ? "x" : "search") + '</button>' +
       '<button class="iconbtn" data-a="settings" aria-label="Einstellungen und Profil">' + ic("gear") + '</button></div></header>' +
       '<p class="hello">' + esc(greeting()) + (all.length ? " · " + all.length + (all.length === 1 ? " Rezept" : " Rezepte") : "") + '</p>';
     if (UI.homeSuche) return head + suchKopf() + suchErgebnis(mine);
-    if (!all.length) return head + guide("start") + '<div class="group empty">' + ic("book") + '<p><b>Noch keine Rezepte.</b></p><p class="muted small">Neue Rezepte kommen über den Reiter „Neu“ – aus Instagram oder als Text.</p><button class="btn soft" data-a="tab" data-t="neu">Zu „Neu“</button></div>';
+    if (!all.length) return head + guide("start") + '<div class="group empty">' + ic("book") + '<p><b>Noch keine Rezepte.</b></p><p class="muted small">Neue Rezepte kommen über das + oben – aus Instagram oder als Text. Schon viele auf Instagram gespeichert? Hol alle auf einmal.</p><div class="btnrow"><button class="btn accent" data-a="tab" data-t="neu">Rezept hinzufügen</button><button class="btn soft" data-a="export-anleitung">Alle aus Instagram holen</button></div></div>';
     planAufraeumen();
     // Höchstens ein Hinweis, über der Woche (Übersetzen wird hier nicht angezeigt)
     var geteilt = UI.shareBanner && !UEB.laeuft ? '<div class="banner">' + ic("share") + '<div class="main"><b>Rezept aus Instagram geteilt?</b> Hier einfügen, dann ist es gespeichert.</div><button class="btn accent" data-a="share-paste">Einfügen</button></div>' : "";
@@ -8956,16 +9069,12 @@ root.RezeptKern = api;
         (ir.neu.length ? '<button class="btn accent" data-a="import-commit">' + ir.neu.length + ' neue Rezepte übernehmen</button>' : '<p class="small muted">Es gibt keine neuen Rezepte.</p>') +
         '<button class="btn soft" data-a="import-drop">Abbrechen</button></section>';
     }
-    var exportHinweis = !S.meta.exportHinweisWeg && !Object.keys(S.recipes).some(function (k) { return !S.recipes[k].example; }) ?
-      '<div class="note info"><b>Schon Rezepte auf Instagram gespeichert?</b><span>Hol alle auf einmal in die Kombüse.</span><div class="btnrow"><button class="btn accent" data-a="export-anleitung">So geht’s</button><button class="btn soft" data-a="export-hinweis-weg">Nicht jetzt</button></div></div>' : '';
-    return '<header class="topbar"><h1>Hinzufügen</h1></header>' + guide("neu") + shareBanner() + exportHinweis +
+    return '<header class="topbar"><button class="iconbtn" data-a="tab" data-t="rezepte" aria-label="Zurück zu Rezepte">' + ic("back") + '</button><h1 style="flex:1">Hinzufügen</h1></header>' + guide("neu") + shareBanner() +
       '<div class="group"><button class="row" data-a="setup">' + ic("share") + '<span class="main"><span class="title">Aus Instagram teilen</span><span class="sub">Der schnellste Weg: Kurzbefehl „In die Kombüse“ einrichten</span></span>' + ic("chev", "chev") + '</button></div>' +
       '<button class="btn accent" data-a="share-paste">' + ic("copy") + 'Geteiltes Rezept einfügen</button>' +
       '<section class="sec"><div class="field"><label for="paste">Caption, Rezepttext oder Instagram-Link</label><textarea class="input" id="paste" placeholder="Zum Beispiel: Linsen-Curry · Zutaten: 250 g rote Linsen …">' + esc(UI.pasteText || "") + '</textarea></div>' +
       '<button class="btn" data-a="analyse">' + ic("sparkle") + 'Erkennen</button></section>' + preview +
-      '<section class="sec"><div class="sec-head"><h2>Instagram-Export</h2></div><div class="group"><label class="row" for="expfile" style="cursor:pointer">' + ic("file") +
-      '<span class="main"><span class="title">Export einlesen</span><span class="sub">ZIP-Datei oder saved_posts.json aus „Deine Informationen herunterladen“. Es kommen nur neue Rezepte dazu.</span></span>' + ic("chev", "chev") + '</label></div>' +
-      '<input type="file" id="expfile" accept=".zip,.json,application/zip,application/json" multiple class="sr"></section>' + imp;
+      imp;
   }
 
   // ------------------------------------------------------------------ Blätter (Dialoge)
@@ -8978,6 +9087,7 @@ root.RezeptKern = api;
   function settingsSheet() {
     var n = Object.keys(S.recipes).length;
     sheet('<h2>Einstellungen</h2>' + profileFields() +
+      '<div class="group"><button class="row" data-a="export-anleitung">' + ic("file") + '<span class="main"><span class="title">Alle aus Instagram holen</span><span class="sub">Instagram-Export (ZIP oder JSON) einlesen – nur neue Rezepte kommen dazu</span></span>' + ic("chev", "chev") + '</button></div>' +
       '<section class="sec"><div class="sec-head"><h2>Zutaten, die du nie willst</h2></div>' +
       '<p class="small muted" style="padding-inline:4px">Rezepte mit diesen Zutaten blendet die App überall aus. Optionale Zutaten zählen nicht.</p>' +
       '<div class="addrow"><input class="input" id="ohne-immer-q" placeholder="z. B. Koriander" autocomplete="off" enterkeyhint="done"><button class="btn soft" data-a="ohne-immer-add">Hinzufügen</button></div>' +
@@ -9520,6 +9630,11 @@ root.RezeptKern = api;
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
+    { id: 3, version: "0.20.34", punkte: [
+      "„Neu“ ist jetzt das + oben bei „Rezepte“ – unten ist Platz für Neues.",
+      "Alle auf Instagram gespeicherten Rezepte holst du unter Einstellungen → „Alle aus Instagram holen“ auf einen Schlag.",
+      "Rezepte mit Tippfehlern und Abschnitten ohne „Zutaten:“ (z. B. „Soße:“, „Panade:“) werden jetzt richtig sortiert.",
+      "Blog- und Kochbuch-Hinweise („Rezept auf … unter „…““, „Seite 222“) werden erkannt, samt Rezeptname." ] },
     { id: 2, version: "0.20.33", punkte: [
       "Teilrezepte mit eigener Anleitung (z. B. „Frischkäse Zubereitung“) bekommen eine Überschrift – was am Vortag passieren muss, steht jetzt vorn.",
       "Selbst gemachte Zutaten werden bei den Nährwerten nicht mehr doppelt gezählt.",
@@ -9572,16 +9687,17 @@ root.RezeptKern = api;
     if (!n) return "";
     return '<div class="banner">' + ic("sparkle") + '<div class="main"><b>' + n + (n === 1 ? ' Rezept aus einem Reel ist' : ' Rezepte aus Reels sind') + ' unvollständig.</b> Mit dem Kurzbefehl „Komplett“ kommt der Ton aus dem Video mit.</div><button class="btn accent" data-a="sc-wahl">Ansehen</button><button class="iconbtn" data-a="kb-tipp-weg" aria-label="Hinweis ausblenden">' + ic("x") + '</button></div>';
   }
-  function exportAnleitungSheet() {
+  function exportAnleitungSheet(weiter) {
     var schritt = function (n, t) { return '<li style="display:flex;gap:12px;align-items:flex-start"><span style="flex:none;width:28px;height:28px;border-radius:14px;background:var(--brand);color:var(--brand-ink);font-weight:700;display:grid;place-items:center;font-size:0.85rem">' + n + '</span><span>' + t + '</span></li>'; };
-    sheet('<h2>Alle Rezepte aus Instagram holen</h2><p class="small muted">Einmal anfordern, dann einlesen. Die Datei bleibt auf deinem iPhone; es kommen nur neue Rezepte dazu.</p>' +
+    sheet('<h2>Alle Rezepte aus Instagram holen</h2><p class="small muted">Hol alles, was du auf Instagram gespeichert hast, auf einen Schlag in die Kombüse. Einmal anfordern, dann einlesen. Die Datei bleibt auf deinem iPhone; es kommen nur neue Rezepte dazu.</p>' +
       '<ol style="list-style:none;margin:0;padding:0;display:grid;gap:14px">' +
       schritt(1, 'In Instagram: <b>Profil → ☰ → Kontenübersicht → Deine Informationen und Berechtigungen → Deine Informationen herunterladen</b>') +
       schritt(2, '<b>Informationen herunterladen</b> → nur <b>„Gespeichert“</b> auswählen → <b>Auf Gerät herunterladen</b>, Format <b>JSON</b>, Zeitraum <b>Gesamter Zeitraum</b> → Dateien erstellen') +
       schritt(3, 'Wenn Instagram Bescheid gibt (kann etwas dauern): Datei <b>herunterladen</b>') +
       schritt(4, 'Hier auf <b>„Datei auswählen“</b> tippen – fertig') + '</ol>' +
       '<label class="btn accent" for="expfile" style="cursor:pointer">' + ic("file") + 'Datei auswählen</label>' +
-      '<button class="btn soft" data-a="close-sheet">Später</button>');
+      '<button class="btn soft" data-a="export-spaeter" data-weiter="' + esc(weiter || "") + '">Später' + (weiter ? ' – erst den Kurzbefehl einrichten' : '') + '</button>' +
+      '<p class="small muted">Später findest du das unter Einstellungen → „Alle aus Instagram holen“.</p>');
   }
   function shareBanner() {
     if (!UI.shareBanner || UEB.laeuft) return "";
@@ -9856,6 +9972,8 @@ root.RezeptKern = api;
         var nm = $("#pname"); if (nm) S.prefs.name = nm.value.trim().slice(0, 30);
         var scv = document.querySelector('input[name="scv"]:checked'); if (scv) S.prefs.kurzbefehl = scv.value;
         S.prefs.onboarded = true; S.prefs.erstbefragung = ERSTBEFRAGUNG_VERSION; UI.ob = null; S.meta.wasNeu = WASNEU_VERSION; save("prefs"); save("meta"); closeSheet(); render();
+        // Erster Gebrauch: einmal alle gespeicherten Instagram-Rezepte holen (Jakob, 11.12.) – danach ggf. Kurzbefehl Schritt für Schritt
+        if (!S.meta.exportHinweisWeg && !Object.keys(S.recipes).some(function (k) { return !S.recipes[k].example; })) { exportAnleitungSheet(el.dataset.sc ? "teilen" : ""); break; }
         if (el.dataset.sc) coachStarten("teilen"); // Schritt für Schritt mit Bildern, Schritt 1 lädt den Kurzbefehl
         break;
       case "pref-persons": S.prefs.persons = Math.max(1, Math.min(12, (S.prefs.persons || 2) + (+el.dataset.d))); save("prefs"); el.parentNode.querySelector("output").textContent = S.prefs.persons; UI.servings = {}; render(); break;
@@ -9959,6 +10077,7 @@ root.RezeptKern = api;
       case "wasneu-ok": S.meta.wasNeu = WASNEU_VERSION; save("meta"); closeSheet(); break;
       case "wasneu-version": S.prefs.kurzbefehl = el.dataset.v; save("prefs"); closeSheet(); wasNeuPruefen(); break;
       case "export-hinweis-weg": S.meta.exportHinweisWeg = true; save("meta"); render(); break;
+      case "export-spaeter": S.meta.exportHinweisWeg = true; save("meta"); closeSheet(); if (el.dataset.weiter) coachStarten(el.dataset.weiter); break;
       case "show-build": UI.showBuild = true; setupSheet(); break;
       case "sc-run-link": closeSheet(); UI.pasteText = ""; runShortcut(el.dataset.t); break;
       case "sc-test": closeSheet(); toast("Kurzbefehl wird mit einem Beispiel-Link gestartet …"); setTimeout(function () { runShortcut("https://www.instagram.com/p/C0Test/"); }, 400); break;
