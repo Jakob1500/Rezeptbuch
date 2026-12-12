@@ -997,6 +997,14 @@ check("Englisches Rezept mit „chopped“ bleibt vegan", K.analyse({ caption: "
   const bun = a("Burger\nZutaten:\n2 Burger Buns\n400 g Like Chicken\nZubereitung:\nChicken braten und in die Buns legen."); K.berechneNaehrwerte(bun, NW, null, {});
   check("Nährwerte: Burger Buns und Like Chicken werden zugeordnet", bun.nutrition.details.some(d => /Buns/.test(d.name)) && bun.nutrition.details.some(d => /Like Chicken/.test(d.name)), bun.nutrition.details.map(d => d.name));
   check("Englisch: „Then scramble the eggs“ bleibt ein Schritt", a("Rice\nIngredients:\n2 cups rice\n2 eggs\nHeat oil in a wok. Then scramble the eggs and set aside. Add rice and stir fry for 5 minutes.").steps.some(x => /scramble/i.test(x)));
+  // Geräte und Haushalt teilen (12.12.2026)
+  const gr2 = a("Pesto\nZutaten:\n50 g Basilikum\n30 g Pinienkerne\nZubereitung:\n1. Alles im Mixer pürieren.\n2. Im Airfryer bei 180 Grad 10 Minuten backen.");
+  const gc = K.geraeteCheck(gr2, ["Backofen"]);
+  check("Geräte: fehlender Mixer wird gemeldet, Airfryer durch Backofen ersetzt", gc.fehlt.join() === "Mixer oder Pürierstab" && gc.ersetzt.length === 1 && gc.ersetzt[0].durch === "Backofen", gc);
+  check("Geräte: ohne Angaben keine Warnung", K.geraeteCheck(gr2, []).fehlt.length === 0);
+  const lp = K.teilPaketLesen(K.paketKodieren({ v: 1, typ: "liste", von: "Lena", z: ["2 Zitronen", ""] }));
+  check("Teilen: Einkaufslisten-Paket wird gelesen", lp && lp.z.length === 1 && lp.von === "Lena", lp);
+  check("Teilen: kaputtes Paket wird abgelehnt", K.teilPaketLesen("xyz") === null && K.teilPaketLesen(K.paketKodieren({ v: 1, typ: "woche", tage: [{ d: "kaputt", r: [] }] })).tage.length === 0);
   check("Korpus: „Sojasoße ca. 1/8 Tasse“ → Menge vorn", (x => x.unit && x.name === "Sojasoße")(K.parseIngredientLine("Sojasoße ca. 1/8 Tasse")), K.parseIngredientLine("Sojasoße ca. 1/8 Tasse"));
 }
 console.log(`\n${pass} bestanden, ${fail} fehlgeschlagen`);

@@ -29,8 +29,8 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   check("Einführung beim ersten Start", /Willkommen in der Kombüse/.test(gesehen.join("\n")), gesehen[0]);
   if (!(await page.$('[data-a="ob-wahl"]'))) await klick('[data-a="onboard"]');
   const obSeiten = []; // Erstbefragung: eine Frage pro Seite
-  for (let k = 0; k < 6 && (await page.$('[data-a="ob-wahl"]')); k++) { obSeiten.push((await page.innerText("#layer .sheet h2")).trim()); await page.$eval('[data-a="ob-weiter"]', e => e.click()); await page.waitForTimeout(250); }
-  check("Erstbefragung: drei Fragen, dann Abschluss", obSeiten.length === 3 && !!(await page.$('[data-a="onboard-save"]')), obSeiten.join(" / "));
+  for (let k = 0; k < 12 && (await page.$('[data-a="ob-weiter"]')); k++) { obSeiten.push((await page.innerText("#layer .sheet h2")).trim()); await page.$eval('[data-a="ob-weiter"]', e => e.click()); await page.waitForTimeout(250); }
+  check("Einrichter: sieben Fragen (Haushalt bis Funktionen), dann Abschluss", obSeiten.length === 7 && /Küchengeräte/.test(obSeiten.join("|")) && /gut kochst/.test(obSeiten.join("|")) && !!(await page.$('[data-a="onboard-save"]')), obSeiten.join(" / "));
   await page.$eval('[data-a="onboard-save"]:not([data-sc])', e => e.click()); await page.waitForTimeout(300);
   // Erster Gebrauch: Angebot, alle gespeicherten Instagram-Rezepte zu holen (0.20.34)
   check("Erster Gebrauch: Instagram-Export wird angeboten", !!(await page.$('.sheet [data-a="export-spaeter"]')) && !!(await page.$('.sheet label[for="expfile"]')));
@@ -67,20 +67,25 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   await page.waitForTimeout(400);
   const fokus = await page.evaluate(() => { const a = document.activeElement; return a ? a.tagName + (a.className ? "." + a.className : "") : ""; });
   check("Einstellungen: kein Eingabefeld im Fokus", !/^(INPUT|TEXTAREA|SELECT)/.test(fokus), fokus);
-  check("Einstellungen: lokales Profil mit Profil-Nummer", /Dein Kombüse-Profil · K-[0-9A-Z]{4}-[0-9A-Z]{4}/.test(await page.innerText(".sheet")));
   check("Einstellungen: Schalter für die Prüf-Ampel", !!(await page.$('.sheet [data-a="pruef-toggle"][aria-checked="true"]')));
   check("Prüf-Ampel im Kern erreichbar", await page.evaluate(() => { const c = "Burger\n\n2 Burger Buns\n400 g Tofu\n\nZubereitung:\n1. Den Tofu goldbraun braten."; const r = RezeptKern.analyse({ caption: c }).recipe; r.ingredients = r.ingredients.slice(1); return RezeptKern.pruefeRezept(r, c).ampel === "gelb"; }));
   const ver = await page.innerText("body");
   const appV = (fs.readFileSync(path.join(__dirname, "../app/index.template.html"), "utf8").match(/APP_VERSION\s*=\s*"([^"]+)"/) || [])[1], kernV = require("../kern/rezept-kern.js").VERSION;
   check("Version " + appV + " · Kern " + kernV, ver.includes(appV) && ver.includes(kernV), (ver.match(/.{0,20}Kern.{0,10}/) || [""])[0]);
 
-  // ---- Paket 2: Ausschluss dauerhaft in den Einstellungen
+  // ---- Ich & Haushalt (Profil, 12.12.2026)
+  await page.keyboard.press("Escape"); await page.waitForTimeout(300);
+  await klick('[data-a="profil"]'); await page.waitForTimeout(300);
+  const prof = await page.innerText(".sheet");
+  check("Ich & Haushalt: Profil-Nummer, Haushalt, Kochniveau, Geräte, Funktionen, Sicherung", /K-[0-9A-Z]{4}-[0-9A-Z]{4}/.test(prof) && /Personen im Haushalt/.test(prof) && /Kochniveau/.test(prof) && /Küchengeräte/.test(prof) && /Funktionen/.test(prof) && /Sicherung/.test(prof), prof.slice(0, 200));
+  check("App-Einstellungen enthalten keine Profil-Felder mehr", !/Personen im Haushalt/.test(ver));
+  // ---- Paket 2: Ausschluss dauerhaft (jetzt unter „Ich & Haushalt“)
   await page.fill("#ohne-immer-q", "Mozzarella"); await page.keyboard.press("Enter"); await page.waitForTimeout(300);
   check("Einstellungen: Zutat dauerhaft ausgeschlossen", /Mozzarella/.test(await page.innerText(".sheet")));
   await page.keyboard.press("Escape"); await page.waitForTimeout(300);
   let liste = await page.innerText("body");
   check("Rezept mit Mozzarella ist ausgeblendet", !/Blechpizza/.test(liste), (liste.match(/.{0,40}Blechpizza.{0,40}/) || [""])[0]);
-  await klick('[data-a="settings"]'); await klick('[data-a="ohne-immer-weg"]'); await page.keyboard.press("Escape"); await page.waitForTimeout(300);
+  await klick('[data-a="profil"]'); await klick('[data-a="ohne-immer-weg"]'); await page.keyboard.press("Escape"); await page.waitForTimeout(300);
   liste = await page.innerText("body");
   check("Wieder erlaubt: Rezept sichtbar", /Blechpizza/.test(liste));
   // ---- Ausschluss im Filter (Suche liegt auf der Startseite hinter der Lupe)
@@ -177,7 +182,7 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   check("Gang gelernt", /Getränke[\s\S]*Chips/.test(await page.innerText("body")) && (await page.evaluate(() => JSON.stringify(window.localStorage) + "")).length >= 0);
   await coachWeg(); await page.click('.tabbar [data-t="rezepte"]'); await page.waitForTimeout(300);
   // Kacheln: langes Drücken -> anpassen, „Ich habe …“ hinzufügen
-  check("Startseite: 4 Kacheln", (await page.$$(".kacheln .kachel")).length === 4, (await page.$$(".kacheln .kachel")).length);
+  check("Startseite: 6 Kacheln, erste „Zuletzt hinzugefügt“", (await page.$$(".kacheln .kachel")).length === 6 && /Zuletzt hinzugefügt/.test(await page.innerText(".kacheln .kachel")), (await page.$$(".kacheln .kachel")).length);
   const k0 = await page.$(".kacheln .kachel"); const bb = await k0.boundingBox();
   await page.mouse.move(bb.x + 20, bb.y + 20); await page.mouse.down(); await page.waitForTimeout(800); await page.mouse.up(); await page.waitForTimeout(300);
   check("Langes Drücken: Kacheln anpassen", /Kacheln anpassen/.test(await page.innerText("body")));
@@ -247,6 +252,18 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   for (let k = 0; k < 4; k++) { if (!(await page.$(".sheet"))) break; await page.keyboard.press("Escape"); await page.waitForTimeout(400); }
   bt = await page.innerText("body");
   check("Blog: Hinweis „Ohne Rezeptkarte gelesen“", /Ohne Rezeptkarte gelesen/.test(bt), bt.slice(0, 300));
+  // ---- Haushalt teilen, Stufe 1 (12.12.2026)
+  await page.evaluate(() => { const code = RezeptKern.paketKodieren({ v: 1, typ: "liste", von: "Lena", z: ["2 Zitronen", "Hafermilch"] }); location.hash = "l=" + code; }); await page.waitForTimeout(900);
+  check("Geteilte Einkaufsliste: Vorschau mit Absender", /Einkaufsliste von Lena/.test(await page.innerText("body")));
+  await klick('[data-a="teil-uebernehmen"]'); await page.waitForTimeout(400);
+  check("Geteilte Einkaufsliste: Einträge übernommen", /Hafermilch/.test(await page.innerText("body")));
+  await page.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 1); const key = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    const rp = { v: 1, t: "Linsensuppe von Lena", z: ["200 g rote Linsen", "1 Zwiebel"], s: ["Zwiebel anbraten.", "Linsen dazugeben und 15 Minuten köcheln lassen."], p: 2 };
+    location.hash = "w=" + RezeptKern.paketKodieren({ v: 1, typ: "woche", von: "Lena", tage: [{ d: key, r: [rp] }] }); }); await page.waitForTimeout(900);
+  check("Geteilter Wochenplan: Vorschau", /Wochenplan von Lena/.test(await page.innerText("body")));
+  await klick('[data-a="teil-uebernehmen"]'); await page.waitForTimeout(500); await klick('.tabbar [data-t="rezepte"]'); await page.waitForTimeout(300);
+  const wt = await page.innerText("body");
+  check("Geteilter Wochenplan: Rezept eingeplant (Diese Woche + Teilen)", /Diese Woche[\s\S]*Linsensuppe von Lena/.test(wt) && !!(await page.$('[data-a="share-plan"]')), wt.slice(0, 300));
   check("keine JavaScript-Fehler", errors.length === 0, errors);
   await page.screenshot({ path: path.join(require("os").tmpdir(), "einstellungen.png") });
   await browser.close(); srv.close();
