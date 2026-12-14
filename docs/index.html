@@ -535,7 +535,7 @@ var CUP_GRAMS = [
 ];
 var EN_DE = {
 "coconut oil": "kokosöl", "brown sugar": "brauner zucker", "baking soda": "natron", "baking powder": "backpulver",
-"chocolate chips": "schokodrops", "dark chocolate chips": "schokodrops", "dark chocolate": "zartbitterschokolade",
+"vegan chocolate chips": "schokodrops", "dairy-free chocolate chips": "schokodrops", "chocolate chips": "schokodrops", "dark chocolate chips": "schokodrops", "dark chocolate": "zartbitterschokolade",
 "chicken breast": "hähnchenbrust", "chicken breasts": "hähnchenbrust", "ground beef": "rinderhackfleisch",
 "spinach": "spinat", "parmesan": "parmesan", "garlic powder": "knoblauchpulver", "rolled oats": "haferflocken",
 "oats": "haferflocken", "rice": "reis", "pasta": "nudeln", "greek yogurt": "griechischer joghurt", "yogurt": "joghurt",
@@ -591,7 +591,7 @@ var EN_NAMES_RAW = [
 "fish sauce=Fischsauce", "oyster sauce=Austernsauce", "hoisin sauce=Hoisinsauce", "worcestershire sauce=Worcestershiresauce", "hot sauce=Scharfe Sauce", "chili garlic sauce=Chili-Knoblauch-Sauce", "sriracha=Sriracha", "bbq sauce=Barbecuesauce", "barbecue sauce=Barbecuesauce", "marinara sauce=Tomatensauce", "pasta sauce=Tomatensauce", "tomato sauce=Tomatensauce", "salsa=Salsa", "ranch dressing=Ranch-Dressing", "mayonnaise=Mayonnaise", "mayo=Mayonnaise", "ketchup=Ketchup", "dijon mustard=Dijonsenf", "yellow mustard=Senf", "whole grain mustard=Körniger Senf", "mustard=Senf",
 "coconut aminos=Kokos-Aminos", "mirin=Mirin", "shaoxing wine=Shaoxing-Wein", "rice wine=Reiswein", "tahini=Tahin", "miso paste=Misopaste", "gochujang=Gochujang", "harissa=Harissa", "pesto=Pesto", "capers=Kapern", "olives=Oliven", "black olives=Schwarze Oliven", "kalamata olives=Kalamata-Oliven", "pickles=Essiggurken", "dill pickles=Essiggurken", "bread and butter pickles=Süßsaure Gurken", "pickled onions=Eingelegte Zwiebeln", "guacamole=Guacamole", "pico de gallo=Pico de Gallo", "refried beans=Bohnenmus",
 "pure vanilla extract=Vanilleextrakt", "vanilla bean paste=Vanillepaste", "vanilla bean=Vanilleschote", "almond extract=Mandelaroma", "espresso powder=Espressopulver", "instant coffee=Instantkaffee", "matcha powder=Matcha", "matcha=Matcha", "cocoa=Kakao", "sprinkles=Streusel",
-"semi-sweet chocolate chips=Schokodrops", "mini chocolate chips=Mini-Schokodrops", "white chocolate chips=Weiße Schokodrops", "white chocolate=Weiße Schokolade", "milk chocolate=Vollmilchschokolade", "oreo cookies=Oreo-Kekse", "graham crackers=Butterkekse", "digestive biscuits=Butterkekse",
+"vegan chocolate chips=Vegane Schokodrops", "dairy-free chocolate chips=Vegane Schokodrops", "semi-sweet chocolate chips=Schokodrops", "mini chocolate chips=Mini-Schokodrops", "white chocolate chips=Weiße Schokodrops", "white chocolate=Weiße Schokolade", "milk chocolate=Vollmilchschokolade", "oreo cookies=Oreo-Kekse", "graham crackers=Butterkekse", "digestive biscuits=Butterkekse",
 "garlic salt=Knoblauchsalz", "onion salt=Zwiebelsalz", "celery salt=Selleriesalz", "celery seed=Selleriesamen", "flaky sea salt=Meersalzflocken", "sea salt flakes=Meersalzflocken", "chili powder=Chilipulver", "chilli powder=Chilipulver", "cayenne pepper=Cayennepfeffer", "cayenne=Cayennepfeffer", "red pepper flakes=Chiliflocken", "crushed red pepper=Chiliflocken", "chili flakes=Chiliflocken",
 "smoked paprika=Geräuchertes Paprikapulver", "ground allspice=Piment", "allspice=Piment", "ground cinnamon=Zimt", "cinnamon powder=Zimt", "cinnamon stick=Zimtstange", "ground nutmeg=Muskat", "nutmeg=Muskat", "ground cloves=Nelken", "cloves=Nelken", "ground ginger=Ingwerpulver", "ginger powder=Ingwerpulver", "ground coriander=Gemahlener Koriander", "coriander powder=Gemahlener Koriander", "coriander seeds=Koriandersaat", "cumin seeds=Kreuzkümmelsamen", "mustard seed=Senfsaat", "mustard seeds=Senfsaat", "fennel seeds=Fenchelsamen", "nigella seeds=Schwarzkümmel", "star anise=Sternanis", "cardamom=Kardamom", "turmeric=Kurkuma", "ground turmeric=Kurkuma", "garam masala=Garam Masala", "curry powder=Currypulver",
 "italian seasoning=Italienische Kräuter", "dried oregano=Getrockneter Oregano", "dried thyme=Getrockneter Thymian", "dried basil=Getrockneter Basilikum", "dried dill weed=Getrockneter Dill", "dried dill=Getrockneter Dill", "dried parsley=Getrocknete Petersilie", "dried parsley flakes=Getrocknete Petersilie", "dried onion flakes=Röstzwiebeln", "mixed dried herbs=Getrocknete Kräuter", "herbes de provence=Kräuter der Provence", "taco seasoning=Taco-Gewürz", "cajun seasoning=Cajun-Gewürz", "everything bagel seasoning=Bagel-Gewürz", "pumpkin pie spice=Lebkuchengewürz", "seasoning=Gewürzmischung", "bay leaf=Lorbeerblätter~Lorbeerblatt",
@@ -724,7 +724,7 @@ var EN_WORDS = {
 "freshly cracked": "frisch gemahlen", "freshly ground": "frisch gemahlen", "finely chopped": "fein gehackt", "roughly chopped": "grob gehackt", "chopped": "gehackt", "minced": "fein gehackt", "diced": "gewürfelt",
 "finely diced": "fein gewürfelt", "cubed": "gewürfelt", "thinly sliced": "in dünnen Scheiben", "sliced": "in Scheiben", "grated": "gerieben",
 "finely grated": "fein gerieben", "shredded": "geraspelt", "crushed": "zerdrückt", "mashed": "zerdrückt", "ground": "gemahlen", "toasted": "geröstet",
-"roasted": "geröstet", "melted": "geschmolzen", "softened": "weich", "at room temperature": "zimmerwarm", "room temperature": "zimmerwarm",
+"roasted": "geröstet", "melted": "geschmolzen", "softened to room temperature": "zimmerwarm", "softened at room temperature": "zimmerwarm", "softened": "weich", "at room temperature": "zimmerwarm", "room temperature": "zimmerwarm",
 "frozen": "TK", "thawed": "aufgetaut", "ripe": "reif", "large": "groß", "small": "klein", "medium": "mittelgroß", "big": "groß", "cooked": "gekocht",
 "uncooked": "ungekocht", "drained": "abgetropft", "drained and rinsed": "abgetropft und abgespült", "rinsed": "abgespült", "rinsed and drained": "abgespült und abgetropft",
 "peeled": "geschält", "packed": "fest gedrückt", "heaped": "gehäuft", "divided": "aufgeteilt", "to taste": "nach Geschmack", "for serving": "zum Servieren",
@@ -2115,6 +2115,8 @@ if (/^[^:]{2,40}:\s*$/.test(fullLine) && i > 0)
 continue;
 for (var j = 0; j < segs.length && j < 4; j++) {
 var raw = clean(stripEmoji(segs[j]).replace(/[#@][^\s]+/g, " "));
+if (/(?:^|\s)(?:https?:)?\/\/\S|(?:^|\s)www\.\S/i.test(raw))
+continue;
 if (!raw || HEAD_ING.test(raw) || HEAD_STEP.test(raw) || (looksLikeIngredient(raw) && !(i === 0 && /^\d+\s*(minuten|minute|min|minutes)\s+\S/i.test(raw) && hasFoodWord(raw))) || /^[-–•*]/.test(raw))
 continue;
 if (j > 0 && /^[a-zäöü]/.test(raw) && raw !== fullLine)
@@ -4152,6 +4154,100 @@ out[k] = e.art === "eigen" || e.art === "off" ? { art: e.art, zutat: e.zutat || 
 });
 return out;
 }
+var KARTE_ZUT = /^(ingredients|zutaten)\s*:?$/i;
+var KARTE_SCHRITT = /^(instructions|directions|method|preparation|steps|zubereitung|anleitung(?:en)?|so geht'?s|so wird'?s gemacht)\s*:?$/i;
+var KARTE_KNOPF = /^(us customary|metric|imperial|\d(?:[.,]\d)?x|▢|☐|□|print|pin|save|comment|rate|rate this recipe|jump to recipe|cook mode|prevent your screen from going dark|video muted)$/i;
+var KARTE_ENDE = /^(notes?|recipe notes|nutrition(?: information| facts)?|video|►|did you make this|tried this recipe|notizen|rezeptnotizen|nährwerte|nährwertangaben|tipps?|hinweise|equipment|ausrüstung|course|cuisine|author|keyword|calories|gang|küche|kalorien)\b/i;
+var KARTE_UNWICHTIG = /\b(watch the video|see the video|video (?:above|below|in the post)|in the video|click here|affiliate|this post (?:may )?contains?|as an amazon associate|sign up|subscribe|newsletter|tag me|mention @|share (?:a|your) photo|leave a (?:comment|review|rating)|schau dir das video|im video oben|siehe video|werbung|anzeige|affiliate-link|abonnier|markiere mich)\b/i;
+function istKartenEnde(l) { return KARTE_ENDE.test(l) && l.length <= 40; }
+var KOMMENTAR_START = /^(comments|\d+\s+comments?|leave a (?:reply|comment)|reviews|\d+\s+reviews?|kommentare|\d+\s+kommentare?|hinterlasse einen kommentar|schreibe einen kommentar)\s*:?$/i;
+function ohneKommentare(text) {
+var L = String(text || "").replace(/\r/g, "").split("\n");
+for (var i = 0; i < L.length; i++)
+if (KOMMENTAR_START.test(clean(L[i])))
+return L.slice(0, i).join("\n");
+return L.join("\n");
+}
+function blogKarteAusText(text) {
+var L = ohneKommentare(text).split("\n").map(function (s) { return clean(String(s).replace(/ /g, " ")); });
+for (var i = L.length - 1; i >= 0; i--) {
+if (!KARTE_ZUT.test(L[i]))
+continue;
+var s = -1;
+for (var k = i + 1; k < L.length; k++) {
+if (KARTE_SCHRITT.test(L[k])) {
+s = k;
+break;
+}
+if (KARTE_ZUT.test(L[k]))
+break;
+}
+if (s < 0)
+continue;
+var zutRoh = L.slice(i + 1, s), zEnde = -1;
+zutRoh.some(function (l, x) { if (istKartenEnde(l)) {
+zEnde = x;
+return true;
+} return false; });
+if (zEnde >= 0)
+zutRoh = zutRoh.slice(0, zEnde);
+var zut = zutRoh.filter(function (l) { return l && /[a-zäöüß0-9½¼¾⅓⅔⅛]/i.test(l) && !KARTE_KNOPF.test(l) && !KARTE_UNWICHTIG.test(l); });
+var mitMenge = zut.filter(function (l) { return /^[\d½¼¾⅓⅔⅛]/.test(l); }).length;
+if (zut.length < 2 || mitMenge < Math.max(2, zut.length * 0.4))
+continue;
+var schritte = [];
+for (var m = s + 1; m < L.length; m++) {
+if (istKartenEnde(L[m]))
+break;
+if (L[m] && /[a-zäöüß]/i.test(L[m]) && !KARTE_KNOPF.test(L[m]) && !KARTE_UNWICHTIG.test(L[m]))
+schritte.push(L[m]);
+}
+if (!schritte.length)
+continue;
+var titel = "", portionen = "";
+for (var b = i - 1; b >= Math.max(0, i - 30); b--) {
+var sv = L[b].match(/servings?\s*:\s*(.+)$/i) || L[b].match(/portionen\s*:\s*(.+)$/i);
+if (sv && !portionen)
+portionen = sv[1];
+if (!titel && L[b].length >= 3 && L[b].length <= 90 && /^[A-ZÄÖÜ]/.test(L[b]) && L[b].split(/\s+/).length >= 2 && !/[:.!?]$/.test(L[b]) && !/\d\s*stars?\b|ratings?\b|bewertung|^\d|\bmins?\b|\b(?:posted|published|updated|by)\b/i.test(L[b]) && !KARTE_KNOPF.test(L[b]) && L.indexOf(L[b]) < b)
+titel = L[b];
+}
+return { title: titel, zutaten: zut.length, schritte: schritte.length,
+text: (titel ? titel + "\n" : "") + (portionen ? "Servings: " + portionen + "\n" : "") + "\nIngredients:\n" + zut.join("\n") + "\n\nInstructions:\n" + schritte.join("\n") };
+}
+return karteOhneKoepfe(L);
+}
+function karteOhneKoepfe(L) {
+var beste = null;
+for (var i = 0; i < L.length; i++) {
+if (!/^[▢☐□]$/.test(L[i]))
+continue;
+var zut = [], k = i;
+while (k < L.length && /^[▢☐□]$/.test(L[k]) && L[k + 1] && !/^[▢☐□]$/.test(L[k + 1])) {
+zut.push(L[k + 1]);
+k += 2;
+}
+if (zut.length >= 3 && (!beste || zut.length > beste.zut.length))
+beste = { zut: zut, ab: k };
+i = k;
+}
+if (!beste)
+return null;
+var schritte = [];
+for (var m = beste.ab; m < L.length && schritte.length < 30; m++) {
+var l = L[m];
+if (!l)
+continue;
+if (istKartenEnde(l) || KOMMENTAR_START.test(l) || (!/[.!)]$/.test(l) && l.split(/\s+/).length <= 5))
+break;
+if (!KARTE_KNOPF.test(l) && !KARTE_UNWICHTIG.test(l))
+schritte.push(l);
+}
+if (!schritte.length)
+return null;
+var zut = beste.zut.filter(function (l) { return !KARTE_KNOPF.test(l) && !KARTE_UNWICHTIG.test(l); });
+return { title: "", zutaten: zut.length, schritte: schritte.length, text: "\nIngredients:\n" + zut.join("\n") + "\n\nInstructions:\n" + schritte.join("\n") };
+}
 function analyse(input, opts) {
 input = input || {};
 if (input.paket) {
@@ -4210,12 +4306,26 @@ r.title = part.title;
 var after = completeness(r);
 trace.push({ step: name, label: STEP_NAMES[name], status: "verwendet", gained: after.score - before.score, ms: now() - s });
 }
-step("blog", !!(input.blogHtml || input.blogJson), function () {
+var blogKarte = null;
+if (!input.blogHtml && !input.blogJson && input.commentText && input.blogUrl) {
+blogKarte = blogKarteAusText(input.commentText);
+if (!blogKarte)
+input = Object.assign({}, input, { commentText: ohneKommentare(input.commentText) });
+}
+step("blog", !!(input.blogHtml || input.blogJson || blogKarte), function () {
+if (blogKarte) {
+var pk = parseText(blogKarte.text, "comment");
+if (blogKarte.title)
+pk.title = blogKarte.title;
+pk.source = pk.source || {};
+pk.source.blogUrl = input.blogUrl;
+return pk;
+}
 return input.blogJson ? parseSchemaOrg(input.blogJson, input.blogUrl) : parseRecipeHtml(input.blogHtml, input.blogUrl);
 });
 step("caption", !!input.caption, function () { return parseText(input.caption, "caption"); });
 step("ocr", !!input.ocrText, function () { return parseText(mergeFrameText(input.ocrText), "ocr"); });
-step("comment", !!input.commentText, function () { return parseText(input.commentText, "comment"); });
+step("comment", !!input.commentText && !blogKarte, function () { return parseText(input.commentText, "comment"); });
 step("speech", !!input.transcript, function () { return parseTranscript(input.transcript); });
 if (input.captionDe && clean(input.captionDe)) {
 var de = parseText(input.captionDe, "translation");
@@ -4391,6 +4501,14 @@ h.push({ art: "naehrwerte", text: "Die Nährwerte wirken unplausibel (" + n.valu
 var unbekannt = (r.ingredients || []).filter(function (i) { return (i.qty || i.unit) && (!i.aisle || i.aisle === "Sonstiges") && !i.teilrezept; }).map(function (i) { return i.name; });
 if (unbekannt.length >= 3)
 h.push({ art: "unbekannt", text: "Diese Zutaten kennt die App noch nicht: " + unbekannt.slice(0, 4).join(", ") + (unbekannt.length > 4 ? " …" : "") + "." });
+if (r.source && r.source.blogUrl && caption) {
+var beitragTitel = parseText(caption, "caption").title || "";
+var woerter = function (x) { return lower(String(x || "")).split(/[^a-zäöüß]+/).map(function (w) { return w.replace(/(es|s|e|n)$/, ""); }).filter(function (w) { return w.length >= 4 && !/^(vegan|recip|rezept|best|easy|einfach|perfect|perfekt|simpl|quick|schnell|health|gesund|homemad|selbstgemacht|ultimat|delicio|lecker|mein|with|und|mit)/.test(w); }); };
+var wb = woerter(beitragTitel), wr = woerter((r.titleOriginal || "") + " " + (r.title || ""));
+var gleich = wb.filter(function (w) { return wr.some(function (x) { return x.indexOf(w) === 0 || w.indexOf(x) === 0; }); }).length;
+if (wb.length && wr.length && gleich / wb.length < 0.5)
+h.push({ art: "blog-passt-nicht", text: "Das Rezept vom Blog („" + (r.titleOriginal || r.title) + "“) passt vielleicht nicht zum Beitrag („" + beitragTitel + "“). Bitte prüfen, ob es die richtige Blogseite ist." });
+}
 var rot = verloren.length >= 3 || schrittWeg.length >= 2 || h.some(function (x) { return x.art === "zutaten" || x.art === "schritte"; }) && !c.enough;
 return { ampel: rot ? "rot" : h.length ? "gelb" : "gruen", hinweise: h, verloren: verloren };
 }
@@ -4433,7 +4551,7 @@ var schritt = null;
 r.steps.forEach(function (st) { if (!schritt && !/^## /.test(st)) {
 var t = String(st);
 var m = t.match(z.re);
-if (m && !(z.nicht && z.nicht.test(t.slice(Math.max(0, m.index - 12), m.index + 20))) && !/\b(ohne|kein(?:e|en)?|without|no)\s+(?:\S+\s+)?$/i.test(t.slice(Math.max(0, m.index - 25), m.index)))
+if (m && !(z.nicht && z.nicht.test(t.slice(Math.max(0, m.index - 12), m.index + 20))) && !/\b(ohne|kein(?:e|en)?|without|no)\s+(?:\S+\s+)?$/i.test(t.slice(Math.max(0, m.index - 25), m.index)) && !/\((?:[^()]*\b)?(?:or|oder)\s+(?:spray|sprüh\w*|brush|bestreich\w*|einfett\w*|pinsel\w*)\b[^()]*$/i.test(t.slice(Math.max(0, m.index - 40), m.index)))
 schritt = t;
 } });
 if (!schritt)
@@ -9986,7 +10104,9 @@ root.RezeptKern = api;
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
     { id: 8, version: "0.20.39", punkte: [
-      "Neuer Kurzbefehl „In die Kombüse“: holt Beschreibung, Blog und – wenn nötig – den Ton des Reels. Laden kannst du ihn direkt in der App." ] },
+      "Neuer Kurzbefehl „In die Kombüse“: holt Beschreibung, Blog und – wenn nötig – den Ton des Reels. Laden kannst du ihn direkt in der App.",
+      "Blogrezepte kommen sauber an: nur das Rezept selbst, ohne Kommentare, Menüs, Werbung oder Bedienknöpfe – bei jedem Blog.",
+      "Steht nur „Rezept auf meinem Blog“ in der Beschreibung, sucht der Kurzbefehl das Rezept auf dem Blog. Passt es nicht zum Beitrag, zeigt die Ampel Gelb." ] },
     { id: 7, version: "0.20.38", punkte: [
       "Oben rechts gibt es jetzt zwei Knöpfe: „Ich & Haushalt“ (Person) für alles über dich und deine Küche, das Zahnrad für die App.",
       "Neu unter „Ich & Haushalt“: Kochniveau, Küchengeräte und welche Funktionen du nutzen willst. Fehlt einem Rezept ein Gerät, sagt die App Bescheid und schlägt Ersatz vor.",
@@ -10089,7 +10209,7 @@ root.RezeptKern = api;
       var owner = entries().filter(function (e) { var r0 = e.recipe; return (r0.links || []).concat([r0.source.blogUrl, r0.elsewhere && r0.elsewhere.url]).some(function (l) { return l && norm(l) === norm(url); }); })[0];
       var isHtml = /<(html|body|div|script)[\s>]/i.test(text);
       if (owner && owner.input) {
-        if (isHtml) { owner.input.blogHtml = text; owner.input.blogUrl = url; } else { owner.input.commentText = text; }
+        if (isHtml) { owner.input.blogHtml = text; owner.input.blogUrl = url; } else { owner.input.commentText = text; owner.input.blogUrl = url; } // blogUrl auch bei Text: Kern nimmt dann nur die Rezeptkarte (14.12.2026)
         reanalyse(owner); owner.recipe.source.blogUrl = url; save("recipes");
         UI.tab = "rezepte"; UI.detail = owner.id;
         setTimeout(function () { toast("Rezept vom Blog ergänzt"); }, 300);
@@ -10098,7 +10218,7 @@ root.RezeptKern = api;
       // Link noch keinem Rezept zugeordnet („Link in Bio“): fragen, zu welchem unvollständigen Rezept der Blog gehört
       var kandidaten = entries().filter(function (e) { return e.input && !e.example && !K.completeness(e.recipe).enough; }).sort(function (a, b) { return b.addedAt - a.addedAt; }).slice(0, 4);
       if (kandidaten.length) { UI.blogPending = { url: url, text: text, isHtml: isHtml }; setTimeout(function () { blogWahlSheet(kandidaten); }, 250); UI.tab = "rezepte"; UI.detail = null; return true; }
-      var bInput = isHtml ? { caption: "", blogHtml: text, blogUrl: url, url: url } : { caption: text, url: url };
+      var bInput = isHtml ? { caption: "", blogHtml: text, blogUrl: url, url: url } : { caption: "", commentText: text, blogUrl: url, url: url };
       startDraft(bInput);
       if (UI.draft && UI.draft.res.recipe.ingredients.length >= 2) {
         var bOut = addRecipe(UI.draft.res, { input: bInput }); UI.draft = null; UI.tab = "rezepte"; UI.detail = bOut.id;
@@ -10206,7 +10326,7 @@ root.RezeptKern = api;
       '<button class="btn soft" data-a="blog-neu">Als neues Rezept speichern</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>');
   }
   function blogAnhaengen(e, bp) {
-    if (bp.isHtml) { e.input.blogHtml = bp.text; e.input.blogUrl = bp.url; } else { e.input.commentText = (e.input.commentText ? e.input.commentText + "\n\n" : "") + bp.text; }
+    if (bp.isHtml) { e.input.blogHtml = bp.text; e.input.blogUrl = bp.url; } else { e.input.commentText = (e.input.commentText ? e.input.commentText + "\n\n" : "") + bp.text; e.input.blogUrl = bp.url; }
     e.recipe.links = (e.recipe.links || []).concat([bp.url]);
     reanalyse(e); e.recipe.source.blogUrl = bp.url; save("recipes");
   }
@@ -10435,7 +10555,7 @@ root.RezeptKern = api;
       case "blog-zu": var bz = S.recipes[id]; if (bz && UI.blogPending) { blogAnhaengen(bz, UI.blogPending); UI.blogPending = null; closeSheet(); UI.tab = "rezepte"; UI.detail = id; render(); toast(K.completeness(bz.recipe).enough ? "Rezept vom Blog ergänzt" : "Blog angehängt – Rezept noch unvollständig"); if (!K.completeness(bz.recipe).enough) merkeFehler("blog-unvollstaendig", null, { link: bz.recipe.source.url, notiz: "Blog: " + String(bz.recipe.source.blogUrl || "").slice(0, 120) }); } break;
       case "blog-neu":
         var bp2 = UI.blogPending; UI.blogPending = null; closeSheet();
-        var bIn = bp2.isHtml ? { caption: "", blogHtml: bp2.text, blogUrl: bp2.url, url: bp2.url } : { caption: bp2.text, url: bp2.url };
+        var bIn = bp2.isHtml ? { caption: "", blogHtml: bp2.text, blogUrl: bp2.url, url: bp2.url } : { caption: "", commentText: bp2.text, blogUrl: bp2.url, url: bp2.url };
         startDraft(bIn); if (UI.draft && UI.draft.res.recipe.ingredients.length >= 2) { var bo = addRecipe(UI.draft.res, { input: bIn }); UI.draft = null; UI.tab = "rezepte"; UI.detail = bo.id; toast("Rezept vom Blog gespeichert"); } else { UI.tab = "neu"; }
         render(); break;
       case "share-apply": var stx = (($("#sharetext") || {}).value || ""); closeSheet(); var sf = payloadFields(stx); if (sf && handleImport(sf, true)) render(); else diagSheet("Kein geteiltes Rezept erkannt.", stx, !stx.trim() ? "zwischenablage-leer" : sf ? "nicht-gelesen" : "keine-daten"); break;

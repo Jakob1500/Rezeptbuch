@@ -3119,7 +3119,9 @@ a { color: var(--accent); }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
     { id: 8, version: "0.20.39", punkte: [
-      "Neuer Kurzbefehl „In die Kombüse“: holt Beschreibung, Blog und – wenn nötig – den Ton des Reels. Laden kannst du ihn direkt in der App." ] },
+      "Neuer Kurzbefehl „In die Kombüse“: holt Beschreibung, Blog und – wenn nötig – den Ton des Reels. Laden kannst du ihn direkt in der App.",
+      "Blogrezepte kommen sauber an: nur das Rezept selbst, ohne Kommentare, Menüs, Werbung oder Bedienknöpfe – bei jedem Blog.",
+      "Steht nur „Rezept auf meinem Blog“ in der Beschreibung, sucht der Kurzbefehl das Rezept auf dem Blog. Passt es nicht zum Beitrag, zeigt die Ampel Gelb." ] },
     { id: 7, version: "0.20.38", punkte: [
       "Oben rechts gibt es jetzt zwei Knöpfe: „Ich & Haushalt“ (Person) für alles über dich und deine Küche, das Zahnrad für die App.",
       "Neu unter „Ich & Haushalt“: Kochniveau, Küchengeräte und welche Funktionen du nutzen willst. Fehlt einem Rezept ein Gerät, sagt die App Bescheid und schlägt Ersatz vor.",
@@ -3222,7 +3224,7 @@ a { color: var(--accent); }
       var owner = entries().filter(function (e) { var r0 = e.recipe; return (r0.links || []).concat([r0.source.blogUrl, r0.elsewhere && r0.elsewhere.url]).some(function (l) { return l && norm(l) === norm(url); }); })[0];
       var isHtml = /<(html|body|div|script)[\s>]/i.test(text);
       if (owner && owner.input) {
-        if (isHtml) { owner.input.blogHtml = text; owner.input.blogUrl = url; } else { owner.input.commentText = text; }
+        if (isHtml) { owner.input.blogHtml = text; owner.input.blogUrl = url; } else { owner.input.commentText = text; owner.input.blogUrl = url; } // blogUrl auch bei Text: Kern nimmt dann nur die Rezeptkarte (14.12.2026)
         reanalyse(owner); owner.recipe.source.blogUrl = url; save("recipes");
         UI.tab = "rezepte"; UI.detail = owner.id;
         setTimeout(function () { toast("Rezept vom Blog ergänzt"); }, 300);
@@ -3231,7 +3233,7 @@ a { color: var(--accent); }
       // Link noch keinem Rezept zugeordnet („Link in Bio“): fragen, zu welchem unvollständigen Rezept der Blog gehört
       var kandidaten = entries().filter(function (e) { return e.input && !e.example && !K.completeness(e.recipe).enough; }).sort(function (a, b) { return b.addedAt - a.addedAt; }).slice(0, 4);
       if (kandidaten.length) { UI.blogPending = { url: url, text: text, isHtml: isHtml }; setTimeout(function () { blogWahlSheet(kandidaten); }, 250); UI.tab = "rezepte"; UI.detail = null; return true; }
-      var bInput = isHtml ? { caption: "", blogHtml: text, blogUrl: url, url: url } : { caption: text, url: url };
+      var bInput = isHtml ? { caption: "", blogHtml: text, blogUrl: url, url: url } : { caption: "", commentText: text, blogUrl: url, url: url };
       startDraft(bInput);
       if (UI.draft && UI.draft.res.recipe.ingredients.length >= 2) {
         var bOut = addRecipe(UI.draft.res, { input: bInput }); UI.draft = null; UI.tab = "rezepte"; UI.detail = bOut.id;
@@ -3339,7 +3341,7 @@ a { color: var(--accent); }
       '<button class="btn soft" data-a="blog-neu">Als neues Rezept speichern</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>');
   }
   function blogAnhaengen(e, bp) {
-    if (bp.isHtml) { e.input.blogHtml = bp.text; e.input.blogUrl = bp.url; } else { e.input.commentText = (e.input.commentText ? e.input.commentText + "\n\n" : "") + bp.text; }
+    if (bp.isHtml) { e.input.blogHtml = bp.text; e.input.blogUrl = bp.url; } else { e.input.commentText = (e.input.commentText ? e.input.commentText + "\n\n" : "") + bp.text; e.input.blogUrl = bp.url; }
     e.recipe.links = (e.recipe.links || []).concat([bp.url]);
     reanalyse(e); e.recipe.source.blogUrl = bp.url; save("recipes");
   }
@@ -3568,7 +3570,7 @@ a { color: var(--accent); }
       case "blog-zu": var bz = S.recipes[id]; if (bz && UI.blogPending) { blogAnhaengen(bz, UI.blogPending); UI.blogPending = null; closeSheet(); UI.tab = "rezepte"; UI.detail = id; render(); toast(K.completeness(bz.recipe).enough ? "Rezept vom Blog ergänzt" : "Blog angehängt – Rezept noch unvollständig"); if (!K.completeness(bz.recipe).enough) merkeFehler("blog-unvollstaendig", null, { link: bz.recipe.source.url, notiz: "Blog: " + String(bz.recipe.source.blogUrl || "").slice(0, 120) }); } break;
       case "blog-neu":
         var bp2 = UI.blogPending; UI.blogPending = null; closeSheet();
-        var bIn = bp2.isHtml ? { caption: "", blogHtml: bp2.text, blogUrl: bp2.url, url: bp2.url } : { caption: bp2.text, url: bp2.url };
+        var bIn = bp2.isHtml ? { caption: "", blogHtml: bp2.text, blogUrl: bp2.url, url: bp2.url } : { caption: "", commentText: bp2.text, blogUrl: bp2.url, url: bp2.url };
         startDraft(bIn); if (UI.draft && UI.draft.res.recipe.ingredients.length >= 2) { var bo = addRecipe(UI.draft.res, { input: bIn }); UI.draft = null; UI.tab = "rezepte"; UI.detail = bo.id; toast("Rezept vom Blog gespeichert"); } else { UI.tab = "neu"; }
         render(); break;
       case "share-apply": var stx = (($("#sharetext") || {}).value || ""); closeSheet(); var sf = payloadFields(stx); if (sf && handleImport(sf, true)) render(); else diagSheet("Kein geteiltes Rezept erkannt.", stx, !stx.trim() ? "zwischenablage-leer" : sf ? "nicht-gelesen" : "keine-daten"); break;

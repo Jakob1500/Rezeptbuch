@@ -1005,6 +1005,28 @@ check("Englisches Rezept mit „chopped“ bleibt vegan", K.analyse({ caption: "
   const lp = K.teilPaketLesen(K.paketKodieren({ v: 1, typ: "liste", von: "Lena", z: ["2 Zitronen", ""] }));
   check("Teilen: Einkaufslisten-Paket wird gelesen", lp && lp.z.length === 1 && lp.von === "Lena", lp);
   check("Teilen: kaputtes Paket wird abgelehnt", K.teilPaketLesen("xyz") === null && K.teilPaketLesen(K.paketKodieren({ v: 1, typ: "woche", tage: [{ d: "kaputt", r: [] }] })).tage.length === 0);
+  // Blogweg (14.12.2026): Seite als Text → nur die Rezeptkarte; selbst geschriebene Musterseite (keine fremden Texte)
+  const seite = ["Skip to content", "home", "desserts", "about", "My Lemon Bars", "Posted By", "Anna", "Jump to Recipe", "Pin", "Save",
+    "These lemon bars are my favourite. Ingredients needed (with substitutions)", "Butter – use any vegan butter.", "MY LATEST VIDEOS", "Video Muted",
+    "4.9 stars (12 ratings)", "My Lemon Bars", "Prep: 10", "minutes", "Servings: 9 bars", "Print", "Pin", "Comment", "Save",
+    "Ingredients ", "US Customary", "Metric", " ", "1x", "2x", "3x", "▢", "1 cup flour", "▢", "1/2 cup vegan butter, softened to room temperature", "▢", "2 lemons", "Equipment", "1 baking pan",
+    "Instructions ", "You can watch the video in the post for visual instructions.", "Preheat the oven to 350 degrees F and line a pan with parchment (or spray with oil).",
+    "Mix flour and butter, press into the pan and bake for 15 minutes.", "NOTE: If baking two pans, rotate them halfway.", "Pour the lemon filling on top and bake for 20 minutes more.",
+    "Notes", "Store in the fridge.", "Nutrition", "Calories: 200kcal", "Comments", "Maria", "December 1, 2026 at 9:00 am", "Loved them! I added 2 tbsp sugar.", "Reply",
+    "Leave a Reply", "This site uses Akismet to reduce spam."].join("\n");
+  const blogR = K.analyse({ caption: "Lemon bars 🍋 Recipe on my blog\nhttps://www.example-blog.com/lemon-bars/", url: "https://www.instagram.com/reel/T1/", commentText: seite, blogUrl: "https://www.example-blog.com/lemon-bars/" }).recipe;
+  check("Blogtext: nur die Rezeptkarte (3 Zutaten, keine Knöpfe, kein Kommentar)", blogR.ingredients.filter(i => !i.ausSchritt).length === 3 && !blogR.ingredients.some(i => /customary|metric|stars|sugar|zucker|pan|form/i.test(i.name)), blogR.ingredients.map(i => i.name));
+  check("Blogtext: Schritte vollständig, „NOTE:“ beendet nicht, Videohinweis und Kommentare fehlen", blogR.steps.some(x => /20 minutes|20 Minuten/i.test(x)) && !blogR.steps.some(x => /video|loved|akismet|fridge/i.test(x)), blogR.steps);
+  check("Blogtext: Titel aus der Karte, nie ein Link", (blogR.titleOriginal || blogR.title) === "My Lemon Bars" && !/\/\//.test(a("Hey friends!\nhttps://www.example-blog.com/lemon-bars/").title || ""), blogR.title);
+  check("„(or spray with oil)“ ist keine Zutat", !blogR.ingredients.some(i => /öl|oil/i.test(i.name)), blogR.ingredients.map(i => i.name));
+  check("„softened to room temperature“ → zimmerwarm", blogR.ingredients.some(i => /zimmerwarm/.test(i.note || "") && !/\bto\b/.test(i.note || "")), blogR.ingredients.map(i => i.note));
+  const blogFalsch = Object.assign({}, blogR, { title: "Chocolate Brownies", titleOriginal: "Chocolate Brownies" });
+  check("Blogrezept passt nicht zum Beitrag → gelbe Ampel", K.pruefeRezept(blogFalsch, "Lemon bars 🍋").hinweise.some(x => x.art === "blog-passt-nicht"));
+  check("Blogrezept passt zum Beitrag → kein Hinweis", !K.pruefeRezept(blogR, "Lemon bars 🍋").hinweise.some(x => x.art === "blog-passt-nicht"));
+  const ohneKopf = ["Home", "Recipes", "Cozy Bean Stew", "TOTAL TIME", "1", "hour", "START COOKING MODE", "Portions:", "–", "+", "▢", "2 carrots", "▢", "1 onion", "▢", "400 g beans", "▢", "1 tsp salt",
+    "Dice the carrots and onion.", "Add the beans and simmer for 20 minutes.", "Play video", "COMPARE PRICES", "Tips for the best stew", "Can you freeze it? Yes, it freezes well."].join("\n");
+  const okR = K.analyse({ caption: "Bean stew", url: "https://www.instagram.com/reel/T2/", commentText: ohneKopf, blogUrl: "https://www.example-blog.com/bean-stew/" }).recipe;
+  check("Blogtext ohne Überschriften: Karte an den ▢-Kästchen erkannt, Tipps und Knöpfe bleiben draußen", okR.ingredients.length === 4 && okR.steps.length === 2 && !okR.steps.some(x => /freeze|video|price/i.test(x)), [okR.ingredients.map(i => i.name), okR.steps]);
   check("Korpus: „Sojasoße ca. 1/8 Tasse“ → Menge vorn", (x => x.unit && x.name === "Sojasoße")(K.parseIngredientLine("Sojasoße ca. 1/8 Tasse")), K.parseIngredientLine("Sojasoße ca. 1/8 Tasse"));
 }
 console.log(`\n${pass} bestanden, ${fail} fehlgeschlagen`);

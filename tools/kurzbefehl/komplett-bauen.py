@@ -75,12 +75,110 @@ def melden(titel, *teile):
 assert ident(25) == "is.workflow.actions.conditional" and ident(18) == "is.workflow.actions.setvariable" and ident(36) == "is.workflow.actions.getlastvideo"
 # vor dem Ton (Index 36): Beschreibung + Blog sichern und melden
 A[36:36] = kopieren("REZEPTBUCH\n", var("Link"), "\n###TEXT###\n", var("Inhalt"), "\n###BLOG###\n", var("BlogLink"), "\n", var("Blog")) + \
-           melden("Kombüse 2/3 – Blog", "Blog-Link: ", var("BlogLink"), "\n(leer = kein Blog in der Beschreibung)")
+           melden("Kombüse 2/3 – Blog", "Blog-Link: ", var("BlogLink"), "\nGefunden: ", var("BlogArt"), "\n(leer = kein Blog gefunden)")
 # nach dem Laden der Beschreibung (Index 18): sofort sichern und melden
 A[19:19] = kopieren("REZEPTBUCH\n", var("Link"), "\n###TEXT###\n", var("Inhalt")) + \
            melden("Kombüse 1/3 – Beschreibung", "Beschreibung ist kopiert. Jetzt folgen Blog und Ton.")
 
 # 4  Ob Ton nötig ist, entscheidet Kombüse selbst mit den Regeln des Kerns (App 0.20.32), nicht der Kurzbefehl.
+
+
+# 5  Blogweg (Jakob, 14.12.2026, Nora Cooks und Dr. Vegan):
+#    a) Statt der ganzen Seite nur den Rezeptblock des Blogs (schema.org/Recipe) weitergeben – aber nur, wenn darin
+#       Zutaten UND Schritte stehen. Sonst wie bisher der Seitentext (Kombüse nimmt daraus nur die Rezeptkarte).
+#       Den Quelltext liefert „Inhalte von URL“ erst, wenn die Datei als .txt benannt ist (sonst nur sichtbarer Text).
+#    b) Kein Link in der Beschreibung, aber eine Adresse („Drveganblog dot com“, „zuckerjagdwurst.com“): Blog in den
+#       Rezepttiteln nach der ersten Zeile der Beschreibung durchsuchen (WordPress-Suche), sonst normale Suche.
+#       Den Bio-Link selbst gibt Instagram ohne Anmeldung nicht heraus (geprüft am 14.12.) – daher kein Zugriff darauf.
+def neu_uuid(): return str(uuid.uuid4()).upper()
+def aus(u, name): return {"Type": "ActionOutput", "OutputUUID": u, "OutputName": name}
+def anh(x): return {"Value": x, "WFSerializationType": "WFTextTokenAttachment"}
+def aktion(ident, **par):
+    u = neu_uuid(); par["UUID"] = u
+    return u, {"WFWorkflowActionIdentifier": "is.workflow.actions." + ident, "WFWorkflowActionParameters": par}
+def wenn_wert(x):
+    g = neu_uuid()
+    return ({"WFWorkflowActionIdentifier": "is.workflow.actions.conditional", "WFWorkflowActionParameters": {"GroupingIdentifier": g, "UUID": neu_uuid(), "WFCondition": 100, "WFControlFlowMode": 0, "WFInput": {"Type": "Variable", "Variable": anh(x)}}},
+            {"WFWorkflowActionIdentifier": "is.workflow.actions.conditional", "WFWorkflowActionParameters": {"GroupingIdentifier": g, "UUID": neu_uuid(), "WFControlFlowMode": 1}},
+            {"WFWorkflowActionIdentifier": "is.workflow.actions.conditional", "WFWorkflowActionParameters": {"GroupingIdentifier": g, "UUID": neu_uuid(), "WFControlFlowMode": 2}})
+def setzen(name, x): return {"WFWorkflowActionIdentifier": "is.workflow.actions.setvariable", "WFWorkflowActionParameters": {"WFInput": anh(x), "WFVariableName": name}}
+def finden(muster, *quelle):
+    return aktion("text.match", WFMatchTextPattern=muster, WFMatchTextCaseSensitive=False, text=text(*quelle))
+def erstes(u, welches="First Item"): return aktion("getitemfromlist", WFInput=anh(aus(u, "Matches")), WFItemSpecifier=welches)
+def ersetzen(quelle, suche, durch):
+    return aktion("text.replace", WFInput=text(quelle), WFReplaceTextFind=suche, WFReplaceTextReplace=durch, WFReplaceTextRegularExpression=True, WFReplaceTextCaseSensitive=False)
+def wort(name, w):
+    u, a = aktion("gettext", WFTextActionText=w)
+    return [a, setzen(name, aus(u, "Text"))]
+
+BLOCK = r'<script[^>]*application/ld\+json[^>]*>(?=(?:(?!</script>)[\s\S])*?recipeIngredient)(?=(?:(?!</script>)[\s\S])*?recipeInstructions)(?:(?!</script>)[\s\S])*?</script>'
+DOMAIN = r'\b(?!(?:instagram|facebook|tiktok|youtube|youtu|gmail|amazon|linktr|stan|beacons|threads|twitter|pinterest)\b)[a-z0-9][a-z0-9-]{2,}(?:\s*\.\s*|\s+dot\s+|\s*[(\[]dot[)\]]\s*)(?:com|de|net|org|blog|at|ch|co\.uk|io|eu)\b'
+ERSTE_ZEILE = r'(?m)^[ \t]*(?:Speichern|Save|Sichern)[ \t]*\n(?:[ \t]*(?:Gefällt|Liked by|[\d.,]+\s*(?:k|Tsd\.?|Mio\.?)?\s*(?:likes?|Mal)).*\n)?[ \t]*[A-Za-z0-9._]{2,30}[ \t]*\n(?:[ \t]*\n)*[ \t]*\S.*'
+
+def seite_laden(adresse_var, ziel_var, art_var):
+    """Seite laden; Rezeptblock (mit Zutaten und Schritten) bevorzugt, sonst die Seite wie bisher."""
+    out = []
+    ul, laden = aktion("downloadurl", WFURL=text(var(adresse_var))); out.append(laden)
+    ur, umbenennen = aktion("setitemname", WFInput=anh(aus(ul, "Contents of URL")), WFName="seite.txt", WFDontIncludeFileExtension=False); out.append(umbenennen)
+    um, block = finden(BLOCK, aus(ur, "Renamed Item")); out.append(block)
+    w, o, e = wenn_wert(aus(um, "Matches"))
+    ue, erst = erstes(um)
+    out += [w, erst, setzen(ziel_var, aus(ue, "Item from List"))] + (wort(art_var, "Rezeptblock") if art_var else []) + \
+           [o, setzen(ziel_var, aus(ul, "Contents of URL"))] + (wort(art_var, "nur Seitentext") if art_var else []) + [e]
+    return out
+
+def such_link(adresse_teile, ziel_var):
+    # WordPress-Suche: erster Treffer → Link (im JSON stehen die Schrägstriche als „\/“, sie werden zurückgesetzt)
+    out = []
+    ud, laden = aktion("downloadurl", WFURL=text(*adresse_teile)); out.append(laden)
+    um, f = finden(r'https?:\\?/\\?/[^"]+', aus(ud, "Contents of URL")); out.append(f)
+    w, o, e = wenn_wert(aus(um, "Matches"))
+    ue, erst = erstes(um)
+    ur, sauber = ersetzen(aus(ue, "Item from List"), r'\\/', "/")
+    return out, (w, [erst, sauber, setzen(ziel_var, aus(ur, "Updated Text"))], o, e)
+
+# a+b im Instagram-Weg: Block „Blog-Link aus der Beschreibung“ (Suche … Ende) ersetzen
+ids = [x["WFWorkflowActionParameters"].get("UUID") for x in A]
+i0 = ids.index("68595A51-88F0-4296-A7EC-8CB0C374BED3")            # Text abgleichen: Link in „Inhalt“
+i1 = ids.index("9CDB93D0-1F64-417B-BE62-121E77B8E03F")            # Ende Wenn
+assert A[i0]["WFWorkflowActionIdentifier"].endswith("text.match") and i1 - i0 == 6
+alt_match = A[i0]
+neu = wort("BlogArt", "kein Blog") + [alt_match]
+w1, o1, e1 = wenn_wert(aus(alt_match["WFWorkflowActionParameters"]["UUID"], "Matches"))
+u1, erst1 = erstes(alt_match["WFWorkflowActionParameters"]["UUID"])
+neu += [w1, erst1, setzen("BlogLink", aus(u1, "Item from List")), o1]
+#   kein Link: Adresse ohne https in der Beschreibung?
+ud, dom = finden(DOMAIN, var("Inhalt")); neu.append(dom)
+w2, o2, e2 = wenn_wert(aus(ud, "Matches"))
+ud1, dom1 = erstes(ud)
+ud2, dom2 = ersetzen(aus(ud1, "Item from List"), r'\s*(?:\.|\bdot\b|[(\[]dot[)\]])\s*', ".")
+neu += [w2, dom1, dom2, setzen("Domain", aus(ud2, "Updated Text"))]
+#     Suchwort = erste Zeile der Beschreibung (ohne Emojis, höchstens 5 Wörter)
+uz, zeile = finden(ERSTE_ZEILE, var("Inhalt")); neu.append(zeile)
+w3, o3, e3 = wenn_wert(aus(uz, "Matches"))
+uz1, z1 = erstes(uz)
+us, teilen = aktion("text.split", text=text(aus(uz1, "Item from List")), WFTextSeparator="New Lines")
+ul, letzte = aktion("getitemfromlist", WFInput=anh(aus(us, "Split Text")), WFItemSpecifier="Last Item")
+uk, k1 = ersetzen(aus(ul, "Item from List"), r"[^\p{L}\p{N} '’&-]+", " ")
+uk2, k2 = ersetzen(aus(uk, "Updated Text"), r'^\s*((?:\S+\s+){0,4}\S+).*$', "$1")
+uenc, enc = aktion("urlencode", WFInput=text(aus(uk2, "Updated Text")), WFEncodeMode="Encode")
+neu += [w3, z1, teilen, letzte, k1, k2, enc]
+#       zuerst nur in Titeln suchen (trifft genau), sonst normale Suche
+t_laden, (tw, t_dann, to, te) = such_link(["https://", var("Domain"), "/wp-json/wp/v2/posts?search=", aus(uenc, "URL Encoded Text"), "&search_columns=post_title&per_page=1&_fields=link"], "BlogLink")
+n_laden, (nw, n_dann, no, ne) = such_link(["https://", var("Domain"), "/wp-json/wp/v2/posts?search=", aus(uenc, "URL Encoded Text"), "&per_page=1&_fields=link"], "BlogLink")
+neu += t_laden + [tw] + t_dann + [to] + n_laden + [nw] + n_dann + [no, ne] + [te]
+neu += [o3, e3, o2, e2, e1]
+#   gefundenen Link laden (nur echte Adressen; BlogLink ist anfangs ein Leerzeichen)
+uh, hat = finden(r'^https?://\S+$', var("BlogLink")); neu.append(hat)
+w4, o4, e4 = wenn_wert(aus(uh, "Matches"))
+neu += [w4] + seite_laden("BlogLink", "Blog", "BlogArt") + [o4, e4]
+A[i0:i1 + 1] = neu
+
+# a im Safari-Weg (Blog direkt geteilt): Seite → Rezeptblock, sonst wie bisher
+ids = [x["WFWorkflowActionParameters"].get("UUID") for x in A]
+j0 = ids.index("C5306547-222F-4056-8BAB-B1624E76A9DD"); j1 = ids.index("1C98619C-90A0-4269-B7D5-9E7827ECCC90")
+assert j1 == j0 + 1
+A[j0:j1 + 1] = seite_laden("Link", "Inhalt", None)
 
 
 ziel = sys.argv[1] if len(sys.argv) > 1 else "In-die-Kombuese-unsigniert.shortcut"

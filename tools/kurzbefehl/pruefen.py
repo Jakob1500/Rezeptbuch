@@ -4,8 +4,10 @@ frühere Aktionen, Wenn/Ende-Paare vollständig, nur Aktionen aus dem erprobten 
 import plistlib, sys
 ERPROBT = {"gettext", "setvariable", "text.match", "conditional", "url.expand", "getitemfromlist", "url", "downloadurl",
            "setclipboard", "notification", "getlastvideo", "date", "gettimebetweendates", "encodemedia", "deletephotos", "count"}
+# neu am 14.12.2026 (Blogweg), Feldnamen nach bestem Wissen – erst nach dem Test am iPhone zu ERPROBT verschieben
+NEU = {"text.replace", "text.split", "urlencode", "setitemname"}
 d = plistlib.load(open(sys.argv[1], "rb")); A = d["WFWorkflowActions"]
-gesetzt, uuids, offen, fehler = set(), {}, [], []
+gesetzt, uuids, offen, fehler, hinweise = set(), {}, [], [], []
 def walk(x, i):
     if isinstance(x, dict):
         if x.get("Type") == "Variable" and "VariableName" in x and x["VariableName"] not in gesetzt:
@@ -17,7 +19,8 @@ def walk(x, i):
         for v in x: walk(v, i)
 for i, a in enumerate(A):
     k = a["WFWorkflowActionIdentifier"].replace("is.workflow.actions.", ""); p = a["WFWorkflowActionParameters"]
-    if k not in ERPROBT and not k.startswith("com.apple.ShortcutsActions.TranscribeAudio"): fehler.append(f"{i}: Aktion {k} nicht erprobt")
+    if k in NEU: hinweise.append(f"{i}: {k} – am iPhone bestätigen")
+    elif k not in ERPROBT and not k.startswith("com.apple.ShortcutsActions.TranscribeAudio"): fehler.append(f"{i}: Aktion {k} nicht erprobt")
     walk({kk: vv for kk, vv in p.items() if kk != "UUID"}, i)
     if k == "conditional":
         g, m = p["GroupingIdentifier"], p["WFControlFlowMode"]
@@ -30,5 +33,5 @@ for i, a in enumerate(A):
     if k == "setvariable": gesetzt.add(p["WFVariableName"])
     if "UUID" in p: uuids[p["UUID"]] = i
 if offen: fehler.append(f"{len(offen)} Wenn-Blöcke nicht geschlossen")
-print(f"{sys.argv[1]}: {len(A)} Aktionen, {len(fehler)} Fehler"); [print("  ", f) for f in fehler]
+print(f"{sys.argv[1]}: {len(A)} Aktionen, {len(fehler)} Fehler, {len(hinweise)} neue Aktionen"); [print("  ", f) for f in fehler]; [print("   (neu)", h) for h in hinweise]
 sys.exit(1 if fehler else 0)
