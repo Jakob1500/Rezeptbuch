@@ -24,9 +24,13 @@ ersetzen = [
     ("<title>Kombüse</title>", "<title>Kombüse TEST</title>"),
     ('<link rel="manifest" href="manifest.webmanifest">', '<meta name="robots" content="noindex, nofollow">\n<link rel="manifest" href="manifest.webmanifest">'),
     ('fetch("bls-suche.json")', 'fetch("../bls-suche.json")'),
+    # Test-App testet immer den vollständigen Kurzbefehl (Beschreibung, Blog, Ton) – auch wenn früher „einfach“ gespeichert wurde
+    ('function scVersion() { var v = S.prefs.kurzbefehl; if (!v) return ""; return v === "komplett" && !komplettBereit() ? "einfach" : v; }', 'function scVersion() { return "komplett"; }'),
     ('import("./bergamot/translator.js")', 'import("../bergamot/translator.js")'),
     ('registryUrl: "bergamot/registry.json"', 'registryUrl: "../bergamot/registry.json"'),
-    ('window.KURZBEFEHL_LINKS = { einfach: "kurzbefehl/In-die-Kombuese.shortcut", komplett: "kurzbefehl/In-die-Kombuese.shortcut" };', 'window.KURZBEFEHL_LINKS = {};'),
+    # Vollständiger Kurzbefehl gilt als bereit (sonst stellt die App auf „einfach“ um, Jakob 14.12. 22:19).
+    # Liegt ein signierter Test-Kurzbefehl bei, wird er direkt geladen, sonst erklärt eine kleine Seite den Weg per AirDrop.
+    ('window.KURZBEFEHL_LINKS = { einfach: "kurzbefehl/In-die-Kombuese.shortcut", komplett: "kurzbefehl/In-die-Kombuese.shortcut" };', 'window.KURZBEFEHL_LINKS = { einfach: "__KB__", komplett: "__KB__" };'),
 ]
 for alt, neu in ersetzen:
     n = seite.count(alt)
@@ -38,6 +42,21 @@ leiste = ('<div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-ind
           'font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;'
           'pointer-events:none">TESTVERSION – nicht die echte Kombüse</div>')
 seite = seite.replace("<body>", "<body>" + leiste, 1) if "<body>" in seite else seite.replace("</body>", leiste + "</body>", 1)
+signiert = os.path.join(ROOT, "tools", "kurzbefehl", "signiert", "In-die-Kombuese.shortcut")
+if os.path.exists(signiert):
+    os.makedirs(os.path.join(ziel, "kurzbefehl"), exist_ok=True)
+    open(os.path.join(ziel, "kurzbefehl", "In-die-Kombuese.shortcut"), "wb").write(open(signiert, "rb").read())
+    kb = "kurzbefehl/In-die-Kombuese.shortcut"
+else:
+    kb = "kurzbefehl.html"
+    open(os.path.join(ziel, "kurzbefehl.html"), "w", encoding="utf-8").write("""<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Test-Kurzbefehl</title><body style="font:17px/1.45 -apple-system,system-ui,sans-serif;margin:24px;color:#222">
+<p style="background:#E8590C;color:#fff;padding:6px 10px;border-radius:8px;display:inline-block;font-weight:600">TESTVERSION</p>
+<h1 style="font-size:22px">Test-Kurzbefehl</h1>
+<p>Für die Test-App nutzt du den vollständigen Kurzbefehl „In die Kombüse“, der schon auf deinem iPhone ist (Beschreibung, Blog und Ton).</p>
+<p>Eine neuere Fassung kommt vom Mac per AirDrop. Sobald sie signiert ist, kannst du sie hier direkt laden.</p>
+<p>Nach dem Teilen immer <b>Kombüse TEST</b> öffnen, nicht die normale App.</p></body></html>""")
+seite = seite.replace("__KB__", kb)
 open(os.path.join(ziel, "index.html"), "w", encoding="utf-8").write(seite)
 
 # Symbol mit TEST-Band
