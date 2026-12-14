@@ -4257,6 +4257,40 @@ return null;
 var zut = beste.zut.filter(function (l) { return !KARTE_KNOPF.test(l) && !KARTE_UNWICHTIG.test(l); });
 return { title: "", zutaten: zut.length, schritte: schritte.length, text: "\nIngredients:\n" + zut.join("\n") + "\n\nInstructions:\n" + schritte.join("\n") };
 }
+var EN_EINHEIT = /\b(tbsp|tsp|tablespoons?|teaspoons?|cups?|oz|ounces?|lbs?|pounds?|pinch|cloves?|cans?|handful)\b/i;
+var DE_EINHEIT = /\b(EL|TL|Esslöffel|Teelöffel|Prisen?|Dosen?|Bund|Pck\.?|Päckchen|Zehen?|Msp\.?|Handvoll|Becher|Tasse[n]?)\b/;
+function zeilenSprache(t) {
+t = String(t || "");
+if (EN_EINHEIT.test(t) && !DE_EINHEIT.test(t))
+return "en";
+if (DE_EINHEIT.test(t) && !EN_EINHEIT.test(t))
+return "de";
+var l = langOfText(t);
+if (l !== "?")
+return l;
+var name = t.replace(/^[\s\d.,/½¼¾⅓⅔⅛–-]+(?:k?g|m?l|cl|dl)?\.?\s+/i, "");
+if (/^[a-z][a-z\s-]*$/.test(name))
+return "en";
+if (/^[A-ZÄÖÜ]/.test(name) && (/[äöüß]/.test(name) || /^[A-ZÄÖÜ][a-zäöüß]+$/.test(name.split(/\s/)[0])))
+return "de";
+return "?";
+}
+function zweisprachigeZutaten(r) {
+var z = r.ingredients || [];
+if (z.length < 6)
+return;
+var spr = z.map(function (i) { return zeilenSprache(i.raw || i.nameOriginal || i.name); });
+var ersteEn = spr.indexOf("en"), letzteEn = spr.lastIndexOf("en");
+if (ersteEn < 0)
+return;
+var block = spr.slice(ersteEn, letzteEn + 1), rest = spr.slice(0, ersteEn).concat(spr.slice(letzteEn + 1));
+var enIm = block.filter(function (x) { return x === "en"; }).length, deIm = block.filter(function (x) { return x === "de"; }).length;
+var deRest = rest.filter(function (x) { return x === "de"; }).length, enRest = rest.filter(function (x) { return x === "en"; }).length;
+if (enIm < 3 || deIm > 0 || deRest < 3 || enRest > 0 || Math.min(block.length, rest.length) / Math.max(block.length, rest.length) < 0.6)
+return;
+r.ingredients = z.filter(function (i, k) { return k < ersteEn || k > letzteEn; });
+r.zweisprachig = true;
+}
 function analyse(input, opts) {
 input = input || {};
 if (input.paket) {
@@ -4364,6 +4398,7 @@ var mr = mehrereRezepte(input.caption);
 if (mr)
 r.mehrere = { anzahl: mr.anzahl, titel: mr.teile.map(function (x) { return x.titel; }) };
 }
+zweisprachigeZutaten(r);
 doppelteZutaten(r);
 zutatenAusSchritten(r);
 if (LERN) {
@@ -4433,6 +4468,8 @@ var enSchritte = String(caption || "").split(/\n/).filter(function (z) { return 
 if (enSchritte.length >= 2 && !(r.steps || []).length)
 h.push({ art: "schritt-verloren", text: enSchritte.length + " Schritte aus der Beschreibung fehlen: „" + clean(stripEmoji(enSchritte[0])) + "“ …" });
 var verloren = [], schrittWeg = [];
+var rohSprache = langOfText((r.ingredients || []).map(function (i) { return i.raw || i.name; }).join(" "));
+var enMengen = String(caption || "").split(/\n/).filter(function (z) { var t = clean(stripEmoji(z)); return t.length <= 70 && readQuantity(t) && zeilenSprache(t) === "en"; }).length;
 if (caption && (r.ingredients || []).length) {
 String(caption).split(/\n/).forEach(function (z) {
 var t = clean(stripEmoji(z)).replace(BULLET_RE, "").replace(/^\d{1,2}\.(?=[A-Za-zÄÖÜäöü])/, "");
@@ -4463,8 +4500,10 @@ if (/(pflanzenpunkte|portionen|personen|servings|serves|stück|points)\s*$/i.tes
 return;
 if (/\s[+&]\s/.test(t) && t.split(/\s[+&]\s/).every(function (teil) { var pt = parseIngredientLine(teil); var kt = pt && schluessel(pt.name); return kt && kt.length >= 3 && zut.indexOf(kt) !== -1; }))
 return;
+if ((r.zweisprachig || enMengen >= 3 && rohSprache !== "en") && zeilenSprache(t) === "en")
+return;
 var k = schluessel(t), kn = schluessel(p.name), ko = schluessel(p.nameOriginal || "");
-if (zut.indexOf(k) !== -1 || kn.length >= 3 && zut.indexOf(kn) !== -1 || ko.length >= 3 && zut.indexOf(ko) !== -1 || schr.indexOf(k) !== -1)
+if (zut.indexOf(k) !== -1 || kn.length >= 3 && zut.indexOf(kn) !== -1 || kn.length >= 2 && zut.indexOf("|" + kn + "|") !== -1 || ko.length >= 3 && zut.indexOf(ko) !== -1 || schr.indexOf(k) !== -1)
 return;
 verloren.push(t);
 });
@@ -4507,6 +4546,8 @@ gr[i.group] = (gr[i.group] || 0) + 1; });
 var n = r.nutrition;
 if (n && n.reliable && n.perServing && n.values && n.values.kcal && (n.values.kcal < 80 || n.values.kcal > 2500) && (r.ingredients || []).length >= 4)
 h.push({ art: "naehrwerte", text: "Die Nährwerte wirken unplausibel (" + n.values.kcal + " kcal pro Portion) – vielleicht fehlt eine Zutat oder eine Menge." });
+else if (n && n.reliable && n.perServing && n.values && n.values.kcal > 1100 && (r.ingredients || []).length >= 4)
+h.push({ art: "naehrwerte-hoch", text: "Sehr viele Kalorien: " + n.values.kcal + " kcal pro Portion bei " + (r.servings || "?") + " Portionen" + (r.servingsEstimated ? " (geschätzt)" : "") + ". Bitte Portionenzahl und Mengen prüfen." });
 var unbekannt = (r.ingredients || []).filter(function (i) { return (i.qty || i.unit) && (!i.aisle || i.aisle === "Sonstiges") && !i.teilrezept; }).map(function (i) { return i.name; });
 if (unbekannt.length >= 3)
 h.push({ art: "unbekannt", text: "Diese Zutaten kennt die App noch nicht: " + unbekannt.slice(0, 4).join(", ") + (unbekannt.length > 4 ? " …" : "") + "." });

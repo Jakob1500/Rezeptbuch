@@ -67,6 +67,7 @@ self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (u.origin !== location.origin || e.request.method !== "GET") return;
+  if (/\\/test\\//.test(u.pathname)) return; // Test-App (/test/) hat ihren eigenen Offline-Speicher – nie in den der echten App übernehmen
   // Die App selbst: mit Internet immer die neueste Fassung (unverändert = nur kurze Rückfrage, kein neuer Download), ohne Internet die gespeicherte
   if (e.request.mode === "navigate" || /\\/(index\\.html)?$/.test(u.pathname)) {
     e.respondWith(fetch(e.request, { cache: "no-cache" }).then(res => {

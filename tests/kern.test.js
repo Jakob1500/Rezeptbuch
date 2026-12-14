@@ -1031,6 +1031,13 @@ check("Englisches Rezept mit „chopped“ bleibt vegan", K.analyse({ caption: "
     "METHOD", "watch tutorial video", "Chop the leek and sauté it in a little oil.", "Blend everything until smooth.", "print", "ORDER MY NEW BOOK NOW!", "OTHER POPULAR RECIPES", "PUMPKIN SOUP", "SMALL PLATES", "view all recipes", "HOME", "SHOP"].join("\n");
   const oeR = K.analyse({ caption: "Herb spread", url: "https://www.instagram.com/reel/T3/", commentText: ohneEnde, blogUrl: "https://www.example-blog.com/herb-spread/" }).recipe;
   check("Blogtext ohne „Notes“ am Ende: Schritte enden vor Buchwerbung und Rezeptliste", oeR.ingredients.filter(i => !i.ausSchritt).length === 6 && oeR.steps.length === 2 && !oeR.steps.some(x => /book|buch|popular|soup|suppe|video|shop/i.test(x)), [oeR.ingredients.map(i => i.name), oeR.steps]);
+  // Zweisprachige Beschreibung (Gnocchi-Test 14.12.2026)
+  const gnoZwei = "Baked Gnocchi\n\nIngredients:\n500 g gnocchi\n1 tbsp paprika powder\n2 tbsp oil\n100 g soy granules\n80 g walnuts\n3 tbsp soy sauce\n\nZutaten:\n500 g Gnocchi\n1 EL Paprikapulver\n2 EL Öl\n100 g Sojagranulat\n80 g Walnüsse\n3 EL Sojasoße\n\nZubereitung:\nGnocchi mit Öl und Paprikapulver mischen und 30 Minuten backen.";
+  const gnoR = K.analyse({ caption: gnoZwei, url: "x" }).recipe;
+  check("Zweisprachige Zutatenliste: nur die deutsche Fassung, nichts doppelt", gnoR.ingredients.length === 6 && !gnoR.ingredients.some(i => /powder|granules|walnuts/i.test(i.name)), gnoR.ingredients.map(i => i.name));
+  check("Zweisprachige Beschreibung: englische Zeilen gelten nicht als fehlend", !K.pruefeRezept(gnoR, gnoZwei).hinweise.some(h => h.art === "verloren"), K.pruefeRezept(gnoR, gnoZwei).hinweise);
+  const misch = K.analyse({ caption: "Curry\n\nZutaten:\n1 Dose Kokosmilch\n2 tbsp Currypaste\n200 g Reis\n1 TL Salz\n2 Karotten\n1 cup Brühe\n\nZubereitung:\nAlles kochen.", url: "x" }).recipe;
+  check("Deutsches Rezept mit einzelnen englischen Einheiten bleibt vollständig", misch.ingredients.length === 6, misch.ingredients.map(i => i.name));
   check("Korpus: „Sojasoße ca. 1/8 Tasse“ → Menge vorn", (x => x.unit && x.name === "Sojasoße")(K.parseIngredientLine("Sojasoße ca. 1/8 Tasse")), K.parseIngredientLine("Sojasoße ca. 1/8 Tasse"));
 }
 console.log(`\n${pass} bestanden, ${fail} fehlgeschlagen`);

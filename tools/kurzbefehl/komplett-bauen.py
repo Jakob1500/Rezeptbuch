@@ -143,6 +143,9 @@ i0 = ids.index("68595A51-88F0-4296-A7EC-8CB0C374BED3")            # Text abgleic
 i1 = ids.index("9CDB93D0-1F64-417B-BE62-121E77B8E03F")            # Ende Wenn
 assert A[i0]["WFWorkflowActionIdentifier"].endswith("text.match") and i1 - i0 == 6
 alt_match = A[i0]
+# Unsichtbare Zeichen (z. B. U+2060 hinter Noras Link, 14.12.2026) gehören nie zur Adresse
+alt_match["WFWorkflowActionParameters"]["WFMatchTextPattern"] = alt_match["WFWorkflowActionParameters"]["WFMatchTextPattern"].replace('[^\\s"<>]+', '[^\\s"<>\\p{Cf}]+')
+assert "\\p{Cf}" in alt_match["WFWorkflowActionParameters"]["WFMatchTextPattern"]
 neu = wort("BlogArt", "kein Blog") + [alt_match]
 w1, o1, e1 = wenn_wert(aus(alt_match["WFWorkflowActionParameters"]["UUID"], "Matches"))
 u1, erst1 = erstes(alt_match["WFWorkflowActionParameters"]["UUID"])

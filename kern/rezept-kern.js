@@ -3223,6 +3223,35 @@
     return { title: "", zutaten: zut.length, schritte: schritte.length, text: "\nIngredients:\n" + zut.join("\n") + "\n\nInstructions:\n" + schritte.join("\n") };
   }
 
+  // Zweisprachige Beschreibung (Gnocchi-Test 14.12.2026): Zutatenliste steht auf Englisch UND Deutsch.
+  // Ohne Gegenmittel landen beide Listen im Rezept, Nährwerte zählen doppelt und die Ampel meldet „fehlende Zeilen“.
+  var EN_EINHEIT = /\b(tbsp|tsp|tablespoons?|teaspoons?|cups?|oz|ounces?|lbs?|pounds?|pinch|cloves?|cans?|handful)\b/i;
+  var DE_EINHEIT = /\b(EL|TL|Esslöffel|Teelöffel|Prisen?|Dosen?|Bund|Pck\.?|Päckchen|Zehen?|Msp\.?|Handvoll|Becher|Tasse[n]?)\b/;
+  function zeilenSprache(t) {
+    t = String(t || ""); if (EN_EINHEIT.test(t) && !DE_EINHEIT.test(t)) return "en"; if (DE_EINHEIT.test(t) && !EN_EINHEIT.test(t)) return "de";
+    var l = langOfText(t); if (l !== "?") return l;
+    // „100 g soy granules“ / „100 g Sojagranulat“: Name nach Menge und Einheit – klein und ohne Umlaut = englisch, groß = deutsch
+    var name = t.replace(/^[\s\d.,/½¼¾⅓⅔⅛–-]+(?:k?g|m?l|cl|dl)?\.?\s+/i, "");
+    if (/^[a-z][a-z\s-]*$/.test(name)) return "en";
+    if (/^[A-ZÄÖÜ]/.test(name) && (/[äöüß]/.test(name) || /^[A-ZÄÖÜ][a-zäöüß]+$/.test(name.split(/\s/)[0]))) return "de";
+    return "?";
+  }
+  function zweisprachigeZutaten(r) {
+    var z = r.ingredients || []; if (z.length < 6) return;
+    var spr = z.map(function (i) { return zeilenSprache(i.raw || i.nameOriginal || i.name); });
+    var ersteEn = spr.indexOf("en"), letzteEn = spr.lastIndexOf("en");
+    if (ersteEn < 0) return;
+    var block = spr.slice(ersteEn, letzteEn + 1), rest = spr.slice(0, ersteEn).concat(spr.slice(letzteEn + 1));
+    var enIm = block.filter(function (x) { return x === "en"; }).length, deIm = block.filter(function (x) { return x === "de"; }).length;
+    var deRest = rest.filter(function (x) { return x === "de"; }).length, enRest = rest.filter(function (x) { return x === "en"; }).length;
+    // nur bei einer echten zweiten Fassung: geschlossener englischer Block ohne deutsche Zeile, deutscher Rest ohne englische, ähnlich lang
+    if (enIm < 3 || deIm > 0 || deRest < 3 || enRest > 0 || Math.min(block.length, rest.length) / Math.max(block.length, rest.length) < 0.6) return;
+    r.ingredients = z.filter(function (i, k) { return k < ersteEn || k > letzteEn; });
+    r.zweisprachig = true;
+  }
+
+
+
   function analyse(input, opts) {
     input = input || {};
     // Rezept, das jemand in Kombüse-Form geschickt hat: so übernehmen, wie es der Absender gesehen hat
@@ -3308,6 +3337,7 @@
     // Teil eines Beitrags mit mehreren Rezepten: eigener Titel und eigene Kennung
     if (input.teil) { r.teil = input.teil; r.teilVon = input.teilVon || null; if (input.teilTitel) { r.title = input.teilTitel; r.titleOriginal = null; r.titleGuessed = false; r.titelSignal = ""; } }
     else if (input.caption) { var mr = mehrereRezepte(input.caption); if (mr) r.mehrere = { anzahl: mr.anzahl, titel: mr.teile.map(function (x) { return x.titel; }) }; }
+    zweisprachigeZutaten(r);
     doppelteZutaten(r);
     zutatenAusSchritten(r);
     if (LERN) {
@@ -3370,6 +3400,8 @@
     if (enSchritte.length >= 2 && !(r.steps || []).length) h.push({ art: "schritt-verloren", text: enSchritte.length + " Schritte aus der Beschreibung fehlen: „" + clean(stripEmoji(enSchritte[0])) + "“ …" });
     // 1. Mengenzeilen aus dem Original, die im Rezept nicht mehr vorkommen
     var verloren = [], schrittWeg = [];
+    var rohSprache = langOfText((r.ingredients || []).map(function (i) { return i.raw || i.name; }).join(" "));
+    var enMengen = String(caption || "").split(/\n/).filter(function (z) { var t = clean(stripEmoji(z)); return t.length <= 70 && readQuantity(t) && zeilenSprache(t) === "en"; }).length;
     if (caption && (r.ingredients || []).length) {
       String(caption).split(/\n/).forEach(function (z) {
         var t = clean(stripEmoji(z)).replace(BULLET_RE, "").replace(/^\d{1,2}\.(?=[A-Za-zÄÖÜäöü])/, "");
@@ -3392,8 +3424,10 @@
         if (/(pflanzenpunkte|portionen|personen|servings|serves|stück|points)\s*$/i.test(t) && findServings(t) !== null || /pflanzenpunkte|points/i.test(t)) return;
         // „1 Frühlingszwiebel + Sesam“: jeder Teil für sich
         if (/\s[+&]\s/.test(t) && t.split(/\s[+&]\s/).every(function (teil) { var pt = parseIngredientLine(teil); var kt = pt && schluessel(pt.name); return kt && kt.length >= 3 && zut.indexOf(kt) !== -1; })) return;
+        // Übersetzung derselben Liste (zweisprachige Beschreibung): fehlt nicht wirklich
+        if ((r.zweisprachig || enMengen >= 3 && rohSprache !== "en") && zeilenSprache(t) === "en") return;
         var k = schluessel(t), kn = schluessel(p.name), ko = schluessel(p.nameOriginal || "");
-        if (zut.indexOf(k) !== -1 || kn.length >= 3 && zut.indexOf(kn) !== -1 || ko.length >= 3 && zut.indexOf(ko) !== -1 || schr.indexOf(k) !== -1) return;
+        if (zut.indexOf(k) !== -1 || kn.length >= 3 && zut.indexOf(kn) !== -1 || kn.length >= 2 && zut.indexOf("|" + kn + "|") !== -1 || ko.length >= 3 && zut.indexOf(ko) !== -1 || schr.indexOf(k) !== -1) return;
         verloren.push(t);
       });
     }
@@ -3424,6 +3458,9 @@
     var n = r.nutrition;
     if (n && n.reliable && n.perServing && n.values && n.values.kcal && (n.values.kcal < 80 || n.values.kcal > 2500) && (r.ingredients || []).length >= 4)
       h.push({ art: "naehrwerte", text: "Die Nährwerte wirken unplausibel (" + n.values.kcal + " kcal pro Portion) – vielleicht fehlt eine Zutat oder eine Menge." });
+    // Sehr energiereiche Portion (Gnocchi-Test 14.12.2026: 1323 kcal): meist stimmt die Portionenzahl nicht oder eine Menge ist doppelt
+    else if (n && n.reliable && n.perServing && n.values && n.values.kcal > 1100 && (r.ingredients || []).length >= 4)
+      h.push({ art: "naehrwerte-hoch", text: "Sehr viele Kalorien: " + n.values.kcal + " kcal pro Portion bei " + (r.servings || "?") + " Portionen" + (r.servingsEstimated ? " (geschätzt)" : "") + ". Bitte Portionenzahl und Mengen prüfen." });
     var unbekannt = (r.ingredients || []).filter(function (i) { return (i.qty || i.unit) && (!i.aisle || i.aisle === "Sonstiges") && !i.teilrezept; }).map(function (i) { return i.name; });
     if (unbekannt.length >= 3) h.push({ art: "unbekannt", text: "Diese Zutaten kennt die App noch nicht: " + unbekannt.slice(0, 4).join(", ") + (unbekannt.length > 4 ? " …" : "") + "." });
     // 6. Blogrezept gehört vielleicht zu einem anderen Gericht als der Beitrag (Blog über „Link in Bio“ selbst gesucht, 14.12.2026)

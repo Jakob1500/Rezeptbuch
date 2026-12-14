@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Baut die Test-App „Kombüse TEST“ aus dem fertigen docs/index.html (Jakob, 14.12.2026).
+
+Ziel: neue Fassungen erst am eigenen iPhone prüfen, die echte App bleibt unverändert.
+- eigener Speicher (IndexedDB „rezeptbuch-test“), damit die Test-App echte Rezepte nie anfasst
+- eigener Offline-Speicher („kombuese-test-…“), der nur eigene Speicher löscht
+- eigenes Symbol mit orangem TEST-Band, eigener Name, Hinweisleiste oben
+- große Daten (Nährwerte, Übersetzer) werden von der echten App mitbenutzt (../), nicht kopiert
+- kein Kurzbefehl-Download in der Test-App (Kurzbefehl kommt per AirDrop)
+
+Aufruf: python3 tools/test-app-bauen.py <ziel-ordner>   (z. B. docs/test auf main)
+"""
+import json, os, sys, time, hashlib
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DOCS = os.path.join(ROOT, "docs")
+ziel = sys.argv[1]
+os.makedirs(ziel, exist_ok=True)
+
+seite = open(os.path.join(DOCS, "index.html"), encoding="utf-8").read()
+ersetzen = [
+    ('indexedDB.open("rezeptbuch", 1)', 'indexedDB.open("rezeptbuch-test", 1)'),
+    ("<title>Kombüse</title>", "<title>Kombüse TEST</title>"),
+    ('<link rel="manifest" href="manifest.webmanifest">', '<meta name="robots" content="noindex, nofollow">\n<link rel="manifest" href="manifest.webmanifest">'),
+    ('fetch("bls-suche.json")', 'fetch("../bls-suche.json")'),
+    ('import("./bergamot/translator.js")', 'import("../bergamot/translator.js")'),
+    ('registryUrl: "bergamot/registry.json"', 'registryUrl: "../bergamot/registry.json"'),
+    ('window.KURZBEFEHL_LINKS = { einfach: "kurzbefehl/In-die-Kombuese.shortcut", komplett: "kurzbefehl/In-die-Kombuese.shortcut" };', 'window.KURZBEFEHL_LINKS = {};'),
+]
+for alt, neu in ersetzen:
+    n = seite.count(alt)
+    if n < 1:
+        sys.exit("Stelle nicht gefunden: " + alt[:60])
+    seite = seite.replace(alt, neu)
+# Hinweisleiste: immer sichtbar, damit Test und echte App nie verwechselt werden
+leiste = ('<div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#E8590C;color:#fff;'
+          'font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;'
+          'pointer-events:none">TESTVERSION – nicht die echte Kombüse</div>')
+seite = seite.replace("<body>", "<body>" + leiste, 1) if "<body>" in seite else seite.replace("</body>", leiste + "</body>", 1)
+open(os.path.join(ziel, "index.html"), "w", encoding="utf-8").write(seite)
+
+# Symbol mit TEST-Band
+basis = Image.open(os.path.join(DOCS, "icon-512.png")).convert("RGBA")
+w, h = basis.size
+band = ImageDraw.Draw(basis)
+bh = int(h * 0.26)
+band.rectangle([0, h - bh, w, h], fill=(232, 89, 12, 255))
+schrift = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", int(bh * 0.62))
+tw = band.textlength("TEST", font=schrift)
+band.text(((w - tw) / 2, h - bh + bh * 0.14), "TEST", font=schrift, fill=(255, 255, 255, 255))
+for groesse in (512, 192, 180):
+    basis.resize((groesse, groesse), Image.LANCZOS).convert("RGB").save(os.path.join(ziel, "icon-%d.png" % groesse))
+
+json.dump({
+    "name": "Kombüse TEST", "short_name": "Kombüse TEST", "lang": "de", "start_url": "./", "scope": "./",
+    "display": "standalone", "background_color": "#FCFBF8", "theme_color": "#E8590C",
+    "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}],
+}, open(os.path.join(ziel, "manifest.webmanifest"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+ver = hashlib.sha1(seite.encode("utf-8")).hexdigest()[:10] + "-" + format(int(time.time()), "x")
+open(os.path.join(ziel, "sw.js"), "w", encoding="utf-8").write("""// Offline-Speicher der TEST-App – löscht nur eigene Speicher, nie die der echten App
+const CACHE = "kombuese-test-%s";
+const DATEN = "kombuese-test-daten";
+const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png"];
+self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("kombuese-test-") && k !== CACHE && k !== DATEN).map(k => caches.delete(k))))); self.clients.claim(); });
+self.addEventListener("fetch", e => {
+  const u = new URL(e.request.url);
+  if (u.origin !== location.origin || e.request.method !== "GET") return;
+  if (e.request.mode === "navigate" || /\\/test\\/(index\\.html)?$/.test(u.pathname)) {
+    e.respondWith(fetch(e.request, { cache: "no-cache" }).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("index.html", copy)); }
+      return res;
+    }).catch(() => caches.match("index.html").then(hit => hit || caches.match("./"))));
+    return;
+  }
+  const gross = /bls-suche\\.json$/.test(u.pathname) || /\\/bergamot\\//.test(u.pathname);
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
+    if (res.ok && gross) { const copy = res.clone(); caches.open(DATEN).then(c => c.put(e.request, copy)); }
+    return res;
+  })));
+});
+""" % ver)
+print("Test-App gebaut:", ziel, "·", round(len(seite) / 1024), "KB")
