@@ -163,9 +163,10 @@ uk, k1 = ersetzen(aus(ul, "Item from List"), r"[^\p{L}\p{N} '’&-]+", " ")
 uk2, k2 = ersetzen(aus(uk, "Updated Text"), r'^\s*((?:\S+\s+){0,4}\S+).*$', "$1")
 uenc, enc = aktion("urlencode", WFInput=text(aus(uk2, "Updated Text")), WFEncodeMode="Encode")
 neu += [w3, z1, teilen, letzte, k1, k2, enc]
-#       zuerst nur in Titeln suchen (trifft genau), sonst normale Suche
-t_laden, (tw, t_dann, to, te) = such_link(["https://", var("Domain"), "/wp-json/wp/v2/posts?search=", aus(uenc, "URL Encoded Text"), "&search_columns=post_title&per_page=1&_fields=link"], "BlogLink")
-n_laden, (nw, n_dann, no, ne) = such_link(["https://", var("Domain"), "/wp-json/wp/v2/posts?search=", aus(uenc, "URL Encoded Text"), "&per_page=1&_fields=link"], "BlogLink")
+#       zuerst nur in Titeln suchen (trifft genau), sonst normale Suche – beide nach Relevanz, sonst gewinnt das neueste
+#       Rezept („Vegan Waffles“ → „Vegan Pumpkin Waffles“, Loving It Vegan, 14.12.2026)
+t_laden, (tw, t_dann, to, te) = such_link(["https://", var("Domain"), "/wp-json/wp/v2/posts?search=", aus(uenc, "URL Encoded Text"), "&search_columns=post_title&orderby=relevance&per_page=1&_fields=link"], "BlogLink")
+n_laden, (nw, n_dann, no, ne) = such_link(["https://", var("Domain"), "/wp-json/wp/v2/posts?search=", aus(uenc, "URL Encoded Text"), "&orderby=relevance&per_page=1&_fields=link"], "BlogLink")
 neu += t_laden + [tw] + t_dann + [to] + n_laden + [nw] + n_dann + [no, ne] + [te]
 neu += [o3, e3, o2, e2, e1]
 #   gefundenen Link laden (nur echte Adressen; BlogLink ist anfangs ein Leerzeichen)

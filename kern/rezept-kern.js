@@ -3155,7 +3155,7 @@
   var KARTE_KNOPF = /^(us customary|metric|imperial|\d(?:[.,]\d)?x|▢|☐|□|print|pin|save|comment|rate|rate this recipe|jump to recipe|cook mode|prevent your screen from going dark|video muted)$/i;
   var KARTE_ENDE = /^(notes?|recipe notes|nutrition(?: information| facts)?|video|►|did you make this|tried this recipe|notizen|rezeptnotizen|nährwerte|nährwertangaben|tipps?|hinweise|equipment|ausrüstung|course|cuisine|author|keyword|calories|gang|küche|kalorien)\b/i;
   // Zeilen ohne Bedeutung fürs Kochen (Hinweis aufs Video, Drucken, Werbung, Mitmachen) – gelten für jeden Blog
-  var KARTE_UNWICHTIG = /\b(watch the video|see the video|video (?:above|below|in the post)|in the video|click here|affiliate|this post (?:may )?contains?|as an amazon associate|sign up|subscribe|newsletter|tag me|mention @|share (?:a|your) photo|leave a (?:comment|review|rating)|schau dir das video|im video oben|siehe video|werbung|anzeige|affiliate-link|abonnier|markiere mich)\b/i;
+  var KARTE_UNWICHTIG = /\b(watch (?:the |full |tutorial )*video|tutorial video|order my|buy my|(?:my )?new (?:cook)?book|pre-?order|jetzt bestellen|video ansehen|see the video|video (?:above|below|in the post)|in the video|click here|affiliate|this post (?:may )?contains?|as an amazon associate|sign up|subscribe|newsletter|tag me|mention @|share (?:a|your) photo|leave a (?:comment|review|rating)|schau dir das video|im video oben|siehe video|werbung|anzeige|affiliate-link|abonnier|markiere mich)\b/i;
   function istKartenEnde(l) { return KARTE_ENDE.test(l) && l.length <= 40; } // „NOTE: If baking one pan …“ mitten in den Schritten ist kein Ende
   var KOMMENTAR_START = /^(comments|\d+\s+comments?|leave a (?:reply|comment)|reviews|\d+\s+reviews?|kommentare|\d+\s+kommentare?|hinterlasse einen kommentar|schreibe einen kommentar)\s*:?$/i; // „Comment“ allein ist ein Knopf der Rezeptkarte
   function ohneKommentare(text) {
@@ -3177,8 +3177,13 @@
       var mitMenge = zut.filter(function (l) { return /^[\d½¼¾⅓⅔⅛]/.test(l); }).length;
       if (zut.length < 2 || mitMenge < Math.max(2, zut.length * 0.4)) continue;
       var schritte = [];
+      var keinSatz = function (l) { return !!l && !/[.!?:)]$/.test(l) && l.split(/\s+/).length <= 6; };
       for (var m = s + 1; m < L.length; m++) {
         if (istKartenEnde(L[m])) break;
+        if (KARTE_KNOPF.test(L[m]) || KARTE_UNWICHTIG.test(L[m])) continue;
+        // Seitenende ohne „Notes“ (Gaz Oakley, 14.12.2026): zwei Zeilen hintereinander ohne Satz = Menü oder Rezeptliste
+        var naechste = ""; for (var nx = m + 1; nx < L.length && !naechste; nx++) if (L[nx] && !KARTE_KNOPF.test(L[nx]) && !KARTE_UNWICHTIG.test(L[nx])) naechste = L[nx];
+        if (schritte.length && keinSatz(L[m]) && (!naechste || keinSatz(naechste))) break;
         if (L[m] && /[a-zäöüß]/i.test(L[m]) && !KARTE_KNOPF.test(L[m]) && !KARTE_UNWICHTIG.test(L[m])) schritte.push(L[m]);
       }
       if (!schritte.length) continue;

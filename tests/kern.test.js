@@ -1027,6 +1027,10 @@ check("Englisches Rezept mit „chopped“ bleibt vegan", K.analyse({ caption: "
     "Dice the carrots and onion.", "Add the beans and simmer for 20 minutes.", "Play video", "COMPARE PRICES", "Tips for the best stew", "Can you freeze it? Yes, it freezes well."].join("\n");
   const okR = K.analyse({ caption: "Bean stew", url: "https://www.instagram.com/reel/T2/", commentText: ohneKopf, blogUrl: "https://www.example-blog.com/bean-stew/" }).recipe;
   check("Blogtext ohne Überschriften: Karte an den ▢-Kästchen erkannt, Tipps und Knöpfe bleiben draußen", okR.ingredients.length === 4 && okR.steps.length === 2 && !okR.steps.some(x => /freeze|video|price/i.test(x)), [okR.ingredients.map(i => i.name), okR.steps]);
+  const ohneEnde = ["HOME", "Herb Spread", "INGREDIENTS", "100g walnuts", "2 handfuls of basil", "1 large leek, chopped", "A handful of parsley", "3 tablespoons olive oil", "Salt to taste",
+    "METHOD", "watch tutorial video", "Chop the leek and sauté it in a little oil.", "Blend everything until smooth.", "print", "ORDER MY NEW BOOK NOW!", "OTHER POPULAR RECIPES", "PUMPKIN SOUP", "SMALL PLATES", "view all recipes", "HOME", "SHOP"].join("\n");
+  const oeR = K.analyse({ caption: "Herb spread", url: "https://www.instagram.com/reel/T3/", commentText: ohneEnde, blogUrl: "https://www.example-blog.com/herb-spread/" }).recipe;
+  check("Blogtext ohne „Notes“ am Ende: Schritte enden vor Buchwerbung und Rezeptliste", oeR.ingredients.filter(i => !i.ausSchritt).length === 6 && oeR.steps.length === 2 && !oeR.steps.some(x => /book|buch|popular|soup|suppe|video|shop/i.test(x)), [oeR.ingredients.map(i => i.name), oeR.steps]);
   check("Korpus: „Sojasoße ca. 1/8 Tasse“ → Menge vorn", (x => x.unit && x.name === "Sojasoße")(K.parseIngredientLine("Sojasoße ca. 1/8 Tasse")), K.parseIngredientLine("Sojasoße ca. 1/8 Tasse"));
 }
 console.log(`\n${pass} bestanden, ${fail} fehlgeschlagen`);
