@@ -473,7 +473,8 @@ a { color: var(--accent); }
   // iCloud-Link des fertigen Kurzbefehls („In die Kombüse“ → Teilen → „iCloud-Link kopieren“).
   // Sobald er hier steht, richten Nutzer den Kurzbefehl mit einem Tipp ein statt ihn selbst zu bauen.
   // iCloud-Links der beiden Kurzbefehl-Versionen (beide heißen „In die Kombüse“). Leer = Bauanleitung zeigen.
-  window.KURZBEFEHL_LINKS = { einfach: "https://www.icloud.com/shortcuts/c496725215fa42b18b1fb5b8631e4486", komplett: "" };
+  // Ein Kurzbefehl für alles (Beschreibung, Blog, Ton), signiert, liegt neben der App (Jakob: veröffentlichen erst nach allen Tests)
+  window.KURZBEFEHL_LINKS = { einfach: "kurzbefehl/In-die-Kombuese.shortcut", komplett: "kurzbefehl/In-die-Kombuese.shortcut" };
 </script>
 <script>
 (function () {
@@ -483,7 +484,7 @@ a { color: var(--accent); }
   function A(input) { return K.analyse(input, { lernen: [ZENTRAL, S.lernen] }); }
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.38";
+  var APP_VERSION = "0.20.39";
   var BLS_HINWEIS = "Nährwerte: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS), Version 4.0, Karlsruhe, DOI 10.25826/Data20251217-134202-0, Lizenz CC BY 4.0 (creativecommons.org/licenses/by/4.0). Werte unverändert übernommen; Stück- und Löffelgewichte sind eigene Richtwerte der App. Berechnet, ohne Gewähr.";
 
   // ------------------------------------------------------------------ Symbole (eigene, schlichte Linien)
@@ -3107,7 +3108,7 @@ a { color: var(--accent); }
       '<div class="btnrow"><button class="btn" data-a="share-apply">Übernehmen</button><button class="btn soft" data-a="close-sheet">Abbrechen</button></div>');
   }
   // Wer „Einfach“ nutzt, bekommt einen Hinweis auf „Komplett“, sobald diese Version freigegeben ist und Rezepte aus Reels unvollständig sind
-  var WASNEU_VERSION = 2; // 1: neuer Kurzbefehl „In die Kombüse“ (App 0.20.0) · 2: Kurzbefehl mit einem Tipp laden (0.20.2)
+  var WASNEU_VERSION = 3; // 1: neuer Kurzbefehl „In die Kombüse“ (App 0.20.0) · 2: Kurzbefehl mit einem Tipp laden (0.20.2) · 3: ein Kurzbefehl für Beschreibung, Blog und Ton (0.20.39)
   var ERSTBEFRAGUNG_VERSION = 3; // 3: Kochniveau, Küchengeräte, Funktionen (12.12.2026)
   function obNachtragFertig() { S.prefs.erstbefragung = ERSTBEFRAGUNG_VERSION; save("prefs"); UI.ob = null; closeSheet(); render(); toast("Danke – gespeichert"); }
   function erstbefragungNachtrag() {
@@ -3117,6 +3118,8 @@ a { color: var(--accent); }
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
+    { id: 8, version: "0.20.39", punkte: [
+      "Neuer Kurzbefehl „In die Kombüse“: holt Beschreibung, Blog und – wenn nötig – den Ton des Reels. Laden kannst du ihn direkt in der App." ] },
     { id: 7, version: "0.20.38", punkte: [
       "Oben rechts gibt es jetzt zwei Knöpfe: „Ich & Haushalt“ (Person) für alles über dich und deine Küche, das Zahnrad für die App.",
       "Neu unter „Ich & Haushalt“: Kochniveau, Küchengeräte und welche Funktionen du nutzen willst. Fehlt einem Rezept ein Gerät, sagt die App Bescheid und schlägt Ersatz vor.",
@@ -3176,12 +3179,12 @@ a { color: var(--accent); }
     (function zeigen() {
       if (($("#layer").innerHTML || $("#coach").innerHTML) && versuche++ < 40) { setTimeout(zeigen, 1500); return; }
       var andere = v === "komplett" ? "einfach" : "komplett", linkAndere = (window.KURZBEFEHL_LINKS || {})[andere];
-      sheet('<p class="small" style="margin:0;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--brand-text)">Neue Version</p><h2>Kurzbefehl jetzt mit einem Tipp</h2>' +
+      sheet('<p class="small" style="margin:0;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--brand-text)">Neue Version</p><h2>Neuer Kurzbefehl: holt Beschreibung, Blog und Ton</h2><p class="small muted">Der alte Kurzbefehl funktioniert nicht mehr zuverlässig. Bitte einmal austauschen – dauert eine Minute.</p>' +
         '<div class="group" style="padding:16px;display:grid;gap:10px"><b>1 · Alten Kurzbefehl löschen</b><span class="small muted">In der Kurzbefehle-App lange auf den alten Kurzbefehl drücken („Ins Rezeptbuch“ oder deinen selbst gebauten „' + SC_NAME + '“) → Löschen. Das geht nur von Hand – Apple lässt Apps keine Kurzbefehle löschen.</span>' +
         '<a class="btn soft" href="shortcuts://">Kurzbefehle-App öffnen</a></div>' +
-        '<div class="group" style="padding:16px;display:grid;gap:10px"><b>2 · Neuen Kurzbefehl laden</b><span class="small muted">Fertig eingerichtet, kein Selbstbauen mehr. Er heißt „' + SC_NAME + '“' + (v === "komplett" ? ' und holt auch Ton und Blog.' : '.') + '</span>' +
-        '<a class="btn accent" href="' + esc(link) + '" target="_blank" rel="noopener">Kurzbefehl laden</a>' +
-        (linkAndere ? '<button class="btn ghost" data-a="wasneu-version" data-v="' + andere + '">Lieber „' + (andere === "komplett" ? "Komplett" : "Einfach") + '“</button>' : '') + '</div>' +
+        '<div class="group" style="padding:16px;display:grid;gap:10px"><b>2 · Neuen Kurzbefehl laden</b><span class="small muted">Er heißt „' + SC_NAME + '“ und holt Beschreibung, Blog und Ton. Tippe auf „Kurzbefehl laden“ → „Laden“ → oben auf den Pfeil (Downloads) → Datei antippen → „Kurzbefehl hinzufügen“.</span>' +
+        '<a class="btn accent" href="' + esc(link) + '" download="In die Kombüse.shortcut">Kurzbefehl laden</a>' +
+        (linkAndere && linkAndere !== link ? '<button class="btn ghost" data-a="wasneu-version" data-v="' + andere + '">Lieber „' + (andere === "komplett" ? "Komplett" : "Einfach") + '“</button>' : '') + '</div>' +
         '<button class="btn soft" data-a="coach-start" data-k="teilen" data-wn="1">' + ic("play") + 'So geht das Teilen – mit Bildern</button>' +
         '<p class="small muted">Die Anleitung mit Bildern findest du jederzeit unter Einstellungen → Hilfe.</p>' +
         '<button class="btn" data-a="wasneu-ok">Erledigt</button><button class="btn ghost" data-a="close-sheet">Später erinnern</button>');
