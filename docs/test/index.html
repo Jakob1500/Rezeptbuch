@@ -7510,7 +7510,7 @@ root.RezeptKern = api;
   // Sobald er hier steht, richten Nutzer den Kurzbefehl mit einem Tipp ein statt ihn selbst zu bauen.
   // iCloud-Links der beiden Kurzbefehl-Versionen (beide heißen „In die Kombüse“). Leer = Bauanleitung zeigen.
   // Ein Kurzbefehl für alles (Beschreibung, Blog, Ton), signiert, liegt neben der App (Jakob: veröffentlichen erst nach allen Tests)
-  window.KURZBEFEHL_LINKS = {};
+  window.KURZBEFEHL_LINKS = { einfach: "kurzbefehl.html", komplett: "kurzbefehl.html" };
 </script>
 <script>
 (function () {
@@ -9769,7 +9769,7 @@ root.RezeptKern = api;
   var SC_VERSIONEN = { einfach: "Einfach – nur die Beschreibung", komplett: "Komplett – mit Ton und Blog" };
   function komplettBereit() { return !!(window.KURZBEFEHL_LINKS || {}).komplett; }
   // Wirksame Version: „Komplett“ erst, wenn freigegeben (Jakob, 27.10.: nur Getestetes anbieten); sonst „Einfach“
-  function scVersion() { var v = S.prefs.kurzbefehl; if (!v) return ""; return v === "komplett" && !komplettBereit() ? "einfach" : v; }
+  function scVersion() { return "komplett"; }
   var KOMPLETT_BALD = '<span class="badge">In Vorbereitung</span>';
   function scWahlSheet() {
     var empf = komplettBereit();
