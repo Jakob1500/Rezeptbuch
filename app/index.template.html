@@ -66,7 +66,7 @@ h2 { margin: 0; font-size: 1.05rem; font-weight: 650; letter-spacing: -0.01em; }
 .row .main { flex: 1; min-width: 0; display: grid; gap: 2px; }
 /* Wischen mit sichtbarer Aktion (wie Mail auf dem iPhone, 15.12.2026): dahinter erscheint farbig, was beim Loslassen passiert */
 .wisch-hinter { position: absolute; left: 0; right: 0; z-index: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-weight: 650; font-size: 0.95rem; color: #fff; pointer-events: none; }
-.wisch-hinter.rechts { background: var(--wisch-ok, #2E7D4F); }
+.wisch-hinter.rechts { background: var(--wisch-ok, #2E7D4F); justify-content: flex-start; }
 .wisch-hinter.links { background: var(--danger, #B3261E); justify-content: flex-end; }
 .wisch-hinter.links.diesmal { background: var(--warn, #9A5B00); }
 .wisch-hinter span { display: inline-flex; align-items: center; gap: 8px; opacity: 0.75; transform: scale(0.92); transition: transform .12s, opacity .12s; }
@@ -2125,14 +2125,22 @@ a { color: var(--accent); }
       p.z.forEach(function (t) { if (!S.shopping.extra.some(function (x) { return x.t.toLowerCase() === t.toLowerCase(); })) { S.shopping.extra.push({ t: t, at: Date.now() }); neu++; } });
       save("shopping"); closeSheet(); if (fnAn("einkauf")) UI.tab = "einkauf"; UI.detail = null; render(); toast(neu + (neu === 1 ? " Eintrag" : " Einträge") + " übernommen"); return;
     }
-    var heute = tagKey(new Date()), n = 0, rz = 0;
+    var heute = tagKey(new Date()), n = 0, rz = 0, schon = 0, verschoben = 0;
+    // Tag schon vorbei (Plan später geöffnet): gleicher Wochentag in der kommenden Woche statt stillschweigend weglassen (15.12.2026)
+    var tagFuer = function (d) { if (d >= heute) return d; var x = new Date(d + "T12:00:00"); while (tagKey(x) < heute) x.setDate(x.getDate() + 7); verschoben++; return tagKey(x); };
     p.tage.forEach(function (t) {
       t.r.forEach(function (pk) {
         var out = addRecipe(A({ paket: pk }), { input: { paket: pk, url: pk.u || "", account: pk.a || "" }, geteilt: true }); if (!out.dupe) rz++;
-        if (t.d >= heute) { var l = S.plan[t.d] = S.plan[t.d] || []; if (l.indexOf(out.id) === -1) { l.push(out.id); n++; } }
+        var d = tagFuer(t.d), l = S.plan[d] = S.plan[d] || [];
+        if (l.indexOf(out.id) === -1) { l.push(out.id); n++; } else schon++;
       });
     });
-    save("plan"); closeSheet(); UI.tab = "rezepte"; UI.detail = null; render(); toast(n + " Gerichte eingeplant" + (rz ? ", " + rz + " neue Rezepte" : ""));
+    var teile = [];
+    if (n) teile.push(n + (n === 1 ? " Gericht" : " Gerichte") + " eingeplant");
+    if (schon) teile.push(schon + (schon === 1 ? " war" : " waren") + " schon eingeplant");
+    if (rz) teile.push(rz + (rz === 1 ? " neues Rezept" : " neue Rezepte"));
+    if (verschoben) teile.push(verschoben + " auf kommende Woche verschoben");
+    save("plan"); save("recipes"); closeSheet(); UI.tab = "rezepte"; UI.detail = null; render(); toast("Wochenplan übernommen: " + (teile.join(", ") || "nichts Neues"));
   }
   function kombueseLink(e) {
     var id = Object.keys(S.recipes).filter(function (k) { return S.recipes[k] === e; })[0];
@@ -3591,17 +3599,19 @@ a { color: var(--accent); }
     }, { passive: true });
     // Einkaufsliste: Zeile folgt dem Finger, dahinter steht farbig die Aktion; ab der Schwelle wird sie hervorgehoben
     function wischZeigen(w, dx) {
-      var el = w.el, links = el.querySelector('[data-a="extra-weg"]') ? "Löschen" : el.querySelector('[data-a="diesmal-weg"]') ? "Diesmal nicht" : null;
+      // Rechts = „Habe ich zu Hause“ (Abhaken geht schon per Tipp, Jakob 15.12.), links = Löschen bzw. Diesmal nicht
+      var el = w.el, links = el.querySelector('[data-a="extra-weg"]') ? "Löschen" : el.querySelector('[data-a="diesmal-weg"]') ? "Diesmal nicht" : null, rechtsGeht = !!el.querySelector('[data-a="have"]');
       if (dx < 0 && !links) dx = Math.max(dx, -12);
+      if (dx > 0 && !rechtsGeht) dx = Math.min(dx, 12);
       if (!w.hinter) {
         var g = el.parentNode; if (getComputedStyle(g).position === "static") g.style.position = "relative";
         w.hinter = document.createElement("div"); w.hinter.className = "wisch-hinter"; g.insertBefore(w.hinter, el);
         el.classList.add("wischt"); el.style.transition = "none";
       }
       w.hinter.style.top = el.offsetTop + "px"; w.hinter.style.height = el.offsetHeight + "px";
-      var rechts = dx > 0, fertig = el.classList.contains("done");
+      var rechts = dx > 0;
       w.hinter.className = "wisch-hinter " + (rechts ? "rechts" : "links" + (links === "Diesmal nicht" ? " diesmal" : "")) + (Math.abs(dx) >= WEG ? " bereit" : "");
-      w.hinter.innerHTML = rechts ? "<span>" + ic("check") + (fertig ? "Zurück auf die Liste" : "Erledigt") + "</span>" : "<span>" + (links ? ic("x") + links : "") + "</span>";
+      w.hinter.innerHTML = rechts ? "<span>" + (rechtsGeht ? ic("home") + "Habe ich zu Hause" : "") + "</span>" : "<span>" + (links ? ic("x") + links : "") + "</span>";
       el.style.transform = "translateX(" + Math.max(-140, Math.min(140, dx)) + "px)";
     }
     function wischEnde(w, ausloesen, dx) {
@@ -3624,9 +3634,9 @@ a { color: var(--accent); }
       if (!w) return; var t = ev.changedTouches[0], dx = t.clientX - w.x, dy = t.clientY - w.y, a = w; w = null;
       if (a.tipp) a.tipp.remove();
       if (a.art === "einkauf") {
-        var hatLinks = a.el.querySelector('[data-a="extra-weg"], [data-a="diesmal-weg"]');
-        var los = Math.abs(dx) >= WEG && Math.abs(dy) <= Math.abs(dx) * 0.6 && (dx > 0 || hatLinks);
-        if (wischEnde(a, los, dx)) { if (los) setTimeout(function () { var b = a.el.querySelector(dx > 0 ? '[data-a="done"]' : '[data-a="extra-weg"], [data-a="diesmal-weg"]'); if (b) b.click(); }, 190); return; }
+        var hatLinks = a.el.querySelector('[data-a="extra-weg"], [data-a="diesmal-weg"]'), hatRechts = a.el.querySelector('[data-a="have"]');
+        var los = Math.abs(dx) >= WEG && Math.abs(dy) <= Math.abs(dx) * 0.6 && (dx > 0 ? hatRechts : hatLinks);
+        if (wischEnde(a, los, dx)) { if (los) setTimeout(function () { var b = a.el.querySelector(dx > 0 ? '[data-a="have"]' : '[data-a="extra-weg"], [data-a="diesmal-weg"]'); if (b) b.click(); }, 190); return; }
       }
       if (a.el) a.el.style.transform = "";
       var klick = function (sel) { var b = a.el.querySelector(sel) || (a.art === "koch" ? $("#layer " + sel) : null); if (b) b.click(); };

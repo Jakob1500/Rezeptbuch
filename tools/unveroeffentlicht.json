@@ -1,0 +1,13 @@
+{
+  "hinweis": "Was nur in der Test-App steckt (Zweig kurzbefehl-download, noch nicht in der echten Kombüse). Jede Zeile: Beschreibung für die Leiste „Was ist neu?“ und ein Merkmal im Code, das nur in docs/test/index.html vorkommt. Wird ein Punkt veröffentlicht, Zeile löschen. Prüfung: node tools/unveroeffentlicht-test.js <main-docs>",
+  "punkte": [
+    { "name": "Kurzbefehl: Beschreibung, Blog und Ton in einem; Bio-Link aus der Zwischenablage; Laden direkt in der App", "merkmal": "download=\"In die Kombüse.shortcut\"" },
+    { "name": "Blogrezepte: nur die Rezeptkarte (keine Kommentare, Menüs, Werbung); Blogsuche, wenn nur die Adresse genannt ist", "merkmal": "blogKarteAusText" },
+    { "name": "Ampel: „Blog passt nicht zum Beitrag“", "merkmal": "blog-passt-nicht" },
+    { "name": "Ampel: Hinweis ab 1100 kcal pro Portion", "merkmal": "naehrwerte-hoch" },
+    { "name": "Deutsch und Englisch in einer Beschreibung: keine doppelten Zutaten", "merkmal": "zweisprachigeZutaten" },
+    { "name": "Portionen fehlen: Schätzung aus der Hauptzutat (z. B. 250 g Pasta → 2)", "merkmal": "HAUPT_BASIS" },
+    { "name": "Wischen in der Einkaufsliste zeigt farbig, was passiert: rechts „Habe ich zu Hause“, links „Löschen“ bzw. „Diesmal nicht“; Kochmodus zeigt „Nächster Schritt“", "merkmal": "wisch-hinter" },
+    { "name": "Testprotokoll (Zahnrad → Test)", "merkmal": "protokollSheet" }
+  ]
+}

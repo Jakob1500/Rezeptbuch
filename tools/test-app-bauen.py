@@ -44,15 +44,8 @@ for alt, neu in ersetzen:
     seite = seite.replace(alt, neu)
 # Hinweisleiste: immer sichtbar, damit Test und echte App nie verwechselt werden
 # Was nur in der Test-App steckt (noch nicht veröffentlicht) – bei jeder Änderung hier pflegen (Jakob 15.12.2026)
-NEU_IM_TEST = [
-    "Kurzbefehl: Beschreibung, Blog und Ton in einem; Bio-Link aus der Zwischenablage; Laden direkt in der App",
-    "Blogrezepte: nur die Rezeptkarte (keine Kommentare, Menüs, Werbung); Blogsuche, wenn nur die Adresse genannt ist",
-    "Ampel: „Blog passt nicht zum Beitrag“ und Hinweis ab 1100 kcal pro Portion",
-    "Deutsch und Englisch in einer Beschreibung: keine doppelten Zutaten",
-    "Portionen fehlen: Schätzung aus der Hauptzutat (z. B. 250 g Pasta → 2)",
-    "Wischen in der Einkaufsliste zeigt farbig, was passiert (Erledigt / Löschen / Diesmal nicht); Kochmodus zeigt „Nächster Schritt“",
-    "Testprotokoll (Zahnrad → Test)",
-]
+import json as _json
+NEU_IM_TEST = [x["name"] for x in _json.load(open(os.path.join(ROOT, "tools", "unveroeffentlicht.json"), encoding="utf-8"))["punkte"]]
 import html as _html
 leiste = ('<div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#E8590C;color:#fff;'
           'font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;cursor:pointer" '
