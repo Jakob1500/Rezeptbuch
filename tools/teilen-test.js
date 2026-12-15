@@ -79,17 +79,32 @@ const text = async p => (await p.innerText("body").catch(() => ""));
     const link = (txt.match(/https?:\S+/) || [""])[0];
     check(art + ": ein Tipp auf Teilen liefert gepackten Link", /#z=[lw]\./.test(link), txt.slice(-160));
     await snd.ctx.close();
-    // Empfängerin tippt den Link in Nachrichten → Safari
-    const saf = await seite(browser, { ua: IPHONE, clip: true, hash: link.replace(/^[^#]*/, "") });
-    let st = await text(saf.p);
-    check(art + ": Safari zeigt „In meiner Kombüse öffnen“", /In meiner Kombüse öffnen/.test(st) && !!(await saf.p.$('[data-a="uebergabe-oeffnen"]')), st.slice(0, 200));
-    await saf.p.evaluate(() => { window.__nav = []; });
-    await saf.p.click('[data-a="uebergabe-oeffnen"]'); await saf.p.waitForTimeout(900);
-    const versuch = await saf.p.evaluate(() => window.__webappVersuch || "");
-    const ablage = await saf.p.evaluate(() => navigator.clipboard.readText().catch(() => ""));
-    check(art + ": ein Tipp kopiert den Link und öffnet webapp://<Kombüse>#z=…", ablage.split("#")[1] === link.split("#")[1] && versuch.startsWith("webapp://127.0.0.1:8769/") && versuch.split("#")[1] === link.split("#")[1], { ablage: ablage.slice(0, 60), versuch: versuch.slice(0, 80) });
-    check(art + ": keine Skriptfehler (Safari)", saf.fehler.length === 0, saf.fehler);
-    await saf.ctx.close();
+    // Empfängerin tippt den Link in Nachrichten → Safari lädt nur die kleine Zwischenseite (nicht die App)
+    check(art + ": Link zeigt auf die Zwischenseite teilen.html", /\/teilen\.html#z=[lw]\./.test(link), link.slice(0, 80));
+    const ctxS = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: IPHONE, permissions: ["clipboard-read", "clipboard-write"] });
+    const sp = await ctxS.newPage(); const sf = []; sp.on("pageerror", e => sf.push(String(e)));
+    const geladen = []; sp.on("request", r => geladen.push(r.url()));
+    await sp.goto(link.replace(/^https?:\/\/[^/]+/, "http://127.0.0.1:8769")); await sp.waitForTimeout(900);
+    let st = await text(sp);
+    check(art + ": Zwischenseite zeigt Inhalt + „In meiner Kombüse öffnen“, lädt die App nicht", /In meiner Kombüse öffnen/.test(st) && (art === "Einkaufsliste" ? /3 Einträge/.test(st) && /Sojajoghurt/.test(st) : /Ofengemüse mit Hummus/.test(st)) && !geladen.some(u => /index\.html|bls-suche|bergamot/.test(u)), { st: st.slice(0, 160), geladen });
+    await sp.click("#oeffnen"); await sp.waitForTimeout(1600);
+    const versuch = await sp.evaluate(() => window.__webappVersuch || "");
+    const ablage = await sp.evaluate(() => navigator.clipboard.readText().catch(() => ""));
+    const appLink = link.replace("teilen.html", "");
+    check(art + ": ein Tipp kopiert den App-Link und öffnet webapp://<Kombüse>/#z=…", ablage === appLink && versuch === "webapp://" + appLink.replace(/^https?:\/\//, ""), { ablage: ablage.slice(0, 70), versuch: versuch.slice(0, 70) });
+    check(art + ": Hinweis für den Rückfallweg erscheint", /Ist schon kopiert/.test(await text(sp)));
+    check(art + ": keine Skriptfehler (Zwischenseite)", sf.length === 0, sf);
+    // „Keine Kombüse? Hier im Browser ansehen“ → App in Safari, Vorschau direkt (ohne Übergabe-Blatt)
+    const ans = await sp.getAttribute("#ansehen", "href");
+    const saf = await seite(browser, { ua: IPHONE, hash: ans.replace(/^[^#]*/, "") });
+    st = await text(saf.p);
+    check(art + ": „Im Browser ansehen“ zeigt direkt die Vorschau", !!(await saf.p.$('[data-a="teil-uebernehmen"]')) && !/Für deine Kombüse/.test(st), st.slice(0, 160));
+    await saf.ctx.close(); await ctxS.close();
+    // In der installierten App geöffnet (falls iOS die Zwischenseite dort öffnet): sofort weiter zur Vorschau
+    const appZ = await seite(browser, { ua: IPHONE, app: true });
+    await appZ.p.goto(link.replace(/^https?:\/\/[^/]+/, "http://127.0.0.1:8769")); await appZ.p.waitForTimeout(1800);
+    check(art + ": Zwischenseite in der App leitet direkt zur Vorschau", !!(await appZ.p.$('[data-a="teil-uebernehmen"]')), (await text(appZ.p)).slice(0, 120));
+    await appZ.ctx.close();
     // a) iOS öffnet die Kombüse mit der Adresse → Vorschau direkt in der App
     const app = await seite(browser, { ua: IPHONE, app: true, hash: link.replace(/^[^#]*/, "") });
     st = await text(app.p);
@@ -100,7 +115,7 @@ const text = async p => (await p.innerText("body").catch(() => ""));
     await app.ctx.close();
     // b) Rückfallweg: Kombüse selbst öffnen → „Geteiltes einfügen“ (Link liegt schon in der Zwischenablage)
     const app2 = await seite(browser, { ua: IPHONE, app: true, clip: true });
-    await app2.p.evaluate((x) => navigator.clipboard.writeText(x), link);
+    await app2.p.evaluate((x) => navigator.clipboard.writeText(x), appLink);
     await app2.p.evaluate(() => { const b = document.createElement("button"); b.setAttribute("data-a", "share-paste"); document.body.appendChild(b); b.click(); b.remove(); });
     await app2.p.waitForTimeout(1000);
     check(art + ": Rückfallweg „Geteiltes einfügen“ zeigt Vorschau", !!(await app2.p.$('[data-a="teil-uebernehmen"]')), (await text(app2.p)).slice(0, 160));

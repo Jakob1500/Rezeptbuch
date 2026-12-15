@@ -2033,7 +2033,7 @@ a { color: var(--accent); }
   }
   function teilLink(art, paket, schluessel) {
     var c = TEIL_CACHE[schluessel || art];
-    if (c && c.z && c.j === JSON.stringify(paket)) return appBasis() + "#z=" + c.z;
+    if (c && c.z && c.j === JSON.stringify(paket)) return appBasis() + "teilen.html#z=" + c.z; // kleine Zwischenseite statt der ganzen App in Safari (15.12.)
     return appBasis() + "#" + art + "=" + K.paketKodieren(paket);
   }
   function listePaket() {
@@ -3063,7 +3063,7 @@ a { color: var(--accent); }
   function readHashImport() {
     var h = location.hash.replace(/^#/, "");
     var zm = h.match(/^z=([lwk])\.([A-Za-z0-9_-]+)/);
-    if (zm) { var zl = location.href; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* egal */ } return teilOeffnen(zm[1], zm[2], true, zl); }
+    if (zm) { var zl = location.href; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* egal */ } return teilOeffnen(zm[1], zm[2], true, zl.replace(/&hier=1/, ""), /(?:^|&)hier=1(?:&|$)/.test(h)); } // „hier=1“: von der Zwischenseite „im Browser ansehen“
     var am = h.match(/^(l|w|k)=([A-Za-z0-9_-]+)/);
     if (am && iosSafari()) { var al = location.href; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* egal */ } return teilOeffnen(am[1], am[2], false, al); }
     var tm = h.match(/^(l|w)=([A-Za-z0-9_-]+)/);

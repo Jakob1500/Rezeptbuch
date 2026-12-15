@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Geteilt aus der Kombüse</title>
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<!-- Zwischenseite fürs Teilen (Jakob 15.12.2026): Ein geteilter Link landet auf dem iPhone immer in Safari.
+     Statt dort die ganze App zu laden, zeigt diese kleine Seite nur, was geteilt wurde, und einen Knopf,
+     der den Inhalt in die eigene Kombüse bringt. Die Daten stehen hinter „#“ und gehen an keinen Server. -->
+<style>
+:root { --bg: #FBF7F2; --card: #FFFFFF; --text: #1F1A15; --muted: #6E655C; --line: #E7DED3; --brand: #C8682A; --brand-ink: #1A0E00; --soft: #FBEBDD; }
+@media (prefers-color-scheme: dark) { :root { --bg: #15110D; --card: #201A14; --text: #F3ECE4; --muted: #B4A99C; --line: #3A3129; --brand: #EE9F63; --brand-ink: #1A0E00; --soft: #2B1A0B; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+main { max-width: 460px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 28px) 20px 40px; }
+.kopf { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.kopf img { width: 44px; height: 44px; border-radius: 11px; }
+.kopf b { font-size: 1.05rem; }
+.karte { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+h1 { font-size: 1.35rem; margin: 0 0 4px; }
+.sub { color: var(--muted); font-size: 0.95rem; margin: 0 0 12px; }
+ul { margin: 0; padding-left: 20px; }
+li { margin: 2px 0; }
+.mehr { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+button, a.knopf { display: block; width: 100%; margin-top: 18px; border: 0; border-radius: 14px; padding: 16px; font: 600 1.05rem/1.2 inherit; text-align: center; text-decoration: none; cursor: pointer; }
+button.haupt { background: var(--brand); color: var(--brand-ink); }
+a.knopf { background: transparent; color: var(--muted); font-weight: 500; font-size: 0.95rem; margin-top: 10px; padding: 10px; }
+.hinweis { display: none; margin-top: 16px; background: var(--soft); border-radius: 12px; padding: 14px; font-size: 0.95rem; }
+.hinweis.an { display: block; }
+.hinweis ol { margin: 6px 0 0; padding-left: 20px; }
+.fehler { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <div class="kopf"><img src="icon-180.png" alt=""><b>Kombüse</b></div>
+  <div class="karte" id="karte"><p class="fehler">Einen Moment …</p></div>
+  <button class="haupt" id="oeffnen" hidden>In meiner Kombüse öffnen</button>
+  <div class="hinweis" id="hinweis"><b>Ist schon kopiert.</b> Falls sich die Kombüse nicht von selbst geöffnet hat:
+    <ol><li>Kombüse auf dem Home-Bildschirm öffnen</li><li>Auf <b>„+“</b> tippen</li><li><b>„Geteiltes einfügen“</b> tippen</li></ol></div>
+  <a class="knopf" id="ansehen" hidden>Keine Kombüse? Hier im Browser ansehen</a>
+</main>
+<script>
+(function () {
+  "use strict";
+  var basis = location.origin + location.pathname.replace(/teilen\.html$/, "");
+  var h = location.hash.replace(/^#/, "");
+  var m = h.match(/^z=([lwk])\.([A-Za-z0-9_-]+)/) || h.match(/^(l|w|k)=([A-Za-z0-9_-]+)/);
+  var karte = document.getElementById("karte");
+  if (!m) { karte.innerHTML = '<p class="fehler">Dieser Link ist unvollständig. Bitte noch einmal schicken lassen.</p>'; return; }
+  var art = m[1], gepackt = /^z=/.test(h), appLink = basis + "#" + h.split("&")[0];
+  window.__appLink = appLink;
+  // Schon in der installierten Kombüse (falls iOS den Link dort öffnet): direkt weiter, ohne Zwischenschritt
+  var alsApp = window.navigator.standalone === true || !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  if (alsApp) { location.replace(appLink); return; }
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  function b64(c) { var b = String(c).replace(/-/g, "+").replace(/_/g, "/"); while (b.length % 4) b += "="; var s = atob(b), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+  function lesen() {
+    var code = m[2];
+    if (!gepackt) { try { return Promise.resolve(JSON.parse(new TextDecoder().decode(b64(code)))); } catch (e) { return Promise.resolve(null); } }
+    if (typeof DecompressionStream !== "function") return Promise.resolve(null);
+    var ds = new DecompressionStream("deflate-raw"), w = ds.writable.getWriter(); w.write(b64(code)); w.close();
+    return new Response(ds.readable).text().then(JSON.parse);
+  }
+  function zeigen(p) {
+    var was = art === "l" ? "Einkaufsliste" : art === "w" ? "Wochenplan" : "Rezept", von = p && p.von ? " von " + esc(p.von) : "", liste = [], n = 0;
+    if (p && art === "l") { liste = p.z || []; n = liste.length; }
+    if (p && art === "w") { (p.tage || []).forEach(function (t) { (t.r || []).forEach(function (r) { liste.push(r.t); }); }); n = liste.length; }
+    if (p && art === "k") { liste = (p.z || []).slice(0, 6); n = (p.z || []).length; }
+    var titel = art === "k" && p && p.t ? esc(p.t) : was + von;
+    var unter = art === "l" ? n + " Einträge" : art === "w" ? n + " Gerichte, mit allen Rezepten" : (art === "k" ? "Rezept" + von + (n ? " · " + n + " Zutaten" : "") : "");
+    karte.innerHTML = '<h1>' + titel + '</h1><p class="sub">' + unter + '</p>' +
+      (liste.length ? '<ul>' + liste.slice(0, 6).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' + (n > 6 ? '<p class="mehr">und ' + (n - 6) + ' weitere</p>' : '') : '');
+  }
+  lesen().then(zeigen, function () { zeigen(null); });
+  var knopf = document.getElementById("oeffnen"), ansehen = document.getElementById("ansehen"), hinweis = document.getElementById("hinweis");
+  knopf.hidden = false; ansehen.hidden = false;
+  ansehen.href = appLink + "&hier=1";
+  knopf.addEventListener("click", function () {
+    var weiter = function () {
+      // iOS 26+: „webapp://<Adresse>“ öffnet die installierte Web-App (nicht offiziell dokumentiert – deshalb vorher kopiert)
+      var ziel = "webapp://" + appLink.replace(/^https?:\/\//, "");
+      window.__webappVersuch = ziel;
+      setTimeout(function () { hinweis.className = "hinweis an"; }, 1200);
+      try { location.href = ziel; } catch (e) { hinweis.className = "hinweis an"; }
+    };
+    try { navigator.clipboard.writeText(appLink).then(weiter, weiter); } catch (e) { weiter(); }
+  });
+})();
+</script>
+</body>
+</html>

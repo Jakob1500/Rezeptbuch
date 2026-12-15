@@ -60,6 +60,10 @@ else:
 <p>Nach dem Teilen immer <b>Kombüse TEST</b> öffnen, nicht die normale App.</p></body></html>""")
 seite = seite.replace("__KB__", kb)
 open(os.path.join(ziel, "index.html"), "w", encoding="utf-8").write(seite)
+# Zwischenseite fürs Teilen (15.12.): gleiche Seite, als Test gekennzeichnet
+zw = open(os.path.join(DOCS, "teilen.html"), encoding="utf-8").read()
+zw = zw.replace("<title>Geteilt aus der Kombüse</title>", "<title>Geteilt aus der Kombüse TEST</title>").replace('<b>Kombüse</b>', '<b>Kombüse TEST</b>').replace('src="icon-180.png"', 'src="icon-180.png"').replace("<body>", "<body>" + leiste, 1)
+open(os.path.join(ziel, "teilen.html"), "w", encoding="utf-8").write(zw)
 
 # Symbol mit TEST-Band
 basis = Image.open(os.path.join(DOCS, "icon-512.png")).convert("RGBA")
@@ -89,6 +93,7 @@ self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (u.origin !== location.origin || e.request.method !== "GET") return;
+  if (/\\/teilen\\.html$/.test(u.pathname)) return; // Zwischenseite fürs Teilen: nie als App-Seite speichern
   if (e.request.mode === "navigate" || /\\/test\\/(index\\.html)?$/.test(u.pathname)) {
     e.respondWith(fetch(e.request, { cache: "no-cache" }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("index.html", copy)); }
