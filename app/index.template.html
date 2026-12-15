@@ -2011,15 +2011,47 @@ a { color: var(--accent); }
   function vonB64url(c) { var b = String(c).replace(/-/g, "+").replace(/_/g, "/"); while (b.length % 4) b += "="; var s = atob(b), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
   function packen(obj) {
     if (typeof CompressionStream !== "function") return Promise.reject(new Error("kein Packen"));
-    var cs = new CompressionStream("deflate-raw"), w = cs.writable.getWriter();
-    w.write(new TextEncoder().encode(JSON.stringify(obj))); w.close();
-    return new Response(cs.readable).arrayBuffer().then(function (b) { return b64url(new Uint8Array(b)); });
+    // Erst lesen, dann schreiben (Safari hängt sonst bei größeren Inhalten, 15.12.2026)
+    var cs = new CompressionStream("deflate-raw"), aus = new Response(cs.readable).arrayBuffer(), w = cs.writable.getWriter();
+    w.write(new TextEncoder().encode(JSON.stringify(obj))).catch(function () {}); w.close().catch(function () {});
+    return aus.then(function (b) { return b64url(new Uint8Array(b)); });
+  }
+  // Entpacken mit eigenem kleinen Entpacker (DEFLATE, RFC 1951): DecompressionStream blieb in Safari beim Wochenplan hängen (15.12.2026)
+  // Kleiner DEFLATE-Entpacker (roh, RFC 1951) ohne Abhängigkeiten – Rückfall, falls DecompressionStream fehlt oder hängt
+  function inflateRaw(src) {
+    var out = [], pos = 0, bit = 0, bits = 0;
+    function rb(n) { while (bits < n) { if (pos >= src.length) throw new Error("Daten zu kurz"); bit |= src[pos++] << bits; bits += 8; } var v = bit & ((1 << n) - 1); bit >>>= n; bits -= n; return v; }
+    function baue(laengen) { // kanonische Huffman-Tabelle: counts + symbols
+      var cnt = new Uint16Array(16), sym = new Uint16Array(laengen.length), offs = new Uint16Array(16), i;
+      for (i = 0; i < laengen.length; i++) cnt[laengen[i]]++;
+      cnt[0] = 0; for (i = 1; i < 16; i++) offs[i] = offs[i - 1] + cnt[i - 1];
+      for (i = 0; i < laengen.length; i++) if (laengen[i]) sym[offs[laengen[i]]++] = i;
+      return { cnt: cnt, sym: sym };
+    }
+    function dec(t) { var code = 0, first = 0, index = 0; for (var len = 1; len < 16; len++) { code |= rb(1); var c = t.cnt[len]; if (code - c < first) return t.sym[index + (code - first)]; index += c; first += c; first <<= 1; code <<= 1; } throw new Error("Code ungültig"); }
+    var LB = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258], LE = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+    var DB = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577], DE = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+    var fl = new Uint8Array(288), fd = new Uint8Array(30), i;
+    for (i = 0; i < 144; i++) fl[i] = 8; for (; i < 256; i++) fl[i] = 9; for (; i < 280; i++) fl[i] = 7; for (; i < 288; i++) fl[i] = 8; for (i = 0; i < 30; i++) fd[i] = 5;
+    var FL = baue(fl), FD = baue(fd), ende = 0;
+    while (!ende) {
+      ende = rb(1); var typ = rb(2);
+      if (typ === 0) { bit = 0; bits = 0; var len = src[pos] | (src[pos + 1] << 8); pos += 4; for (i = 0; i < len; i++) out.push(src[pos++]); continue; }
+      var L, D;
+      if (typ === 1) { L = FL; D = FD; }
+      else if (typ === 2) {
+        var hl = rb(5) + 257, hd = rb(5) + 1, hc = rb(4) + 4, ORD = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15], cl = new Uint8Array(19);
+        for (i = 0; i < hc; i++) cl[ORD[i]] = rb(3);
+        var CL = baue(cl), ls = new Uint8Array(hl + hd), n = 0;
+        while (n < hl + hd) { var s = dec(CL); if (s < 16) ls[n++] = s; else { var r, v = 0; if (s === 16) { v = ls[n - 1]; r = 3 + rb(2); } else if (s === 17) r = 3 + rb(3); else r = 11 + rb(7); while (r--) ls[n++] = v; } }
+        L = baue(ls.subarray(0, hl)); D = baue(ls.subarray(hl));
+      } else throw new Error("Blocktyp ungültig");
+      for (;;) { var sy = dec(L); if (sy < 256) out.push(sy); else if (sy === 256) break; else { sy -= 257; var l = LB[sy] + rb(LE[sy]), ds = dec(D), d = DB[ds] + rb(DE[ds]), st = out.length - d; for (i = 0; i < l; i++) out.push(out[st + i]); } }
+    }
+    return new Uint8Array(out);
   }
   function entpacken(code) {
-    if (typeof DecompressionStream !== "function") return Promise.reject(new Error("kein Entpacken"));
-    var ds = new DecompressionStream("deflate-raw"), w = ds.writable.getWriter();
-    w.write(vonB64url(code)); w.close();
-    return new Response(ds.readable).text().then(function (t) { return JSON.parse(t); });
+    return Promise.resolve().then(function () { return JSON.parse(new TextDecoder().decode(inflateRaw(vonB64url(code)))); });
   }
   // Kürzer (15.12.): Liste und Wochenplan ohne Feldnamen packen – [von, Einträge] bzw. [von, [[Tag, Rezepte]…]]
   function kompakt(art, p) { return art === "l" ? [p.von || "", p.z] : art === "w" ? [p.von || "", p.tage.map(function (t) { return [t.d, t.r]; })] : p; }
