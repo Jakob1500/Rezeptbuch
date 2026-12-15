@@ -175,6 +175,28 @@ const text = async p => (await p.innerText("body").catch(() => ""));
     check("Großer Wochenplan: keine Skriptfehler (App)", wa.fehler.length === 0, wa.fehler);
     await wa.ctx.close();
   }
+  // 8. Wochenplan zweimal auf demselben Gerät (Jakob 15.12.: „0 Rezepte“) und Tag schon vorbei
+  {
+    const tag = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+    const rz = (t) => ({ v: 1, t: t, z: ["200 g Linsen", "1 Zwiebel"], s: ["Kochen."], p: 2 });
+    const w1 = "#z=w." + gepackt(["", [[tag(0), [rz("Linsencurry")]], [tag(1), [rz("Ofenkürbis")]]]]);
+    const ap = await seite(browser, { ua: IPHONE, app: true, hash: w1 });
+    const toast = async () => ap.p.evaluate(() => { const t = document.querySelector(".toast"); return t ? t.textContent : ""; });
+    await ap.p.click('[data-a="teil-uebernehmen"]'); await ap.p.waitForTimeout(300);
+    const t1 = await toast();
+    check("Wochenplan erstmals: „2 Gerichte eingeplant, 2 neue Rezepte“", /2 Gerichte eingeplant/.test(t1) && /2 neue Rezepte/.test(t1), t1);
+    await ap.p.evaluate((h) => { location.hash = h.slice(1); }, w1); await ap.p.waitForTimeout(1200);
+    await ap.p.click('[data-a="teil-uebernehmen"]'); await ap.p.waitForTimeout(300);
+    const t2 = await toast();
+    check("Wochenplan zweites Mal: sagt „2 waren schon eingeplant“ statt „0“", /2 waren schon eingeplant/.test(t2) && !/^0/.test(t2), t2);
+    await ap.p.evaluate((h) => { location.hash = h; }, "z=w." + gepackt(["", [[tag(-2), [rz("Bohnensalat")]]]])); await ap.p.waitForTimeout(1200);
+    await ap.p.click('[data-a="teil-uebernehmen"]'); await ap.p.waitForTimeout(300);
+    const t3 = await toast();
+    const plan = await ap.p.evaluate(() => new Promise(r => { const q = indexedDB.open("rezeptbuch", 1); q.onsuccess = () => { const g = q.result.transaction("kv").objectStore("kv").get("plan"); g.onsuccess = () => r(g.result || {}); }; }));
+    check("Tag schon vorbei: kommt auf den gleichen Wochentag der kommenden Woche", /1 auf kommende Woche verschoben/.test(t3) && Object.keys(plan).includes(tag(5)), { t3, tage: Object.keys(plan) });
+    check("Wochenplan zweimal: keine Skriptfehler", ap.fehler.length === 0, ap.fehler);
+    await ap.ctx.close();
+  }
   console.log(ok + " bestanden, " + bad + " fehlgeschlagen");
   await browser.close(); srv.close(); process.exit(bad ? 1 : 0);
 })();

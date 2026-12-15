@@ -2110,14 +2110,22 @@ a { color: var(--accent); }
       p.z.forEach(function (t) { if (!S.shopping.extra.some(function (x) { return x.t.toLowerCase() === t.toLowerCase(); })) { S.shopping.extra.push({ t: t, at: Date.now() }); neu++; } });
       save("shopping"); closeSheet(); if (fnAn("einkauf")) UI.tab = "einkauf"; UI.detail = null; render(); toast(neu + (neu === 1 ? " Eintrag" : " Einträge") + " übernommen"); return;
     }
-    var heute = tagKey(new Date()), n = 0, rz = 0;
+    var heute = tagKey(new Date()), n = 0, rz = 0, schon = 0, verschoben = 0;
+    // Tag schon vorbei (Plan später geöffnet): gleicher Wochentag in der kommenden Woche statt stillschweigend weglassen (15.12.2026)
+    var tagFuer = function (d) { if (d >= heute) return d; var x = new Date(d + "T12:00:00"); while (tagKey(x) < heute) x.setDate(x.getDate() + 7); verschoben++; return tagKey(x); };
     p.tage.forEach(function (t) {
       t.r.forEach(function (pk) {
         var out = addRecipe(A({ paket: pk }), { input: { paket: pk, url: pk.u || "", account: pk.a || "" }, geteilt: true }); if (!out.dupe) rz++;
-        if (t.d >= heute) { var l = S.plan[t.d] = S.plan[t.d] || []; if (l.indexOf(out.id) === -1) { l.push(out.id); n++; } }
+        var d = tagFuer(t.d), l = S.plan[d] = S.plan[d] || [];
+        if (l.indexOf(out.id) === -1) { l.push(out.id); n++; } else schon++;
       });
     });
-    save("plan"); closeSheet(); UI.tab = "rezepte"; UI.detail = null; render(); toast(n + " Gerichte eingeplant" + (rz ? ", " + rz + " neue Rezepte" : ""));
+    var teile = [];
+    if (n) teile.push(n + (n === 1 ? " Gericht" : " Gerichte") + " eingeplant");
+    if (schon) teile.push(schon + (schon === 1 ? " war" : " waren") + " schon eingeplant");
+    if (rz) teile.push(rz + (rz === 1 ? " neues Rezept" : " neue Rezepte"));
+    if (verschoben) teile.push(verschoben + " auf kommende Woche verschoben");
+    save("plan"); save("recipes"); closeSheet(); UI.tab = "rezepte"; UI.detail = null; render(); toast("Wochenplan übernommen: " + (teile.join(", ") || "nichts Neues"));
   }
   function kombueseLink(e) {
     var id = Object.keys(S.recipes).filter(function (k) { return S.recipes[k] === e; })[0];
