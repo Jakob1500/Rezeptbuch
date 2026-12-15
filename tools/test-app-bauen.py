@@ -29,7 +29,10 @@ ersetzen = [
     # Testprotokoll an (Jakob 15.12.2026): jeder Import wird gespeichert und lässt sich für Claude exportieren
     ("var TESTPROTOKOLL = false;", "var TESTPROTOKOLL = true;"),
     ('import("./bergamot/translator.js")', 'import("../bergamot/translator.js")'),
-    ('registryUrl: "bergamot/registry.json"', 'registryUrl: "../bergamot/registry.json"'),
+    # Übersetzer (15.12.): Modelldateien lädt Bergamot relativ zur Seite – die Test-App braucht eine eigene Liste mit ../bergamot/…
+    ('registryUrl: "bergamot/registry.json"', 'registryUrl: "bergamot-registry.json"'),
+    ('fetch("memes/memes.json"', 'fetch("../memes/memes.json"'),
+    ("src=\"memes/' + encodeURIComponent(m.bild)", "src=\"../memes/' + encodeURIComponent(m.bild)"),
     # Vollständiger Kurzbefehl gilt als bereit (sonst stellt die App auf „einfach“ um, Jakob 14.12. 22:19).
     # Liegt ein signierter Test-Kurzbefehl bei, wird er direkt geladen, sonst erklärt eine kleine Seite den Weg per AirDrop.
     ('window.KURZBEFEHL_LINKS = { einfach: "kurzbefehl/In-die-Kombuese.shortcut", komplett: "kurzbefehl/In-die-Kombuese.shortcut" };', 'window.KURZBEFEHL_LINKS = { einfach: "__KB__", komplett: "__KB__" };'),
@@ -40,9 +43,25 @@ for alt, neu in ersetzen:
         sys.exit("Stelle nicht gefunden: " + alt[:60])
     seite = seite.replace(alt, neu)
 # Hinweisleiste: immer sichtbar, damit Test und echte App nie verwechselt werden
+# Was nur in der Test-App steckt (noch nicht veröffentlicht) – bei jeder Änderung hier pflegen (Jakob 15.12.2026)
+NEU_IM_TEST = [
+    "Kurzbefehl: Beschreibung, Blog und Ton in einem; Bio-Link aus der Zwischenablage; Laden direkt in der App",
+    "Blogrezepte: nur die Rezeptkarte (keine Kommentare, Menüs, Werbung); Blogsuche, wenn nur die Adresse genannt ist",
+    "Ampel: „Blog passt nicht zum Beitrag“ und Hinweis ab 1100 kcal pro Portion",
+    "Deutsch und Englisch in einer Beschreibung: keine doppelten Zutaten",
+    "Portionen fehlen: Schätzung aus der Hauptzutat (z. B. 250 g Pasta → 2)",
+    "Wischen in der Einkaufsliste zeigt farbig, was passiert (Erledigt / Löschen / Diesmal nicht); Kochmodus zeigt „Nächster Schritt“",
+    "Testprotokoll (Zahnrad → Test)",
+]
+import html as _html
 leiste = ('<div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#E8590C;color:#fff;'
-          'font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;'
-          'pointer-events:none">TESTVERSION – nicht die echte Kombüse</div>')
+          'font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;cursor:pointer" '
+          'onclick="var n=document.getElementById(\'testneu\');n.style.display=n.style.display===\'block\'?\'none\':\'block\'">'
+          'TESTVERSION – nicht die echte Kombüse · Was ist neu? ▾</div>'
+          '<div id="testneu" onclick="this.style.display=\'none\'" style="display:none;position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 24px);z-index:99999;'
+          'background:#fff;color:#222;border:2px solid #E8590C;border-radius:12px;padding:12px 14px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25)">'
+          '<b>Nur in der Test-App (noch nicht veröffentlicht)</b><ul style="margin:8px 0 0;padding-left:18px">' +
+          "".join("<li>" + _html.escape(x) + "</li>" for x in NEU_IM_TEST) + '</ul><div style="margin-top:8px;color:#888;font-size:12px">Alles andere ist wie in der echten Kombüse. Antippen zum Schließen.</div></div>')
 seite = seite.replace("<body>", "<body>" + leiste, 1) if "<body>" in seite else seite.replace("</body>", leiste + "</body>", 1)
 signiert = os.path.join(ROOT, "tools", "kurzbefehl", "signiert", "In-die-Kombuese.shortcut")
 if os.path.exists(signiert):
@@ -60,6 +79,8 @@ else:
 <p>Nach dem Teilen immer <b>Kombüse TEST</b> öffnen, nicht die normale App.</p></body></html>""")
 seite = seite.replace("__KB__", kb)
 open(os.path.join(ziel, "index.html"), "w", encoding="utf-8").write(seite)
+reg = open(os.path.join(DOCS, "bergamot", "registry.json"), encoding="utf-8").read()
+open(os.path.join(ziel, "bergamot-registry.json"), "w", encoding="utf-8").write(reg.replace('"name": "bergamot/', '"name": "../bergamot/'))
 # Zwischenseite fürs Teilen (15.12.): gleiche Seite, als Test gekennzeichnet
 zw = open(os.path.join(DOCS, "teilen.html"), encoding="utf-8").read()
 zw = zw.replace("<title>Geteilt aus der Kombüse</title>", "<title>Geteilt aus der Kombüse TEST</title>").replace('<b>Kombüse</b>', '<b>Kombüse TEST</b>').replace('src="icon-180.png"', 'src="icon-180.png"').replace("<body>", "<body>" + leiste, 1)
