@@ -5,7 +5,9 @@ import plistlib, sys
 ERPROBT = {"gettext", "setvariable", "text.match", "conditional", "url.expand", "getitemfromlist", "url", "downloadurl",
            "setclipboard", "notification", "getlastvideo", "date", "gettimebetweendates", "encodemedia", "deletephotos", "count"}
 # neu am 14.12.2026 (Blogweg), Feldnamen nach bestem Wissen – erst nach dem Test am iPhone zu ERPROBT verschieben
-NEU = {"text.replace", "text.split", "urlencode", "setitemname"}
+# 15.12.2026: am Mac im „Kombuese Blogtest“ erprobt (Ersetzen, Teilen, Kodieren, .txt-Umbenennen liefern Quelltext)
+ERPROBT |= {"text.replace", "text.split", "urlencode", "setitemname"}
+NEU = {"getclipboard"}
 d = plistlib.load(open(sys.argv[1], "rb")); A = d["WFWorkflowActions"]
 gesetzt, uuids, offen, fehler, hinweise = set(), {}, [], [], []
 def walk(x, i):

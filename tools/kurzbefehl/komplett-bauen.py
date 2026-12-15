@@ -75,7 +75,7 @@ def melden(titel, *teile):
 assert ident(25) == "is.workflow.actions.conditional" and ident(18) == "is.workflow.actions.setvariable" and ident(36) == "is.workflow.actions.getlastvideo"
 # vor dem Ton (Index 36): Beschreibung + Blog sichern und melden
 A[36:36] = kopieren("REZEPTBUCH\n", var("Link"), "\n###TEXT###\n", var("Inhalt"), "\n###BLOG###\n", var("BlogLink"), "\n", var("Blog")) + \
-           melden("Kombüse 2/3 – Blog", "Blog-Link: ", var("BlogLink"), "\nGefunden: ", var("BlogArt"), "\n(leer = kein Blog gefunden)")
+           melden("Kombüse 2/3 – Blog", "Blog-Link: ", var("BlogLink"), "\nGefunden: ", var("BlogArt"), var("BioArt"), "\n(leer = kein Blog gefunden)")
 # nach dem Laden der Beschreibung (Index 18): sofort sichern und melden
 A[19:19] = kopieren("REZEPTBUCH\n", var("Link"), "\n###TEXT###\n", var("Inhalt")) + \
            melden("Kombüse 1/3 – Beschreibung", "Beschreibung ist kopiert. Jetzt folgen Blog und Ton.")
@@ -113,6 +113,7 @@ def wort(name, w):
 
 BLOCK = r'<script[^>]*application/ld\+json[^>]*>(?=(?:(?!</script>)[\s\S])*?recipeIngredient)(?=(?:(?!</script>)[\s\S])*?recipeInstructions)(?:(?!</script>)[\s\S])*?</script>'
 DOMAIN = r'\b(?!(?:instagram|facebook|tiktok|youtube|youtu|gmail|amazon|linktr|stan|beacons|threads|twitter|pinterest)\b)[a-z0-9][a-z0-9-]{2,}(?:\s*\.\s*|\s+dot\s+|\s*[(\[]dot[)\]]\s*)(?:com|de|net|org|blog|at|ch|co\.uk|io|eu)\b'
+BIO = r'^\s*https?://(?!(?:[a-z0-9-]+\.)*(?:instagram\.com|instagr\.am|facebook\.com|fb\.me|tiktok\.com|youtube\.com|youtu\.be|threads\.net|amazon\.[a-z.]+|amzn\.to|linktr\.ee|beacons\.ai|stan\.store|apple\.com|google\.[a-z.]+)\b)[a-z0-9.-]+\.[a-z]{2,}(?:[/?#]\S*)?\s*$'
 ERSTE_ZEILE = r'(?m)^[ \t]*(?:Speichern|Save|Sichern)[ \t]*\n(?:[ \t]*(?:Gefällt|Liked by|[\d.,]+\s*(?:k|Tsd\.?|Mio\.?)?\s*(?:likes?|Mal)).*\n)?[ \t]*[A-Za-z0-9._]{2,30}[ \t]*\n(?:[ \t]*\n)*[ \t]*\S.*'
 
 def seite_laden(adresse_var, ziel_var, art_var):
@@ -151,12 +152,25 @@ w1, o1, e1 = wenn_wert(aus(alt_match["WFWorkflowActionParameters"]["UUID"], "Mat
 u1, erst1 = erstes(alt_match["WFWorkflowActionParameters"]["UUID"])
 neu += [w1, erst1, setzen("BlogLink", aus(u1, "Item from List")), o1]
 #   kein Link: Adresse ohne https in der Beschreibung?
+neu += wort("Domain", " ")
 ud, dom = finden(DOMAIN, var("Inhalt")); neu.append(dom)
 w2, o2, e2 = wenn_wert(aus(ud, "Matches"))
 ud1, dom1 = erstes(ud)
 ud2, dom2 = ersetzen(aus(ud1, "Item from List"), r'\s*(?:\.|\bdot\b|[(\[]dot[)\]])\s*', ".")
-neu += [w2, dom1, dom2, setzen("Domain", aus(ud2, "Updated Text"))]
-#     Suchwort = erste Zeile der Beschreibung (ohne Emojis, höchstens 5 Wörter)
+neu += [w2, dom1, dom2, setzen("Domain", aus(ud2, "Updated Text")), o2]
+#   auch keine Adresse: Bio-Link aus der Zwischenablage (Jakob, 14.12.2026). Nutzerin kopiert vorher in Instagram den
+#   Link aus der Bio; der Kurzbefehl liest die Zwischenablage ganz am Anfang (danach überschreibt er sie selbst).
+#   Genommen wird nur die Adresse der Website; gesucht wird wie oben nach der ersten Zeile. Ob das gefundene Rezept
+#   zum Beitrag passt, prüft Kombüse (Ampel „blog-passt-nicht“).
+ub, bio = finden(BIO, var("Ablage")); neu.append(bio)
+w5, o5, e5 = wenn_wert(aus(ub, "Matches"))
+ub1, bio1 = erstes(ub)
+ub2, bio2 = ersetzen(aus(ub1, "Item from List"), r'^\s*https?://(?:www\.)?([^/\s?#]+).*$', "$1")
+neu += [w5, bio1, bio2, setzen("Domain", aus(ub2, "Updated Text"))] + wort("BioArt", " (aus Bio-Link)") + [o5, e5, e2]
+#   Adresse bekannt → Suchwort = erste Zeile der Beschreibung (ohne Emojis, höchstens 5 Wörter)
+uq, ist = finden(r'^[a-z0-9.-]+\.[a-z]{2,}$', var("Domain")); neu.append(ist)
+w6, o6, e6 = wenn_wert(aus(uq, "Matches"))
+neu.append(w6)
 uz, zeile = finden(ERSTE_ZEILE, var("Inhalt")); neu.append(zeile)
 w3, o3, e3 = wenn_wert(aus(uz, "Matches"))
 uz1, z1 = erstes(uz)
@@ -171,7 +185,7 @@ neu += [w3, z1, teilen, letzte, k1, k2, enc]
 t_laden, (tw, t_dann, to, te) = such_link(["https://", var("Domain"), "/wp-json/wp/v2/posts?search=", aus(uenc, "URL Encoded Text"), "&search_columns=post_title&orderby=relevance&per_page=1&_fields=link"], "BlogLink")
 n_laden, (nw, n_dann, no, ne) = such_link(["https://", var("Domain"), "/wp-json/wp/v2/posts?search=", aus(uenc, "URL Encoded Text"), "&orderby=relevance&per_page=1&_fields=link"], "BlogLink")
 neu += t_laden + [tw] + t_dann + [to] + n_laden + [nw] + n_dann + [no, ne] + [te]
-neu += [o3, e3, o2, e2, e1]
+neu += [o3, e3, o6, e6, e1]
 #   gefundenen Link laden (nur echte Adressen; BlogLink ist anfangs ein Leerzeichen)
 uh, hat = finden(r'^https?://\S+$', var("BlogLink")); neu.append(hat)
 w4, o4, e4 = wenn_wert(aus(uh, "Matches"))
@@ -184,6 +198,10 @@ j0 = ids.index("C5306547-222F-4056-8BAB-B1624E76A9DD"); j1 = ids.index("1C98619C
 assert j1 == j0 + 1
 A[j0:j1 + 1] = seite_laden("Link", "Inhalt", None)
 
+
+# Bio-Link: Zwischenablage ganz am Anfang lesen (Indexe oben sind ab hier egal)
+ug, ablage = aktion("getclipboard")
+A[0:0] = [ablage, setzen("Ablage", aus(ug, "Clipboard"))] + wort("BioArt", "")
 
 ziel = sys.argv[1] if len(sys.argv) > 1 else "In-die-Kombuese-unsigniert.shortcut"
 plistlib.dump(d, open(ziel, "wb"), fmt=plistlib.FMT_BINARY)

@@ -1038,6 +1038,14 @@ check("Englisches Rezept mit „chopped“ bleibt vegan", K.analyse({ caption: "
   check("Zweisprachige Beschreibung: englische Zeilen gelten nicht als fehlend", !K.pruefeRezept(gnoR, gnoZwei).hinweise.some(h => h.art === "verloren"), K.pruefeRezept(gnoR, gnoZwei).hinweise);
   const misch = K.analyse({ caption: "Curry\n\nZutaten:\n1 Dose Kokosmilch\n2 tbsp Currypaste\n200 g Reis\n1 TL Salz\n2 Karotten\n1 cup Brühe\n\nZubereitung:\nAlles kochen.", url: "x" }).recipe;
   check("Deutsches Rezept mit einzelnen englischen Einheiten bleibt vollständig", misch.ingredients.length === 6, misch.ingredients.map(i => i.name));
+  const amEnde = K.analyse({ caption: "Gnocchi\n\nZutaten:\n500 g Gnocchi\n1 EL Paprikapulver\n2 EL Öl\n100 g Sojagranulat\n\nZubereitung:\nAlles mischen und backen.\n\nEnglish:\n500 g gnocchi\n1 tbsp paprika powder\n2 tbsp oil\n100 g soy granules", url: "x" }).recipe;
+  check("Kurze englische Liste am Ende wird nicht doppelt übernommen", amEnde.ingredients.length === 4 && !amEnde.ingredients.some(i => /powder|granules/i.test(i.name)), amEnde.ingredients.map(i => i.name));
+  const bowl = K.analyse({ caption: "Bowl\n\nZutaten:\n1 EL Sesam\n2 EL Sojasoße\n100 g Reis\n1 tsp chili flakes\n2 tbsp maple syrup\n\nZubereitung:\nAlles mischen.", url: "x" }).recipe;
+  check("Deutsches Rezept mit englischen Zeilen am Ende (keine Übersetzung) bleibt vollständig", bowl.ingredients.length === 5, bowl.ingredients.map(i => i.name));
+  // Portionen schätzen aus der Hauptzutat (14.12.2026): 250 g Nudeln = 2 Portionen, auch wenn das Gericht reichhaltig ist
+  const nudelR = K.analyse({ caption: "Cremige Pilzpasta\n\nZutaten:\n250 g Pasta\n400 g Champignons\n300 g veganer Frischkäse\n150 ml Gemüsebrühe\n30 g Hefeflocken\n1 Zwiebel\n2 EL Olivenöl\n\nZubereitung:\nPasta kochen.\nPilze und Zwiebel anbraten, Frischkäse und Brühe einrühren und mit der Pasta mischen.", url: "x" }).recipe;
+  K.berechneNaehrwerte(nudelR, NW, null, {});
+  check("Portionen ohne Angabe: aus der Hauptzutat geschätzt (250 g Pasta → 2)", nudelR.servings === 2 && nudelR.servingsEstimated && /Pasta|Nudel/i.test(nudelR.servingsBasis), [nudelR.servings, nudelR.servingsBasis]);
   check("Korpus: „Sojasoße ca. 1/8 Tasse“ → Menge vorn", (x => x.unit && x.name === "Sojasoße")(K.parseIngredientLine("Sojasoße ca. 1/8 Tasse")), K.parseIngredientLine("Sojasoße ca. 1/8 Tasse"));
 }
 console.log(`\n${pass} bestanden, ${fail} fehlgeschlagen`);

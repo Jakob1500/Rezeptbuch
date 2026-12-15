@@ -26,6 +26,8 @@ ersetzen = [
     ('fetch("bls-suche.json")', 'fetch("../bls-suche.json")'),
     # Test-App testet immer den vollständigen Kurzbefehl (Beschreibung, Blog, Ton) – auch wenn früher „einfach“ gespeichert wurde
     ('function scVersion() { var v = S.prefs.kurzbefehl; if (!v) return ""; return v === "komplett" && !komplettBereit() ? "einfach" : v; }', 'function scVersion() { return "komplett"; }'),
+    # Testprotokoll an (Jakob 15.12.2026): jeder Import wird gespeichert und lässt sich für Claude exportieren
+    ("var TESTPROTOKOLL = false;", "var TESTPROTOKOLL = true;"),
     ('import("./bergamot/translator.js")', 'import("../bergamot/translator.js")'),
     ('registryUrl: "bergamot/registry.json"', 'registryUrl: "../bergamot/registry.json"'),
     # Vollständiger Kurzbefehl gilt als bereit (sonst stellt die App auf „einfach“ um, Jakob 14.12. 22:19).

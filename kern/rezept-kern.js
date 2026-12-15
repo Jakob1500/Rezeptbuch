@@ -3241,6 +3241,17 @@
     var spr = z.map(function (i) { return zeilenSprache(i.raw || i.nameOriginal || i.name); });
     var ersteEn = spr.indexOf("en"), letzteEn = spr.lastIndexOf("en");
     if (ersteEn < 0) return;
+    // Kurze Übersetzung (auch nur 2 Zeilen, z. B. „English:“ am Ende): jede englische Zeile hat eine deutsche mit gleicher Menge und Einheit
+    var enIdx = []; spr.forEach(function (x, k) { if (x === "en") enIdx.push(k); });
+    var vergeben = {}, gepaart = enIdx.filter(function (k) {
+      var e = z[k]; if (e.qty == null) return false;
+      for (var j = 0; j < z.length; j++) if (spr[j] !== "en" && !vergeben[j] && z[j].qty === e.qty && (z[j].unit || "") === (e.unit || "")) { vergeben[j] = 1; return true; }
+      return false;
+    });
+    var zusammen = enIdx.length && enIdx[enIdx.length - 1] - enIdx[0] === enIdx.length - 1 && (enIdx[0] > 0 && enIdx[enIdx.length - 1] === z.length - 1 || enIdx[0] === 0);
+    if (enIdx.length >= 2 && gepaart.length === enIdx.length && zusammen && z.length - enIdx.length >= enIdx.length) {
+      r.ingredients = z.filter(function (i, k) { return spr[k] !== "en"; }); r.zweisprachig = true; return;
+    }
     var block = spr.slice(ersteEn, letzteEn + 1), rest = spr.slice(0, ersteEn).concat(spr.slice(letzteEn + 1));
     var enIm = block.filter(function (x) { return x === "en"; }).length, deIm = block.filter(function (x) { return x === "de"; }).length;
     var deRest = rest.filter(function (x) { return x === "de"; }).length, enRest = rest.filter(function (x) { return x === "en"; }).length;
@@ -4831,12 +4842,29 @@
     });
     return out;
   }
+  // Hauptzutat für die Portionen-Schätzung: übliche Menge pro Person (roh/trocken)
+  var HAUPT_BASIS = [
+    ["gnocchi", /(gnocchi|schupfnudel)/, 250],
+    ["kartoffeln", /(kartoffel|drilling|potato)(?!.*(teig|knödel|kloß|kloss|stärke|starch|püree|pulver|chips|mehl|flour|flake))/, 250],
+    ["asianudeln", /(udon|ramen|soba|^mie\b|mie-?nudel|reisnudel|glasnudel|rice noodle|glass noodle)/, 90],
+    ["nudeln", /(nudel|noodle|pasta|spaghett|penne|fusilli|rigatoni|linguine|tagliatelle|makkaroni|macaroni|farfalle|orecchiette|conchiglie|orzo|lasagne)(?!.*(soße|sauce|wasser|water))/, 125],
+    ["getreide", /(^|\s)(reis|rice|basmati|jasminreis|risottoreis|arborio|sushi-?reis|vollkornreis|couscous|bulgur|quinoa|hirse|millet|polenta|graupen)(?!.*(essig|vinegar|nudel|noodle|mehl|flour|milch|milk|waffel|papier|paper|cake))/, 75]];
+  function hauptBasis(i) {
+    var k = lower(i.key || i.name || ""); if (!k) return null;
+    for (var x = 0; x < HAUPT_BASIS.length; x++) if (HAUPT_BASIS[x][1].test(k)) {
+      var g = HAUPT_BASIS[x][2], t = lower((i.raw || "") + " " + (i.note || ""));
+      if (/(vorgekocht|precooked|pre-cooked|frisch|fresh|gekocht)/.test(t)) g = HAUPT_BASIS[x][0] === "getreide" ? 180 : Math.round(g * 1.6);
+      return { art: HAUPT_BASIS[x][0], g: g };
+    }
+    return null;
+  }
   function berechneNaehrwerte(r, tabelle, portionen, opts) {
     var table = tabelle && tabelle.zutaten ? tabelle.zutaten : tabelle;
     var eigene = (opts && opts.zuordnungen) || {};
     var total = {}, matched = [], unmatched = [], noQty = [], offen = [], grams = 0, ausgelassen = [];
     NUTRIENT_KEYS.forEach(function (k) { total[k] = 0; });
     // Teilrezepte anteilig (Jakob, 29.10.): "2 EL Soße" aus dem Abschnitt „Soße“ (der z. B. 150 g ergibt) -> nur 30/150 der Soßen-Zutaten zählen
+    var basisGramm = {}, basisPortion = {}, basisName = {};
     var teilAnteil = teilrezeptAnteile(r, table, eigene);
     (r.ingredients || []).forEach(function (i) {
       if (i.teilrezept) return; // wird aus den Zutaten des Abschnitts gerechnet
@@ -4850,6 +4878,7 @@
       matched.push({ name: i.name, key: i.key, gramm: Math.round(g), bls: hit.entry.name, zustand: hit.state || "", eigene: !!hit.eigene,
         herkunft: hit.eigene ? (hit.entry.geprueft ? "geprüft" : hit.entry.art === "eigen" ? "eigene Angabe" : hit.entry.art === "off" ? "Open Food Facts" : "von dir zugeordnet") : "" });
       grams += g;
+      var basis = hauptBasis(i); if (basis) { basisGramm[basis.art] = (basisGramm[basis.art] || 0) + g; basisPortion[basis.art] = basis.g; basisName[basis.art] = basisName[basis.art] || i.name; }
       NUTRIENT_KEYS.forEach(function (k) {
         var v = hit.entry.n[k];
         if (v != null) total[k] += v * g / 100;
@@ -4862,8 +4891,17 @@
     if (!portionen && reliable && total.kcal > 0) {
       var target = KCAL_PRO_PORTION[r.category] || 600;
       if (r.servingsPending === "energie") {
-        r.servings = Math.max(1, Math.round(total.kcal / target));
-        r.servingsUnit = "Portionen"; r.servingsBasis = "geschätzt aus Energie (" + target + " kcal je Portion)"; r.servingsEstimated = true;
+        // Zuerst wie beim Kochen nach der Hauptzutat (125 g Nudeln, 75 g Reis, 250 g Gnocchi pro Person), wenn die Kalorien dazu passen;
+        // sonst aus der Energie (Pasta-Test 14.12.2026: 250 g Pasta = 2 Portionen, nicht 4)
+        var nB = 0, artB = "";
+        Object.keys(basisGramm).forEach(function (a) { var n = Math.round(basisGramm[a] / basisPortion[a]); if (n > nB) { nB = n; artB = a; } });
+        var kB = nB ? total.kcal / nB : 0;
+        if (nB >= 1 && kB >= target * 0.5 && kB <= target * 2) {
+          r.servings = nB; r.servingsBasis = "geschätzt aus " + Math.round(basisGramm[artB]) + " g " + basisName[artB] + ", " + basisPortion[artB] + " g je Portion";
+        } else {
+          r.servings = Math.max(1, Math.round(total.kcal / target)); r.servingsBasis = "geschätzt aus Energie (" + target + " kcal je Portion)";
+        }
+        r.servingsUnit = "Portionen"; r.servingsEstimated = true;
         delete r.servingsPending;
       } else if (r.servingsBasis === "Einzelportion" && total.kcal > 1000) {
         r.servings = Math.max(1, Math.round(total.kcal / target));
@@ -5507,10 +5545,10 @@
       while (b64.length % 4) b64 += "=";
       if (typeof atob === "function") json = decodeURIComponent(escape(atob(b64)));
       else json = Buffer.from(b64, "base64").toString("utf8");
-      var p = JSON.parse(json);
-      return p && p.v === 1 && Array.isArray(p.z) && Array.isArray(p.s) ? p : null;
+      return paketPruefen(JSON.parse(json));
     } catch (e) { return null; }
   }
+  function paketPruefen(p) { return p && p.v === 1 && Array.isArray(p.z) && Array.isArray(p.s) ? p : null; }
   // Haushalt teilen (12.12.2026): Einkaufsliste und Wochenplan als Paket { v: 1, typ: "liste" | "woche", … }
   function teilPaketLesen(code) {
     try {
@@ -5518,7 +5556,12 @@
       while (b64.length % 4) b64 += "=";
       if (typeof atob === "function") json = decodeURIComponent(escape(atob(b64)));
       else json = Buffer.from(b64, "base64").toString("utf8");
-      var p = JSON.parse(json);
+      return teilPaketPruefen(JSON.parse(json));
+    } catch (e) { return null; }
+  }
+  // Geprüftes Paket (auch aus gepackten Links „#z=…“, 14.12.2026)
+  function teilPaketPruefen(p) {
+    try {
       if (!p || p.v !== 1) return null;
       if (p.typ === "liste" && Array.isArray(p.z)) { p.z = p.z.map(function (x) { return clean(String(x)).slice(0, 120); }).filter(Boolean).slice(0, 200); return p; }
       if (p.typ === "woche" && Array.isArray(p.tage)) {
@@ -5850,7 +5893,7 @@
     classify: classify, completeness: completeness, pruefeRezept: pruefeRezept, focusFromNutrition: focusFromNutrition,
     teilenDiagnose: teilenDiagnose, lerneTeilenFehler: lerneTeilenFehler, lerneTitel: lerneTitel, mehrereRezepte: mehrereRezepte, titelSignal: titelSignal, zeitAnalyse: zeitAnalyse, schrittArbeiten: schrittArbeiten, pruefeSchrittLogik: pruefeSchrittLogik,
     berechneNaehrwerte: berechneNaehrwerte, pruefeNaehrwerte: pruefeNaehrwerte, eigenerNaehrwert: eigenerNaehrwert, kcalAusNaehrstoffen: kcalAusNaehrstoffen, NW_FELDER: NW_FELDER, findNutrientEntry: findNutrientEntry, NUTRIENT_KEYS: NUTRIENT_KEYS,
-    teilPaketLesen: teilPaketLesen, geraeteCheck: geraeteCheck, GERAETE_LISTE: GERAETE.map(function (g) { return g[0]; }), normName: normName, fmtQty: fmtQty, rundeMenge: rundeMenge, skalierHinweis: skalierHinweis, schrittTimer: schrittTimer, enthaeltZutat: enthaeltZutat, guessAisle: guessAisle, geraete: geraete, vorheizHinweis: vorheizHinweis, fmtIngredient: fmtIngredient,
+    teilPaketLesen: teilPaketLesen, teilPaketPruefen: teilPaketPruefen, paketPruefen: paketPruefen, geraeteCheck: geraeteCheck, GERAETE_LISTE: GERAETE.map(function (g) { return g[0]; }), normName: normName, fmtQty: fmtQty, rundeMenge: rundeMenge, skalierHinweis: skalierHinweis, schrittTimer: schrittTimer, enthaeltZutat: enthaeltZutat, guessAisle: guessAisle, geraete: geraete, vorheizHinweis: vorheizHinweis, fmtIngredient: fmtIngredient,
     shoppingList: shoppingList, shoppingText: shoppingText,
     toCookidoo: toCookidoo,
     parseInstagramExport: parseInstagramExport, shortcodeOf: shortcodeOf, extractUrls: extractUrls,

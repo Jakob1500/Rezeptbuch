@@ -4283,6 +4283,26 @@ var spr = z.map(function (i) { return zeilenSprache(i.raw || i.nameOriginal || i
 var ersteEn = spr.indexOf("en"), letzteEn = spr.lastIndexOf("en");
 if (ersteEn < 0)
 return;
+var enIdx = [];
+spr.forEach(function (x, k) { if (x === "en")
+enIdx.push(k); });
+var vergeben = {}, gepaart = enIdx.filter(function (k) {
+var e = z[k];
+if (e.qty == null)
+return false;
+for (var j = 0; j < z.length; j++)
+if (spr[j] !== "en" && !vergeben[j] && z[j].qty === e.qty && (z[j].unit || "") === (e.unit || "")) {
+vergeben[j] = 1;
+return true;
+}
+return false;
+});
+var zusammen = enIdx.length && enIdx[enIdx.length - 1] - enIdx[0] === enIdx.length - 1 && (enIdx[0] > 0 && enIdx[enIdx.length - 1] === z.length - 1 || enIdx[0] === 0);
+if (enIdx.length >= 2 && gepaart.length === enIdx.length && zusammen && z.length - enIdx.length >= enIdx.length) {
+r.ingredients = z.filter(function (i, k) { return spr[k] !== "en"; });
+r.zweisprachig = true;
+return;
+}
 var block = spr.slice(ersteEn, letzteEn + 1), rest = spr.slice(0, ersteEn).concat(spr.slice(letzteEn + 1));
 var enIm = block.filter(function (x) { return x === "en"; }).length, deIm = block.filter(function (x) { return x === "de"; }).length;
 var deRest = rest.filter(function (x) { return x === "de"; }).length, enRest = rest.filter(function (x) { return x === "en"; }).length;
@@ -6214,11 +6234,32 @@ out[i.teilrezept] = o;
 });
 return out;
 }
+var HAUPT_BASIS = [
+["gnocchi", /(gnocchi|schupfnudel)/, 250],
+["kartoffeln", /(kartoffel|drilling|potato)(?!.*(teig|knödel|kloß|kloss|stärke|starch|püree|pulver|chips|mehl|flour|flake))/, 250],
+["asianudeln", /(udon|ramen|soba|^mie\b|mie-?nudel|reisnudel|glasnudel|rice noodle|glass noodle)/, 90],
+["nudeln", /(nudel|noodle|pasta|spaghett|penne|fusilli|rigatoni|linguine|tagliatelle|makkaroni|macaroni|farfalle|orecchiette|conchiglie|orzo|lasagne)(?!.*(soße|sauce|wasser|water))/, 125],
+["getreide", /(^|\s)(reis|rice|basmati|jasminreis|risottoreis|arborio|sushi-?reis|vollkornreis|couscous|bulgur|quinoa|hirse|millet|polenta|graupen)(?!.*(essig|vinegar|nudel|noodle|mehl|flour|milch|milk|waffel|papier|paper|cake))/, 75]
+];
+function hauptBasis(i) {
+var k = lower(i.key || i.name || "");
+if (!k)
+return null;
+for (var x = 0; x < HAUPT_BASIS.length; x++)
+if (HAUPT_BASIS[x][1].test(k)) {
+var g = HAUPT_BASIS[x][2], t = lower((i.raw || "") + " " + (i.note || ""));
+if (/(vorgekocht|precooked|pre-cooked|frisch|fresh|gekocht)/.test(t))
+g = HAUPT_BASIS[x][0] === "getreide" ? 180 : Math.round(g * 1.6);
+return { art: HAUPT_BASIS[x][0], g: g };
+}
+return null;
+}
 function berechneNaehrwerte(r, tabelle, portionen, opts) {
 var table = tabelle && tabelle.zutaten ? tabelle.zutaten : tabelle;
 var eigene = (opts && opts.zuordnungen) || {};
 var total = {}, matched = [], unmatched = [], noQty = [], offen = [], grams = 0, ausgelassen = [];
 NUTRIENT_KEYS.forEach(function (k) { total[k] = 0; });
+var basisGramm = {}, basisPortion = {}, basisName = {};
 var teilAnteil = teilrezeptAnteile(r, table, eigene);
 (r.ingredients || []).forEach(function (i) {
 if (i.teilrezept)
@@ -6250,6 +6291,12 @@ return;
 matched.push({ name: i.name, key: i.key, gramm: Math.round(g), bls: hit.entry.name, zustand: hit.state || "", eigene: !!hit.eigene,
 herkunft: hit.eigene ? (hit.entry.geprueft ? "geprüft" : hit.entry.art === "eigen" ? "eigene Angabe" : hit.entry.art === "off" ? "Open Food Facts" : "von dir zugeordnet") : "" });
 grams += g;
+var basis = hauptBasis(i);
+if (basis) {
+basisGramm[basis.art] = (basisGramm[basis.art] || 0) + g;
+basisPortion[basis.art] = basis.g;
+basisName[basis.art] = basisName[basis.art] || i.name;
+}
 NUTRIENT_KEYS.forEach(function (k) {
 var v = hit.entry.n[k];
 if (v != null)
@@ -6262,9 +6309,21 @@ var reliable = share >= 0.8 && matched.length >= 2;
 if (!portionen && reliable && total.kcal > 0) {
 var target = KCAL_PRO_PORTION[r.category] || 600;
 if (r.servingsPending === "energie") {
+var nB = 0, artB = "";
+Object.keys(basisGramm).forEach(function (a) { var n = Math.round(basisGramm[a] / basisPortion[a]); if (n > nB) {
+nB = n;
+artB = a;
+} });
+var kB = nB ? total.kcal / nB : 0;
+if (nB >= 1 && kB >= target * 0.5 && kB <= target * 2) {
+r.servings = nB;
+r.servingsBasis = "geschätzt aus " + Math.round(basisGramm[artB]) + " g " + basisName[artB] + ", " + basisPortion[artB] + " g je Portion";
+}
+else {
 r.servings = Math.max(1, Math.round(total.kcal / target));
-r.servingsUnit = "Portionen";
 r.servingsBasis = "geschätzt aus Energie (" + target + " kcal je Portion)";
+}
+r.servingsUnit = "Portionen";
 r.servingsEstimated = true;
 delete r.servingsPending;
 }
@@ -6987,13 +7046,13 @@ if (typeof atob === "function")
 json = decodeURIComponent(escape(atob(b64)));
 else
 json = Buffer.from(b64, "base64").toString("utf8");
-var p = JSON.parse(json);
-return p && p.v === 1 && Array.isArray(p.z) && Array.isArray(p.s) ? p : null;
+return paketPruefen(JSON.parse(json));
 }
 catch (e) {
 return null;
 }
 }
+function paketPruefen(p) { return p && p.v === 1 && Array.isArray(p.z) && Array.isArray(p.s) ? p : null; }
 function teilPaketLesen(code) {
 try {
 var b64 = String(code || "").replace(/-/g, "+").replace(/_/g, "/"), json;
@@ -7003,7 +7062,14 @@ if (typeof atob === "function")
 json = decodeURIComponent(escape(atob(b64)));
 else
 json = Buffer.from(b64, "base64").toString("utf8");
-var p = JSON.parse(json);
+return teilPaketPruefen(JSON.parse(json));
+}
+catch (e) {
+return null;
+}
+}
+function teilPaketPruefen(p) {
+try {
 if (!p || p.v !== 1)
 return null;
 if (p.typ === "liste" && Array.isArray(p.z)) {
@@ -7344,7 +7410,7 @@ parseIngredientLine: parseIngredientLine, parseDuration: parseDuration,
 classify: classify, completeness: completeness, pruefeRezept: pruefeRezept, focusFromNutrition: focusFromNutrition,
 teilenDiagnose: teilenDiagnose, lerneTeilenFehler: lerneTeilenFehler, lerneTitel: lerneTitel, mehrereRezepte: mehrereRezepte, titelSignal: titelSignal, zeitAnalyse: zeitAnalyse, schrittArbeiten: schrittArbeiten, pruefeSchrittLogik: pruefeSchrittLogik,
 berechneNaehrwerte: berechneNaehrwerte, pruefeNaehrwerte: pruefeNaehrwerte, eigenerNaehrwert: eigenerNaehrwert, kcalAusNaehrstoffen: kcalAusNaehrstoffen, NW_FELDER: NW_FELDER, findNutrientEntry: findNutrientEntry, NUTRIENT_KEYS: NUTRIENT_KEYS,
-teilPaketLesen: teilPaketLesen, geraeteCheck: geraeteCheck, GERAETE_LISTE: GERAETE.map(function (g) { return g[0]; }), normName: normName, fmtQty: fmtQty, rundeMenge: rundeMenge, skalierHinweis: skalierHinweis, schrittTimer: schrittTimer, enthaeltZutat: enthaeltZutat, guessAisle: guessAisle, geraete: geraete, vorheizHinweis: vorheizHinweis, fmtIngredient: fmtIngredient,
+teilPaketLesen: teilPaketLesen, teilPaketPruefen: teilPaketPruefen, paketPruefen: paketPruefen, geraeteCheck: geraeteCheck, GERAETE_LISTE: GERAETE.map(function (g) { return g[0]; }), normName: normName, fmtQty: fmtQty, rundeMenge: rundeMenge, skalierHinweis: skalierHinweis, schrittTimer: schrittTimer, enthaeltZutat: enthaeltZutat, guessAisle: guessAisle, geraete: geraete, vorheizHinweis: vorheizHinweis, fmtIngredient: fmtIngredient,
 shoppingList: shoppingList, shoppingText: shoppingText,
 toCookidoo: toCookidoo,
 parseInstagramExport: parseInstagramExport, shortcodeOf: shortcodeOf, extractUrls: extractUrls,
@@ -7520,6 +7586,9 @@ root.RezeptKern = api;
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
   var APP_VERSION = "0.20.39";
+  // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
+  // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
+  var TESTPROTOKOLL = false;
   var BLS_HINWEIS = "Nährwerte: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS), Version 4.0, Karlsruhe, DOI 10.25826/Data20251217-134202-0, Lizenz CC BY 4.0 (creativecommons.org/licenses/by/4.0). Werte unverändert übernommen; Stück- und Löffelgewichte sind eigene Richtwerte der App. Berechnet, ohne Gewähr.";
 
   // ------------------------------------------------------------------ Symbole (eigene, schlichte Linien)
@@ -8392,6 +8461,7 @@ root.RezeptKern = api;
     if (!UI.detail && UI.tab === "kategorien") coachMerken("kategorien");
     var html = UI.detail ? viewDetail(UI.detail) : ({ rezepte: viewRezepte, kategorien: viewKategorien, einkauf: viewEinkauf, vorrat: viewVorrat, neu: viewNeu })[UI.tab]();
     $("#app").innerHTML = html;
+    setTimeout(teilenVorbereiten, 0);
     if (COACH.key) setTimeout(coachPos, 0);
     if (UI.detail && !$("#layer").innerHTML) setTimeout(function () { if (UI.detail && !$("#layer").innerHTML) originalHinweis(UI.detail); }, 400);
   }
@@ -9038,9 +9108,55 @@ root.RezeptKern = api;
   }
   // Kombüse-Link: das fertige Rezept (eigener Titel, Bearbeitungen, Übersetzung) hinter „#k=“ – geht an keinen Server
   // Haushalt teilen (Stufe 1, 12.12.): Daten stehen hinter „#“ im Link – sie gehen an keinen Server
-  function teilLink(art, paket) { return location.origin + location.pathname.replace(/index\.html$/, "") + "#" + art + "=" + K.paketKodieren(paket); }
-  function teilEmpfangen(code) {
-    var p = K.teilPaketLesen(code);
+  // Teilen, Stufe 1.5 (14.12.2026): Inhalte gepackt (Link bis 60 % kürzer). Gepackt wird schon beim Anzeigen,
+  // damit „Teilen“ beim Tippen sofort aufgeht (iOS erlaubt das Teilen-Menü nur direkt nach dem Tippen).
+  var TEIL_CACHE = {};
+  function appBasis() { return location.origin + location.pathname.replace(/index\.html$/, ""); }
+  function b64url(u8) { var s = ""; for (var i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function vonB64url(c) { var b = String(c).replace(/-/g, "+").replace(/_/g, "/"); while (b.length % 4) b += "="; var s = atob(b), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+  function packen(obj) {
+    if (typeof CompressionStream !== "function") return Promise.reject(new Error("kein Packen"));
+    var cs = new CompressionStream("deflate-raw"), w = cs.writable.getWriter();
+    w.write(new TextEncoder().encode(JSON.stringify(obj))); w.close();
+    return new Response(cs.readable).arrayBuffer().then(function (b) { return b64url(new Uint8Array(b)); });
+  }
+  function entpacken(code) {
+    if (typeof DecompressionStream !== "function") return Promise.reject(new Error("kein Entpacken"));
+    var ds = new DecompressionStream("deflate-raw"), w = ds.writable.getWriter();
+    w.write(vonB64url(code)); w.close();
+    return new Response(ds.readable).text().then(function (t) { return JSON.parse(t); });
+  }
+  function teilVorbereiten(schluessel, art, paket) {
+    var j = JSON.stringify(paket), c = TEIL_CACHE[schluessel];
+    if (c && c.j === j) return;
+    TEIL_CACHE[schluessel] = { j: j };
+    packen(paket).then(function (z) { if (TEIL_CACHE[schluessel] && TEIL_CACHE[schluessel].j === j) TEIL_CACHE[schluessel].z = art + "." + z; }, function () { /* alter Browser: ungepackt */ });
+  }
+  function teilLink(art, paket, schluessel) {
+    var c = TEIL_CACHE[schluessel || art];
+    if (c && c.z && c.j === JSON.stringify(paket)) return appBasis() + "#z=" + c.z;
+    return appBasis() + "#" + art + "=" + K.paketKodieren(paket);
+  }
+  function listePaket() {
+    var offen = shoppingItems().concat(extraItems()).filter(function (i) { return !S.shopping.done[i.key] && !i.have; });
+    return { offen: offen, paket: { v: 1, typ: "liste", von: S.prefs.name || "", z: offen.map(function (i) { return i.text; }) } };
+  }
+  function wochePaket() {
+    var tageP = planDieseWoche().filter(function (t) { return t.ids.length; });
+    return { tage: tageP, paket: { v: 1, typ: "woche", von: S.prefs.name || "", tage: tageP.map(function (t) { return { d: t.key, r: t.ids.map(function (i2) { return K.rezeptPaket(S.recipes[i2].recipe, titleOf(S.recipes[i2])); }) }; }) } };
+  }
+  function teilenVorbereiten() {
+    try {
+      if ($('[data-a="share-list"]')) teilVorbereiten("l", "l", listePaket().paket);
+      if ($('[data-a="share-plan"]')) teilVorbereiten("w", "w", wochePaket().paket);
+      if (UI.detail && S.recipes[UI.detail] && $('[data-a="more"]')) teilVorbereiten("k:" + UI.detail, "k", K.rezeptPaket(S.recipes[UI.detail].recipe, titleOf(S.recipes[UI.detail])));
+    } catch (e) { /* Teilen geht dann ungepackt */ }
+  }
+  // Läuft die Kombüse als App vom Home-Bildschirm? Auf dem iPhone öffnen Links aus Nachrichten sonst Safari – mit eigenem Speicher.
+  function alsApp() { return window.navigator.standalone === true || !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches); }
+  function iosSafari() { return /iPhone|iPad|iPod/.test(navigator.userAgent || "") && !alsApp(); }
+  function teilEmpfangen(code, obj) {
+    var p = obj ? K.teilPaketPruefen(obj) : K.teilPaketLesen(code);
     if (!p) { toast("Der geteilte Link ist unvollständig – bitte noch einmal schicken lassen"); return false; }
     UI.teilPaket = p;
     var von = p.von ? " von " + esc(p.von) : "";
@@ -9069,16 +9185,16 @@ root.RezeptKern = api;
     save("plan"); closeSheet(); UI.tab = "rezepte"; UI.detail = null; render(); toast(n + " Gerichte eingeplant" + (rz ? ", " + rz + " neue Rezepte" : ""));
   }
   function kombueseLink(e) {
-    var basis = location.origin + location.pathname.replace(/index\.html$/, "");
-    return basis + "#k=" + K.paketKodieren(K.rezeptPaket(e.recipe, titleOf(e)));
+    var id = Object.keys(S.recipes).filter(function (k) { return S.recipes[k] === e; })[0];
+    return teilLink("k", K.rezeptPaket(e.recipe, titleOf(e)), "k:" + id);
   }
-  function paketImport(code) {
-    var p = K.paketLesen(code);
+  function paketImport(code, obj) {
+    var p = obj ? K.paketPruefen(obj) : K.paketLesen(code);
     if (!p) { toast("Der geteilte Link ist unvollständig – bitte noch einmal schicken lassen"); return false; }
     var res = A({ paket: p });
     var out = addRecipe(res, { input: { paket: p, url: p.u || "", account: p.a || "" }, geteilt: true });
     if (out.dupe) {
-      UI.tab = "rezepte"; UI.detail = out.id; UI.paketKopie = code;
+      UI.tab = "rezepte"; UI.detail = out.id; UI.paketKopie = p;
       // Zum Ausprobieren allein: den eigenen Kombüse-Link öffnen und als Kopie speichern
       setTimeout(function () { sheet('<h2>Das Rezept hast du schon</h2><p class="small muted">' + esc(titleOf(S.recipes[out.id])) + '</p><p class="small">Du kannst es trotzdem als Kopie speichern – praktisch, um das Teilen allein auszuprobieren.</p>' +
         '<div class="btnrow"><button class="btn" data-a="paket-kopie">Als Kopie speichern</button><button class="btn soft" data-a="close-sheet">Vorhandenes öffnen</button></div>'); }, 300);
@@ -9140,7 +9256,7 @@ root.RezeptKern = api;
         [[v.kcal, "kcal"], [fmtG(v.protein), "Eiweiß g"], [fmtG(v.carbs), "Kohlenh. g"], [fmtG(v.fat), "Fett g"]].map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join("") + '</div>' +
         '<button class="row" data-a="alle-naehrwerte" data-id="' + esc(id) + '"><span class="main"><span class="title">Alle Nährwerte</span><span class="sub">Vitamine, Mineralstoffe, Fettsäuren – mit Anteil am Tagesbedarf</span></span>' + ic("chev") + '</button>' +
         '<div class="row"><span class="main"><span class="sub">' + (n.reliable ? "Berechnet aus " + n.coverage.matched + " Zutaten." : "Nur teilweise berechnet: " + n.coverage.matched + " von " + (n.coverage.matched + n.coverage.unmatched.length) + " Zutaten bekannt.") +
-        (r.servingsEstimated ? " Portionen im Rezept geschätzt (" + esc(r.servingsBasis) + ")." : "") + '</span></span></div>' +
+        (r.servingsEstimated ? " Portionen im Rezept geschätzt (" + esc(String(r.servingsBasis || "").replace(/^geschätzt\s+/, "")) + ")." : "") + '</span></span></div>' +
         ((n.ausgelassen || []).length ? '<div class="row"><span class="main"><span class="sub">Nicht eingerechnet: ' + esc(n.ausgelassen.join(", ")) + ' zum Confieren oder Frittieren – davon bleibt nur ein Teil im Essen, wie viel, ist nicht verlässlich bekannt.</span></span></div>' : "") +
         (offen.length ? offenHtml : n.coverage.unmatched.length ? '<div class="row"><span class="main"><span class="sub">Noch ohne Nährwert: ' + esc(n.coverage.unmatched.join(", ")) + '.</span></span></div>' : "") +
         (function () { var v = K.naehrwertVergleich ? K.naehrwertVergleich(r) : null; if (!v) return "";
@@ -9159,7 +9275,7 @@ root.RezeptKern = api;
       (r.elsewhere && r.elsewhere.wo === "kommentar" && r.source.url ? '<a class="btn accent" href="' + esc(r.source.url) + '" target="_blank" rel="noopener">' + ic("share") + 'Kommentare in Instagram öffnen</a><p class="small muted">Den Kommentar mit dem Rezept (meist oben angepinnt) lange drücken, kopieren und hier mit „Fehlenden Text einfügen“ ergänzen.</p>' : '') +
       (r.elsewhere && r.elsewhere.wo === "bezahlseite" ? '<p class="small muted">Das Rezept gibt es nur gegen Bezahlung beim Creator (Mitgliedschaft). Im Beitrag selbst steht kein Rezept.</p>' : '') +
       (r.mehrere && r.mehrere.anzahl && !(r.mehrere.titel || []).length ? '<p class="small muted">In diesem Beitrag stecken ' + r.mehrere.anzahl + ' Rezepte. Sie stehen nicht in der Beschreibung, sondern meist in den Kommentaren.</p>' : '') +
-      (r.elsewhere && r.elsewhere.wo === "bio" ? '<p class="small muted">Das Rezept steht im Link im Profil. Profil in Instagram öffnen → Link antippen → in Safari „Teilen“ → „' + SC_NAME + '“ → hier „Einfügen“. Die App ordnet den Blog diesem Rezept zu.</p>' : '') +
+      (r.elsewhere && r.elsewhere.wo === "bio" ? '<p class="small muted">Das Rezept steht im Link im Profil. Am schnellsten: Profil in Instagram öffnen → Link antippen → oben „…“ → „Link kopieren“, dann den Beitrag noch einmal über „' + SC_NAME + '“ teilen. Der Kurzbefehl sucht das Rezept dann auf dem Blog. Oder: in Safari „Teilen“ → „' + SC_NAME + '“ → hier „Einfügen“.</p>' : '') +
       (!r.source.blogUrl && !(r.elsewhere && /bezahlseite|nachricht|kommentar/.test(r.elsewhere.wo)) ? '<a class="btn soft" href="' + esc(netzSucheUrl(r, e)) + '" target="_blank" rel="noopener">' + ic("search") + 'Rezept im Netz suchen</a><p class="small muted">Sucht mit Qwant (Frankreich) nach „' + esc(titleOf(e)) + '“' + (r.source.account ? ' von @' + esc(r.source.account) : '') + '. Gefundene Seite in Safari teilen → „' + SC_NAME + '“, dann ordnet die App sie diesem Rezept zu.</p>' : '') +
       (e.input ? '<button class="btn soft" data-a="add-text" data-id="' + esc(id) + '">' + ic("copy") + 'Fehlenden Text einfügen</button>' : '') + '</div>' : "";
     var unitWord = r.servingsUnit && r.servingsUnit !== "Portionen" && r.servingsUnit !== "Portion" ? r.servingsUnit : (serv === 1 ? "Portion" : "Portionen");
@@ -9526,7 +9642,7 @@ root.RezeptKern = api;
     }
     return '<header class="topbar"><button class="iconbtn" data-a="tab" data-t="rezepte" aria-label="Zurück zu Rezepte">' + ic("back") + '</button><h1 style="flex:1">Hinzufügen</h1></header>' + guide("neu") + shareBanner() +
       '<div class="group"><button class="row" data-a="setup">' + ic("share") + '<span class="main"><span class="title">Aus Instagram teilen</span><span class="sub">Der schnellste Weg: Kurzbefehl „In die Kombüse“ einrichten</span></span>' + ic("chev", "chev") + '</button></div>' +
-      '<button class="btn accent" data-a="share-paste">' + ic("copy") + 'Geteiltes Rezept einfügen</button>' +
+      '<button class="btn accent" data-a="share-paste">' + ic("copy") + 'Geteiltes einfügen</button>' +
       '<section class="sec"><div class="field"><label for="paste">Caption, Rezepttext oder Instagram-Link</label><textarea class="input" id="paste" placeholder="Zum Beispiel: Linsen-Curry · Zutaten: 250 g rote Linsen …">' + esc(UI.pasteText || "") + '</textarea></div>' +
       '<button class="btn" data-a="analyse">' + ic("sparkle") + 'Erkennen</button></section>' + preview +
       imp;
@@ -9538,13 +9654,14 @@ root.RezeptKern = api;
     // Fokus auf den Dialog (für VoiceOver), nicht auf ein Eingabefeld: sonst öffnet sich die Tastatur von selbst
     var dlg = $("#layer .sheet"); if (dlg) try { dlg.focus({ preventScroll: true }); } catch (e) { /* egal */ }
   }
-  function closeSheet() { $("#layer").innerHTML = ""; }
+  function closeSheet() { $("#layer").innerHTML = ""; if (UI.einwilligungSpaeter && einwilligungFehlt()) { UI.einwilligungSpaeter = false; setTimeout(einwilligungSheet, 400); } }
   function settingsSheet() {
     var n = Object.keys(S.recipes).length;
     sheet('<h2>App</h2><p class="small muted">Wie die App aussieht und arbeitet. Alles über dich und deinen Haushalt steht unter „Ich & Haushalt“.</p>' + appFields() +
       '<section class="sec"><div class="sec-head"><h2>Instagram</h2></div>' + '<div class="group"><button class="row" data-a="export-anleitung">' + ic("file") + '<span class="main"><span class="title">Alle aus Instagram holen</span><span class="sub">Instagram-Export (ZIP oder JSON) einlesen – nur neue Rezepte kommen dazu</span></span>' + ic("chev", "chev") + '</button></div>' + '<div class="group"><button class="row" data-a="setup">' + ic("share") + '<span class="main"><span class="title">Kurzbefehl einrichten</span><span class="sub">„In die Kombüse“ im Teilen-Menü' + (scVersion() ? ' · Version ' + (scVersion() === "komplett" ? "Komplett" : "Einfach") : '') + '</span></span>' + ic("chev", "chev") + '</button></div></section>' +
       '<section class="sec"><div class="sec-head"><h2>Sprache</h2></div><div class="group"><button class="row" data-a="translate">' + ic("lang") + '<span class="main"><span class="title">Zubereitung auf Deutsch übersetzen</span><span class="sub">' + englishEntries().length + ' Rezepte noch nicht auf Deutsch · Übersetzung auf dem iPhone (Bergamot)</span></span>' + ic("chev", "chev") + '</button></div></section>' +
       (verworfene().length ? '<section class="sec"><div class="group"><button class="row" data-a="verworfen-zeigen">' + ic("x") + '<span class="main"><span class="title">Nicht gespeichert</span><span class="sub">' + verworfene().length + ' Rezept' + (verworfene().length === 1 ? '' : 'e') + ', 30 Tage aufgehoben</span></span></button></div></section>' : '') +
+      (TESTPROTOKOLL ? '<section class="sec"><div class="sec-head"><h2>Test</h2></div><div class="group"><button class="row" data-a="protokoll-show">' + ic("sparkle") + '<span class="main"><span class="title">Testprotokoll</span><span class="sub">' + (S.protokoll || []).length + ' Importe · exportieren für Claude</span></span>' + ic("chev", "chev") + '</button></div></section>' : '') +
       '<section class="sec"><div class="sec-head"><h2>Lernen</h2></div><div class="group"><button class="row" data-a="lern-show">' + ic("sparkle") + '<span class="main"><span class="title">Was die App gelernt hat</span><span class="sub">' + lernZahl() + ' Regeln · ansehen, löschen, an Jakob schicken</span></span>' + ic("chev", "chev") + '</button></div></section>' +
       '<section class="sec"><div class="sec-head"><h2>Hilfe</h2></div><div class="group"><button class="row" data-a="coach-start" data-k="teilen">' + ic("share") + '<span class="main"><span class="title">So holst du ein Rezept aus Instagram</span><span class="sub">Schritt für Schritt mit Bildern</span></span>' + ic("chev", "chev") + '</button>' +
         (imSafari() ? '<button class="row" data-a="coach-start" data-k="installieren">' + ic("home") + '<span class="main"><span class="title">Als App auf den Home-Bildschirm</span></span>' + ic("chev", "chev") + '</button>' : '') +
@@ -10015,8 +10132,35 @@ root.RezeptKern = api;
     firsts.forEach(function (x, i) { var end = i + 1 < firsts.length ? firsts[i + 1].at : h.length; p[x.k] = safeDecode(h.slice(x.start, end)); });
     return p;
   }
+  // Geteilter Inhalt (gepackt „z=l.…“ oder alt „l=“/„w=“/„k=“): in der App direkt, in Safari auf dem iPhone erst die Übergabe
+  function teilOeffnen(art, code, gepackt, link, direkt) {
+    var weiter = function (obj) {
+      if (art === "k") { paketImport(code, obj); render(); return; }
+      teilEmpfangen(code, obj);
+    };
+    var lesen = gepackt ? entpacken(code) : Promise.resolve(null);
+    lesen.then(function (obj) {
+      if (iosSafari() && !direkt) { uebergabeSheet(art, obj || (art === "k" ? K.paketLesen(code) : K.teilPaketLesen(code)), link, function () { weiter(obj); }); return; }
+      weiter(obj);
+    }, function () { toast("Der geteilte Link ist unvollständig – bitte noch einmal schicken lassen"); });
+    return true;
+  }
+  function uebergabeSheet(art, p, link, hier) {
+    if (!p) { toast("Der geteilte Link ist unvollständig – bitte noch einmal schicken lassen"); return; }
+    var was = art === "l" ? "Einkaufsliste" : art === "w" ? "Wochenplan" : "Rezept";
+    var inhalt = art === "l" ? (p.z || []).length + " Einträge" : art === "w" ? (p.tage || []).reduce(function (n, t) { return n + t.r.length; }, 0) + " Gerichte" : esc(p.t || "");
+    UI.uebergabe = { link: link, hier: hier };
+    sheet('<h2>Für deine Kombüse</h2><p>' + was + (p.von ? ' von ' + esc(p.von) : '') + ': ' + inhalt + '</p>' +
+      '<p class="small">So kommt es in deine Kombüse-App:</p><ol class="small"><li>Auf <b>„Kopieren“</b> tippen.</li><li>Die <b>Kombüse</b> auf dem Home-Bildschirm öffnen.</li><li>Auf <b>„+“</b> und dann auf <b>„Geteiltes einfügen“</b> tippen.</li></ol>' +
+      '<button class="btn accent" data-a="uebergabe-kopieren">' + ic("copy") + 'Kopieren</button>' +
+      '<button class="btn soft" data-a="uebergabe-hier">Hier in Safari übernehmen</button>');
+  }
   function readHashImport() {
     var h = location.hash.replace(/^#/, "");
+    var zm = h.match(/^z=([lwk])\.([A-Za-z0-9_-]+)/);
+    if (zm) { var zl = location.href; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* egal */ } return teilOeffnen(zm[1], zm[2], true, zl); }
+    var am = h.match(/^(l|w|k)=([A-Za-z0-9_-]+)/);
+    if (am && iosSafari()) { var al = location.href; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* egal */ } return teilOeffnen(am[1], am[2], false, al); }
     var tm = h.match(/^(l|w)=([A-Za-z0-9_-]+)/);
     if (tm) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* egal */ } return teilEmpfangen(tm[2]); }
     var km = h.match(/(?:^|&)k=([A-Za-z0-9_-]+)/);
@@ -10075,6 +10219,8 @@ root.RezeptKern = api;
   function importFromClipboard() {
     var go = function (txt) {
       txt = String(txt || "");
+      var zp = txt.match(/#z=([lwk])\.([A-Za-z0-9_-]+)/), tp = txt.match(/#(l|w)=([A-Za-z0-9_-]+)/);
+      if (zp || tp) { S.meta.awaitShortcut = null; UI.shareBanner = false; save("meta"); if (zp) teilOeffnen(zp[1], zp[2], true, "", true); else teilOeffnen(tp[1], tp[2], false, "", true); return; }
       var kp = txt.match(/#k=([A-Za-z0-9_-]+)/);
       if (kp) { S.meta.awaitShortcut = null; UI.shareBanner = false; save("meta"); paketImport(kp[1]); render(); return; }
       var pf = payloadFields(txt);
@@ -10250,6 +10396,49 @@ root.RezeptKern = api;
     return '<div class="banner">' + ic("share") + '<div class="main"><b>Rezept aus Instagram geteilt?</b> Hier einfügen, dann ist es gespeichert.</div><button class="btn accent" data-a="share-paste">Einfügen</button></div>';
   }
   function handleImport(p, forceSave) {
+    if (!TESTPROTOKOLL) return handleImportEcht(p, forceSave);
+    var vorher = {}; Object.keys(S.recipes || {}).forEach(function (k) { vorher[k] = S.recipes[k] && S.recipes[k].updatedAt || 1; });
+    var ok, fehler = null;
+    try { ok = handleImportEcht(p, forceSave); } catch (x) { fehler = String(x && x.stack || x); }
+    try { protokollieren(p, ok, fehler, vorher); } catch (x) { /* Protokoll darf nie stören */ }
+    if (fehler) throw new Error(fehler);
+    return ok;
+  }
+  function protokollieren(p, ok, fehler, vorher) {
+    S.protokoll = S.protokoll || [];
+    var ids = Object.keys(S.recipes || {}).filter(function (k) { return !vorher[k] || (S.recipes[k].updatedAt || 1) !== vorher[k]; });
+    if (!ids.length && UI.detail && S.recipes[UI.detail]) ids = [UI.detail];
+    var ergebnis = ids.map(function (id) {
+      var e = S.recipes[id], r = e.recipe || {}, pr = null;
+      try { pr = K.pruefeRezept(r, e.input && (e.input.caption || "")); } catch (x) { pr = { fehler: String(x) }; }
+      return { id: id, neu: !vorher[id], rezept: r, input: e.input, ampel: pr && pr.ampel, pruefung: pr };
+    });
+    var eintrag = { nr: (S.protokoll.length ? S.protokoll[S.protokoll.length - 1].nr : 0) + 1, zeit: new Date().toISOString(), app: APP_VERSION, kern: K.VERSION,
+      ok: ok, fehler: fehler, angekommen: p, laengen: S.meta.lastImport, ergebnis: ergebnis, offenesBlatt: UI.blogPending ? "blog-wahl" : null };
+    S.protokoll.push(eintrag);
+    if (S.protokoll.length > 60) S.protokoll = S.protokoll.slice(-60);
+    save("protokoll"); sofortSpeichern();
+    var a = ergebnis[0] && ergebnis[0].ampel;
+    setTimeout(function () { toast("Testprotokoll #" + eintrag.nr + (a ? " · Ampel " + a : ok ? "" : " · nicht gespeichert")); }, 900);
+  }
+  function protokollSheet() {
+    var L = S.protokoll || [];
+    sheet('<h2>Testprotokoll</h2><p class="small">Jeder Import in der Test-App wird hier mit allem gespeichert, was ankam und was der Kern daraus gemacht hat. Am Ende einer Testrunde einmal exportieren und per AirDrop an den Mac schicken (Ordner Downloads).</p>' +
+      '<div class="group">' + (L.length ? L.slice().reverse().slice(0, 15).map(function (e) {
+        var r = e.ergebnis[0]; return '<div class="row"><span class="main"><span class="title">#' + e.nr + ' ' + esc(r ? (r.rezept.title || "(ohne Titel)") : e.ok ? "(offen)" : "nicht gespeichert") + '</span><span class="sub">' +
+          esc(e.zeit.slice(11, 16)) + ' · ' + (r ? (r.rezept.ingredients || []).length + ' Zutaten · ' + (r.rezept.steps || []).length + ' Schritte · Ampel ' + (r.ampel || "–") : "") + (e.angekommen && e.angekommen.bu ? ' · Blog' : '') + (e.angekommen && e.angekommen.s ? ' · Ton' : '') + '</span></span></div>';
+      }).join("") : '<div class="row"><span class="main"><span class="sub">Noch nichts importiert.</span></span></div>') + '</div>' +
+      '<div class="btnrow"><button class="btn" data-a="protokoll-export"' + (L.length ? '' : ' disabled') + '>Exportieren (' + L.length + ')</button><button class="btn soft" data-a="protokoll-leeren"' + (L.length ? '' : ' disabled') + '>Leeren</button></div>' +
+      '<button class="btn soft" data-a="close-sheet">Schließen</button>');
+  }
+  function protokollExport() {
+    var L = S.protokoll || [], name = "kombuese-protokoll-" + new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-") + ".json";
+    var inhalt = JSON.stringify({ art: "kombuese-testprotokoll", version: 1, erstellt: new Date().toISOString(), app: APP_VERSION, kern: K.VERSION, eintraege: L }, null, 1);
+    var datei = null; try { datei = new File([inhalt], name, { type: "application/json" }); } catch (x) { /* alt */ }
+    if (datei && navigator.canShare && navigator.canShare({ files: [datei] })) { navigator.share({ files: [datei], title: name }).catch(function () {}); return; }
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([inhalt], { type: "application/json" })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 1000);
+  }
+  function handleImportEcht(p, forceSave) {
     UI.geteiltNext = !!(p && p.g); // kommt von einem geteilten Kombüse-Link (B6)
     S.meta.lastImport = { at: Date.now(), u: (p.u || "").length, t: (p.t || "").length, d: (p.d || "").length, o: (p.o || "").length, s: (p.s || "").length }; save("meta");
     var text = p.t || "", url = p.u || "";
@@ -10359,7 +10548,7 @@ root.RezeptKern = api;
     if (wo === "bio" || wo === "blog") {
       if (e.input && e.input.blogHtml) return false;
       sheet('<h2>Rezept steht auf dem Blog</h2><p class="small">Im Beitrag selbst fehlen: ' + esc(fehlt.join(", ")) + '.</p>' +
-        '<div class="note"><b>Blog dazuholen</b><span>1. In Instagram ' + (wo === "bio" ? 'das Profil öffnen und den Link antippen' : 'den Blog-Link aus der Beschreibung öffnen') + '.</span><span>2. In Safari auf „Teilen“ → „' + esc(SC_NAME) + '“.</span><span>3. Kombüse öffnen – der Blog wird diesem Rezept zugeordnet.</span></div>' +
+        '<div class="note"><b>Blog dazuholen</b><span>1. In Instagram ' + (wo === "bio" ? 'das Profil öffnen und den Link antippen' : 'den Blog-Link aus der Beschreibung öffnen') + '.</span><span>2. In Safari auf „Teilen“ → „' + esc(SC_NAME) + '“.</span><span>3. Kombüse öffnen – der Blog wird diesem Rezept zugeordnet.</span>' + (wo === "bio" ? '<span>Oder schneller: Link im Profil kopieren (Link antippen → oben „…“ → „Link kopieren“) und den Beitrag noch einmal über „' + esc(SC_NAME) + '“ teilen.</span>' : '') + '</div>' +
         '<button class="btn soft" data-a="close-sheet">Später</button>');
       return true;
     }
@@ -10564,7 +10753,7 @@ root.RezeptKern = api;
       case "kat-toggle": (function () { var w = UI.katWahl && UI.katWahl.id === id ? UI.katWahl.k : [], c = el.dataset.c, i = w.indexOf(c); if (i === -1) w.push(c); else w.splice(i, 1); UI.katWahl = { id: id, k: w }; katSheet(id); })(); break;
       case "kat-speichern": katSpeichern(id); break;
       case "paket-kopie": (function () {
-        var p = UI.paketKopie && K.paketLesen(UI.paketKopie); if (!p) { closeSheet(); return; }
+        var p = UI.paketKopie && (typeof UI.paketKopie === "string" ? K.paketLesen(UI.paketKopie) : K.paketPruefen(UI.paketKopie)); if (!p) { closeSheet(); return; }
         var res = A({ paket: p }), r = res.recipe; r.title = (r.title || "Rezept") + " (Kopie)";
         K.berechneNaehrwerte(r, NW, null, { zuordnungen: Z() });
         var nid = K.recipeId(r) + "-k" + Date.now().toString(36);
@@ -10639,6 +10828,9 @@ root.RezeptKern = api;
       case "show-build": UI.showBuild = true; setupSheet(); break;
       case "sc-run-link": closeSheet(); UI.pasteText = ""; runShortcut(el.dataset.t); break;
       case "sc-test": closeSheet(); toast("Kurzbefehl wird mit einem Beispiel-Link gestartet …"); setTimeout(function () { runShortcut("https://www.instagram.com/p/C0Test/"); }, 400); break;
+      case "protokoll-show": protokollSheet(); break;
+      case "protokoll-export": protokollExport(); break;
+      case "protokoll-leeren": if (confirm("Testprotokoll leeren?")) { S.protokoll = []; save("protokoll"); protokollSheet(); } break;
       case "close-sheet": closeSheet(); if (einwilligungFehlt()) setTimeout(einwilligungSheet, 50); break;
       case "titel-sprache":
         S.recipes[id].titelSprache = el.dataset.s; save("recipes");
@@ -10702,17 +10894,19 @@ root.RezeptKern = api;
       case "copy-item": copy(el.dataset.t, "„" + el.dataset.t + "“ kopiert"); break;
       case "copy-all": copy(K.shoppingText(shoppingItems().concat(extraItems()).filter(function (i) { return !S.shopping.done[i.key]; })), "Einkaufsliste kopiert"); break;
       case "share-list":
-        var offen = shoppingItems().concat(extraItems()).filter(function (i) { return !S.shopping.done[i.key] && !i.have; });
-        var txt = K.shoppingText(offen) + "\n\nIn deiner Kombüse übernehmen:\n" + teilLink("l", { v: 1, typ: "liste", von: S.prefs.name || "", z: offen.map(function (i) { return i.text; }) });
+        var lp = listePaket(), offen = lp.offen;
+        var txt = K.shoppingText(offen) + "\n\nIn deiner Kombüse übernehmen:\n" + teilLink("l", lp.paket);
         try { if (navigator.share) { navigator.share({ title: "Einkaufsliste", text: txt }).catch(function () {}); break; } } catch (x) { /* weiter */ }
         copy(txt, "Einkaufsliste kopiert"); break;
       case "share-plan":
-        var tageP = planDieseWoche().filter(function (t) { return t.ids.length; });
-        var linkP = teilLink("w", { v: 1, typ: "woche", von: S.prefs.name || "", tage: tageP.map(function (t) { return { d: t.key, r: t.ids.map(function (i2) { return K.rezeptPaket(S.recipes[i2].recipe, titleOf(S.recipes[i2])); }) }; }) });
+        var wp = wochePaket(), tageP = wp.tage;
+        var linkP = teilLink("w", wp.paket);
         var txtP = "Unser Wochenplan:\n" + tageP.map(function (t) { return "- " + t.name + ": " + t.ids.map(function (i2) { return titleOf(S.recipes[i2]); }).join(", "); }).join("\n") + "\n\nIn deiner Kombüse übernehmen (mit allen Rezepten):\n" + linkP;
         try { if (navigator.share) { navigator.share({ title: "Wochenplan", text: txtP }).catch(function () {}); break; } } catch (x) { /* weiter */ }
         copy(txtP, "Wochenplan kopiert"); break;
       case "teil-uebernehmen": teilUebernehmen(); break;
+      case "uebergabe-kopieren": if (UI.uebergabe) copy(UI.uebergabe.link, "Kopiert – jetzt die Kombüse öffnen und „Geteiltes einfügen“ tippen"); break;
+      case "uebergabe-hier": if (UI.uebergabe) { var uh = UI.uebergabe.hier; UI.uebergabe = null; closeSheet(); setTimeout(uh, 350); } break;
       case "share-recipe":
         var r = S.recipes[id].recipe, t = K.toCookidoo(r).fullText.replace(/^.*\n/, titleOf(S.recipes[id]) + "\n");
         // Kombüse-Link (B6): Daten hinter „#“, gehen an keinen Server; Original-Link immer dabei
@@ -10856,7 +11050,7 @@ root.RezeptKern = api;
 
   // ------------------------------------------------------------------ Start
   dbOpen().then(function () {
-    return Promise.all(["fotos", "recipes", "pantry", "shopping", "follow", "zuord", "meta", "prefs", "lernen", "plan", "listen", "konto"].map(function (k) { return dbGet(k).then(function (v) { if (v) S[k] = (k === "meta" || k === "prefs") ? Object.assign(S[k], v) : v; }); }));
+    return Promise.all(["fotos", "recipes", "pantry", "shopping", "follow", "zuord", "meta", "prefs", "lernen", "plan", "listen", "konto"].concat(TESTPROTOKOLL ? ["protokoll"] : []).map(function (k) { return dbGet(k).then(function (v) { if (v) S[k] = (k === "meta" || k === "prefs") ? Object.assign(S[k], v) : v; }); }));
   }).then(function () {
     if (!S.lernen || S.lernen.app !== "rezeptbuch-lernen") S.lernen = K.neuerLernspeicher();
     kontoSicherstellen();
@@ -10872,7 +11066,7 @@ root.RezeptKern = api;
     readHashImport();
     render();
     if (imSafari() && !S.meta.guides.installieren) coachMerken("installieren");
-    else if (einwilligungFehlt()) setTimeout(einwilligungSheet, 300);
+    else if (einwilligungFehlt()) setTimeout(function () { if ($("#layer").innerHTML) UI.einwilligungSpaeter = true; else einwilligungSheet(); }, 300); // geteilter Inhalt zuerst, Einwilligung danach
     if (!imSafari()) setTimeout(wasNeuPruefen, 1500);
     if (!imSafari()) setTimeout(neuigkeitenPruefen, 2000);
     if (!imSafari()) setTimeout(erstbefragungNachtrag, 2500);
