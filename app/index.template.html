@@ -3044,14 +3044,20 @@ a { color: var(--accent); }
     }, function () { toast("Der geteilte Link ist unvollständig – bitte noch einmal schicken lassen"); });
     return true;
   }
+  function webappOeffnen(link) {
+    var ziel = "webapp://" + String(link).replace(/^https?:\/\//, "");
+    window.__webappVersuch = ziel; // für den Test
+    try { location.href = ziel; } catch (x) { /* Safari zeigt ggf. „Adresse ungültig“ – Anleitung bleibt sichtbar */ }
+  }
   function uebergabeSheet(art, p, link, hier) {
     if (!p) { toast("Der geteilte Link ist unvollständig – bitte noch einmal schicken lassen"); return; }
     var was = art === "l" ? "Einkaufsliste" : art === "w" ? "Wochenplan" : "Rezept";
     var inhalt = art === "l" ? (p.z || []).length + " Einträge" : art === "w" ? (p.tage || []).reduce(function (n, t) { return n + t.r.length; }, 0) + " Gerichte" : esc(p.t || "");
     UI.uebergabe = { link: link, hier: hier };
     sheet('<h2>Für deine Kombüse</h2><p>' + was + (p.von ? ' von ' + esc(p.von) : '') + ': ' + inhalt + '</p>' +
-      '<p class="small">So kommt es in deine Kombüse-App:</p><ol class="small"><li>Auf <b>„Kopieren“</b> tippen.</li><li>Die <b>Kombüse</b> auf dem Home-Bildschirm öffnen.</li><li>Auf <b>„+“</b> und dann auf <b>„Geteiltes einfügen“</b> tippen.</li></ol>' +
-      '<button class="btn accent" data-a="uebergabe-kopieren">' + ic("copy") + 'Kopieren</button>' +
+      '<button class="btn accent" data-a="uebergabe-oeffnen">' + ic("share") + 'In meiner Kombüse öffnen</button>' +
+      '<p class="small">Öffnet sich die Kombüse nicht von selbst: Sie ist schon kopiert. Kombüse auf dem Home-Bildschirm öffnen → <b>„+“</b> → <b>„Geteiltes einfügen“</b>.</p>' +
+      '<button class="btn soft" data-a="uebergabe-kopieren">' + ic("copy") + 'Nur kopieren</button>' +
       '<button class="btn soft" data-a="uebergabe-hier">Hier in Safari übernehmen</button>');
   }
   function readHashImport() {
@@ -3804,6 +3810,9 @@ a { color: var(--accent); }
         try { if (navigator.share) { navigator.share({ title: "Wochenplan", text: txtP }).catch(function () {}); break; } } catch (x) { /* weiter */ }
         copy(txtP, "Wochenplan kopiert"); break;
       case "teil-uebernehmen": teilUebernehmen(); break;
+      // Ein Tipp (Jakob 15.12.2026): kopieren (Rückfallweg) und die installierte Kombüse direkt öffnen.
+      // iOS 26+ kennt dafür „webapp://<Adresse>“; klappt das nicht, bleibt das Blatt mit der Anleitung stehen.
+      case "uebergabe-oeffnen": if (UI.uebergabe) { var ul2 = UI.uebergabe.link; copy(ul2, "Kopiert – Kombüse öffnet sich …"); setTimeout(function () { webappOeffnen(ul2); }, 400); } break;
       case "uebergabe-kopieren": if (UI.uebergabe) copy(UI.uebergabe.link, "Kopiert – jetzt die Kombüse öffnen und „Geteiltes einfügen“ tippen"); break;
       case "uebergabe-hier": if (UI.uebergabe) { var uh = UI.uebergabe.hier; UI.uebergabe = null; closeSheet(); setTimeout(uh, 350); } break;
       case "share-recipe":

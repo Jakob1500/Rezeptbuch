@@ -27,7 +27,7 @@ const text = async p => (await p.innerText("body").catch(() => ""));
   let s = await seite(browser, { ua: IPHONE, hash: "#z=l." + gepackt(liste) });
   let t = await text(s.p);
   check("Safari auf dem iPhone: Übergabe „Für deine Kombüse“ statt Import", /Für deine Kombüse/.test(t) && /Einkaufsliste von Lena: 2 Einträge/.test(t), t.slice(0, 200));
-  check("Übergabe: Kopieren-Knopf und Anleitung „+“ → „Geteiltes einfügen“", !!(await s.p.$('[data-a="uebergabe-kopieren"]')) && /Geteiltes einfügen/.test(t));
+  check("Übergabe: Knopf „In meiner Kombüse öffnen“, Kopieren und Anleitung „+“ → „Geteiltes einfügen“", !!(await s.p.$('[data-a="uebergabe-oeffnen"]')) && !!(await s.p.$('[data-a="uebergabe-kopieren"]')) && /Geteiltes einfügen/.test(t));
   await s.p.click('[data-a="uebergabe-hier"]'); await s.p.waitForTimeout(900);
   check("„Hier in Safari übernehmen“ zeigt die Vorschau", /Einkaufsliste von Lena/.test(await text(s.p)));
   await s.p.click('[data-a="teil-uebernehmen"]'); await s.p.waitForTimeout(600);
@@ -63,6 +63,50 @@ const text = async p => (await p.innerText("body").catch(() => ""));
   check("Senden: Einkaufsliste als gepackter Link „#z=l.“", /#z=l\./.test(neu), gesendet.slice(-200));
   console.log("  Linklänge Einkaufsliste: " + neu.length + " Zeichen");
   await s.ctx.close();
+  // 5. Kompletter Ablauf (Jakob 15.12.): Senden mit einem Tipp → Empfängerin tippt den Link (landet in Safari) →
+  //    „In meiner Kombüse öffnen“ (kopiert + öffnet die App über webapp://) → App zeigt Vorschau → Übernehmen.
+  //    Rückfallweg: App selbst öffnen → „Geteiltes einfügen“.
+  const kpaket = { v: 1, typ: "woche", von: "Lena", tage: [{ d: morgen(), r: [{ v: 1, t: "Ofengemüse mit Hummus", z: ["2 Paprika", "1 Zucchini", "200 g Hummus"], s: ["Gemüse schneiden.", "Im Ofen 25 Minuten rösten."], p: 2 }] }] };
+  for (const [art, knopf, vorbereiten, erwartet] of [
+    ["Einkaufsliste", "share-list", "z=l." + gepackt({ v: 1, typ: "liste", von: "Lena", z: ["3 Zitronen", "Sojajoghurt", "Haferflocken"] }), /Sojajoghurt/],
+    ["Wochenplan", "share-plan", "z=w." + gepackt(kpaket), /Ofengemüse mit Hummus/]]) {
+    // Sender: Daten haben, dann EIN Tipp auf Teilen
+    const snd = await seite(browser, { ua: IPHONE, app: true });
+    await snd.p.evaluate((h) => { location.hash = h; }, vorbereiten); await snd.p.waitForTimeout(900);
+    await snd.p.click('[data-a="teil-uebernehmen"]'); await snd.p.waitForTimeout(900);
+    if (art === "Wochenplan") { await snd.p.evaluate(() => { const b = document.querySelector('[data-t="plan"], [data-a="tab"][data-t="plan"]'); if (b) b.click(); }); await snd.p.waitForTimeout(600); }
+    const txt = await snd.p.evaluate(async (k) => { let t = ""; navigator.share = d => { t = d.text; return Promise.resolve(); }; await new Promise(r => setTimeout(r, 600)); const b = document.querySelector('[data-a="' + k + '"]'); if (b) b.click(); return t; }, knopf);
+    const link = (txt.match(/https?:\S+/) || [""])[0];
+    check(art + ": ein Tipp auf Teilen liefert gepackten Link", /#z=[lw]\./.test(link), txt.slice(-160));
+    await snd.ctx.close();
+    // Empfängerin tippt den Link in Nachrichten → Safari
+    const saf = await seite(browser, { ua: IPHONE, clip: true, hash: link.replace(/^[^#]*/, "") });
+    let st = await text(saf.p);
+    check(art + ": Safari zeigt „In meiner Kombüse öffnen“", /In meiner Kombüse öffnen/.test(st) && !!(await saf.p.$('[data-a="uebergabe-oeffnen"]')), st.slice(0, 200));
+    await saf.p.evaluate(() => { window.__nav = []; });
+    await saf.p.click('[data-a="uebergabe-oeffnen"]'); await saf.p.waitForTimeout(900);
+    const versuch = await saf.p.evaluate(() => window.__webappVersuch || "");
+    const ablage = await saf.p.evaluate(() => navigator.clipboard.readText().catch(() => ""));
+    check(art + ": ein Tipp kopiert den Link und öffnet webapp://<Kombüse>#z=…", ablage.split("#")[1] === link.split("#")[1] && versuch.startsWith("webapp://127.0.0.1:8769/") && versuch.split("#")[1] === link.split("#")[1], { ablage: ablage.slice(0, 60), versuch: versuch.slice(0, 80) });
+    check(art + ": keine Skriptfehler (Safari)", saf.fehler.length === 0, saf.fehler);
+    await saf.ctx.close();
+    // a) iOS öffnet die Kombüse mit der Adresse → Vorschau direkt in der App
+    const app = await seite(browser, { ua: IPHONE, app: true, hash: link.replace(/^[^#]*/, "") });
+    st = await text(app.p);
+    check(art + ": Kombüse öffnet direkt mit Vorschau (ohne Einfügen)", !!(await app.p.$('[data-a="teil-uebernehmen"]')) && !/Für deine Kombüse/.test(st), st.slice(0, 160));
+    await app.p.click('[data-a="teil-uebernehmen"]'); await app.p.waitForTimeout(800);
+    if (art === "Wochenplan") { await app.p.evaluate(() => { const b = document.querySelector('[data-t="plan"]'); if (b) b.click(); }); await app.p.waitForTimeout(500); }
+    check(art + ": übernommen", erwartet.test(await text(app.p)));
+    await app.ctx.close();
+    // b) Rückfallweg: Kombüse selbst öffnen → „Geteiltes einfügen“ (Link liegt schon in der Zwischenablage)
+    const app2 = await seite(browser, { ua: IPHONE, app: true, clip: true });
+    await app2.p.evaluate((x) => navigator.clipboard.writeText(x), link);
+    await app2.p.evaluate(() => { const b = document.createElement("button"); b.setAttribute("data-a", "share-paste"); document.body.appendChild(b); b.click(); b.remove(); });
+    await app2.p.waitForTimeout(1000);
+    check(art + ": Rückfallweg „Geteiltes einfügen“ zeigt Vorschau", !!(await app2.p.$('[data-a="teil-uebernehmen"]')), (await text(app2.p)).slice(0, 160));
+    check(art + ": keine Skriptfehler (App)", app.fehler.length === 0 && app2.fehler.length === 0, app.fehler.concat(app2.fehler));
+    await app2.ctx.close();
+  }
   console.log(ok + " bestanden, " + bad + " fehlgeschlagen");
   await browser.close(); srv.close(); process.exit(bad ? 1 : 0);
 })();
