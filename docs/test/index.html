@@ -10157,9 +10157,8 @@ root.RezeptKern = api;
     var inhalt = art === "l" ? (p.z || []).length + " Einträge" : art === "w" ? (p.tage || []).reduce(function (n, t) { return n + t.r.length; }, 0) + " Gerichte" : esc(p.t || "");
     UI.uebergabe = { link: link, hier: hier };
     sheet('<h2>Für deine Kombüse</h2><p>' + was + (p.von ? ' von ' + esc(p.von) : '') + ': ' + inhalt + '</p>' +
-      '<button class="btn accent" data-a="uebergabe-oeffnen">' + ic("share") + 'In meiner Kombüse öffnen</button>' +
-      '<p class="small">Öffnet sich die Kombüse nicht von selbst: Sie ist schon kopiert. Kombüse auf dem Home-Bildschirm öffnen → <b>„+“</b> → <b>„Geteiltes einfügen“</b>.</p>' +
-      '<button class="btn soft" data-a="uebergabe-kopieren">' + ic("copy") + 'Nur kopieren</button>' +
+      '<button class="btn accent" data-a="uebergabe-kopieren">' + ic("copy") + 'Für meine Kombüse kopieren</button>' +
+      '<p class="small">Danach die Kombüse auf dem Home-Bildschirm öffnen → <b>„+“</b> → <b>„Geteiltes einfügen“</b> (falls iOS fragt: „Einsetzen“).</p>' +
       '<button class="btn soft" data-a="uebergabe-hier">Hier in Safari übernehmen</button>');
   }
   function readHashImport() {
@@ -10223,13 +10222,22 @@ root.RezeptKern = api;
     if (/^u=https?/.test(t)) return t;
     return "";
   }
+  // Geteilte Kombüse-Links erkennen – egal ob aus der Zwischenablage, ins Feld eingesetzt oder als ganze Nachricht
+  // (App-Link „…/#z=…“, Zwischenseite „…/teilen.html#z=…“, alte „#l=/#w=/#k=“). Jakob 15.12.2026: eingesetzt kam nichts an.
+  function geteiltVerarbeiten(txt) {
+    txt = String(txt || "");
+    var zp = txt.match(/#z=([lwk])\.([A-Za-z0-9_-]+)/), tp = txt.match(/#(l|w)=([A-Za-z0-9_-]+)/), kp = txt.match(/#k=([A-Za-z0-9_-]+)/);
+    if (!zp && !tp && !kp) return false;
+    S.meta.awaitShortcut = null; UI.shareBanner = false; save("meta");
+    if (zp) teilOeffnen(zp[1], zp[2], true, "", true);
+    else if (tp) teilOeffnen(tp[1], tp[2], false, "", true);
+    else { paketImport(kp[1]); render(); }
+    return true;
+  }
   function importFromClipboard() {
     var go = function (txt) {
       txt = String(txt || "");
-      var zp = txt.match(/#z=([lwk])\.([A-Za-z0-9_-]+)/), tp = txt.match(/#(l|w)=([A-Za-z0-9_-]+)/);
-      if (zp || tp) { S.meta.awaitShortcut = null; UI.shareBanner = false; save("meta"); if (zp) teilOeffnen(zp[1], zp[2], true, "", true); else teilOeffnen(tp[1], tp[2], false, "", true); return; }
-      var kp = txt.match(/#k=([A-Za-z0-9_-]+)/);
-      if (kp) { S.meta.awaitShortcut = null; UI.shareBanner = false; save("meta"); paketImport(kp[1]); render(); return; }
+      if (geteiltVerarbeiten(txt)) return;
       var pf = payloadFields(txt);
       S.meta.awaitShortcut = null; UI.shareBanner = false; save("meta");
       if (!pf) {
@@ -10804,7 +10812,7 @@ root.RezeptKern = api;
         var bIn = bp2.isHtml ? { caption: "", blogHtml: bp2.text, blogUrl: bp2.url, url: bp2.url } : { caption: "", commentText: bp2.text, blogUrl: bp2.url, url: bp2.url };
         startDraft(bIn); if (UI.draft && UI.draft.res.recipe.ingredients.length >= 2) { var bo = addRecipe(UI.draft.res, { input: bIn }); UI.draft = null; UI.tab = "rezepte"; UI.detail = bo.id; toast("Rezept vom Blog gespeichert"); } else { UI.tab = "neu"; }
         render(); break;
-      case "share-apply": var stx = (($("#sharetext") || {}).value || ""); closeSheet(); var sf = payloadFields(stx); if (sf && handleImport(sf, true)) render(); else diagSheet("Kein geteiltes Rezept erkannt.", stx, !stx.trim() ? "zwischenablage-leer" : sf ? "nicht-gelesen" : "keine-daten"); break;
+      case "share-apply": var stx = (($("#sharetext") || {}).value || ""); closeSheet(); if (geteiltVerarbeiten(stx)) break; var sf = payloadFields(stx); if (sf && handleImport(sf, true)) render(); else diagSheet("Kein geteiltes Rezept erkannt.", stx, !stx.trim() ? "zwischenablage-leer" : sf ? "nicht-gelesen" : "keine-daten"); break;
       case "sc-version": if (el.dataset.v === "komplett" && !komplettBereit()) break; S.prefs.kurzbefehl = el.dataset.v; save("prefs"); UI.showBuild = false; setupSheet(); break;
       case "sc-wahl": UI.scWahl = true; setupSheet(); break;
       case "kb-tipp-weg": S.meta.kbTippWeg = true; save("meta"); render(); break;
@@ -10915,7 +10923,7 @@ root.RezeptKern = api;
       // Ein Tipp (Jakob 15.12.2026): kopieren (Rückfallweg) und die installierte Kombüse direkt öffnen.
       // iOS 26+ kennt dafür „webapp://<Adresse>“; klappt das nicht, bleibt das Blatt mit der Anleitung stehen.
       case "uebergabe-oeffnen": if (UI.uebergabe) { var ul2 = UI.uebergabe.link; copy(ul2, "Kopiert – Kombüse öffnet sich …"); setTimeout(function () { webappOeffnen(ul2); }, 400); } break;
-      case "uebergabe-kopieren": if (UI.uebergabe) copy(UI.uebergabe.link, "Kopiert – jetzt die Kombüse öffnen und „Geteiltes einfügen“ tippen"); break;
+      case "uebergabe-kopieren": if (UI.uebergabe) copy(UI.uebergabe.link, "Kopiert – jetzt die Kombüse öffnen → „+“ → „Geteiltes einfügen“"); break;
       case "uebergabe-hier": if (UI.uebergabe) { var uh = UI.uebergabe.hier; UI.uebergabe = null; closeSheet(); setTimeout(uh, 350); } break;
       case "share-recipe":
         var r = S.recipes[id].recipe, t = K.toCookidoo(r).fullText.replace(/^.*\n/, titleOf(S.recipes[id]) + "\n");
@@ -10996,6 +11004,7 @@ root.RezeptKern = api;
       case "analyse":
         var txt2 = ($("#paste").value || "").trim(); UI.pasteText = txt2;
         if (!txt2) { toast("Bitte erst Text einfügen"); break; }
+        if (geteiltVerarbeiten(txt2)) { UI.pasteText = ""; $("#paste").value = ""; break; }
         if (payloadFields(txt2)) { UI.pasteText = ""; var okP = handleImport(payloadFields(txt2), true); render(); if (!okP) diagSheet("Das Rezept konnte nicht gelesen werden.", txt2); break; }
         if (/^https?:\/\/(www\.)?instagram\.com\/\S+$/i.test(txt2)) {
           // Link aus Instagram („Link kopieren“): der Kurzbefehl holt die Beschreibung und kommt zurück

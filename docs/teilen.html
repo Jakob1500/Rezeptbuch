@@ -39,9 +39,9 @@ a.knopf { background: transparent; color: var(--muted); font-weight: 500; font-s
 <main>
   <div class="kopf"><img src="icon-180.png" alt=""><b>Kombüse</b></div>
   <div class="karte" id="karte"><p class="fehler">Einen Moment …</p></div>
-  <button class="haupt" id="oeffnen" hidden>In meiner Kombüse öffnen</button>
-  <div class="hinweis" id="hinweis"><b>Ist schon kopiert.</b> Falls sich die Kombüse nicht von selbst geöffnet hat:
-    <ol><li>Kombüse auf dem Home-Bildschirm öffnen</li><li>Auf <b>„+“</b> tippen</li><li><b>„Geteiltes einfügen“</b> tippen</li></ol></div>
+  <button class="haupt" id="oeffnen" hidden>Für meine Kombüse kopieren</button>
+  <div class="hinweis" id="hinweis"><b>Kopiert.</b> Jetzt:
+    <ol><li>Kombüse auf dem Home-Bildschirm öffnen</li><li>Auf <b>„+“</b> und dann <b>„Geteiltes einfügen“</b> tippen</li><li>Falls iOS fragt: <b>„Einsetzen“</b> tippen</li></ol></div>
   <a class="knopf" id="ansehen" hidden>Keine Kombüse? Hier im Browser ansehen</a>
 </main>
 <script>
@@ -81,14 +81,10 @@ a.knopf { background: transparent; color: var(--muted); font-weight: 500; font-s
   knopf.hidden = false; ansehen.hidden = false;
   ansehen.href = appLink + "&hier=1";
   knopf.addEventListener("click", function () {
-    var weiter = function () {
-      // iOS 26+: „webapp://<Adresse>“ öffnet die installierte Web-App (nicht offiziell dokumentiert – deshalb vorher kopiert)
-      var ziel = "webapp://" + appLink.replace(/^https?:\/\//, "");
-      window.__webappVersuch = ziel;
-      setTimeout(function () { hinweis.className = "hinweis an"; }, 1200);
-      try { location.href = ziel; } catch (e) { hinweis.className = "hinweis an"; }
-    };
-    try { navigator.clipboard.writeText(appLink).then(weiter, weiter); } catch (e) { weiter(); }
+    // iOS öffnet eine Home-Bildschirm-App nicht aus Safari heraus (webapp:// am 15.12.2026 auf Jakobs iPhone ohne Wirkung) –
+    // daher: kopieren und den Weg in die App zeigen
+    var fertig = function () { hinweis.className = "hinweis an"; knopf.textContent = "Kopiert ✓"; };
+    try { navigator.clipboard.writeText(appLink).then(fertig, fertig); } catch (e) { fertig(); }
   });
 })();
 </script>
