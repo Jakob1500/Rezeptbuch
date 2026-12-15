@@ -64,6 +64,9 @@ open(os.path.join(ziel, "index.html"), "w", encoding="utf-8").write(seite)
 zw = open(os.path.join(DOCS, "teilen.html"), encoding="utf-8").read()
 zw = zw.replace("<title>Geteilt aus der Kombüse</title>", "<title>Geteilt aus der Kombüse TEST</title>").replace('<b>Kombüse</b>', '<b>Kombüse TEST</b>').replace('src="icon-180.png"', 'src="icon-180.png"').replace("<body>", "<body>" + leiste, 1)
 open(os.path.join(ziel, "teilen.html"), "w", encoding="utf-8").write(zw)
+os.makedirs(os.path.join(ziel, "t"), exist_ok=True)
+import re as _re
+open(os.path.join(ziel, "t", "index.html"), "w", encoding="utf-8").write(_re.sub(r'(href|src)="(icon[^"]*)"', r'\1="../\2"', zw))
 # Diagnose (15.12.): welche webapp://-Schreibweise öffnet die installierte Kombüse am iPhone?
 open(os.path.join(ziel, "webapp-test.html"), "w", encoding="utf-8").write("""<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Weiterleitung testen</title><body style="font:17px/1.45 -apple-system,system-ui,sans-serif;margin:24px">
@@ -105,7 +108,7 @@ self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (u.origin !== location.origin || e.request.method !== "GET") return;
-  if (/\\/teilen\\.html$/.test(u.pathname)) return; // Zwischenseite fürs Teilen: nie als App-Seite speichern
+  if (/\\/(teilen\\.html|t\\/(index\\.html)?)$/.test(u.pathname)) return; // Zwischenseite fürs Teilen: nie als App-Seite speichern
   if (e.request.mode === "navigate" || /\\/test\\/(index\\.html)?$/.test(u.pathname)) {
     e.respondWith(fetch(e.request, { cache: "no-cache" }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("index.html", copy)); }

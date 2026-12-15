@@ -20,6 +20,8 @@ let ok = 0, bad = 0; const check = (n, c, i) => { if (c) { ok++; console.log("�
     ["a) Feld nach „Geteiltes einfügen“ – ganze Nachricht mit Zwischenseiten-Link", "feld", nachricht(B + "teilen.html#z=l." + code)],
     ["b) Feld auf „Neu“ – ganze Nachricht", "neu", nachricht(B + "teilen.html#z=l." + code)],
     ["c) Zwischenablage lesbar – Zwischenseiten-Link", "clip", B + "teilen.html#z=l." + code],
+    ["d) Feld – kurzer Link …/t/#l.", "feld", nachricht(B + "t/#l." + code)],
+    ["e) Zwischenablage lesbar – kurzer Link …/t/#l.", "clip", B + "t/#l." + code],
   ];
   for (const [name, weg, inhalt] of faelle) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: IPHONE, permissions: ["clipboard-read", "clipboard-write"] });

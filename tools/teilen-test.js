@@ -57,10 +57,10 @@ const text = async p => (await p.innerText("body").catch(() => ""));
   s = await seite(browser, { ua: IPHONE, app: true });
   await s.p.evaluate((h) => { location.hash = h; }, "z=l." + gepackt({ v: 1, typ: "liste", von: "", z: ["2 Zwiebeln", "1 Knoblauch", "500 g Nudeln", "2 Dosen Tomaten", "Basilikum", "200 g veganer Feta", "1 l Hafermilch", "Brot", "6 Äpfel", "Reis 1 kg", "Kokosmilch", "Tofu natur"] }));
   await s.p.waitForTimeout(900); await s.p.click('[data-a="teil-uebernehmen"]'); await s.p.waitForTimeout(900);
-  const gesendet = await s.p.evaluate(async () => { let t = ""; navigator.share = d => { t = d.text; return Promise.resolve(); }; await new Promise(r => setTimeout(r, 500)); const b = document.querySelector('[data-a="share-list"]'); if (b) b.click(); return t; });
+  const gesendet = await s.p.evaluate(async () => { let t = ""; navigator.share = d => { t = (d.text || "") + (d.url ? "\n" + d.url : ""); return Promise.resolve(); }; await new Promise(r => setTimeout(r, 500)); const b = document.querySelector('[data-a="share-list"]'); if (b) b.click(); return t; });
   const neu = (gesendet.match(/https?:\S+/) || [""])[0];
   const alt = "http://127.0.0.1:8769/#l=" + Buffer.from(JSON.stringify({ v: 1, typ: "liste", von: "", z: (gesendet.split("\n\nIn deiner")[0].match(/[^\n]+/g) || []) })).toString("base64url");
-  check("Senden: Einkaufsliste als gepackter Link „#z=l.“", /#z=l\./.test(neu), gesendet.slice(-200));
+  check("Senden: Einkaufsliste als gepackter Link „#z=l.“", /#(?:z=)?l\./.test(neu), gesendet.slice(-200));
   console.log("  Linklänge Einkaufsliste: " + neu.length + " Zeichen");
   await s.ctx.close();
   // 5. Kompletter Ablauf (Jakob 15.12.): Senden mit einem Tipp → Empfängerin tippt den Link (landet in Safari) →
@@ -75,12 +75,12 @@ const text = async p => (await p.innerText("body").catch(() => ""));
     await snd.p.evaluate((h) => { location.hash = h; }, vorbereiten); await snd.p.waitForTimeout(900);
     await snd.p.click('[data-a="teil-uebernehmen"]'); await snd.p.waitForTimeout(900);
     if (art === "Wochenplan") { await snd.p.evaluate(() => { const b = document.querySelector('[data-t="plan"], [data-a="tab"][data-t="plan"]'); if (b) b.click(); }); await snd.p.waitForTimeout(600); }
-    const txt = await snd.p.evaluate(async (k) => { let t = ""; navigator.share = d => { t = d.text; return Promise.resolve(); }; await new Promise(r => setTimeout(r, 600)); const b = document.querySelector('[data-a="' + k + '"]'); if (b) b.click(); return t; }, knopf);
+    const txt = await snd.p.evaluate(async (k) => { let t = ""; navigator.share = d => { t = (d.text || "") + (d.url ? "\n" + d.url : ""); return Promise.resolve(); }; await new Promise(r => setTimeout(r, 600)); const b = document.querySelector('[data-a="' + k + '"]'); if (b) b.click(); return t; }, knopf);
     const link = (txt.match(/https?:\S+/) || [""])[0];
-    check(art + ": ein Tipp auf Teilen liefert gepackten Link", /#z=[lw]\./.test(link), txt.slice(-160));
+    check(art + ": ein Tipp auf Teilen liefert kurzen gepackten Link …/t/#", /\/t\/#[lw]\./.test(link), txt.slice(-160));
     await snd.ctx.close();
     // Empfängerin tippt den Link in Nachrichten → Safari lädt nur die kleine Zwischenseite (nicht die App)
-    check(art + ": Link zeigt auf die Zwischenseite teilen.html", /\/teilen\.html#z=[lw]\./.test(link), link.slice(0, 80));
+    check(art + ": Link zeigt auf die Zwischenseite …/t/", /\/t\/#[lw]\./.test(link), link.slice(0, 80));
     const ctxS = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: IPHONE, permissions: ["clipboard-read", "clipboard-write"] });
     const sp = await ctxS.newPage(); const sf = []; sp.on("pageerror", e => sf.push(String(e)));
     const geladen = []; sp.on("request", r => geladen.push(r.url()));
@@ -90,7 +90,7 @@ const text = async p => (await p.innerText("body").catch(() => ""));
     await sp.click("#oeffnen"); await sp.waitForTimeout(1600);
     const versuch = await sp.evaluate(() => window.__webappVersuch || "");
     const ablage = await sp.evaluate(() => navigator.clipboard.readText().catch(() => ""));
-    const appLink = link.replace("teilen.html", "");
+    const appLink = link.replace("t/#", "#z=");
     check(art + ": ein Tipp kopiert den App-Link", ablage === appLink, { ablage: ablage.slice(0, 70), versuch });
     check(art + ": danach steht der Weg „+“ → „Geteiltes einfügen“ da", /Kopiert\.[\s\S]*Geteiltes einfügen/.test(await text(sp)));
     check(art + ": keine Skriptfehler (Zwischenseite)", sf.length === 0, sf);
@@ -106,12 +106,16 @@ const text = async p => (await p.innerText("body").catch(() => ""));
     check(art + ": Zwischenseite in der App leitet direkt zur Vorschau", !!(await appZ.p.$('[data-a="teil-uebernehmen"]')), (await text(appZ.p)).slice(0, 120));
     await appZ.ctx.close();
     // a) iOS öffnet die Kombüse mit der Adresse → Vorschau direkt in der App
-    const app = await seite(browser, { ua: IPHONE, app: true, hash: link.replace(/^[^#]*/, "") });
+    const app = await seite(browser, { ua: IPHONE, app: true, hash: appLink.replace(/^[^#]*/, "") });
     st = await text(app.p);
     check(art + ": Kombüse öffnet direkt mit Vorschau (ohne Einfügen)", !!(await app.p.$('[data-a="teil-uebernehmen"]')) && !/Für deine Kombüse/.test(st), st.slice(0, 160));
     await app.p.click('[data-a="teil-uebernehmen"]'); await app.p.waitForTimeout(800);
     if (art === "Wochenplan") { await app.p.evaluate(() => { const b = document.querySelector('[data-t="plan"]'); if (b) b.click(); }); await app.p.waitForTimeout(500); }
     check(art + ": übernommen", erwartet.test(await text(app.p)));
+    if (art === "Wochenplan") {
+      const rz = await app.p.evaluate(() => new Promise(r => { const q = indexedDB.open("rezeptbuch", 1); q.onsuccess = () => { const g = q.result.transaction("kv").objectStore("kv").get("recipes"); g.onsuccess = () => r(JSON.stringify(g.result || {})); }; }));
+      check("Wochenplan: Rezepte sind in der eigenen Kombüse gespeichert (mit Zutaten und Schritten)", /Ofengemüse mit Hummus/.test(rz) && /Hummus/.test(rz) && /rösten/.test(rz), rz.slice(0, 120));
+    }
     await app.ctx.close();
     // b) Rückfallweg: Kombüse selbst öffnen → „Geteiltes einfügen“ (Link liegt schon in der Zwischenablage)
     const app2 = await seite(browser, { ua: IPHONE, app: true, clip: true });
@@ -121,6 +125,25 @@ const text = async p => (await p.innerText("body").catch(() => ""));
     check(art + ": Rückfallweg „Geteiltes einfügen“ zeigt Vorschau", !!(await app2.p.$('[data-a="teil-uebernehmen"]')), (await text(app2.p)).slice(0, 160));
     check(art + ": keine Skriptfehler (App)", app.fehler.length === 0 && app2.fehler.length === 0, app.fehler.concat(app2.fehler));
     await app2.ctx.close();
+  }
+  // 6. Rezept über den Link (Jakob 15.12.): kurzer Link …/t/#k.… → Zwischenseite → kopieren → in der App einfügen → gespeichert
+  {
+    const rp = { v: 1, t: "Bananenbrot von Lena", z: ["3 Bananen", "250 g Mehl", "1 TL Backpulver"], s: ["Bananen zerdrücken und mit Mehl und Backpulver verrühren.", "50 Minuten bei 180 °C backen."], p: 1 };
+    const rl = "http://127.0.0.1:8769/t/#k." + gepackt(rp);
+    const ctxR = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, userAgent: IPHONE, permissions: ["clipboard-read", "clipboard-write"] });
+    const rpg = await ctxR.newPage(); await rpg.goto(rl); await rpg.waitForTimeout(900);
+    const rt = await rpg.innerText("body");
+    check("Rezept: Zwischenseite zeigt Titel und Zutaten", /Bananenbrot von Lena/.test(rt) && /250 g Mehl/.test(rt), rt.slice(0, 160));
+    await rpg.click("#oeffnen"); await rpg.waitForTimeout(500);
+    const rk = await rpg.evaluate(() => navigator.clipboard.readText()); await ctxR.close();
+    const ra = await seite(browser, { ua: IPHONE, app: true, clip: true });
+    await ra.p.evaluate((x) => navigator.clipboard.writeText(x), rk);
+    await ra.p.evaluate(() => { const b = document.createElement("button"); b.setAttribute("data-a", "share-paste"); document.body.appendChild(b); b.click(); b.remove(); });
+    await ra.p.waitForTimeout(1500);
+    const rr = await ra.p.evaluate(() => new Promise(r => { const q = indexedDB.open("rezeptbuch", 1); q.onsuccess = () => { const g = q.result.transaction("kv").objectStore("kv").get("recipes"); g.onsuccess = () => r(JSON.stringify(g.result || {})); }; }));
+    check("Rezept: nach dem Einfügen in der eigenen Kombüse gespeichert", /Bananenbrot von Lena/.test(rr) && /backen/.test(rr), (await text(ra.p)).slice(0, 160));
+    check("Rezept: keine Skriptfehler", ra.fehler.length === 0, ra.fehler);
+    await ra.ctx.close();
   }
   console.log(ok + " bestanden, " + bad + " fehlgeschlagen");
   await browser.close(); srv.close(); process.exit(bad ? 1 : 0);
