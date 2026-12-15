@@ -193,7 +193,7 @@ const text = async p => (await p.innerText("body").catch(() => ""));
     await ap.p.click('[data-a="teil-uebernehmen"]'); await ap.p.waitForTimeout(300);
     const t3 = await toast();
     const plan = await ap.p.evaluate(() => new Promise(r => { const q = indexedDB.open("rezeptbuch", 1); q.onsuccess = () => { const g = q.result.transaction("kv").objectStore("kv").get("plan"); g.onsuccess = () => r(g.result || {}); }; }));
-    check("Tag schon vorbei: kommt auf den gleichen Wochentag der kommenden Woche", /1 auf kommende Woche verschoben/.test(t3) && Object.keys(plan).includes(tag(5)), { t3, tage: Object.keys(plan) });
+    check("Tag schon vorbei: fällt weg, Meldung sagt es, Rezept bleibt gespeichert", /1 Tag war schon vorbei/.test(t3) && !Object.keys(plan).some(d => d < tag(0)) && /1 neues Rezept/.test(t3), { t3, tage: Object.keys(plan) });
     check("Wochenplan zweimal: keine Skriptfehler", ap.fehler.length === 0, ap.fehler);
     await ap.ctx.close();
   }
