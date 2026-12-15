@@ -71,6 +71,17 @@ h2 { margin: 0; font-size: 1.05rem; font-weight: 650; letter-spacing: -0.01em; }
 .row + .row::before, .row + .rowwrap::before, .rowwrap + .row::before, .rowwrap + .rowwrap::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--line); }
 .rowwrap { position: relative; }
 .row .main { flex: 1; min-width: 0; display: grid; gap: 2px; }
+/* Wischen mit sichtbarer Aktion (wie Mail auf dem iPhone, 15.12.2026): dahinter erscheint farbig, was beim Loslassen passiert */
+.wisch-hinter { position: absolute; left: 0; right: 0; z-index: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-weight: 650; font-size: 0.95rem; color: #fff; pointer-events: none; }
+.wisch-hinter.rechts { background: var(--wisch-ok, #2E7D4F); }
+.wisch-hinter.links { background: var(--danger, #B3261E); justify-content: flex-end; }
+.wisch-hinter.links.diesmal { background: var(--warn, #9A5B00); }
+.wisch-hinter span { display: inline-flex; align-items: center; gap: 8px; opacity: 0.75; transform: scale(0.92); transition: transform .12s, opacity .12s; }
+.wisch-hinter.bereit span { opacity: 1; transform: scale(1.06); }
+.wisch-hinter svg { width: 20px; height: 20px; }
+.row.wischt { z-index: 1; background: var(--surface); }
+.cook .wisch-tipp { position: fixed; top: 50%; z-index: 5; padding: 10px 14px; border-radius: 999px; background: var(--brand); color: var(--brand-ink); font-weight: 650; pointer-events: none; transform: translateY(-50%); opacity: 0; transition: opacity .12s; }
+.cook .wisch-tipp.an { opacity: 1; }
 .row .title { font-weight: 600; overflow-wrap: anywhere; }
 .row .sub { font-size: 0.85rem; color: var(--muted); overflow-wrap: anywhere; }
 .row .end { flex: none; text-align: right; display: grid; gap: 1px; justify-items: end; }
@@ -467,7 +478,7 @@ a { color: var(--accent); }
 @media (min-width: 700px) { .topbar h1 { font-size: 2.25rem; } }
 </style>
 </head>
-<body><div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#E8590C;color:#fff;font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;pointer-events:none">TESTVERSION – nicht die echte Kombüse</div>
+<body><div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#E8590C;color:#fff;font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;cursor:pointer" onclick="var n=document.getElementById('testneu');n.style.display=n.style.display==='block'?'none':'block'">TESTVERSION – nicht die echte Kombüse · Was ist neu? ▾</div><div id="testneu" onclick="this.style.display='none'" style="display:none;position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 24px);z-index:99999;background:#fff;color:#222;border:2px solid #E8590C;border-radius:12px;padding:12px 14px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25)"><b>Nur in der Test-App (noch nicht veröffentlicht)</b><ul style="margin:8px 0 0;padding-left:18px"><li>Kurzbefehl: Beschreibung, Blog und Ton in einem; Bio-Link aus der Zwischenablage; Laden direkt in der App</li><li>Blogrezepte: nur die Rezeptkarte (keine Kommentare, Menüs, Werbung); Blogsuche, wenn nur die Adresse genannt ist</li><li>Ampel: „Blog passt nicht zum Beitrag“ und Hinweis ab 1100 kcal pro Portion</li><li>Deutsch und Englisch in einer Beschreibung: keine doppelten Zutaten</li><li>Portionen fehlen: Schätzung aus der Hauptzutat (z. B. 250 g Pasta → 2)</li><li>Wischen in der Einkaufsliste zeigt farbig, was passiert (Erledigt / Löschen / Diesmal nicht); Kochmodus zeigt „Nächster Schritt“</li><li>Testprotokoll (Zahnrad → Test)</li></ul><div style="margin-top:8px;color:#888;font-size:12px">Alles andere ist wie in der echten Kombüse. Antippen zum Schließen.</div></div>
 
 
 <div class="app" id="app" aria-live="polite"></div>
@@ -8320,7 +8331,7 @@ root.RezeptKern = api;
   var MEME_ORDNER = { geladen: false, liste: [] };
   function memeOrdnerLaden() {
     if (MEME_ORDNER.geladen) return Promise.resolve(MEME_ORDNER.liste);
-    return fetch("memes/memes.json", { cache: "no-cache" }).then(function (res) { return res.ok ? res.json() : { memes: [] }; }).then(function (d) {
+    return fetch("../memes/memes.json", { cache: "no-cache" }).then(function (res) { return res.ok ? res.json() : { memes: [] }; }).then(function (d) {
       MEME_ORDNER.liste = ((d && d.memes) || []).filter(function (m) { return m && typeof m.bild === "string" && /^[\w\-. ]+\.(jpe?g|png|gif|webp)$/i.test(m.bild); })
         .map(function (m) { return { id: m.bild, bild: m.bild, o: String(m.oben || ""), u: String(m.unten || ""), fuer: Array.isArray(m.wann) ? m.wann : [] }; });
       MEME_ORDNER.geladen = true; return MEME_ORDNER.liste;
@@ -8369,7 +8380,7 @@ root.RezeptKern = api;
   function memeHtml(m, st) {
     var w = { gesamt: (S.lernen && S.lernen.rezepte) || 0, prozent: Math.round(st.fuellstand * 100), tage: st.tage, meldungen: st.meldungen };
     var f = function (t) { return esc(t.replace(/\{(\w+)\}/g, function (_, k) { return w[k]; })); };
-    return '<button class="meme" data-a="meme-next" data-id="' + m.id + '" aria-label="Meme: ' + f(m.o) + ' – ' + f(m.u) + '. Antippen für ein anderes.">' + (m.bild ? '<img src="memes/' + encodeURIComponent(m.bild) + '" alt="" loading="eager">' : beereSvg(m.g)) + (m.o ? '<span class="meme-o" aria-hidden="true">' + f(m.o) + '</span>' : '') + (m.u ? '<span class="meme-u" aria-hidden="true">' + f(m.u) + '</span>' : '') + '</button>';
+    return '<button class="meme" data-a="meme-next" data-id="' + m.id + '" aria-label="Meme: ' + f(m.o) + ' – ' + f(m.u) + '. Antippen für ein anderes.">' + (m.bild ? '<img src="../memes/' + encodeURIComponent(m.bild) + '" alt="" loading="eager">' : beereSvg(m.g)) + (m.o ? '<span class="meme-o" aria-hidden="true">' + f(m.o) + '</span>' : '') + (m.u ? '<span class="meme-u" aria-hidden="true">' + f(m.u) + '</span>' : '') + '</button>';
   }
   function lernPopup(memeId) {
     var st = lernStand(), alle = MEME_ORDNER.liste.length ? MEME_ORDNER.liste : MEMES, m = memeId ? (alle.filter(function (x) { return x.id === memeId; })[0] || memeWahl(st.grund)) : memeWahl(st.grund, S.meta.lernMeme);
@@ -8917,7 +8928,7 @@ root.RezeptKern = api;
   function uebersetzerLaden() {
     if (UEB.laden) return UEB.laden;
     UEB.laden = import("../bergamot/translator.js").then(function (m) {
-      var tr = new m.BatchTranslator({ registryUrl: "../bergamot/registry.json", workers: 1, batchSize: 4, downloadTimeout: 300000 });
+      var tr = new m.BatchTranslator({ registryUrl: "bergamot-registry.json", workers: 1, batchSize: 4, downloadTimeout: 300000 });
       tr.onerror = function (err) { try { console.warn("Übersetzer:", err); } catch (x) { /* egal */ } }; // nicht in die Optionen: die gehen an den Worker
       return tr;
     });
@@ -10644,11 +10655,49 @@ root.RezeptKern = api;
     document.addEventListener("touchmove", function (ev) {
       if (!w) return; var t = ev.touches[0], dx = t.clientX - w.x, dy = t.clientY - w.y;
       if (w.art === "fenster") { if (dy > 0 && Math.abs(dx) < dy) w.el.style.transform = "translateY(" + Math.min(dy * 0.5, 120) + "px)"; return; }
-      if (Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(dx)) { if (w.art === "einkauf") w.el.style.transform = ""; w = null; return; }
-      if (w.art === "einkauf") w.el.style.transform = "translateX(" + Math.max(-80, Math.min(80, dx * 0.5)) + "px)";
+      if (Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(dx)) { if (w.art === "einkauf") wischEnde(w, false, 0); if (w.tipp) w.tipp.remove(); w = null; return; }
+      if (w.art === "einkauf") wischZeigen(w, dx);
+      if (w.art === "koch") kochTipp(w, dx);
     }, { passive: true });
+    // Einkaufsliste: Zeile folgt dem Finger, dahinter steht farbig die Aktion; ab der Schwelle wird sie hervorgehoben
+    function wischZeigen(w, dx) {
+      var el = w.el, links = el.querySelector('[data-a="extra-weg"]') ? "Löschen" : el.querySelector('[data-a="diesmal-weg"]') ? "Diesmal nicht" : null;
+      if (dx < 0 && !links) dx = Math.max(dx, -12);
+      if (!w.hinter) {
+        var g = el.parentNode; if (getComputedStyle(g).position === "static") g.style.position = "relative";
+        w.hinter = document.createElement("div"); w.hinter.className = "wisch-hinter"; g.insertBefore(w.hinter, el);
+        el.classList.add("wischt"); el.style.transition = "none";
+      }
+      w.hinter.style.top = el.offsetTop + "px"; w.hinter.style.height = el.offsetHeight + "px";
+      var rechts = dx > 0, fertig = el.classList.contains("done");
+      w.hinter.className = "wisch-hinter " + (rechts ? "rechts" : "links" + (links === "Diesmal nicht" ? " diesmal" : "")) + (Math.abs(dx) >= WEG ? " bereit" : "");
+      w.hinter.innerHTML = rechts ? "<span>" + ic("check") + (fertig ? "Zurück auf die Liste" : "Erledigt") + "</span>" : "<span>" + (links ? ic("x") + links : "") + "</span>";
+      el.style.transform = "translateX(" + Math.max(-140, Math.min(140, dx)) + "px)";
+    }
+    function wischEnde(w, ausloesen, dx) {
+      var el = w.el, h = w.hinter;
+      if (!h) { el.style.transform = ""; return false; }
+      el.style.transition = "transform .18s ease-out";
+      el.style.transform = ausloesen ? "translateX(" + (dx > 0 ? 110 : -110) + "%)" : "";
+      setTimeout(function () { if (h.parentNode) h.parentNode.removeChild(h); el.classList.remove("wischt"); el.style.transition = ""; if (!ausloesen) el.style.transform = ""; }, 200);
+      return true;
+    }
+    // Kochmodus: kurz einblenden, wohin der Wisch führt
+    function kochTipp(w, dx) {
+      if (!w.tipp) { w.tipp = document.createElement("div"); w.tipp.className = "wisch-tipp"; w.el.appendChild(w.tipp); }
+      var hat = $("#layer " + (dx < 0 ? '[data-a="cook-next"]' : '[data-a="cook-prev"]'));
+      w.tipp.textContent = dx < 0 ? "Nächster Schritt ›" : "‹ Vorheriger Schritt";
+      w.tipp.style.left = dx < 0 ? "" : "12px"; w.tipp.style.right = dx < 0 ? "12px" : "";
+      w.tipp.className = "wisch-tipp" + (hat && Math.abs(dx) >= 30 ? " an" : "");
+    }
     document.addEventListener("touchend", function (ev) {
       if (!w) return; var t = ev.changedTouches[0], dx = t.clientX - w.x, dy = t.clientY - w.y, a = w; w = null;
+      if (a.tipp) a.tipp.remove();
+      if (a.art === "einkauf") {
+        var hatLinks = a.el.querySelector('[data-a="extra-weg"], [data-a="diesmal-weg"]');
+        var los = Math.abs(dx) >= WEG && Math.abs(dy) <= Math.abs(dx) * 0.6 && (dx > 0 || hatLinks);
+        if (wischEnde(a, los, dx)) { if (los) setTimeout(function () { var b = a.el.querySelector(dx > 0 ? '[data-a="done"]' : '[data-a="extra-weg"], [data-a="diesmal-weg"]'); if (b) b.click(); }, 190); return; }
+      }
       if (a.el) a.el.style.transform = "";
       var klick = function (sel) { var b = a.el.querySelector(sel) || (a.art === "koch" ? $("#layer " + sel) : null); if (b) b.click(); };
       if (a.art === "fenster") { if (dy > 90 && Math.abs(dx) < dy * 0.6) closeSheet(); return; }
@@ -10656,7 +10705,7 @@ root.RezeptKern = api;
       if (a.art === "koch") klick(dx < 0 ? '[data-a="cook-next"]' : '[data-a="cook-prev"]');
       else if (a.art === "einkauf") { if (dx > 0) klick('[data-a="done"]'); else klick('[data-a="extra-weg"], [data-a="diesmal-weg"]'); }
     }, { passive: true });
-    document.addEventListener("touchcancel", function () { if (w && w.el) w.el.style.transform = ""; w = null; }, { passive: true });
+    document.addEventListener("touchcancel", function () { if (w && w.art === "einkauf") wischEnde(w, false, 0); else if (w && w.el) w.el.style.transform = ""; if (w && w.tipp) w.tipp.remove(); w = null; }, { passive: true });
   })();
   document.addEventListener("click", function (ev) {
     var el = ev.target.closest("[data-a]");
