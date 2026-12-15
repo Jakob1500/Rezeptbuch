@@ -9,7 +9,7 @@ const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split
     const zw = await p.innerText("body"); await ctx.setOffline(true);
     await p.goto("http://localhost:8772" + basis).catch(() => {}); await p.waitForTimeout(1500);
     const t = await p.innerText("body").catch(() => "");
-    const ok = /In meiner Kombüse öffnen/.test(zw) && /Rezepte/.test(t) && !/In meiner Kombüse öffnen/.test(t);
+    const ok = /Für meine Kombüse kopieren/.test(zw) && /Rezepte/.test(t) && !/Für meine Kombüse kopieren/.test(t);
     console.log((ok ? "✓ " : "✗ ") + basis + ": nach Zwischenseite startet die App offline weiter als App"); if (!ok) { bad++; console.log(t.slice(0, 120)); }
     await ctx.close(); }
   await b.close(); srv.close(); process.exit(bad ? 1 : 0); })();
