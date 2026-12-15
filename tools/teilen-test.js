@@ -145,6 +145,36 @@ const text = async p => (await p.innerText("body").catch(() => ""));
     check("Rezept: keine Skriptfehler", ra.fehler.length === 0, ra.fehler);
     await ra.ctx.close();
   }
+  // 7. Großer Wochenplan (7 Gerichte mit Rezepten), Jakob 15.12.: Zwischenseite blieb bei „Einen Moment …“, Kopieren ging nicht.
+  //    Geprüft auch ohne DecompressionStream (wie bei Safaris Hänger) – entpackt wird mit eigenem Entpacker.
+  {
+    const rez = i => ({ v: 1, t: "Gericht " + i + " mit Süßkartoffel & Kichererbsen", z: ["## Teig", "250 g Mehl", "1 Pck. Trockenhefe", "200 ml lauwarmes Wasser", "2 EL Olivenöl", "## Belag", "1 Süßkartoffel", "1 Dose Kichererbsen", "100 g veganer Feta"], s: ["Mehl, Hefe, Wasser und Öl zu einem glatten Teig kneten und 45 Minuten gehen lassen.", "Süßkartoffel würfeln und 25 Minuten bei 200 °C rösten.", "Teig ausrollen, belegen und 15 Minuten backen."], p: 4, u: "https://www.instagram.com/p/ABC" + i + "/" });
+    const tag = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+    const wl = "http://127.0.0.1:8769/t/#w." + gepackt(["Jakob", [0, 1, 2, 3, 4, 5, 6].map(i => [tag(i), [rez(i)]])]);
+    const cW = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, userAgent: IPHONE, permissions: ["clipboard-read", "clipboard-write"] });
+    await cW.addInitScript(() => { window.DecompressionStream = undefined; });
+    const wp = await cW.newPage(); const wf = []; wp.on("pageerror", e => wf.push(String(e)));
+    await wp.goto(wl); await wp.waitForTimeout(900);
+    const wt = await wp.innerText("body");
+    check("Großer Wochenplan: Zwischenseite zeigt 7 Gerichte (ohne DecompressionStream)", /7 Gerichte/.test(wt) && /Gericht 5/.test(wt) && /und 1 weitere/.test(wt) && !/Einen Moment/.test(wt), wt.slice(0, 200));
+    await wp.click("#oeffnen"); await wp.waitForTimeout(400);
+    const wk = await wp.evaluate(() => navigator.clipboard.readText());
+    check("Großer Wochenplan: Kopieren liefert den App-Link", /#z=w\./.test(wk) && wk.length > 300, wk.slice(0, 80));
+    check("Großer Wochenplan: keine Skriptfehler (Zwischenseite)", wf.length === 0, wf);
+    await cW.close();
+    const wa = await seite(browser, { ua: IPHONE, app: true, clip: true });
+    await wa.p.evaluate(() => { window.DecompressionStream = undefined; });
+    await wa.p.evaluate((x) => navigator.clipboard.writeText(x), wk);
+    await wa.p.evaluate(() => { const b = document.createElement("button"); b.setAttribute("data-a", "share-paste"); document.body.appendChild(b); b.click(); b.remove(); });
+    await wa.p.waitForTimeout(1200);
+    const hatV = !!(await wa.p.$('[data-a="teil-uebernehmen"]'));
+    check("Großer Wochenplan: Einfügen zeigt Vorschau", hatV, (await text(wa.p)).slice(0, 160));
+    if (hatV) { await wa.p.click('[data-a="teil-uebernehmen"]'); await wa.p.waitForTimeout(1000); }
+    const wr = await wa.p.evaluate(() => new Promise(r => { const q = indexedDB.open("rezeptbuch", 1); q.onsuccess = () => { const g = q.result.transaction("kv").objectStore("kv").get("recipes"); g.onsuccess = () => r(Object.values(g.result || {}).map(e => e.recipe.title).join(" | ")); }; }));
+    check("Großer Wochenplan: alle 7 Rezepte gespeichert", (wr.match(/Gericht \d/g) || []).length === 7, wr.slice(0, 200));
+    check("Großer Wochenplan: keine Skriptfehler (App)", wa.fehler.length === 0, wa.fehler);
+    await wa.ctx.close();
+  }
   console.log(ok + " bestanden, " + bad + " fehlgeschlagen");
   await browser.close(); srv.close(); process.exit(bad ? 1 : 0);
 })();
