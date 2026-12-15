@@ -170,8 +170,8 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   if (await klick('[data-a="ersatz"]')) { check("Ersatz-Vorschlag mit Nährwerten", /ersetzen[\s\S]*je 100 g/i.test(await page.innerText(".sheet")), await page.innerText(".sheet")); await page.keyboard.press("Escape"); await page.waitForTimeout(200); }
   check("Herkunft sichtbar", /Zutaten aus der Beschreibung/.test(await page.innerText("body")));
   const geteilt = await page.evaluate(() => { let t = ""; navigator.share = (d) => { t = d.text; return Promise.resolve(); }; document.querySelector('[data-a="more"]').click(); document.querySelector('[data-a="share-recipe"]').click(); return t; });
-  check("Teilen mit Kombüse-Link", /#k=[A-Za-z0-9_-]{100,}/.test(geteilt) && /Original/.test(geteilt), geteilt.slice(0, 160));
-  const kLink = (geteilt.match(/#k=[A-Za-z0-9_-]+/) || [""])[0];
+  check("Teilen mit Kombüse-Link (gepackt, kürzer)", /#z=k\.[A-Za-z0-9_-]{100,}/.test(geteilt) && /Original/.test(geteilt), geteilt.slice(0, 160));
+  const kLink = (geteilt.match(/#(?:k=|z=k\.)[A-Za-z0-9_-]+/) || [""])[0];
   await page.keyboard.press("Escape"); await page.waitForTimeout(200);
   await coachWeg(); await page.click('.tabbar [data-t="einkauf"]'); await page.waitForTimeout(300); await coachWeg();
   for (const w of ["Klopapier", "Chips"]) { await page.fill("#extra-q", w); await page.keyboard.press("Enter"); await page.waitForTimeout(200); }

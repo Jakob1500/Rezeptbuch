@@ -5374,10 +5374,10 @@
       while (b64.length % 4) b64 += "=";
       if (typeof atob === "function") json = decodeURIComponent(escape(atob(b64)));
       else json = Buffer.from(b64, "base64").toString("utf8");
-      var p = JSON.parse(json);
-      return p && p.v === 1 && Array.isArray(p.z) && Array.isArray(p.s) ? p : null;
+      return paketPruefen(JSON.parse(json));
     } catch (e) { return null; }
   }
+  function paketPruefen(p) { return p && p.v === 1 && Array.isArray(p.z) && Array.isArray(p.s) ? p : null; }
   // Haushalt teilen (12.12.2026): Einkaufsliste und Wochenplan als Paket { v: 1, typ: "liste" | "woche", … }
   function teilPaketLesen(code) {
     try {
@@ -5385,7 +5385,12 @@
       while (b64.length % 4) b64 += "=";
       if (typeof atob === "function") json = decodeURIComponent(escape(atob(b64)));
       else json = Buffer.from(b64, "base64").toString("utf8");
-      var p = JSON.parse(json);
+      return teilPaketPruefen(JSON.parse(json));
+    } catch (e) { return null; }
+  }
+  // Geprüftes Paket (auch aus gepackten Links „#z=…“, 14.12.2026)
+  function teilPaketPruefen(p) {
+    try {
       if (!p || p.v !== 1) return null;
       if (p.typ === "liste" && Array.isArray(p.z)) { p.z = p.z.map(function (x) { return clean(String(x)).slice(0, 120); }).filter(Boolean).slice(0, 200); return p; }
       if (p.typ === "woche" && Array.isArray(p.tage)) {
@@ -5717,7 +5722,7 @@
     classify: classify, completeness: completeness, pruefeRezept: pruefeRezept, focusFromNutrition: focusFromNutrition,
     teilenDiagnose: teilenDiagnose, lerneTeilenFehler: lerneTeilenFehler, lerneTitel: lerneTitel, mehrereRezepte: mehrereRezepte, titelSignal: titelSignal, zeitAnalyse: zeitAnalyse, schrittArbeiten: schrittArbeiten, pruefeSchrittLogik: pruefeSchrittLogik,
     berechneNaehrwerte: berechneNaehrwerte, pruefeNaehrwerte: pruefeNaehrwerte, eigenerNaehrwert: eigenerNaehrwert, kcalAusNaehrstoffen: kcalAusNaehrstoffen, NW_FELDER: NW_FELDER, findNutrientEntry: findNutrientEntry, NUTRIENT_KEYS: NUTRIENT_KEYS,
-    teilPaketLesen: teilPaketLesen, geraeteCheck: geraeteCheck, GERAETE_LISTE: GERAETE.map(function (g) { return g[0]; }), normName: normName, fmtQty: fmtQty, rundeMenge: rundeMenge, skalierHinweis: skalierHinweis, schrittTimer: schrittTimer, enthaeltZutat: enthaeltZutat, guessAisle: guessAisle, geraete: geraete, vorheizHinweis: vorheizHinweis, fmtIngredient: fmtIngredient,
+    teilPaketLesen: teilPaketLesen, teilPaketPruefen: teilPaketPruefen, paketPruefen: paketPruefen, geraeteCheck: geraeteCheck, GERAETE_LISTE: GERAETE.map(function (g) { return g[0]; }), normName: normName, fmtQty: fmtQty, rundeMenge: rundeMenge, skalierHinweis: skalierHinweis, schrittTimer: schrittTimer, enthaeltZutat: enthaeltZutat, guessAisle: guessAisle, geraete: geraete, vorheizHinweis: vorheizHinweis, fmtIngredient: fmtIngredient,
     shoppingList: shoppingList, shoppingText: shoppingText,
     toCookidoo: toCookidoo,
     parseInstagramExport: parseInstagramExport, shortcodeOf: shortcodeOf, extractUrls: extractUrls,
