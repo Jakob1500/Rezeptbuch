@@ -70,7 +70,7 @@ self.addEventListener("fetch", e => {
   if (/\\/test\\//.test(u.pathname)) return; // Test-App (/test/) hat ihren eigenen Offline-Speicher – nie in den der echten App übernehmen
   // Die App selbst: mit Internet immer die neueste Fassung (unverändert = nur kurze Rückfrage, kein neuer Download), ohne Internet die gespeicherte
   // Zwischenseite fürs Teilen (15.12.2026): immer frisch aus dem Netz, nie als App-Seite speichern
-  if (/\\/teilen\\.html$/.test(u.pathname)) return;
+  if (/\\/(teilen\\.html|t\\/(index\\.html)?)$/.test(u.pathname)) return;
   if (e.request.mode === "navigate" || /\\/(index\\.html)?$/.test(u.pathname)) {
     e.respondWith(fetch(e.request, { cache: "no-cache" }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("index.html", copy)); }
@@ -88,6 +88,11 @@ self.addEventListener("fetch", e => {
 // Gegenprobe: ein Tippfehler im Service Worker legt das Offline-Speichern still, ohne dass die App es merkt
 try { new Function(fs.readFileSync(path.join(docs, "sw.js"), "utf8")); } catch (e) { console.error("sw.js fehlerhaft: " + e.message); process.exit(1); }
 fs.writeFileSync(path.join(docs, ".nojekyll"), "");
+// Kurze Teilen-Adresse …/t/#l.… (15.12.2026): dieselbe Zwischenseite wie teilen.html, Bilder eine Ebene höher
+if (fs.existsSync(path.join(docs, "teilen.html"))) {
+  fs.mkdirSync(path.join(docs, "t"), { recursive: true });
+  fs.writeFileSync(path.join(docs, "t", "index.html"), fs.readFileSync(path.join(docs, "teilen.html"), "utf8").replace(/(href|src)="(icon[^"]*)"/g, '$1="../$2"'));
+}
 const prev = process.argv[2];
 if (prev) fs.writeFileSync(prev, body);
 console.log("docs/index.html", (page.length / 1024).toFixed(0) + " KB" + (prev ? " · Vorschau: " + prev : ""));

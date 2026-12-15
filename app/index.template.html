@@ -2021,15 +2021,23 @@ a { color: var(--accent); }
     w.write(vonB64url(code)); w.close();
     return new Response(ds.readable).text().then(function (t) { return JSON.parse(t); });
   }
+  // Kürzer (15.12.): Liste und Wochenplan ohne Feldnamen packen – [von, Einträge] bzw. [von, [[Tag, Rezepte]…]]
+  function kompakt(art, p) { return art === "l" ? [p.von || "", p.z] : art === "w" ? [p.von || "", p.tage.map(function (t) { return [t.d, t.r]; })] : p; }
+  function ausKompakt(art, o) {
+    if (!Array.isArray(o)) return o;
+    if (art === "l") return { v: 1, typ: "liste", von: o[0] || "", z: o[1] || [] };
+    if (art === "w") return { v: 1, typ: "woche", von: o[0] || "", tage: (o[1] || []).map(function (t) { return { d: t[0], r: t[1] || [] }; }) };
+    return o;
+  }
   function teilVorbereiten(schluessel, art, paket) {
     var j = JSON.stringify(paket), c = TEIL_CACHE[schluessel];
     if (c && c.j === j) return;
     TEIL_CACHE[schluessel] = { j: j };
-    packen(paket).then(function (z) { if (TEIL_CACHE[schluessel] && TEIL_CACHE[schluessel].j === j) TEIL_CACHE[schluessel].z = art + "." + z; }, function () { /* alter Browser: ungepackt */ });
+    packen(kompakt(art, paket)).then(function (z) { if (TEIL_CACHE[schluessel] && TEIL_CACHE[schluessel].j === j) TEIL_CACHE[schluessel].z = art + "." + z; }, function () { /* alter Browser: ungepackt */ });
   }
   function teilLink(art, paket, schluessel) {
     var c = TEIL_CACHE[schluessel || art];
-    if (c && c.z && c.j === JSON.stringify(paket)) return appBasis() + "teilen.html#z=" + c.z; // kleine Zwischenseite statt der ganzen App in Safari (15.12.)
+    if (c && c.z && c.j === JSON.stringify(paket)) return appBasis() + "t/#" + c.z; // kleine Zwischenseite statt der ganzen App in Safari (15.12.)
     return appBasis() + "#" + art + "=" + K.paketKodieren(paket);
   }
   function listePaket() {
@@ -3032,7 +3040,7 @@ a { color: var(--accent); }
       if (art === "k") { paketImport(code, obj); render(); return; }
       teilEmpfangen(code, obj);
     };
-    var lesen = gepackt ? entpacken(code) : Promise.resolve(null);
+    var lesen = gepackt ? entpacken(code).then(function (o) { return ausKompakt(art, o); }) : Promise.resolve(null);
     lesen.then(function (obj) {
       if (iosSafari() && !direkt) { uebergabeSheet(art, obj || (art === "k" ? K.paketLesen(code) : K.teilPaketLesen(code)), link, function () { weiter(obj); }); return; }
       weiter(obj);
@@ -3119,7 +3127,7 @@ a { color: var(--accent); }
   // (App-Link „…/#z=…“, Zwischenseite „…/teilen.html#z=…“, alte „#l=/#w=/#k=“). Jakob 15.12.2026: eingesetzt kam nichts an.
   function geteiltVerarbeiten(txt) {
     txt = String(txt || "");
-    var zp = txt.match(/#z=([lwk])\.([A-Za-z0-9_-]+)/), tp = txt.match(/#(l|w)=([A-Za-z0-9_-]+)/), kp = txt.match(/#k=([A-Za-z0-9_-]+)/);
+    var zp = txt.match(/#z=([lwk])\.([A-Za-z0-9_-]+)/) || txt.match(/\/t\/(?:index\.html)?#([lwk])\.([A-Za-z0-9_-]+)/), tp = txt.match(/#(l|w)=([A-Za-z0-9_-]+)/), kp = txt.match(/#k=([A-Za-z0-9_-]+)/);
     if (!zp && !tp && !kp) return false;
     S.meta.awaitShortcut = null; UI.shareBanner = false; save("meta");
     if (zp) teilOeffnen(zp[1], zp[2], true, "", true);
@@ -3753,14 +3761,14 @@ a { color: var(--accent); }
       case "copy-all": copy(K.shoppingText(shoppingItems().concat(extraItems()).filter(function (i) { return !S.shopping.done[i.key]; })), "Einkaufsliste kopiert"); break;
       case "share-list":
         var lp = listePaket(), offen = lp.offen;
-        var txt = K.shoppingText(offen) + "\n\nIn deiner Kombüse übernehmen:\n" + teilLink("l", lp.paket);
-        try { if (navigator.share) { navigator.share({ title: "Einkaufsliste", text: txt }).catch(function () {}); break; } } catch (x) { /* weiter */ }
+        var lLink = teilLink("l", lp.paket), txt = K.shoppingText(offen) + "\n\nIn deiner Kombüse übernehmen:\n" + lLink;
+        try { if (navigator.share) { navigator.share({ title: "Einkaufsliste", text: "Einkaufsliste (" + offen.length + ") – in deiner Kombüse übernehmen:", url: lLink }).catch(function () {}); break; } } catch (x) { /* weiter */ }
         copy(txt, "Einkaufsliste kopiert"); break;
       case "share-plan":
         var wp = wochePaket(), tageP = wp.tage;
         var linkP = teilLink("w", wp.paket);
         var txtP = "Unser Wochenplan:\n" + tageP.map(function (t) { return "- " + t.name + ": " + t.ids.map(function (i2) { return titleOf(S.recipes[i2]); }).join(", "); }).join("\n") + "\n\nIn deiner Kombüse übernehmen (mit allen Rezepten):\n" + linkP;
-        try { if (navigator.share) { navigator.share({ title: "Wochenplan", text: txtP }).catch(function () {}); break; } } catch (x) { /* weiter */ }
+        try { if (navigator.share) { navigator.share({ title: "Wochenplan", text: "Unser Wochenplan (" + tageP.reduce(function (n, t) { return n + t.ids.length; }, 0) + " Gerichte, mit Rezepten) – in deiner Kombüse übernehmen:", url: linkP }).catch(function () {}); break; } } catch (x) { /* weiter */ }
         copy(txtP, "Wochenplan kopiert"); break;
       case "teil-uebernehmen": teilUebernehmen(); break;
       // Ein Tipp (Jakob 15.12.2026): kopieren (Rückfallweg) und die installierte Kombüse direkt öffnen.
@@ -3772,7 +3780,9 @@ a { color: var(--accent); }
         var r = S.recipes[id].recipe, t = K.toCookidoo(r).fullText.replace(/^.*\n/, titleOf(S.recipes[id]) + "\n");
         // Kombüse-Link (B6): Daten hinter „#“, gehen an keinen Server; Original-Link immer dabei
         t = titleOf(S.recipes[id]) + "\n\nIn Kombüse öffnen (oder Link kopieren und in Kombüse „Einfügen“ tippen):\n" + kombueseLink(S.recipes[id]) + (r.source.url ? "\n\nOriginal" + (r.source.account ? " von @" + r.source.account : "") + ": " + r.source.url : "") + "\n\n" + t.replace(/^.*\n/, "");
-        try { if (navigator.share) { navigator.share({ title: titleOf(S.recipes[id]), text: t }).catch(function () {}); break; } } catch (x) { /* weiter */ }
+        // Kurz teilen (15.12.): Titel + Original im Text, Kombüse-Link als Vorschaukarte; ganzer Rezepttext nur beim Kopieren
+        var kL = kombueseLink(S.recipes[id]);
+        try { if (navigator.share) { navigator.share({ title: titleOf(S.recipes[id]), text: titleOf(S.recipes[id]) + (r.source.url ? "\nOriginal" + (r.source.account ? " von @" + r.source.account : "") + ": " + r.source.url : "") + "\n\nIn deiner Kombüse übernehmen:", url: kL }).catch(function () {}); break; } } catch (x) { /* weiter */ }
         copy(t, "Rezept kopiert"); break;
       case "pantry": var on = el.getAttribute("aria-checked") !== "true"; setHave(el.dataset.k, on); el.setAttribute("aria-checked", String(on)); break;
       case "rename": renameSheet(id); break;

@@ -1,5 +1,5 @@
 // Offline-Speicher der TEST-App – löscht nur eigene Speicher, nie die der echten App
-const CACHE = "kombuese-test-87e4051621-6b214a16";
+const CACHE = "kombuese-test-93b0d883f4-6b2151f9";
 const DATEN = "kombuese-test-daten";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
@@ -7,7 +7,7 @@ self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (u.origin !== location.origin || e.request.method !== "GET") return;
-  if (/\/teilen\.html$/.test(u.pathname)) return; // Zwischenseite fürs Teilen: nie als App-Seite speichern
+  if (/\/(teilen\.html|t\/(index\.html)?)$/.test(u.pathname)) return; // Zwischenseite fürs Teilen: nie als App-Seite speichern
   if (e.request.mode === "navigate" || /\/test\/(index\.html)?$/.test(u.pathname)) {
     e.respondWith(fetch(e.request, { cache: "no-cache" }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("index.html", copy)); }
