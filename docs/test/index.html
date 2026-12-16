@@ -72,13 +72,13 @@ h2 { margin: 0; font-size: 1.05rem; font-weight: 650; letter-spacing: -0.01em; }
 .rowwrap { position: relative; }
 .row .main { flex: 1; min-width: 0; display: grid; gap: 2px; }
 /* Wischen mit sichtbarer Aktion (wie Mail auf dem iPhone, 15.12.2026): dahinter erscheint farbig, was beim Loslassen passiert */
-.wisch-hinter { position: absolute; left: 0; right: 0; z-index: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-weight: 650; font-size: 0.95rem; color: #fff; pointer-events: none; }
+.wisch-hinter { position: absolute; left: 0; right: 0; z-index: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-weight: 600; font-size: 14px; line-height: 1.2; color: #fff; pointer-events: none; white-space: nowrap; }
 .wisch-hinter.rechts { background: var(--wisch-ok, #2E7D4F); justify-content: flex-start; }
 .wisch-hinter.links { background: var(--danger, #B3261E); justify-content: flex-end; }
 .wisch-hinter.links.diesmal { background: var(--warn, #9A5B00); }
-.wisch-hinter span { display: inline-flex; align-items: center; gap: 8px; opacity: 0.75; transform: scale(0.92); transition: transform .12s, opacity .12s; }
-.wisch-hinter.bereit span { opacity: 1; transform: scale(1.06); }
-.wisch-hinter svg { width: 20px; height: 20px; }
+.wisch-hinter span { display: inline-flex; align-items: center; gap: 6px; opacity: 0.7; transition: opacity .12s; }
+.wisch-hinter.bereit span { opacity: 1; font-weight: 700; }
+.wisch-hinter svg { width: 16px; height: 16px; flex: none; }
 .row.wischt { z-index: 1; background: var(--surface); }
 .cook .wisch-tipp { position: fixed; top: 50%; z-index: 5; padding: 10px 14px; border-radius: 999px; background: var(--brand); color: var(--brand-ink); font-weight: 650; pointer-events: none; transform: translateY(-50%); opacity: 0; transition: opacity .12s; }
 .cook .wisch-tipp.an { opacity: 1; }
@@ -478,7 +478,7 @@ a { color: var(--accent); }
 @media (min-width: 700px) { .topbar h1 { font-size: 2.25rem; } }
 </style>
 </head>
-<body><div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#E8590C;color:#fff;font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;cursor:pointer" onclick="var n=document.getElementById('testneu');n.style.display=n.style.display==='block'?'none':'block'">TESTVERSION – nicht die echte Kombüse · Was ist neu? ▾</div><div id="testneu" onclick="this.style.display='none'" style="display:none;position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 24px);z-index:99999;background:#fff;color:#222;border:2px solid #E8590C;border-radius:12px;padding:12px 14px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25)"><b>Nur in der Test-App (noch nicht veröffentlicht)</b><ul style="margin:8px 0 0;padding-left:18px"><li>Kurzbefehl: Beschreibung, Blog und Ton in einem; Bio-Link aus der Zwischenablage; Laden direkt in der App</li><li>Blogrezepte: nur die Rezeptkarte (keine Kommentare, Menüs, Werbung); Blogsuche, wenn nur die Adresse genannt ist</li><li>Ampel: „Blog passt nicht zum Beitrag“</li><li>Ampel: Hinweis ab 1100 kcal pro Portion</li><li>Deutsch und Englisch in einer Beschreibung: keine doppelten Zutaten</li><li>Portionen fehlen: Schätzung aus der Hauptzutat (z. B. 250 g Pasta → 2)</li><li>Wischen in der Einkaufsliste zeigt farbig, was passiert: rechts „Habe ich zu Hause“, links „Löschen“ bzw. „Diesmal nicht“; Kochmodus zeigt „Nächster Schritt“</li><li>Testprotokoll (Zahnrad → Test)</li></ul><div style="margin-top:8px;color:#888;font-size:12px">Alles andere ist wie in der echten Kombüse. Antippen zum Schließen.</div></div>
+<body><div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#E8590C;color:#fff;font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;cursor:pointer" onclick="var n=document.getElementById('testneu');n.style.display=n.style.display==='block'?'none':'block'">TESTVERSION – nicht die echte Kombüse · Was ist neu? ▾</div><div id="testneu" onclick="this.style.display='none'" style="display:none;position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 24px);z-index:99999;background:#fff;color:#222;border:2px solid #E8590C;border-radius:12px;padding:12px 14px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25)"><b>Nur in der Test-App (noch nicht veröffentlicht)</b><ul style="margin:8px 0 0;padding-left:18px"><li>Kurzbefehl: Beschreibung, Blog und Ton in einem; Bio-Link aus der Zwischenablage; Laden direkt in der App</li><li>Blogrezepte: nur die Rezeptkarte (keine Kommentare, Menüs, Werbung); Blogsuche, wenn nur die Adresse genannt ist</li><li>Ampel: „Blog passt nicht zum Beitrag“</li><li>Ampel: Hinweis ab 1100 kcal pro Portion</li><li>Deutsch und Englisch in einer Beschreibung: keine doppelten Zutaten</li><li>Portionen fehlen: Schätzung aus der Hauptzutat (z. B. 250 g Pasta → 2)</li><li>Wischen in der Einkaufsliste zeigt farbig, was passiert: rechts „Habe ich zu Hause“ (Haus-Knopf dafür entfällt), links „Löschen“ bzw. „Diesmal nicht“; Kochmodus zeigt „Nächster Schritt“</li><li>Testprotokoll (Zahnrad → Test)</li></ul><div style="margin-top:8px;color:#888;font-size:12px">Alles andere ist wie in der echten Kombüse. Antippen zum Schließen.</div></div>
 
 
 <div class="app" id="app" aria-live="polite"></div>
@@ -9652,7 +9652,7 @@ root.RezeptKern = api;
       (i.extra ? '<button class="ibtn" data-a="extra-weg" data-t="' + esc(i.text) + '" aria-label="' + esc(i.text) + ' entfernen" title="Entfernen">' + ic("x") + '</button>' : '') +
       (done ? '' : '<button class="ibtn" data-a="gang" data-k="' + esc(i.key) + '" data-n="' + esc(i.name) + '" aria-label="' + esc(i.name) + ': Gang ändern (jetzt ' + esc(i.aisle) + ')" title="Gang ändern">⇅</button>') +
       (i.extra ? '' : '<button class="sr" data-a="diesmal-weg" data-k="' + esc(i.key) + '">' + esc(i.name) + ' diesmal von der Liste nehmen</button>') +
-      (done || i.extra ? '' : '<button class="ibtn" data-a="have" data-k="' + esc(i.key) + '" aria-label="' + esc(i.name) + ': habe ich schon zu Hause" title="Habe ich schon">' + ic("home") + '</button>') + '</div>';
+      (done || i.extra ? '' : '<button class="ibtn" hidden data-a="have" data-k="' + esc(i.key) + '" aria-label="' + esc(i.name) + ': habe ich schon zu Hause" title="Habe ich schon">' + ic("home") + '</button>') + '</div>';
   }
 
   // ------------------------------------------------------------------ Ansicht: Vorrat
@@ -10713,7 +10713,8 @@ root.RezeptKern = api;
       var rechts = dx > 0;
       w.hinter.className = "wisch-hinter " + (rechts ? "rechts" : "links" + (links === "Diesmal nicht" ? " diesmal" : "")) + (Math.abs(dx) >= WEG ? " bereit" : "");
       w.hinter.innerHTML = rechts ? "<span>" + (rechtsGeht ? ic("home") + "Habe ich zu Hause" : "") + "</span>" : "<span>" + (links ? ic("x") + links : "") + "</span>";
-      el.style.transform = "translateX(" + Math.max(-140, Math.min(140, dx)) + "px)";
+      var weit = Math.min(220, el.offsetWidth * 0.6); // genug Platz, damit die Beschriftung lesbar ganz zu sehen ist (16.12.)
+      el.style.transform = "translateX(" + Math.max(-weit, Math.min(weit, dx)) + "px)";
     }
     function wischEnde(w, ausloesen, dx) {
       var el = w.el, h = w.hinter;
