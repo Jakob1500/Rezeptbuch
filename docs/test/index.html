@@ -9315,7 +9315,7 @@ root.RezeptKern = api;
         [[v.kcal, "kcal"], [fmtG(v.protein), "Eiweiß g"], [fmtG(v.carbs), "Kohlenh. g"], [fmtG(v.fat), "Fett g"]].map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join("") + '</div>' +
         '<button class="row" data-a="alle-naehrwerte" data-id="' + esc(id) + '"><span class="main"><span class="title">Alle Nährwerte</span><span class="sub">Vitamine, Mineralstoffe, Fettsäuren – mit Anteil am Tagesbedarf</span></span>' + ic("chev") + '</button>' +
         '<div class="row"><span class="main"><span class="sub">' + (n.reliable ? "Berechnet aus " + n.coverage.matched + " Zutaten." : "Nur teilweise berechnet: " + n.coverage.matched + " von " + (n.coverage.matched + n.coverage.unmatched.length) + " Zutaten bekannt.") +
-        (r.servingsEstimated ? " Portionen im Rezept geschätzt (" + esc(String(r.servingsBasis || "").replace(/^geschätzt\s+/, "")) + ")." : "") + '</span></span></div>' +
+        '</span></span></div>' + // Hinweis „Portionen geschätzt“ entfällt (Jakob 16.12.)
         ((n.ausgelassen || []).length ? '<div class="row"><span class="main"><span class="sub">Nicht eingerechnet: ' + esc(n.ausgelassen.join(", ")) + ' zum Confieren oder Frittieren – davon bleibt nur ein Teil im Essen, wie viel, ist nicht verlässlich bekannt.</span></span></div>' : "") +
         (offen.length ? offenHtml : n.coverage.unmatched.length ? '<div class="row"><span class="main"><span class="sub">Noch ohne Nährwert: ' + esc(n.coverage.unmatched.join(", ")) + '.</span></span></div>' : "") +
         (function () { var v = K.naehrwertVergleich ? K.naehrwertVergleich(r) : null; if (!v) return "";
@@ -9687,7 +9687,7 @@ root.RezeptKern = api;
         '<div class="field"><label for="dtitle">Titel</label><input class="input" id="dtitle" value="' + esc(r.title) + '"></div>' +
         (r.titleOriginal && r.titleOriginal !== r.title ? '<p class="small muted" style="padding-inline:4px">Original: ' + esc(r.titleOriginal) + '</p>' : '') +
         '<div class="group">' +
-        [["Zutaten", r.ingredients.length], ["Schritte", r.steps.length], ["Portionen", r.servings ? r.servings + (r.servingsEstimated ? " (geschätzt)" : "") : "fehlt"], ["Zeit", r.timeTotal ? r.timeTotal + " Min." + (r.timeEstimated ? " (geschätzt)" : "") : "fehlt"]]
+        [["Zutaten", r.ingredients.length], ["Schritte", r.steps.length], ["Portionen", r.servings ? String(r.servings) : "fehlt"], ["Zeit", r.timeTotal ? r.timeTotal + " Min." + (r.timeEstimated ? " (geschätzt)" : "") : "fehlt"]]
           .map(function (x) { return '<div class="row"><span class="main"><span>' + x[0] + '</span></span><span class="end"><span class="big">' + esc(x[1]) + '</span></span></div>'; }).join("") + '</div>' +
         (d.res.next ? '<div class="note info"><b>Nächster Schritt</b><span>' + esc(d.res.next.hint) + '</span></div>' : '') +
         '<div class="btnrow"><button class="btn accent" data-a="save-draft">Speichern</button><button class="btn soft" data-a="drop-draft">Verwerfen</button></div></section>';
