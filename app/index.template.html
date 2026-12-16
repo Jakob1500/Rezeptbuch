@@ -65,13 +65,13 @@ h2 { margin: 0; font-size: 1.05rem; font-weight: 650; letter-spacing: -0.01em; }
 .rowwrap { position: relative; }
 .row .main { flex: 1; min-width: 0; display: grid; gap: 2px; }
 /* Wischen mit sichtbarer Aktion (wie Mail auf dem iPhone, 15.12.2026): dahinter erscheint farbig, was beim Loslassen passiert */
-.wisch-hinter { position: absolute; left: 0; right: 0; z-index: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-weight: 650; font-size: 0.95rem; color: #fff; pointer-events: none; }
+.wisch-hinter { position: absolute; left: 0; right: 0; z-index: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-weight: 600; font-size: 14px; line-height: 1.2; color: #fff; pointer-events: none; white-space: nowrap; }
 .wisch-hinter.rechts { background: var(--wisch-ok, #2E7D4F); justify-content: flex-start; }
 .wisch-hinter.links { background: var(--danger, #B3261E); justify-content: flex-end; }
 .wisch-hinter.links.diesmal { background: var(--warn, #9A5B00); }
-.wisch-hinter span { display: inline-flex; align-items: center; gap: 8px; opacity: 0.75; transform: scale(0.92); transition: transform .12s, opacity .12s; }
-.wisch-hinter.bereit span { opacity: 1; transform: scale(1.06); }
-.wisch-hinter svg { width: 20px; height: 20px; }
+.wisch-hinter span { display: inline-flex; align-items: center; gap: 6px; opacity: 0.7; transition: opacity .12s; }
+.wisch-hinter.bereit span { opacity: 1; font-weight: 700; }
+.wisch-hinter svg { width: 16px; height: 16px; flex: none; }
 .row.wischt { z-index: 1; background: var(--surface); }
 .cook .wisch-tipp { position: fixed; top: 50%; z-index: 5; padding: 10px 14px; border-radius: 999px; background: var(--brand); color: var(--brand-ink); font-weight: 650; pointer-events: none; transform: translateY(-50%); opacity: 0; transition: opacity .12s; }
 .cook .wisch-tipp.an { opacity: 1; }
@@ -2550,7 +2550,7 @@ a { color: var(--accent); }
       (i.extra ? '<button class="ibtn" data-a="extra-weg" data-t="' + esc(i.text) + '" aria-label="' + esc(i.text) + ' entfernen" title="Entfernen">' + ic("x") + '</button>' : '') +
       (done ? '' : '<button class="ibtn" data-a="gang" data-k="' + esc(i.key) + '" data-n="' + esc(i.name) + '" aria-label="' + esc(i.name) + ': Gang ändern (jetzt ' + esc(i.aisle) + ')" title="Gang ändern">⇅</button>') +
       (i.extra ? '' : '<button class="sr" data-a="diesmal-weg" data-k="' + esc(i.key) + '">' + esc(i.name) + ' diesmal von der Liste nehmen</button>') +
-      (done || i.extra ? '' : '<button class="ibtn" data-a="have" data-k="' + esc(i.key) + '" aria-label="' + esc(i.name) + ': habe ich schon zu Hause" title="Habe ich schon">' + ic("home") + '</button>') + '</div>';
+      (done || i.extra ? '' : '<button class="ibtn" hidden data-a="have" data-k="' + esc(i.key) + '" aria-label="' + esc(i.name) + ': habe ich schon zu Hause" title="Habe ich schon">' + ic("home") + '</button>') + '</div>';
   }
 
   // ------------------------------------------------------------------ Ansicht: Vorrat
@@ -3611,7 +3611,8 @@ a { color: var(--accent); }
       var rechts = dx > 0;
       w.hinter.className = "wisch-hinter " + (rechts ? "rechts" : "links" + (links === "Diesmal nicht" ? " diesmal" : "")) + (Math.abs(dx) >= WEG ? " bereit" : "");
       w.hinter.innerHTML = rechts ? "<span>" + (rechtsGeht ? ic("home") + "Habe ich zu Hause" : "") + "</span>" : "<span>" + (links ? ic("x") + links : "") + "</span>";
-      el.style.transform = "translateX(" + Math.max(-140, Math.min(140, dx)) + "px)";
+      var weit = Math.min(220, el.offsetWidth * 0.6); // genug Platz, damit die Beschriftung lesbar ganz zu sehen ist (16.12.)
+      el.style.transform = "translateX(" + Math.max(-weit, Math.min(weit, dx)) + "px)";
     }
     function wischEnde(w, ausloesen, dx) {
       var el = w.el, h = w.hinter;
