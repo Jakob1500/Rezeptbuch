@@ -4842,18 +4842,24 @@
     });
     return out;
   }
-  // Hauptzutat für die Portionen-Schätzung: übliche Menge pro Person (roh/trocken)
+  // Hauptzutat für die Portionen-Schätzung: übliche Menge pro Person (roh/trocken).
+  // Werte nach dem Portionsplaner des Landes Baden-Württemberg (lern-bw.de, 2026), Hauptgericht: Nudeln 100–120 g, Reis 80–100 g,
+  // Kartoffeln 250–300 g, Hülsenfrüchte getrocknet 70 g, Hackfleisch 100 g (Jakob 19.12.2026: angleichen)
   var HAUPT_BASIS = [
     ["gnocchi", /(gnocchi|schupfnudel)/, 250],
-    ["kartoffeln", /(kartoffel|drilling|potato)(?!.*(teig|knödel|kloß|kloss|stärke|starch|püree|pulver|chips|mehl|flour|flake))/, 250],
+    ["kartoffeln", /(kartoffel|drilling|potato)(?!.*(teig|knödel|kloß|kloss|stärke|starch|püree|pulver|chips|mehl|flour|flake))/, 275],
     ["asianudeln", /(udon|ramen|soba|^mie\b|mie-?nudel|reisnudel|glasnudel|rice noodle|glass noodle)/, 90],
-    ["nudeln", /(nudel|noodle|pasta|spaghett|penne|fusilli|rigatoni|linguine|tagliatelle|makkaroni|macaroni|farfalle|orecchiette|conchiglie|orzo|lasagne)(?!.*(soße|sauce|wasser|water))/, 125],
-    ["getreide", /(^|\s)(reis|rice|basmati|jasminreis|risottoreis|arborio|sushi-?reis|vollkornreis|couscous|bulgur|quinoa|hirse|millet|polenta|graupen)(?!.*(essig|vinegar|nudel|noodle|mehl|flour|milch|milk|waffel|papier|paper|cake))/, 75]];
+    ["nudeln", /(nudel|noodle|pasta|spaghett|penne|fusilli|rigatoni|linguine|tagliatelle|makkaroni|macaroni|farfalle|orecchiette|conchiglie|orzo|lasagne)(?!.*(soße|sauce|wasser|water))/, 110],
+    ["getreide", /(^|\s)(reis|rice|basmati|jasminreis|risottoreis|arborio|sushi-?reis|vollkornreis|couscous|bulgur|quinoa|hirse|millet|polenta|graupen)(?!.*(essig|vinegar|nudel|noodle|mehl|flour|milch|milk|waffel|papier|paper|cake))/, 90],
+    ["huelsen", /(linse|lentil|kichererbse|chickpea|garbanzo|bohne|bean|erbse|split pea)(?!.*(mehl|flour|nudel|noodle|pasta|sprosse|sprout|grün|green|edamame|vanill|kaffee|coffee|kakao|cocoa))/, 70],
+    ["hack", /(hackfleisch|^hack\b|gehacktes|faschiertes|mince|ground beef|veggie-?hack|vegan(es)? hack|soja-?hack|sojagranulat)/, 100]];
   function hauptBasis(i) {
     var k = lower(i.key || i.name || ""); if (!k) return null;
     for (var x = 0; x < HAUPT_BASIS.length; x++) if (HAUPT_BASIS[x][1].test(k)) {
       var g = HAUPT_BASIS[x][2], t = lower((i.raw || "") + " " + (i.note || ""));
-      if (/(vorgekocht|precooked|pre-cooked|frisch|fresh|gekocht)/.test(t)) g = HAUPT_BASIS[x][0] === "getreide" ? 180 : Math.round(g * 1.6);
+      if (HAUPT_BASIS[x][0] === "hack") { /* roh = gegart genug, keine Umrechnung */ }
+      else if (HAUPT_BASIS[x][0] === "huelsen" && /(dose|konserve|glas|canned|tin|abgetropft|drained|gekocht|cooked)/.test(t + " " + k)) g = 170; // gegart: ~2,4 × trocken
+      else if (/(vorgekocht|precooked|pre-cooked|frisch|fresh|gekocht)/.test(t)) g = HAUPT_BASIS[x][0] === "getreide" ? 180 : Math.round(g * 1.6);
       return { art: HAUPT_BASIS[x][0], g: g };
     }
     return null;
@@ -4891,7 +4897,7 @@
     if (!portionen && reliable && total.kcal > 0) {
       var target = KCAL_PRO_PORTION[r.category] || 600;
       if (r.servingsPending === "energie") {
-        // Zuerst wie beim Kochen nach der Hauptzutat (125 g Nudeln, 75 g Reis, 250 g Gnocchi pro Person), wenn die Kalorien dazu passen;
+        // Zuerst wie beim Kochen nach der Hauptzutat (110 g Nudeln, 90 g Reis, 275 g Kartoffeln, 70 g Hülsenfrüchte, 100 g Hack pro Person), wenn die Kalorien dazu passen;
         // sonst aus der Energie (Pasta-Test 14.12.2026: 250 g Pasta = 2 Portionen, nicht 4)
         var nB = 0, artB = "";
         Object.keys(basisGramm).forEach(function (a) { var n = Math.round(basisGramm[a] / basisPortion[a]); if (n > nB) { nB = n; artB = a; } });
