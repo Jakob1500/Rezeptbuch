@@ -6,7 +6,7 @@
     { "name": "Ampel: „Blog passt nicht zum Beitrag“", "merkmal": "blog-passt-nicht" },
     { "name": "Ampel: Hinweis ab 1100 kcal pro Portion", "merkmal": "naehrwerte-hoch" },
     { "name": "Deutsch und Englisch in einer Beschreibung: keine doppelten Zutaten", "merkmal": "zweisprachigeZutaten" },
-    { "name": "Portionen fehlen: Schätzung aus der Hauptzutat (z. B. 250 g Pasta → 2)", "merkmal": "HAUPT_BASIS" },
+    { "name": "Portionen fehlen: Schätzung aus der Hauptzutat nach offiziellen Mengen (Nudeln 110 g, Reis 90 g, Kartoffeln 275 g, Hülsenfrüchte 70 g, Hack 100 g pro Person)", "merkmal": "HAUPT_BASIS" },
     { "name": "Wischen in der Einkaufsliste zeigt farbig, was passiert: rechts „Habe ich zu Hause“ (Haus-Knopf dafür entfällt), links „Löschen“ bzw. „Diesmal nicht“; Kochmodus zeigt „Nächster Schritt“", "merkmal": "wisch-hinter" },
     { "name": "Testprotokoll (Zahnrad → Test)", "merkmal": "protokollSheet" }
   ]
