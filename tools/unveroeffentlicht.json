@@ -1,13 +1,18 @@
 {
   "hinweis": "Was nur in der Test-App steckt (Zweig kurzbefehl-download, noch nicht in der echten Kombüse). Jede Zeile: Beschreibung für die Leiste „Was ist neu?“ und ein Merkmal im Code, das nur in docs/test/index.html vorkommt. Wird ein Punkt veröffentlicht, Zeile löschen. Prüfung: node tools/unveroeffentlicht-test.js <main-docs>",
   "punkte": [
-    { "name": "Kurzbefehl: Beschreibung, Blog und Ton in einem; Bio-Link aus der Zwischenablage; Laden direkt in der App", "merkmal": "download=\"In die Kombüse.shortcut\"" },
-    { "name": "Blogrezepte: nur die Rezeptkarte (keine Kommentare, Menüs, Werbung); Blogsuche, wenn nur die Adresse genannt ist", "merkmal": "blogKarteAusText" },
-    { "name": "Ampel: „Blog passt nicht zum Beitrag“", "merkmal": "blog-passt-nicht" },
-    { "name": "Ampel: Hinweis ab 1100 kcal pro Portion", "merkmal": "naehrwerte-hoch" },
-    { "name": "Deutsch und Englisch in einer Beschreibung: keine doppelten Zutaten", "merkmal": "zweisprachigeZutaten" },
-    { "name": "Portionen fehlen: Schätzung aus der Hauptzutat nach offiziellen Mengen (Nudeln 110 g, Reis 90 g, Kartoffeln 275 g, Hülsenfrüchte 70 g, Hack 100 g pro Person)", "merkmal": "HAUPT_BASIS" },
-    { "name": "Wischen in der Einkaufsliste zeigt farbig, was passiert: rechts „Habe ich zu Hause“ (Haus-Knopf dafür entfällt), links „Löschen“ bzw. „Diesmal nicht“; Kochmodus zeigt „Nächster Schritt“", "merkmal": "wisch-hinter" },
-    { "name": "Testprotokoll (Zahnrad → Test)", "merkmal": "protokollSheet" }
+    {"name": "Kurzbefehl: Beschreibung, Blog und Ton in einem; Bio-Link aus der Zwischenablage; Laden direkt in der App", "merkmal": "download=\"In die Kombüse.shortcut\""},
+    {"name": "Blogrezepte: nur die Rezeptkarte (keine Kommentare, Menüs, Werbung); Blogsuche, wenn nur die Adresse genannt ist", "merkmal": "blogKarteAusText"},
+    {"name": "Ampel: „Blog passt nicht zum Beitrag“", "merkmal": "blog-passt-nicht"},
+    {"name": "Ampel: Hinweis ab 1100 kcal pro Portion", "merkmal": "naehrwerte-hoch"},
+    {"name": "Deutsch und Englisch in einer Beschreibung: keine doppelten Zutaten", "merkmal": "zweisprachigeZutaten"},
+    {"name": "Portionen fehlen: Schätzung aus der Hauptzutat nach offiziellen Mengen (Nudeln 110 g, Reis 90 g, Kartoffeln 275 g, Hülsenfrüchte 70 g, Hack 100 g pro Person)", "merkmal": "HAUPT_BASIS"},
+    {"name": "Wischen in der Einkaufsliste zeigt farbig, was passiert: rechts „Habe ich zu Hause“ (Haus-Knopf dafür entfällt), links „Löschen“ bzw. „Diesmal nicht“; Kochmodus zeigt „Nächster Schritt“", "merkmal": "wisch-hinter"},
+    {"name": "Vorrat neu: nach Warengruppen, Stufen „da / wenig / leer“ per Tippen, Eingekauftes kommt von selbst hinein, „Gekocht“ zieht Mengen ab (mit „Rückgängig“)", "merkmal": "vorratKochen"},
+    {"name": "Einkaufsliste: rechnet nach, ob der Vorrat fürs Rezept reicht; „wohl leer“ mit Wischen „Ist noch da“; Dosentomaten und frische Tomaten getrennt", "merkmal": "wohlLeer"},
+    {"name": "Vorrats-Check einmal im Monat (höchstens 5 Zutaten)", "merkmal": "monatsKarte"},
+    {"name": "Kassenbon einlesen und Barcode scannen (Ich & Haushalt → Funktionen, erst einschalten)", "merkmal": "bonAuswerten"},
+    {"name": "Viel mehr Zutaten erkannt, auch englische und niederländische", "merkmal": "plusSuche"},
+    {"name": "Testprotokoll (Zahnrad → Test)", "merkmal": "protokollSheet"}
   ]
 }

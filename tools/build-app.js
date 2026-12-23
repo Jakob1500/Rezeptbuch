@@ -26,9 +26,10 @@ function kernSchlank(src) {
   return out;
 }
 if (/<\/script/i.test(kern)) throw new Error("Kern enthält </script>");
+const vorrat = fs.readFileSync(path.join(root, "kern/vorrat-kern.js"), "utf8").replace(/^\s*\/\/.*$/gm, "").replace(/^\/\*\*[\s\S]*?\*\//, "").replace(/\n\s*\n/g, "\n"); if (/<\/script/i.test(vorrat)) throw new Error("Vorrat-Kern enthält </script>");
 const nw = fs.readFileSync(path.join(root, "daten/naehrwerte.json"), "utf8");
 const zentral = fs.readFileSync(path.join(root, "daten/gelernt-zentral.json"), "utf8");
-const body = tpl.replace("/*KERN*/", () => kern).replace("/*NAEHRWERTE*/", () => nw).replace("/*ZENTRAL*/", () => zentral);
+const body = tpl.replace("/*KERN*/", () => kern).replace("/*VORRAT*/", () => vorrat).replace("/*NAEHRWERTE*/", () => nw).replace("/*ZENTRAL*/", () => zentral);
 
 const docs = path.join(root, "docs");
 fs.mkdirSync(docs, { recursive: true });
