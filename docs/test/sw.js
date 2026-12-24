@@ -1,7 +1,7 @@
 // Offline-Speicher der TEST-App – löscht nur eigene Speicher, nie die der echten App
-const CACHE = "kombuese-test-ff56717d1c-6b2d8ab4";
+const CACHE = "kombuese-test-be421e94e5-6b2d93d4";
 const DATEN = "kombuese-test-daten-492cd317";
-const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png"];
+const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "schriften/jakarta.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("kombuese-test-") && k !== CACHE && k !== DATEN).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener("fetch", e => {
@@ -15,7 +15,7 @@ self.addEventListener("fetch", e => {
     }).catch(() => caches.match("index.html").then(hit => hit || caches.match("./"))));
     return;
   }
-  const gross = /(bls-suche|zutaten-welt|kuechen-modell)\.json$/.test(u.pathname) || /\/(bergamot|lesen|bilder)\//.test(u.pathname);
+  const gross = /(bls-suche|zutaten-welt|kuechen-modell)\.json$/.test(u.pathname) || /\/(bergamot|lesen|bilder|schriften)\//.test(u.pathname);
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
     if (res.ok && gross) { const copy = res.clone(); caches.open(DATEN).then(c => c.put(e.request, copy)); }
     return res;
