@@ -533,7 +533,7 @@ a { color: var(--accent); }
   function A(input) { return K.analyse(input, { lernen: [ZENTRAL, S.lernen] }); }
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.44";
+  var APP_VERSION = "0.20.45";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = false;
@@ -917,6 +917,7 @@ a { color: var(--accent); }
     var r = e.recipe, f = r.servings ? (UI.servings[id] || defaultServings(r)) / r.servings : 1;
     var z = r.ingredients.filter(function (i) { return !i.teilrezept && !i.optional; }).map(function (i) { var g = K.zutatGramm(i, NW); return { key: V.schluessel(i), g: g == null ? null : g * f, gang: i.aisle }; });
     var erg = V.kochen(S.pantry, z); if (!erg.namen.length) return; save("pantry");
+    Object.keys(erg.vorher).forEach(function (k) { if (V.stufe(S.pantry[k], k, Date.now()) === "leer") verschobenMerken(k, erg.vorher[k], "koch"); });
     setTimeout(function () { toastZurueck("Vorrat angepasst: " + erg.namen.slice(0, 2).join(", ") + (erg.namen.length > 2 ? " +" + (erg.namen.length - 2) : ""), function () { V.zurueck(S.pantry, erg.vorher); if (planZur) planZur(); save("pantry"); }); }, 400);
   }
 
@@ -2006,6 +2007,17 @@ a { color: var(--accent); }
     var p = K.uebPlatzhalter(original, fehlt, lang); x.zweifel = true; if (!p) return x;
     return uebersetzeZwei(tr, lang, p.text).then(function (y) { var de = K.uebEinsetzen(K.nachUebersetzung ? K.nachUebersetzung(y.en || p.text, y.de) : y.de, p.karten); if (!de || K.uebPruefen(r, original, de).length) return x; return { de: de, en: x.en, zweifel: K.uebFremd(de) }; }, function () { return x; });
   }
+  function nochFremd(schritte, lang) { var t = schritte.join(" ").replace(/##/g, " "); return t.split(/\s+/).length >= 6 && K.langOfText(t) === lang; }
+  // Rezepte, die fälschlich als übersetzt gelten, aber noch englische Schritte haben, wieder freigeben
+  function uebersetzungHeilen() {
+    var n = 0; entries().forEach(function (e) { var r = e.recipe; if (!r.stepsTranslated || !r.stepsOriginal || !nochFremd(r.steps, K.langOfText(r.stepsOriginal.join(" "))) || K.langOfText(r.stepsOriginal.join(" ")) === "?") return; r.steps = r.stepsOriginal; delete r.stepsOriginal; r.stepsTranslated = false; delete r.uebZweifel; r.lang = K.langOfText(r.steps.join(" ")); n++; });
+    if (n) save("recipes"); return n;
+  }
+  function uebersetzerNeu(tr) { try { tr.delete(); } catch (x) { /* egal */ } UEB.laden = null; return uebersetzerLaden(); }
+  function uebProtokoll(e, neustart, err) {
+    if (!TESTPROTOKOLL) return; var p = (S.protokoll || []).filter(function (x) { return x.ergebnis.some(function (y) { return y.id === e.id; }); }).pop(); if (!p) return;
+    p.uebersetzung = { ok: !err, neustart: !!neustart, fehler: err ? String(err.message || err).slice(0, 200) : null, titel: titleOf(e), schritte: e.recipe.steps.slice(), zweifel: e.recipe.uebZweifel || [] }; save("protokoll");
+  }
   function uebersetzeRezept(tr, e) {
     var r = e.recipe, lang = foreignLang(r, e) || "en";
     var titel = titleForeign(r, e) ? r.title : (!r.titleTranslated && r.titleOriginal && !/[äöüß]/i.test(titleOf(e)) && K.isEnglishTitle(r.titleOriginal) ? r.titleOriginal : "");
@@ -2019,6 +2031,8 @@ a { color: var(--accent); }
       var kopf = /^## /.test(st);
       return uebersetzeZwei(tr, lang, kopf ? st.slice(3) : st).then(function (x) { return kopf ? x : schiedsrichter(tr, lang, r, st, x).then(function (y) { return waechter(tr, lang, r, st, y); }); }).then(function (x) { return { de: kopf ? "## " + x.de : x.de, en: x.en, zweifel: x.zweifel }; });
     })).then(function (neu) {
+      // Kommt alles unverändert englisch zurück, hat der Übersetzer versagt: nicht als „übersetzt“ speichern (Test Jakob, 24.12.)
+      if (neu.length && nochFremd(neu.map(function (x) { return x.de; }), lang)) throw new Error("Übersetzer lieferte keinen deutschen Text");
       var zw = steps.filter(function (st, k) { return neu[k].zweifel; }); if (zw.length) r.uebZweifel = zw; else delete r.uebZweifel;
       if (neu.length) K.uebersetzeSchritte(r, neu.map(function (x) { return x.de; }), lang === "nl" ? neu.map(function (x) { return x.en; }) : null);
       return Promise.all(zutaten.map(function (z) { return z ? uebersetzeZwei(tr, lang, z).then(function (x) { return x.de; }) : Promise.resolve(""); }));
@@ -2040,7 +2054,9 @@ a { color: var(--accent); }
       var kette = Promise.resolve();
       list.forEach(function (e) {
         UEB.versucht[e.id] = 1;
-        kette = kette.then(function () { return uebersetzeRezept(tr, e); }).then(function () {
+        kette = kette.then(function () { return uebersetzeRezept(tr, e); }).then(function () { uebProtokoll(e); }, function () { // einmal frisch starten, dann erst aufgeben
+          return uebersetzerNeu(tr).then(function (t2) { tr = t2; return uebersetzeRezept(tr, e); }).then(function () { uebProtokoll(e, true); }, function (err) { uebProtokoll(e, true, err); UEB.laden = null; throw err; });
+        }).then(function () {
           UEB.fertig++; if (!S.meta.uebGeladen) { S.meta.uebGeladen = Date.now(); save("meta"); } UEB.ersteMal = false; save("recipes"); render();
         });
       });
@@ -2339,11 +2355,11 @@ a { color: var(--accent); }
       var name = orig && i.nameOriginal ? i.nameOriginal : i.name;
       var have = haveKey(i, f, r);
       var gh = "";
-      if ((i.group || "") !== lastGroup) { lastGroup = i.group || ""; gh = '<div class="row ing-group"><span class="main"><span class="small muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.04em">' + esc(lastGroup || "Weitere Zutaten") + '</span></span></div>'; }
+      if ((i.group || "") !== lastGroup) { lastGroup = i.group || ""; gh = '<div class="row ing-group"><span class="main"><span class="small muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.04em">' + esc(lastGroup ? (orig ? lastGroup : K.gruppeDe(lastGroup)) : "Weitere Zutaten") + '</span></span></div>'; }
       var weg = !orig && UI.abgehakt && UI.abgehakt[id] && UI.abgehakt[id][ingN];
       return gh + '<div class="row ing' + (weg ? ' erledigt' : '') + '"' + (orig ? '' : ' role="button" tabindex="0" aria-pressed="' + !!weg + '" data-a="abhaken" data-id="' + esc(id) + '" data-n="' + ingN + '"') + '><span class="dot' + (have ? " have" : "") + '"><span class="sr">' + (have ? "vorhanden" : "fehlt") + '</span></span>' +
         '<span class="qty">' + esc(clean2(q + " " + unitText(i.unit, i.qty))) + '</span><span class="main"><span>' + esc(name) + (i.optional ? ' <span class="muted small">(optional)</span>' : '') + '</span>' +
-        ((i.note || i.qtyEstimated || i.ergaenzt || i.andereMenge) ? '<span class="sub">' + esc([i.note, i.qtyEstimated ? "Menge geschätzt (im Rezept nicht angegeben)" : "", i.ergaenzt ? (i.ergaenzt === "Blog" ? "nur im Blog" : "nur in der " + i.ergaenzt) + " – ergänzt" : "", i.andereMenge ? "anders: " + i.andereMenge : ""].filter(Boolean).join(" · ")) + '</span>' : '') + (!orig && i.doppelt && !i.doppelt.gewaehlt ? '<span class="doppelt" role="group" aria-label="Im Original doppelt aufgeführt"><span class="small muted">doppelt im Original:</span><button class="chip" data-a="doppelt-wahl" data-id="' + esc(id) + '" data-n="' + ingN + '" data-q="' + i.doppelt.erste + '">' + esc(sq(i, i.doppelt.erste, f)) + '</button><button class="chip" data-a="doppelt-wahl" data-id="' + esc(id) + '" data-n="' + ingN + '" data-q="' + i.doppelt.summe + '">' + esc(sq(i, i.doppelt.summe, f)) + '</button></span>' : '') + '</span>' +
+        ((K.notizZeigen(i) || i.qtyEstimated || i.ergaenzt || i.andereMenge) ? '<span class="sub">' + esc([orig ? i.note : K.notizZeigen(i), i.qtyEstimated ? "Menge geschätzt (im Rezept nicht angegeben)" : "", i.ergaenzt ? (i.ergaenzt === "Blog" ? "nur im Blog" : "nur in der " + i.ergaenzt) + " – ergänzt" : "", i.andereMenge ? "anders: " + i.andereMenge : ""].filter(Boolean).join(" · ")) + '</span>' : '') + (!orig && i.doppelt && !i.doppelt.gewaehlt ? '<span class="doppelt" role="group" aria-label="Im Original doppelt aufgeführt"><span class="small muted">doppelt im Original:</span><button class="chip" data-a="doppelt-wahl" data-id="' + esc(id) + '" data-n="' + ingN + '" data-q="' + i.doppelt.erste + '">' + esc(sq(i, i.doppelt.erste, f)) + '</button><button class="chip" data-a="doppelt-wahl" data-id="' + esc(id) + '" data-n="' + ingN + '" data-q="' + i.doppelt.summe + '">' + esc(sq(i, i.doppelt.summe, f)) + '</button></span>' : '') + '</span>' +
         (!orig && K.ersatzFuer && K.ersatzFuer(i).length ? '<button class="ibtn tausch" data-a="ersatz" data-id="' + esc(id) + '" data-n="' + ingN + '" aria-label="' + esc(i.name) + ' ersetzen" title="Ersetzen">⇄</button>' : '') + '</div>';
     }).join("");
     var stepList = orig && r.stepsOriginal ? r.stepsOriginal : r.steps;
@@ -2741,20 +2757,30 @@ a { color: var(--accent); }
   function stufeKnopf(k, st) { return '<button class="stufe ' + st + '" data-a="vorrat-stufe" data-k="' + esc(k) + '" data-v="' + st + '" aria-label="' + esc(V.anzeige(k, (S.pantry[k] || {}).name)) + ': ' + STUFE_TEXT[st] + '. Tippen zum Ändern"><i></i><i></i>' + STUFE_TEXT[st] + '</button>'; }
   function planNamen(k) { var n = []; planTermine().forEach(function (t) { if (t.g[k]) { var x = titleOf(S.recipes[t.id]); if (n.indexOf(x) === -1) n.push(x); } }); return n.slice(0, 2).join(", ") + (n.length > 2 ? " …" : ""); }
   function vorratZeile(x) { return '<div class="row"><span class="main"><span>' + esc(x.name) + '</span>' + (x.st !== "leer" && planNamen(x.k) ? '<span class="sub">eingeplant: ' + esc(planNamen(x.k)) + '</span>' : '') + '</span>' + stufeKnopf(x.k, x.st) + '</div>'; }
+  // Was zuletzt auf „leer“ gewandert ist (drei Tage, höchstens zehn), mit dem Stand davor zum Zurückholen (Jakob, 24.12.)
+  function verschobenListe() { return (S.meta.verschoben || []).filter(function (v) { return Date.now() - v.at < 3 * 864e5; }); }
+  function verschobenMerken(k, vorher, w) { S.meta.verschoben = [{ k: k, e: vorher || null, at: Date.now(), w: w }].concat(verschobenListe().filter(function (v) { return v.k !== k; })).slice(0, 10); save("meta"); }
+  function verschobenZurueck(k) {
+    var v = verschobenListe().filter(function (x) { return x.k === k; })[0]; if (!v) return; S.meta.verschoben = S.meta.verschoben.filter(function (x) { return x !== v; });
+    if (v.e) S.pantry[k] = JSON.parse(JSON.stringify(v.e)); else delete S.pantry[k]; if (UI.stufeBasis) delete UI.stufeBasis[k]; save("pantry"); save("meta");
+  }
   function viewVorrat() {
     var jetzt = Date.now(), std = K.standardVorrat(), l = [], keys = {};
     Object.keys(S.pantry).concat(Object.keys(std).filter(function (k) { return !S.pantry[k]; })).forEach(function (k) {
       if (keys[k]) return; keys[k] = 1; var e = S.pantry[k], st = e ? V.stufe(e, k, jetzt) : std[k].have ? "da" : "leer", name = V.anzeige(k, e && e.name);
-      l.push({ k: k, st: st, name: name, gang: gangFuer(name, e && e.gang), neu: UI.vorratOffen && UI.vorratOffen[k] });
+      l.push({ k: k, st: st, name: name, gang: gangFuer(name, e && e.gang) });
     });
     l.sort(function (a, b) { return a.name.localeCompare(b.name, "de"); });
-    var da = l.filter(function (x) { return x.st !== "leer" || x.neu; }), leer = l.filter(function (x) { return x.st === "leer" && !x.neu; }), g = {};
+    var da = l.filter(function (x) { return x.st !== "leer"; }), leer = l.filter(function (x) { return x.st === "leer"; }), g = {}, lg = {};
+    leer.forEach(function (x) { (lg[x.gang] = lg[x.gang] || []).push(x); });
+    var weg = verschobenListe().filter(function (v) { return leer.some(function (x) { return x.k === v.k; }); });
     da.forEach(function (x) { (g[x.gang] = g[x.gang] || []).push(x); });
     var n = l.filter(function (x) { return x.st !== "leer"; }).length;
     return '<header class="topbar"><h1>Vorrat</h1></header><p class="hello">' + n + (n === 1 ? ' Zutat' : ' Zutaten') + ' zu Hause</p>' + guide("vorrat") + vermutetKarte() + monatsKarte() +
       (fnAn("bon") || fnAn("barcode") ? '<div class="btnrow">' + (fnAn("bon") ? '<button class="btn soft" data-a="bon">' + ic("camera") + 'Kassenbon</button>' : '') + (fnAn("barcode") ? '<button class="btn soft" data-a="barcode">' + ic("camera") + 'Barcode</button>' : '') + '</div>' : '') +
       K.AISLES.filter(function (a) { return g[a]; }).map(function (a) { return '<section class="sec"><div class="sec-head"><h2>' + esc(a) + '</h2><span class="small muted num">' + g[a].length + '</span></div><div class="group">' + g[a].map(vorratZeile).join("") + '</div></section>'; }).join("") +
-      (leer.length ? '<section class="sec"><div class="sec-head"><h2>Nicht zu Hause</h2><button class="link" data-a="vorrat-mehr" aria-expanded="' + !!UI.vorratMehr + '">' + (UI.vorratMehr ? 'Ausblenden' : leer.length + ' anzeigen') + '</button></div>' + (UI.vorratMehr ? '<div class="group">' + leer.map(vorratZeile).join("") + '</div>' : '') + '</section>' : '');
+      (weg.length ? '<section class="sec"><div class="sec-head"><h2>Gerade verschoben</h2><button class="link" data-a="verschoben-mehr" aria-expanded="' + !!UI.verschobenMehr + '">' + (UI.verschobenMehr ? 'Ausblenden' : weg.length + ' anzeigen') + '</button></div>' + (UI.verschobenMehr ? '<div class="group">' + weg.map(function (v) { return '<div class="row"><span class="main"><span>' + esc(V.anzeige(v.k, v.e && v.e.name)) + '</span><span class="sub">' + (v.w === "koch" ? "beim Kochen aufgebraucht" : "auf „leer“ gesetzt") + '</span></span><button class="btn soft" style="width:auto;flex:none;min-height:44px;padding:0 14px;font-size:.95rem" data-a="verschoben-zurueck" data-k="' + esc(v.k) + '" aria-label="' + esc(V.anzeige(v.k, v.e && v.e.name)) + ' zurückholen">Zurückholen</button></div>'; }).join("") + '</div>' : '') + '</section>' : '') +
+      (leer.length ? '<section class="sec"><div class="sec-head"><h2>Nicht zu Hause</h2><button class="link" data-a="vorrat-mehr" aria-expanded="' + !!UI.vorratMehr + '">' + (UI.vorratMehr ? 'Ausblenden' : leer.length + ' anzeigen') + '</button></div>' + (UI.vorratMehr ? K.AISLES.concat(Object.keys(lg).filter(function (a) { return K.AISLES.indexOf(a) === -1; })).filter(function (a) { return lg[a]; }).map(function (a) { return '<div class="sec-head" style="margin-top:8px"><h3 class="small muted" style="margin:0">' + esc(a) + '</h3><span class="small muted num">' + lg[a].length + '</span></div><div class="group">' + lg[a].map(vorratZeile).join("") + '</div>'; }).join("") : '') + '</section>' : '');
   }
   // Einmal im Monat (Idee Jakob, 23.12.): höchstens fünf Zutaten, die am längsten nicht bestätigt wurden – Gewürze und Öle zuerst
   function monatsKarte() {
@@ -3583,7 +3609,7 @@ a { color: var(--accent); }
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
-    { id: 9, version: "0.20.44", punkte: [
+    { id: 9, version: "0.20.45", punkte: [
       "Der Vorrat denkt mit: Was du beim Einkaufen abhakst, liegt danach im Vorrat. Tippst du auf „Gekocht“, zieht die App die Mengen selbst ab.",
       "Die Einkaufsliste prüft, ob dein Vorrat fürs Rezept reicht. „Wohl leer“ heißt: vermutlich zu wenig – ist noch etwas da, wische nach links.",
       "Neu zum Einschalten unter „Ich & Haushalt“ → Funktionen: Kassenbon fotografieren und Barcode scannen.",
@@ -4248,7 +4274,11 @@ a { color: var(--accent); }
         if (S.shopping.gekauft) delete S.shopping.gekauft[vsK];
         var vsB = UI.stufeBasis = UI.stufeBasis || {}; if (!vsB[vsK] || Date.now() - vsB[vsK].at > 6e5) vsB[vsK] = { at: Date.now(), e: S.pantry[vsK] ? JSON.parse(JSON.stringify(S.pantry[vsK])) : null };
         V.setzen(S.pantry, vsK, vsN, { basis: vsB[vsK].e, name: (S.pantry[vsK] || {}).name, gang: (S.pantry[vsK] || {}).gang || gangFuer(V.anzeige(vsK)) });
-        save("pantry"); save("shopping"); UI.vorratOffen = UI.vorratOffen || {}; UI.vorratOffen[vsK] = 1; render(); break;
+        save("pantry"); save("shopping");
+        if (vsN === "leer") { verschobenMerken(vsK, vsB[vsK].e, "hand"); render(); toastZurueck(V.anzeige(vsK, (S.pantry[vsK] || {}).name) + " → Nicht zu Hause", function () { verschobenZurueck(vsK); }); } else render();
+        break;
+      case "verschoben-mehr": UI.verschobenMehr = !UI.verschobenMehr; render(); break;
+      case "verschoben-zurueck": verschobenZurueck(el.dataset.k); render(); toast("Wieder im Vorrat"); break;
       case "vorrat-mehr": UI.vorratMehr = !UI.vorratMehr; render(); break;
       case "frage-setzen": V.setzen(S.pantry, el.dataset.k, el.dataset.v, { name: (S.pantry[el.dataset.k] || {}).name, gang: (S.pantry[el.dataset.k] || {}).gang || gangFuer(V.anzeige(el.dataset.k)) }); save("pantry"); UI.frageOk = UI.frageOk || {}; UI.frageOk[el.dataset.k] = el.dataset.v; if (UI.frage && UI.frage.every(function (x) { return UI.frageOk[x]; })) frageZu("Danke – Vorrat ist aktuell"); else render(); break;
       case "frage-zu": frageZu(""); break;
@@ -4445,6 +4475,7 @@ a { color: var(--accent); }
     applyTheme();
     seedExamples();
     var upd = reanalyseAll();
+    if (uebersetzungHeilen()) setTimeout(function () { startTranslate(null, true); }, 6000);
     readHashImport();
     render();
     if (imSafari() && !S.meta.guides.installieren) coachMerken("installieren");

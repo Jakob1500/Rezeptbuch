@@ -1048,5 +1048,21 @@ check("Englisches Rezept mit „chopped“ bleibt vegan", K.analyse({ caption: "
   check("Portionen ohne Angabe: aus der Hauptzutat geschätzt (250 g Pasta → 2)", nudelR.servings === 2 && nudelR.servingsEstimated && /Pasta|Nudel/i.test(nudelR.servingsBasis), [nudelR.servings, nudelR.servingsBasis]);
   check("Korpus: „Sojasoße ca. 1/8 Tasse“ → Menge vorn", (x => x.unit && x.name === "Sojasoße")(K.parseIngredientLine("Sojasoße ca. 1/8 Tasse")), K.parseIngredientLine("Sojasoße ca. 1/8 Tasse"));
 }
+
+// ---------------------------------------------------------------- Test Jakob 24.12.2026 (englischer Beitrag mit Abschnitten, nachgestellt)
+const hr = K.analyse({ caption: "Dinner sorted!\n\nINGREDIENTS\nFOR 2\n\nCHICKEN\n350g boneless, skinless chicken thighs\n60g peanut butter\n30g soy sauce\n2 spring onions\n\nRICE\n150g jasmine rice\n300ml water\n\nTO SERVE\nCoriander\n\nMETHOD\n1. Heat the grill to high.\n2. Wash the rice under cold water. Tip into a saucepan and boil for 10 minutes.\n3. In a mixing bowl, whisk the peanut butter and soy sauce.\n4. Divide the rice between two bowls and add any extra sauce." }).recipe;
+check("„FOR 2“ ist Portionen, keine Zutat", hr.servings === 2 && !hr.ingredients.some(x => /^for$/i.test(x.name)), hr.ingredients.map(x => x.name));
+check("„boneless, skinless chicken thighs“ bleibt eine Zutat", hr.ingredients[0].name === "Hähnchenschenkel" && hr.ingredients[0].qty === 350, hr.ingredients[0]);
+check("Titel nennt beide Teile statt nur „Hähnchen“", hr.title === "Hähnchen mit Reis", hr.title);
+check("Rührschüssel macht kein „Salat & Bowl“", hr.category === "Hauptgericht", hr.category);
+check("Reis, Backofengrill und Frühlingszwiebel sind keine Jahreszeit", !hr.labels.some(x => /Sommer|Frühling/.test(x.label)), hr.labels.map(x => x.label));
+const hs = K.stepIngredients(hr), hn = k => (hs[k] || []).map(n => hr.ingredients[n].name).join(), hk = hr.steps.findIndex(s => /saucepan/.test(s)), hx = hr.steps.findIndex(s => /extra sauce/.test(s)), hw = hr.steps.findIndex(s => /cold water/.test(s));
+check("„saucepan“ und „extra sauce“ sind keine Sojasauce, „unter kaltem Wasser“ keine Zutat", !/Soja/.test(hn(hk)) && !/Soja/.test(hn(hx)) && !/Wasser/.test(hn(hw)), [hn(hk), hn(hx), hn(hw)]);
+check("Abschnitte auf Deutsch", K.gruppeDe("CHICKEN") === "Hähnchen" && K.gruppeDe("To serve") === "Zum Servieren" && K.gruppeDe("Crispy chickpeas") === "Crispy chickpeas");
+check("Unzen stehen nicht neben Gramm", K.notizZeigen(L("8oz (225g) pasta")) === "" && K.notizZeigen(L("14 oz can chickpeas")) === "395 g" && K.notizZeigen(L("12 oz. firm tofu, pressed")) === "gepresst");
+i = L("1 (12-ounce/340 g) package vegan mince"); check("Packung mit Gewicht zählt in Gramm", i.qty === 340 && i.unit === "g" && i.name === "Veganes Hack", i);
+const hz = K.analyse({ caption: "baked stuffed peppers in a smoky tomato sauce 🌶️\n\nyou all asked for this one!\n\nFor the peppers:\n4 large bell peppers\n1 cup rice\n1 onion, diced\n2 tbsp olive oil\n\nFor the sauce:\n2 cups passata\n1 tsp smoked paprika\n\nInstructions:\n1. Mix the rice, onion and oil to make the filling.\n2. Place about 2 tbsp of filling into each pepper.\n3. Pour over the sauce and bake for 40 minutes." }).recipe;
+check("Füllung aus den Schritten ist keine Zutat", !hz.ingredients.some(x => /belag|füllung|filling/i.test(x.name)), hz.ingredients.map(x => x.name));
+check("Gericht steht vor „in a … sauce“", /peppers in/i.test(hz.titleOriginal || hz.title) || /Paprika/i.test(hz.title), [hz.title, hz.titleOriginal]);
 console.log(`\n${pass} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);
