@@ -22,7 +22,7 @@
 (function (root) {
   "use strict";
 
-  var VERSION = "0.8.6";
+  var VERSION = "0.8.7";
   var SCHEMA_VERSION = 1;
 
   // ---------------------------------------------------------------------------
@@ -3852,10 +3852,35 @@
     var t = satz.replace(/(^|[^A-Za-zÄÖÜäöüß])fügen\b/, "$1hinzufügen");
     return t.replace(/\s+hinzu(?=[\s.,;!?]|$)/, "").replace(/\s{2,}/g, " ");
   }
+  // Küchen-Englisch vorher eindeutig machen (24.12.2026): Wörter mit mehreren Bedeutungen („stock“ = Brühe/Vorrat, „dress“ = anmachen/anziehen,
+  // „score“ = einritzen/erzielen) bekommen ein Wort, das nur die Küchenbedeutung hat. So kann der kleine Übersetzer nicht falsch wählen.
+  var KUECHE_EN = [
+    [/\btoss in\b/gi, "add"], [/\btoss(es|ed|ing)?\b/gi, function (_, e) { return e === "ed" ? "mixed" : e === "ing" ? "mixing" : "mix"; }],
+    [/\bzest (?:and juice )?the (\w+)/gi, function (m, x) { return /juice/i.test(m) ? "grate the zest of the " + x + " and squeeze out the juice" : "grate the zest of the " + x; }],
+    [/\bfold (the [\w' ]+?) (into|through)\b/gi, "gently mix $1 into"], [/\bfold through\b/gi, "gently mix in"],
+    [/\bstock\b(?! ?(cubes?|pot|powder))/gi, "broth"], [/\bknobs? of (butter|margarine)/gi, "piece of $1"],
+    [/\bcore the\b/gi, "remove the core from the"], [/\bpit the\b/gi, "remove the stones from the"], [/\bpitted dates\b/gi, "dates without stones"], [/\bdevein(ed)?\b/gi, function (_, e) { return e ? "cleaned" : "clean"; }],
+    [/\b(?:prove|proof) (the [\w ]*?dough)\b/gi, "let $1 rise"], [/\blet (it|the dough) (?:prove|proof)\b/gi, "let $1 rise"],
+    [/\b(loaf|cake|baking|muffin|tart|roasting|springform) tins?\b/gi, "$1 pan"], [/\b(grease|line|butter|oil) (the|a|your) tin\b/gi, "$1 $2 baking pan"],
+    [/\bsear(ed|ing)?\b/gi, function (_, e) { return e === "ed" ? "fried" : e === "ing" ? "frying" : "fry"; }], [/\bbast(e|ing)\b(?! of)/gi, function (_, e) { return e === "ing" ? "brushing" : "brush"; }],
+    [/\bthe greens\b/gi, "the leafy vegetables"], [/\bchar the\b/gi, "roast the"], [/\bscore (the [\w ]+?)(?=[.,;]| with| in|$)/gi, "cut slits into $1"], [/\bdust (with|the)\b/gi, "sprinkle $1"],
+    [/\bdress the ([\w ]+?)(?= with| and|[.,;]|$)/gi, "mix the $1 with the dressing"], [/\bwith the dressing with\b/gi, "with"], [/\bin (?:\w+ )?batches\b/gi, "in portions"], [/\buntil (?:well |evenly |fully )?coated\b/gi, "until everything is covered"],
+    [/\bcoat (the [\w ]+?|\w+) (?:in|with)\b/gi, "cover $1 with"], [/\bdredge (the [\w ]+?|\w+) (in|with|through)\b/gi, "turn $1 in"], [/\bblitz(ed|ing)?\b/gi, function (_, e) { return e ? "pureed" : "puree"; }],
+    [/\bpulse\b(?= (?:the|until|a few|in|\w+ times))/gi, "chop"], [/\bbrais(e|ed|ing)\b/gi, function (_, e) { return e === "ed" ? "stewed" : e === "ing" ? "stewing" : "stew"; }],
+    [/\bskim off\b/gi, "remove"], [/\bbloom (the [\w ]*?spices)\b/gi, "briefly fry $1"], [/\bscatter\b/gi, "sprinkle"], [/\bplate up\b/gi, "arrange on plates"], [/^dig in!?$/i, "Enjoy your meal!"], [/\bdig in\b/gi, "enjoy"],
+    [/\bglaze (the [\w ]+?)(?=[.,;]|$)/gi, "brush $1 with the glaze"], [/\btranslucent\b/gi, "glassy"], [/\bcrisp\b(?! up)/gi, "crispy"], [/\bcrisp up\b/gi, "become crispy"], 
+    [/\bminced? (meat|beef|pork)\b/gi, "ground $1"], [/\bthe mince\b/gi, "the ground meat"], [/\bhob\b/gi, "stove"],
+    [/\btip (in|into)\b/gi, "pour $1"], [/\bpit(ted|ting)? and (halved?|chop(?:ped)?|slice[ds]?)\b/gi, "halve and remove the stones from"], [/\bdredge\b/gi, "turn"], [/\bdollop(s|ed)?\b(?! of)/gi, "put"], [/\ba (?:big |generous )?dollop of\b/gi, "a spoonful of"],
+    [/\bgive (?:it|everything|them) a (?:good |quick |gentle )?(stir|mix)\b/gi, "stir well"], [/\b(leave|allow|set aside|cover and leave) (?:it )?to (?:prove|proof)\b/gi, "let the dough rise"], [/\bdice (the [\w ]+?)(?= and| into|[.,;]|$)/gi, "cut $1 into cubes"], [/\bwilt (the \w+)/gi, "briefly cook $1"], [/\begg wash\b/gi, "beaten egg"], [/\bwilt(ed|s)?\b/gi, function (_, e) { return e === "ed" ? "collapsed" : e ? "collapses" : "collapse"; }], [/\bkeep an eye on\b/gi, "watch"], [/\bleave the skins? on\b/gi, "do not remove the skin"], [/\bbubble away\b/gi, "simmer"],
+    [/\bprepared tin\b/gi, "prepared baking pan"], [/\bthe tin\b(?! of)/gi, "the baking pan"], [/\bfluff\b/gi, "loosen"], [/\b(pop|chuck|throw|bung|stick|slide) (it|them|the [\w ]+?|everything) (in|into|on)\b/gi, "put $2 $3"],
+    [/\b(whizz?|zap|whiz)(ed)?\b/gi, function (_, a, e) { return e ? "pureed" : "puree"; }], [/\b(?:turn(?:ing)?|flip(?:ping)?)(?: (?:them|it))?(?: over)? (?:halfway through|half way through|halfway)\b/gi, "turn over after half of the time"], [/\bpunch down\b/gi, "knead"], [/\bknock back\b/gi, "knead"],
+    [/\bcream (the [\w ]+?|together [\w ]+?)(?=[.,;]| until|$)/gi, "beat $1 until fluffy"], [/\bstir through (the|some|your)\b/gi, "stir in $1"], [/\bstir through\b/gi, "stir in"], [/\bsift\b/gi, "sieve"], [/\bsmash(ed)? (the)\b/gi, "crush $2"], [/\bloosen the sauce\b/gi, "dilute the sauce"], [/\breserve\b/gi, "keep"], [/\btop up with\b/gi, "add"], [/\bshape into\b/gi, "form the mixture into"], [/\bgas mark \d\b/gi, ""]
+  ];
   // Vor der Übersetzung: Brüche ausschreiben ("3½" würde sonst "31⁄2"), Kürzel ausschreiben
   function vorUebersetzung(text, lang) {
     var und = lang === "nl" ? " en " : " and ";
     var BR = { "½": "1/2", "¼": "1/4", "¾": "3/4", "⅓": "1/3", "⅔": "2/3", "⅛": "1/8" };
+    if (lang === "en") KUECHE_EN.forEach(function (x) { text = String(text || "").replace(x[0], function () { var a = arguments, neu = typeof x[1] === "function" ? x[1].apply(null, a) : x[1].replace(/\$(\d)/g, function (_, n) { return a[+n] || ""; }); return /^[A-Z]/.test(a[0]) ? neu.charAt(0).toUpperCase() + neu.slice(1) : neu; }); });
     return String(text || "").replace(/(\d)\s*([½¼¾⅓⅔⅛])/g, function (_, d, b) { return d + " " + BR[b]; }).replace(/[½¼¾⅓⅔⅛]/g, function (b) { return BR[b]; })
       .replace(/(\d{2,3})\s?°?\s?([cC])\b(?!\w)/g, "$1 °C").replace(/\s\+\s/g, und).replace(/\s&\s/g, und).replace(/\bnooch\b/gi, "nutritional yeast").replace(/\bevoo\b/gi, "extra virgin olive oil").replace(/(\d)\s*[º°o]\s*F\b/g, "$1 °F");
   }
@@ -3888,7 +3913,9 @@
     [/\bcashews?\b/i, /Cashew[a-zäöü]*n[aä]h?ne\w*/g, "Cashews"],
     [/\bsoak/i, /\b(tränken|tränkt)\b/g, "einweichen"],
     [/\bnon-?stick\b/i, /Antihaft-[A-Za-zÄÖÜäöüß-]+/g, "beschichtete Form"],
-    [/\bcheck at\b/i, /bei (\d+) zu überprüfen/g, "nach $1 Minuten prüfen"]
+    [/\bcheck at\b/i, /bei (\d+) zu überprüfen/g, "nach $1 Minuten prüfen"],
+    [/\bdates\b/i, /\bDaten\b/g, "Datteln"], [/\bon top\b/i, /\ban (?:die|der) (?:Spitze|Oberseite)\b/g, "obenauf"], [/\bcream\b(?! ?(cheese|of))/i, /\bCreme\b/g, "Sahne"], [/\bslotted spoon\b/i, /(?:geschlitzten?|Schlitz-?|gelochten?) ?L[a-zö]+/g, "Schaumlöffel"],
+    [/\bmake a (?:small )?well\b/i, /\b(Einen|einen) (?:kleinen )?Brunnen\b/g, "eine Mulde"], [/\bwell\b/i, /\bBrunnen\b/g, "Mulde"], [/\btear\b/i, /\b(zer)?reißen\b/g, "zupfen"], [/\bsweat/i, /(?<!an)\bschwitzen\b/g, "anschwitzen"], [/\btofu\b/i, /\bTowfu\b/g, "Tofu"]
   ];
   // Zutatennamen, die der kleine Übersetzer in Kochschritten nachweislich verfehlt (24.12.2026: alle rund 1600 Namen des Wörterbuchs geprüft,
   // „swede“ → „Schweden“, „rocket“ → „Rakete“). Ein vorangestellter Artikel fällt weg, weil das Geschlecht wechselt. [Original, falsch, richtig]
@@ -3995,6 +4022,61 @@
       t = t.replace(g[1], g[2]);
     });
     return fToC(t);
+  }
+
+  // ---- Übersetzungs-Wächter (Jakob, 24.12.2026): Die Auswahl wird auf die Zutaten DIESES Rezepts eingegrenzt.
+  // Steht im Original „rocket“ und in der Zutatenliste „Rucola“, muss im deutschen Satz Rucola stehen. Fehlt es, wird der Satz mit einem
+  // Platzhalter-Lebensmittel übersetzt, das der Übersetzer sicher kann („spinach“), und danach die richtige Zutat eingesetzt.
+  var WAECHTER_SYN = [["möhr", "karott"], ["pilz", "champignon"], ["hack", "faschiert"], ["bohn", "fisol"], ["chili", "peperoni", "pfefferschot"], ["paprika", "pfeffer"], ["brüh", "bouillon", "fond"], ["öl", "oel"], ["sahn", "rahm", "creme"], ["frühlingszwiebel", "lauchzwiebel"], ["joghurt", "jogurt"], ["nudel", "pasta", "spaghetti"], ["speisestärk", "maisstärk"], ["hefeflock", "nährhef"], ["pflanzenmilch", "milch"], ["pflanzendrink", "milch"], ["butter", "margarin"], ["öl", "olivenöl"], ["knoblauch", "zeh"], ["ei", "eier"], ["petersili", "kräuter"], ["zitronensaft", "zitron"], ["limettensaft", "limett"]];
+  var WAECHTER_TRAEGER = {
+    en: { s: [["spinach", "Spinat"], ["rice", "Reis"], ["cheese", "Käse"]], p: [["carrots", "(?:Karotten|Möhren)"], ["potatoes", "Kartoffeln"], ["tomatoes", "Tomaten"]] },
+    nl: { s: [["spinazie", "Spinat"], ["rijst", "Reis"], ["kaas", "Käse"]], p: [["wortels", "(?:Karotten|Möhren|Wurzeln)"], ["aardappelen", "Kartoffeln"], ["tomaten", "Tomaten"]] } };
+  function wStamm(w) { return lower(w).replace(/ß/g, "ss").replace(/(ern|en|er|n|e|s)$/, ""); }
+  function wNomen(name) { var n = String(name || "").replace(/\(.*?\)/g, " ").split(/[\s,/-]+/).filter(function (x) { return /^[A-ZÄÖÜ]/.test(x) && x.length > 1; }); return n.length ? n[n.length - 1] : ""; }
+  function wEsc(x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+  function wSteht(de, name) {
+    var nom = wNomen(name); if (!nom) return true; var t = lower(de).replace(/ß/g, "ss"), st = wStamm(nom); if (st.length < 2) return true;
+    if (st.length < 4 ? new RegExp("(^|[^a-zäöü])" + wEsc(st) + "(e|er|en|n|s)?([^a-zäöü]|$)").test(t) : t.indexOf(st) !== -1) return true;
+    return WAECHTER_SYN.some(function (g) { return g.some(function (x) { return st.indexOf(x) !== -1; }) && g.some(function (x) { return new RegExp((x.length < 4 ? "(^|[^a-zäöü]|[a-zäöü]{3})" : "") + x).test(t); }); });
+  }
+  // Welche Zutaten des Rezepts kommen im Original-Satz vor? → [{ fund: "rocket", de: "Rucola" }]
+  function schrittZutaten(r, satz) {
+    var t = String(satz || ""), out = [], belegt = [];
+    var kand = []; (r.ingredients || []).forEach(function (i) {
+      if (!i.name || !(i.nameOriginal || !/[äöüß]/i.test(i.name)) || /\b(water|salt|pepper|zout|oil|olie)\b/i.test(i.nameOriginal || i.name)) return;
+      var o = lower(i.nameOriginal || i.name).replace(/\(.*?\)|,.*$/g, " ").replace(/[^a-zà-ÿ'\s-]/g, " ").replace(/\s+/g, " ").trim(), g = 0; if (!o) return;
+      kand.push([o, i.name]); while (g++ < 6) { var v = o.replace(PLUS_VORN, ""); if (v === o || v.length < 3) break; o = v; kand.push([o, i.name]); }
+      var w = o.split(" "); if (w.length > 1) { var kopf = w[w.length - 1], h = translateIngredient(kopf); if (h && kopf.length > 3) kand.push([kopf, h.display.split("~")[0]]); }
+    });
+    kand.sort(function (a, b) { return b[0].length - a[0].length; }).forEach(function (k) {
+      var stamm = k[0].replace(/(ies|y)$/, "(?:y|ies)").replace(/(?:es|s)$/, ""), re = new RegExp("\\b" + (/\(/.test(stamm) ? stamm : wEsc(stamm) + "(?:es|s|en|n)?") + "\\b", "i"), m = re.exec(t); if (!m) return;
+      if (belegt.some(function (b) { return m.index < b[1] && m.index + m[0].length > b[0]; })) return; belegt.push([m.index, m.index + m[0].length]); out.push({ fund: m[0], de: k[1] });
+    });
+    return out;
+  }
+  /** Prüft einen übersetzten Satz: welche Zutaten des Rezepts sind darin verloren gegangen? */
+  // Wörter, die in keinem Rezept richtig sind: Der Satz gilt dann als unsicher, die App zeigt das Original dazu
+  var KUECHENFREMD = /(^|[^a-zäöüß])(anziehen|zieh(t|en)? .{2,25} an|raketen?|baggern?|bestechen|beben|schädel|daten|aktien|erziel(e|en|t)|fluff|dollop|schleichen|knallen|würgen|beweisen|peitschen|blitzen|glaser|entwölken|niederstanzen|trommeln|nieselregen|schuruhe|vergiebe|saison|lagerbestand|in den vorrat)(?![a-zäöüß])/i;
+  function uebFremd(de) { return KUECHENFREMD.test(String(de || "")); }
+  function uebPruefen(r, original, de) { return schrittZutaten(r, original).filter(function (z) { return !wSteht(de, z.de); }); }
+  /** Satz mit Platzhaltern für die verlorenen Zutaten (höchstens drei) → { text, karten } oder null */
+  function uebPlatzhalter(original, fehlt, lang) {
+    var T = WAECHTER_TRAEGER[lang === "nl" ? "nl" : "en"], text = String(original), karten = [], weg = {};
+    fehlt.slice(0, 3).forEach(function (f) {
+      var pl = lang === "nl" ? /(en|s)$/.test(f.fund) : /[^s]s$/i.test(f.fund), t = (pl ? T.p.concat(T.s) : T.s.concat(T.p)).filter(function (x) { return !weg[x[0]] && text.toLowerCase().indexOf(x[0].replace(/(es|s|en)$/, "")) === -1; })[0]; if (!t) return;
+      weg[t[0]] = 1; text = text.replace(new RegExp("\\b" + wEsc(f.fund) + "\\b", "i"), t[0]); karten.push({ de: f.de, traeger: t[1], pl: pl });
+    });
+    return karten.length ? { text: text, karten: karten } : null;
+  }
+  /** Platzhalter in der Übersetzung gegen die richtige Zutat tauschen; null, wenn einer fehlt */
+  function uebEinsetzen(de, karten) {
+    var t = String(de || ""), ok = true;
+    karten.forEach(function (k) {
+      var re = new RegExp("(\\b(?:[Dd]en|[Dd]ie|[Dd]as|[Dd]em|[Dd]er|[Ee]inen|[Ee]inem|[Ee]iner|[Ee]ine|[Ee]in)\\s+)?((?:[a-zäöüß]+(?:en|er|es|e)\\s+)?)\\b" + k.traeger + "\\b"), m = re.exec(t); if (!m) { ok = false; return; }
+      var name = k.pl && /(e|er|el)$/.test(k.de) && /\b(mit|von|zu|aus|bei|nach|den)\s+(den\s+)?$/i.test(t.slice(0, m.index) + (/^den/i.test(m[1] || "") ? m[1] : "")) && !/(^|\s)den\s+$/i.test(m[1] || "") ? k.de + "n" : k.de, behalten = k.pl && /(n|e|er|s)$/.test(k.de) ? m[1] || "" : "", vorn = m.index === 0 || /[.!?]\s*$/.test(t.slice(0, m.index)), neu = behalten + (m[2] || "") + name; if (vorn) neu = neu.charAt(0).toUpperCase() + neu.slice(1);
+      t = t.slice(0, m.index) + neu + t.slice(m.index + m[0].length);
+    });
+    return ok ? t.replace(/\s{2,}/g, " ") : null;
   }
 
   // Übersetzte Schritte einsetzen; das Original bleibt erhalten ("Original zeigen")
@@ -6129,7 +6211,7 @@
     parseIngredientLine: parseIngredientLine, parseDuration: parseDuration,
     classify: classify, completeness: completeness, pruefeRezept: pruefeRezept, focusFromNutrition: focusFromNutrition,
     teilenDiagnose: teilenDiagnose, lerneTeilenFehler: lerneTeilenFehler, lerneTitel: lerneTitel, mehrereRezepte: mehrereRezepte, titelSignal: titelSignal, zeitAnalyse: zeitAnalyse, schrittArbeiten: schrittArbeiten, pruefeSchrittLogik: pruefeSchrittLogik,
-    berechneNaehrwerte: berechneNaehrwerte, weltSetzen: weltSetzen, pruefeNaehrwerte: pruefeNaehrwerte, eigenerNaehrwert: eigenerNaehrwert, kcalAusNaehrstoffen: kcalAusNaehrstoffen, NW_FELDER: NW_FELDER, findNutrientEntry: findNutrientEntry, NUTRIENT_KEYS: NUTRIENT_KEYS,
+    uebPruefen: uebPruefen, uebFremd: uebFremd, uebPlatzhalter: uebPlatzhalter, uebEinsetzen: uebEinsetzen, berechneNaehrwerte: berechneNaehrwerte, weltSetzen: weltSetzen, pruefeNaehrwerte: pruefeNaehrwerte, eigenerNaehrwert: eigenerNaehrwert, kcalAusNaehrstoffen: kcalAusNaehrstoffen, NW_FELDER: NW_FELDER, findNutrientEntry: findNutrientEntry, NUTRIENT_KEYS: NUTRIENT_KEYS,
     teilPaketLesen: teilPaketLesen, teilPaketPruefen: teilPaketPruefen, paketPruefen: paketPruefen, geraeteCheck: geraeteCheck, GERAETE_LISTE: GERAETE.map(function (g) { return g[0]; }), normName: normName, fmtQty: fmtQty, rundeMenge: rundeMenge, skalierHinweis: skalierHinweis, schrittTimer: schrittTimer, enthaeltZutat: enthaeltZutat, guessAisle: guessAisle, geraete: geraete, vorheizHinweis: vorheizHinweis, fmtIngredient: fmtIngredient,
     shoppingList: shoppingList, shoppingText: shoppingText,
     toCookidoo: toCookidoo,

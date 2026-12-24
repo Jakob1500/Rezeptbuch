@@ -74,7 +74,7 @@
     if (!e || e.g == null) return null;
     var kauf = e.kauf || e.at || jetzt, tage = Math.max(0, (jetzt - (e.stand || kauf)) / TAG);
     if ((jetzt - kauf) / TAG > (e.halt || haltbar(key, e.gang))) return 0;
-    return Math.max(0, e.g - SCHWUND * (e.pack || packung(key, e.gang)) * tage / 7);
+    return Math.max(0, e.g - (e.v ? Math.max(0.03, Math.min(0.6, SCHWUND + e.v)) : SCHWUND) * (e.pack || packung(key, e.gang)) * tage / 7);
   }
   /** Stufe für die Anzeige: "da" | "wenig" | "leer" */
   function stufe(e, key, jetzt) {
@@ -102,19 +102,33 @@
     if (istDauer(key, gang)) { pantry[key] = { have: true, stufe: "da", at: jetzt, kauf: jetzt, name: o.name || (a && a.name), gang: gang, quelle: o.quelle }; return vorher; }
     var p = o.pack || (a && a.packEcht && a.pack) || packung(key, gang), da = a ? rest(a, key, jetzt) || 0 : 0, dazu = o.g || Math.max(1, Math.ceil(((o.bedarf || 0) - da) / p)) * p;
     pantry[key] = { have: true, at: jetzt, kauf: jetzt, stand: jetzt, g: Math.round(da + dazu), pack: p, name: o.name || (a && a.name), gang: gang, quelle: o.quelle };
+    if (a && a.v) pantry[key].v = a.v; // gelernter Verbrauch bleibt
     if (o.pack) pantry[key].packEcht = true;
     return vorher;
   }
   /** Von Hand gesetzt (Antippen, „Habe ich zu Hause“, „ist noch da“) */
   function setzen(pantry, key, st, o) {
-    o = o || {}; var jetzt = o.jetzt || Date.now(), a = pantry[key] || {}, gang = o.gang || a.gang || "", vorher = kopie(pantry[key]) || null;
+    o = o || {}; var jetzt = o.jetzt || Date.now(), a = pantry[key] || {}, gang = o.gang || a.gang || "", vorher = kopie(pantry[key]) || null, gelernt = lernen("basis" in o ? o.basis : pantry[key], key, st, jetzt);
     if (istDauer(key, gang)) { pantry[key] = { have: st !== "leer", stufe: st, at: jetzt, kauf: a.kauf, name: o.name || a.name, gang: gang }; return vorher; }
     var p = a.pack || packung(key, gang), g = st === "leer" ? 0 : st === "wenig" ? p * 0.25 : Math.max(p, (o.bedarf || 0) * RESERVE);
     pantry[key] = { have: st !== "leer", at: jetzt, kauf: jetzt, stand: jetzt, g: Math.round(g), pack: p, name: o.name || a.name, gang: gang, bestaetigt: st === "leer" ? 0 : jetzt };
+    if (gelernt) pantry[key].v = gelernt;
     if (a.packEcht) pantry[key].packEcht = true;
     return vorher;
   }
   /** Nach dem Kochen: Mengen abziehen. zutaten = [{ key, g, gang }]; gibt { vorher, namen } zurück, vorher zum Rückgängigmachen */
+  function lernen(vor, key, st, jetzt) { // Korrektur von Hand zeigt, ob eine Zutat schneller oder langsamer verschwindet als gedacht → neuer Aufschlag je Woche (Anteil einer Packung)
+    if (!vor || vor.g == null || vor.stufe) return vor && vor.v || 0; jetzt = jetzt || Date.now();
+    var v = vor.v || 0, kauf = vor.kauf || vor.at || jetzt; if ((jetzt - kauf) / TAG > (vor.halt || haltbar(key, vor.gang))) return v; // verdorben ist kein Verbrauch
+    var a = rest(vor, key, jetzt) / (vor.pack || packung(key, vor.gang)), w = Math.max(1, (jetzt - kauf) / TAG / 7), ziel = st === "leer" ? 0 : st === "wenig" ? 0.25 : null;
+    if (ziel != null && a > ziel + 0.05) v += 0.5 * Math.min(1, a - ziel) / w; else if ((st === "da" && a < 0.35) || (st === "wenig" && a < 0.05)) v -= 0.04;
+    return Math.round(Math.max(-0.07, Math.min(0.5, v)) * 1000) / 1000;
+  }
+  // Tippt die Person „Gekocht“? t = getippt, u = erwartete, aber nicht getippte Gerichte; ältere zählen immer weniger (24.12.2026, Simulation s. Konzept)
+  function tippQuote(q) { return q ? q.t / (q.t + q.u) : 0.6; }
+  function tippMerken(q, getippt, gekocht) { q = q || { t: 1.5, u: 1, n: 0 }; return { t: Math.round((q.t * 0.9 + (getippt ? 1 : 0)) * 1000) / 1000, u: Math.round((q.u * 0.9 + (getippt ? 0 : gekocht)) * 1000) / 1000, n: (q.n || 0) + 1 }; }
+  // Gericht war geplant oder eingekauft, der Tag ist vorbei, niemand hat getippt: vermutlich gekocht? spur = "koch" (Kochmodus), "offen" (Rezept an dem Tag geöffnet), "" (nichts)
+  function vermutlichGekocht(q, spur) { var c = spur === "koch" ? 0.97 : spur === "offen" ? 0.9 : 0.5, r = tippQuote(q), p = c * (1 - r) / (c * (1 - r) + 1 - c); return { ja: p > 0.5, p: p, c: c }; }
   function kochen(pantry, zutaten, jetzt) {
     jetzt = jetzt || Date.now(); var vorher = {}, namen = [];
     zutaten.forEach(function (z) {
@@ -304,7 +318,7 @@
   }
 
   var api = { VERSION: "0.1.0", mit: mit, schluessel: schluessel, anzeige: anzeige, packung: packung, haltbar: haltbar, istDauer: istDauer, rest: rest, stufe: stufe, reicht: reicht, kaufen: kaufen, setzen: setzen, kochen: kochen, zurueck: zurueck, umstellen: umstellen, monatsfrage: monatsfrage,
-    artikel: artikel, bonLesen: bonLesen, bonDazu: bonDazu, ladenErkennen: ladenErkennen, mengeText: mengeText, barcodeLesen: barcodeLesen, pruefziffer: pruefziffer, produkt: produkt, PACK: PACK, TAGE: TAGE, RESERVE: RESERVE };
+    artikel: artikel, lernen: lernen, tippQuote: tippQuote, tippMerken: tippMerken, vermutlichGekocht: vermutlichGekocht, bonLesen: bonLesen, bonDazu: bonDazu, ladenErkennen: ladenErkennen, mengeText: mengeText, barcodeLesen: barcodeLesen, pruefziffer: pruefziffer, produkt: produkt, PACK: PACK, TAGE: TAGE, RESERVE: RESERVE };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; try { mit(require("./rezept-kern.js")); } catch (e) { /* im Browser über mit() */ } }
   root.VorratKern = api; if (root.RezeptKern) mit(root.RezeptKern);
 })(typeof globalThis !== "undefined" ? globalThis : this);

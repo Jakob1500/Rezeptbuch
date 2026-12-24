@@ -1,0 +1,18 @@
+// Übersetzung in der App mit Wächter (24.12.2026). node tools/uebersetzung-test.js <docs-ordner> [test/]
+const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path"), root = path.resolve(process.argv[2]), unter = process.argv[3] || "";
+const typ = f => /\.html$/.test(f) ? "text/html" : /\.js$/.test(f) ? "text/javascript" : /\.wasm$/.test(f) ? "application/wasm" : /json|manifest$/.test(f) ? "application/json" : "application/octet-stream";
+const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split("?")[0]); if (p.endsWith("/")) p += "index.html"; fs.readFile(path.join(root, p), (e, d) => { if (e) { s.statusCode = 404; return s.end(); } s.setHeader("Content-Type", typ(p)); s.end(d); }); }).listen(8789);
+let ok = 0, bad = 0; const check = (n, c, i) => { if (c) { ok++; console.log("✓ " + n); } else { bad++; console.log("✗ " + n + "  → " + JSON.stringify(i)); } };
+const T = "Rocket and swede bowl\n\nServes 2\n\nIngredients\n100 g rocket\n1 swede\n2 scallions\n200 g tofu\n300 ml vegetable stock\n2 tbsp cornstarch\n6 pitted dates\n\nMethod\n1. Peel the swede and cut it into cubes.\n2. Pour in the stock and simmer until tender.\n3. Dredge the tofu in cornstarch and sear it in batches.\n4. Dress the rocket and toss with the scallions.\n5. Scatter over the dates and serve.";
+(async () => {
+  const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: "block", locale: "de-DE" })).newPage(), fehler = [], extern = [];
+  p.on("pageerror", e => fehler.push(String(e))); p.on("request", r => { if (!/127\.0\.0\.1|^blob:|^data:/.test(r.url())) extern.push(r.url()); });
+  await p.goto("http://127.0.0.1:8789/" + unter); await p.waitForTimeout(2500); const ew = await p.$('#layer [data-a="einwilligung-ok"]'); if (ew) { await ew.click(); await p.waitForTimeout(500); }
+  await p.evaluate(t => { document.getElementById("layer").innerHTML = ""; location.hash = "u=" + encodeURIComponent("https://www.instagram.com/p/UEB1/") + "&t=" + encodeURIComponent(t); }, T); await p.waitForTimeout(2500);
+  const db = () => p.evaluate(() => new Promise(r => { const o = indexedDB.open(/TEST/.test(document.title) ? "rezeptbuch-test" : "rezeptbuch", 1); o.onsuccess = () => { const d = o.result, st = d.objectStoreNames[0], q = d.transaction(st).objectStore(st).get("recipes"); q.onsuccess = () => { d.close(); r(q.result); }; }; }));
+  let r = null; for (let i = 0; i < 60; i++) { r = Object.values(await db()).map(e => e.recipe).find(x => /UEB1/.test(JSON.stringify(x.source))); if (r && r.stepsTranslated) break; if (i === 4) await p.evaluate(() => { const b = document.createElement("button"); b.dataset.a = "translate"; document.body.appendChild(b); b.click(); }); await p.waitForTimeout(1000); }
+  const s = (r || {}).steps || [], alle = s.join(" "); console.log(s.map((x, k) => "  " + (k + 1) + ". " + x).join("\n")); check("Übersetzt", r && r.stepsTranslated, r && r.lang);
+  check("Zutaten richtig", /Steckrübe/.test(alle) && /Rucola/.test(alle) && /Frühlingszwiebel/.test(alle) && /Tofu/.test(alle) && /Dattel/.test(alle), alle); check("Brühe statt Vorrat", /[Bb]rühe/.test(alle) && !/Vorrat/.test(alle)); check("Keine küchenfremden Wörter", !/Rakete|Schwed|Bagger|Daten|anziehen|Zieh /.test(alle), alle);
+  check("Original bleibt gespeichert", r && r.stepsOriginal && /rocket/.test(r.stepsOriginal.join())); check("Keine fremden Abrufe, keine Fehler", !extern.length && !fehler.length, [extern, fehler]);
+  console.log(`\n${ok} bestanden, ${bad} fehlgeschlagen`); await b.close(); srv.close(); process.exit(bad ? 1 : 0);
+})();
