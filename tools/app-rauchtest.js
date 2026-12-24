@@ -30,7 +30,7 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   if (!(await page.$('[data-a="ob-wahl"]'))) await klick('[data-a="onboard"]');
   check("Einrichter beginnt mit dem Aussehen", !!(await page.$('.dstart [data-a="design-standard"]')) && !!(await page.$('.dstart [data-a="design-selbst"]'))); await page.$eval('[data-a="design-standard"]', e => e.click()); await page.waitForTimeout(300);
   const obSeiten = []; // Erstbefragung: eine Frage pro Seite
-  for (let k = 0; k < 12 && (await page.$('[data-a="ob-weiter"]')); k++) { obSeiten.push((await page.innerText("#layer .sheet h2")).trim()); await page.$eval('[data-a="ob-weiter"]', e => e.click()); await page.waitForTimeout(250); }
+  for (let k = 0; k < 12 && (await page.$('[data-a="ob-weiter"], [data-a="kueche-skip"]')); k++) { if (await page.$('[data-a="kueche-skip"]')) { obSeiten.push("Küchengeräte: " + (await page.innerText("#layer h1"))); await page.$eval('[data-a="kueche-skip"]', e => e.click()); await page.waitForTimeout(250); continue; } obSeiten.push((await page.innerText("#layer .sheet h2")).trim()); await page.$eval('[data-a="ob-weiter"]', e => e.click()); await page.waitForTimeout(250); }
   check("Einrichter: sieben Fragen (Haushalt bis Funktionen), dann Abschluss", obSeiten.length === 7 && /Küchengeräte/.test(obSeiten.join("|")) && /gut kochst/.test(obSeiten.join("|")) && !!(await page.$('[data-a="onboard-save"]')), obSeiten.join(" / "));
   await page.$eval('[data-a="onboard-save"]:not([data-sc])', e => e.click()); await page.waitForTimeout(300);
   // Erster Gebrauch: Angebot, alle gespeicherten Instagram-Rezepte zu holen (0.20.34)
@@ -116,7 +116,7 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   await page.screenshot({ path: path.join(require("os").tmpdir(), "kochen.png") });
   await klick('[data-a="cook-close"]');
   // ---- Einkaufsliste: eigener Eintrag
-  await klick('[data-a="tab"][data-t="einkauf"]') || await coachWeg(); await page.click('text=Einkauf');
+  await klick('[data-a="tab"][data-t="einkauf"]') || await coachWeg(); await page.click('text=Einkauf', { force: true });
   await page.waitForTimeout(300);
   await page.fill("#extra-q", "Spülmittel"); await page.keyboard.press("Enter"); await page.waitForTimeout(300);
   const ek = await page.innerText("body");
@@ -125,7 +125,7 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
 
   // ---- Paket 3: Wochenplan
   await coachWeg(); await page.click('.tabbar [data-t="rezepte"]'); await page.waitForTimeout(300);
-  const t3 = await page.$('text=Blechpizza'); if (t3) { await t3.click(); await page.waitForTimeout(400); }
+  const t3 = await page.$('text=Blechpizza'); if (t3) { await t3.click({ force: true }); await page.waitForTimeout(400); }
   await klick('[data-a="plan"]');
   let sh = await page.innerText(".sheet");
   check("Einplanen: Anleitung und Tage", /Wochenplan/.test(gesehen.join("\n")) && /Heute/.test(sh) && /Morgen/.test(sh), sh.slice(0, 200));
@@ -151,7 +151,7 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   await klick('[data-a="liste-zeigen"]');
   check("Liste zeigt das Rezept", /Meal-Prep[\s\S]*Blechpizza/.test(await page.innerText("body")));
   // ---- Nochmal kochen?
-  await coachWeg(); await page.click('text=Blechpizza'); await page.waitForTimeout(400);
+  await coachWeg(); await page.click('text=Blechpizza', { force: true }); await page.waitForTimeout(400);
   await klick('[data-a="cook"]');
   for (let k = 0; k < 5; k++) { if (!(await klick('[data-a="cook-next"]'))) break; }
   await klick('[data-a="cook-done"]');
@@ -164,7 +164,7 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   await page.keyboard.press("Escape");
   // ---- App-Vergleich (Pakete 2–4): Kochbegriffe, Ersatz, Herkunft, Teilen-Link, Gänge, Reste, Woche, Hinweis aufs Original
   await coachWeg(); await page.click('.tabbar [data-t="rezepte"]'); await page.waitForTimeout(300); await coachWeg();
-  await page.click('text=Blechpizza'); await page.waitForTimeout(400); await coachWeg();
+  await page.click('text=Blechpizza', { force: true }); await page.waitForTimeout(400); await coachWeg();
   check("Kochbegriff antippbar", !!(await page.$('.steps [data-a="begriff"]')));
   if (await klick('.steps [data-a="begriff"]')) { check("Kochbegriff erklärt", /Ofen|Hitze|kühlen|Teig|garen/i.test(await page.innerText(".sheet"))); await page.keyboard.press("Escape"); await page.waitForTimeout(200); }
   check("Ersetzen-Knopf bei Zutat", !!(await page.$('[data-a="ersatz"]')));

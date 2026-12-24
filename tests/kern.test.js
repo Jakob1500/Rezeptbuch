@@ -1000,7 +1000,20 @@ check("Englisches Rezept mit „chopped“ bleibt vegan", K.analyse({ caption: "
   // Geräte und Haushalt teilen (12.12.2026)
   const gr2 = a("Pesto\nZutaten:\n50 g Basilikum\n30 g Pinienkerne\nZubereitung:\n1. Alles im Mixer pürieren.\n2. Im Airfryer bei 180 Grad 10 Minuten backen.");
   const gc = K.geraeteCheck(gr2, ["Backofen"]);
-  check("Geräte: fehlender Mixer wird gemeldet, Airfryer durch Backofen ersetzt", gc.fehlt.join() === "Mixer oder Pürierstab" && gc.ersetzt.length === 1 && gc.ersetzt[0].durch === "Backofen", gc);
+  check("Geräte: fehlender Mixer wird gemeldet, Airfryer durch Backofen ersetzt", gc.fehlt.join() === "Standmixer" && gc.ersetzt.length === 1 && gc.ersetzt[0].durch === "Backofen", gc);
+  // 54 Geräte mit Ersatz (25.12.2026)
+  const gg = (t, hat) => K.geraeteCheck({ steps: [t] }, hat || ["Backofen", "Pürierstab", "Handrührgerät"]), gn = t => K.geraete({ steps: [t] }).join();
+  check("Geräte: 54 wählbar, feste Kennungen eindeutig", K.GERAETE_LISTE.length === 57 && new Set(Object.values(K.GERAET_KENNUNG)).size === 57);
+  check("Geräte: Küchenmaschine kneten verlangt keinen Mixer, Ersatz Handrührgerät", gn("Teig in der Küchenmaschine kneten.") === "Küchenmaschine" && gg("Teig in der Küchenmaschine kneten.").ersetzt[0].durch === "Handrührgerät", gn("Teig in der Küchenmaschine kneten."));
+  check("Geräte: Marken werden zum Gattungsnamen", gn("Knead in a KitchenAid for 8 minutes.") === "Küchenmaschine" && gn("Cook in the Instant Pot.") === "Multikocher", [gn("Knead in a KitchenAid for 8 minutes."), gn("Cook in the Instant Pot.")]);
+  check("Geräte: Küchenmaschine zum Hacken ist der Zerkleinerer", gn("Nüsse in der Küchenmaschine fein hacken.") === "Zerkleinerer", gn("Nüsse in der Küchenmaschine fein hacken."));
+  check("Geräte: „A oder B“ – eines reicht", !gg("Mit dem Handrührgerät oder in der Küchenmaschine verrühren.").ersetzt.length && !gg("Im Backofen oder in der Heißluftfritteuse backen.").ersetzt.length && !gg("Butter in der Mikrowelle oder in einem Topf schmelzen.").ersetzt.length);
+  check("Geräte: von Hand kneten geht auch", !gg("Teig von Hand oder in der Küchenmaschine kneten.", ["Backofen"]).ersetzt.length);
+  check("Geräte: zerkleinern und Herdstufe verlangen kein Gerät", gn("Knoblauch zerkleinern.") === "" && gn("In der Pfanne auf Stufe 6 braten.") === "Pfanne", gn("In der Pfanne auf Stufe 6 braten."));
+  check("Geräte: dutch oven ist kein Backofen, gusseiserne Pfanne erkannt", gn("Cover the dutch oven.") === "Gusseisentopf" && gn("In einer gusseisernen Pfanne rösten.") === "Gusseisenpfanne", [gn("Cover the dutch oven."), gn("In einer gusseisernen Pfanne rösten.")]);
+  check("Geräte: Backblech, Topf und Pfanne gelten immer als vorhanden", !gg("Auf einem Backblech im Ofen backen.").fehlt.length && !gg("Auf einem Backblech im Ofen backen.").ersetzt.length);
+  check("Geräte: alte Auswahl wird übernommen", K.geraeteUmstellen(["Mixer oder Pürierstab", "Backblech", "Waffeleisen"]).join() === "Pürierstab,Standmixer,Waffeleisen" && !gg("Alles im Mixer pürieren.", ["Mixer oder Pürierstab"]).fehlt.length);
+  check("Geräte: jeder Ersatz ist ein bekanntes Gerät", K.GERAETE_LISTE.every(g => { const c = K.geraeteCheck({ steps: ["Mit " + g + " arbeiten."] }, ["Reiskocher"]); return c.ersetzt.every(x => x.durch); }));
   check("Geräte: ohne Angaben keine Warnung", K.geraeteCheck(gr2, []).fehlt.length === 0);
   const lp = K.teilPaketLesen(K.paketKodieren({ v: 1, typ: "liste", von: "Lena", z: ["2 Zitronen", ""] }));
   check("Teilen: Einkaufslisten-Paket wird gelesen", lp && lp.z.length === 1 && lp.von === "Lena", lp);

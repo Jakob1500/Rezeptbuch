@@ -1,6 +1,6 @@
 // Offline-Speicher der App (nur eigene Dateien, keine fremden Abrufe)
-const CACHE = "rezeptbuch-0.9.2-my2599cg";
-const DATEN = "rezeptbuch-daten-5d7d2fc93c";
+const CACHE = "rezeptbuch-0.9.3-my26x3n5";
+const DATEN = "rezeptbuch-daten-3ec2e368e6";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png", "schriften/jakarta.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== DATEN).map(k => caches.delete(k))))); self.clients.claim(); });
@@ -18,7 +18,7 @@ self.addEventListener("fetch", e => {
     }).catch(() => caches.match("index.html").then(hit => hit || caches.match("./"))));
     return;
   }
-  const gross = /(bls-suche|zutaten-welt|kuechen-modell)\.json$/.test(u.pathname) || /\/(bergamot|lesen|bilder|schriften)\//.test(u.pathname);
+  const gross = /(bls-suche|zutaten-welt|kuechen-modell)\.json$/.test(u.pathname) || /\/(bergamot|lesen|bilder|kueche|schriften)\//.test(u.pathname);
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
     if (res.ok && gross) { const copy = res.clone(); caches.open(DATEN).then(c => c.put(e.request, copy)); }
     return res;

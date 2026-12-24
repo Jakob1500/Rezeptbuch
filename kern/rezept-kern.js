@@ -22,7 +22,7 @@
 (function (root) {
   "use strict";
 
-  var VERSION = "0.9.2";
+  var VERSION = "0.9.3";
   var SCHEMA_VERSION = 1;
 
   // ---------------------------------------------------------------------------
@@ -4934,50 +4934,156 @@
       return "Größere Mengen brauchen länger, bis sie kochen. Nimm einen größeren Topf.";
     return null;
   }
-  // Geräte, die das Rezept braucht (aus den Schritten), in fester Reihenfolge
+  // Geräte, die das Rezept braucht (aus den Schritten). Jakob, 24.12.2026: 54 wählbare Geräte, dazu Pfanne, Topf und Backblech (setzt die App voraus).
+  // [Name, feste Kennung, Muster, Ersatz]. Reihenfolge = Anzeige. Marken stehen nur im Muster, gezeigt wird der Gattungsname.
+  // Ersatz: anderes Gerät oder "=Hilfsmittel ohne Gerät"; leer = nicht ersetzbar.
+  // Zuerst greifen die eindeutigen Namen (GERAET_NAMEN), danach auf dem Rest des Textes die allgemeinen Wörter (GERAET_WORTE).
   var GERAETE = [
-    ["Heißluftfritteuse", /(heißluftfritteuse|airfryer|air fryer|air-fryer)/i],
-    ["Backofen", /\b(backofen|ofen\w*|oven|vorheiz\w*|preheat\w*|umluft|ober-?\s*\/?\s*unterhitze|backen|bake[ds]?|baking|überback\w*|roast\w*)\b/i],
-    ["Thermomix", /(\bstufe \d|varoma|mixtopf|linkslauf|thermomix|\d+\s*sek\.?\s*\/)/i],
-    ["Mixer oder Pürierstab", /\b(mixen|mixer|mixt|pürier\w*|blend(er|en)?|blitz\w*|food processor|küchenmaschine|stabmixer|zerkleiner\w*)\b/i],
-    ["Pfanne", /\b(pfanne|pan|skillet|wok|anbrat\w*|brat(en|e)\b|fry\w*|fried|sauté\w*|saute\w*|sear\w*)\b/i],
-    ["Topf", /\b(topf|pot|saucepan|köchel\w*|simmer\w*|aufkoch\w*|kochen|boil\w*)\b/i],
-    ["Backblech", /\b(backblech|blech|baking (sheet|tray)|sheet pan)\b/i],
-    ["Auflaufform", /\b(auflaufform|ofenform|baking dish|casserole)\b/i],
-    ["Springform", /\b(springform|tarteform|kuchenform|cake tin)\b/i],
-    ["Kastenform", /\b(kastenform|loaf (tin|pan))\b/i],
-    ["Muffinblech", /\b(muffin(blech|form|tin|pan)|muffinförmchen)\b/i],
-    ["Nudelholz", /\b(nudelholz|ausroll\w*|rolling pin|roll out)\b/i],
-    ["Waffeleisen", /(waffeleisen|waffle iron)/i]
+    ["Heißluftfritteuse", "heissluftfritteuse", /(heißluftfritteuse|heissluftfritteuse|airfryer|air[- ]fryer)/, ["Backofen", "Mini-Backofen"]],
+    ["Backofen", "backofen", null, ["Mini-Backofen", "Heißluftfritteuse"]],
+    ["Mini-Backofen", "mini-backofen", /(mini-?\s?(back)?ofen|toaster oven|pizzaofen)/, ["Backofen", "Heißluftfritteuse"]],
+    ["Mikrowelle", "mikrowelle", /(mikrowelle|microwave)/, ["=kleiner Topf"]],
+    ["Thermomix", "thermomix", /(varoma|mixtopf|linkslauf|thermomix|cookidoo|\d+\s*sek\.?\s*\/)/, ["=Topf und Pürierstab"]],
+    ["Küchenmaschine", "kuechenmaschine", /(küchenmaschine|kitchen\s?aid|stand mixer|knetmaschine)/, ["Handrührgerät", "Thermomix", "=von Hand kneten"]],
+    ["Handrührgerät", "handruehrgeraet", /(handrührgerät|handrührer|handmixer|rührgerät|(hand|electric)[- ](held )?mixer|electric beaters?)/, ["Küchenmaschine", "=Schneebesen"]],
+    ["Pürierstab", "puerierstab", /(pürierstab|stabmixer|mixstab|passierstab|zauberstab|(immersion|hand|stick)[- ]blender)/, ["Standmixer", "Thermomix", "Zerkleinerer"]],
+    ["Standmixer", "standmixer", /(standmixer|hochleistungsmixer|high[- ]speed blender|smoothie[- ]?maker|vitamix|nutribullet)/, ["Pürierstab", "Thermomix"]],
+    ["Zerkleinerer", "zerkleinerer", /(zerkleinerer|blitzhacker|häcksler|food\s?processor)/, ["Standmixer", "Thermomix", "Pürierstab", "=fein hacken"]],
+    ["Passiermühle", "passiermuehle", /(passiermühle|flotte lotte|food mill)/, ["=feines Sieb"]],
+    ["Gewürzmühle", "gewuerzmuehle", /(gewürzmühle|kaffeemühle|(spice|coffee) grinder)/, ["Mörser", "=gemahlene Gewürze"]],
+    ["Mörser", "moerser", /(mörser|\bmortar\b|\bpestle\b)/, ["Gewürzmühle", "=mit einem schweren Topf zerdrücken"]],
+    ["Getreidemühle", "getreidemuehle", /(getreidemühle|grain mill)/, ["=fertig gemahlenes Mehl"]],
+    ["Wok", "wok", /\b(wok|wokpfanne)\b/, ["Gusseisenpfanne", "=große Pfanne"]],
+    ["Gusseisenpfanne", "gusseisenpfanne", /(guss?eis\w*[- ]?(brat)?pfanne|cast[- ]iron (skillet|pan))/, ["=normale Pfanne"]],
+    ["Gusseisentopf", "gusseisentopf", /(guss?eis\w*[- ]?(schmor)?topf|dutch oven|cocotte|cast[- ]iron pot)/, ["Bräter", "=schwerer Topf mit Deckel"]],
+    ["Bräter", "braeter", /(bräter|roasting pan)/, ["Gusseisentopf", "Römertopf", "=großer Topf mit Deckel"]],
+    ["Römertopf", "roemertopf", /(römertopf|tontopf|clay pot)/, ["Bräter", "Gusseisentopf", "=ofenfeste Form mit Deckel"]],
+    ["Schnellkochtopf", "schnellkochtopf", /(schnellkochtopf|dampfkochtopf|druckkochtopf|pressure cooker)/, ["Multikocher", "=normaler Topf, dauert länger"]],
+    ["Multikocher", "multikocher", /(multikocher|multicooker|instant\s?pot)/, ["Schnellkochtopf", "=normaler Topf, dauert länger"]],
+    ["Slow Cooker", "slow-cooker", /(slow[- ]?cooker|crock\s?-?pot|schongarer)/, ["Multikocher", "=Topf bei kleiner Hitze"]],
+    ["Reiskocher", "reiskocher", /(reiskocher|rice cooker)/, ["Multikocher", "=Topf mit Deckel"]],
+    ["Dampfgarer", "dampfgarer", /(dampfgarer|dampfkorb|dämpfkorb|dämpfeinsatz|dampfeinsatz|bambusdämpfer|bamboo steamer|steam(er|ing)? (basket|insert)|\bsteamer\b)/, ["Thermomix", "=Sieb über einem Topf mit Deckel"]],
+    ["Sous-vide-Gerät", "sous-vide", /(sous[- ]vide)/, ["=Topf mit Thermometer"]],
+    ["Fritteuse", "fritteuse", /(fritteuse|deep fryer)/, ["Heißluftfritteuse", "=hoher Topf mit Öl"]],
+    ["Vakuumierer", "vakuumierer", /(vakuumier|vacuum seal)/, ["=Gefrierbeutel, Luft herausdrücken"]],
+    ["Bratenthermometer", "bratenthermometer", /((braten|fleisch|kern|küchen|einstech)thermometer|(meat|instant-read|kitchen) thermometer)/, []],
+    ["Raclette", "raclette", /(raclette-?\s?(grill|gerät|ofen|pfännchen))/, ["=Backofen mit Grillstufe"]],
+    ["Fondue", "fondue", /(fondue-?\s?(topf|set|gerät|pot))/, ["=kleiner Topf auf einem Stövchen"]],
+    ["Kontaktgrill", "kontaktgrill", /(kontaktgrill|sandwich-?\s?(maker|toaster)|panini-?\s?(press|presse|maker|grill))/, ["=Pfanne, oben mit einem Topf beschweren"]],
+    ["Waffeleisen", "waffeleisen", /(waffeleisen|waffle (iron|maker))/, []],
+    ["Crêpes-Maker", "crepes-maker", /(cr[êe]pes?-?\s?(maker|eisen|platte|gerät))/, ["=beschichtete Pfanne"]],
+    ["Grill", "grill", /(\bauf (dem|den|einem|einen) (heißen )?grill\b|holzkohlegrill|gasgrill|kugelgrill|elektrogrill|\bon (the|a) grill\b)/, ["Kontaktgrill", "=Grillpfanne"]],
+    ["Entsafter", "entsafter", /(entsafter|slow juicer|\bjuicer\b)/, ["Standmixer", "=reiben und durch ein Tuch drücken"]],
+    ["Fleischwolf", "fleischwolf", /(fleischwolf|meat grinder)/, ["Zerkleinerer", "=sehr fein hacken"]],
+    ["Spiralschneider", "spiralschneider", /(spiralschneider|spirali[sz]e)/, ["=Sparschäler"]],
+    ["Nudelmaschine", "nudelmaschine", /(nudelmaschine|pastamaschine|pasta (machine|maker|roller))/, ["Nudelholz", "=Glasflasche"]],
+    ["Kartoffelpresse", "kartoffelpresse", /(kartoffelpresse|spätzlepresse|potato ricer)/, ["Passiermühle", "=Kartoffelstampfer"]],
+    ["Eismaschine", "eismaschine", /(eismaschine|ice cream (maker|machine))/, ["=Gefrierfach, zwischendurch umrühren"]],
+    ["Joghurtbereiter", "joghurtbereiter", /(joghurtbereiter|yogh?urt maker)/, ["=lauwarmer Backofen"]],
+    ["Dörrautomat", "doerrautomat", /(dörrautomat|dörrgerät|dehydrator)/, ["Backofen"]],
+    ["Einkochtopf", "einkochtopf", /(einkochtopf|einkochautomat|water bath canner)/, ["=großer Topf"]],
+    ["Popcornmaschine", "popcornmaschine", /(popcorn-?\s?(maschine|maker))/, ["=Topf mit Deckel"]],
+    ["Milchaufschäumer", "milchaufschaeumer", /(milchaufschäumer|milk frother)/, ["=Schraubglas, kräftig schütteln"]],
+    ["Brotbackautomat", "brotbackautomat", /(brotbackautomat|brotbackmaschine|bread (machine|maker))/, ["Backofen"]],
+    ["Pfanne", "pfanne", null, []],
+    ["Topf", "topf", null, []],
+    ["Backblech", "backblech", null, []],
+    ["Auflaufform", "auflaufform", /(auflaufform|ofenform|gratinform|baking dish|casserole)/, ["Bräter", "=ofenfeste Pfanne"]],
+    ["Springform", "springform", /(springform|kuchenform|\bcake (tin|pan)\b)/, ["Tarteform", "Auflaufform", "=Backblech, Teig flacher"]],
+    ["Tarteform", "tarteform", /(tarteform|quicheform|\b(pie|tart) (dish|tin|pan|plate)\b)/, ["Springform", "Auflaufform", "=Backblech"]],
+    ["Gugelhupfform", "gugelhupfform", /(gugelhupf-?\s?(back)?form|napfkuchenform|bundt (pan|tin))/, ["Kastenform", "Springform"]],
+    ["Kastenform", "kastenform", /(kastenform|\bloaf (tin|pan)\b)/, ["Springform", "Auflaufform", "=andere ofenfeste Form"]],
+    ["Muffinblech", "muffinblech", /(muffin-?\s?(backblech|blech|backform|form|tin|pan)|muffinförmchen)/, ["=Papierförmchen, doppelt gelegt"]],
+    ["Pizzastein", "pizzastein", /(pizzastein|backstein\b|backstahl|pizza stone|baking (steel|stone))/, ["=umgedrehtes Backblech"]],
+    ["Nudelholz", "nudelholz", /(nudelholz|teigrolle|rolling pin)/, ["Nudelmaschine", "=Glasflasche"]]
   ];
+  // Allgemeine Wörter: nur auf dem Text, der nach den Gerätenamen übrig bleibt
+  var GERAET_WORTE = [
+    ["Backofen", /\b(backofen|ofen\w*|oven|vorheiz\w*|preheat\w*|umluft|ober-?\s*\/?\s*unterhitze|backen|bake[ds]?|baking|roast\w*)\b|backofen|überback/],
+    ["Pfanne", /\b(pfanne|pan|skillet|anbrat\w*|brat(en|e)\b|fry\w*|fried|sauté\w*|saute\w*|sear\w*)\b/],
+    ["Topf", /\b(topf|pot|saucepan|köchel\w*|simmer\w*|aufkoch\w*|kochen|boil\w*)\b/],
+    ["Backblech", /\b(backblech|blech|baking (sheet|tray)|sheet pan)\b/],
+    ["Nudelholz", /\b(ausroll\w*|roll out)\b/]
+  ];
+  var GERAET_VORAUSGESETZT = ["Pfanne", "Topf", "Backblech"];
+  var GERAET_ERSATZ = {}, GERAET_KENNUNG = {}, GERAET_RANG = {};
+  GERAETE.forEach(function (g, k) { GERAET_KENNUNG[g[0]] = g[1]; GERAET_ERSATZ[g[0]] = g[3]; GERAET_RANG[g[0]] = k; });
+  // Findet Geräte Satz für Satz. „A oder B“ im selben Satz: eines davon reicht (oder = Liste der Gleichwertigen).
+  function geraeteFinden(r) {
+    var da = {}, oder = {}, stufe = false;
+    (r.steps || []).filter(function (s) { return !/^## /.test(s); }).join("\n").toLowerCase().split(/\n|[.!?;]\s+/).forEach(function (satz) {
+      var rest = satz, hier = [];
+      GERAETE.forEach(function (g) {
+        if (!g[2] || !g[2].test(rest)) return;
+        hier.push(g[0]); rest = rest.replace(new RegExp(g[2].source + "\\w*", "g"), " ▪ ");
+      });
+      // „Küchenmaschine … zerkleinern/hacken“ meint den Zerkleinerer-Aufsatz
+      var km = hier.indexOf("Küchenmaschine");
+      if (km !== -1 && /(zerkleiner|\bhack|zerhack|fein mahlen|häcksel)/.test(rest) && !/(knet|rühr|teig)/.test(rest)) hier[km] = "Zerkleinerer";
+      // Thermomix-Schreibweise „Stufe 5“ – nicht Herd, Mixer oder Küchenmaschine
+      if (!hier.length && /\bstufe \d/.test(rest) && !/(herd|hitze|induktion|ofen|grill|platte|pfanne|topf|brat|koch|knet|rühr)/.test(rest)) stufe = true;
+      if (/\b(mixer|blender)\b/.test(rest)) { if (hier.indexOf("Standmixer") === -1) hier.push("Standmixer"); rest = rest.replace(/\b(mixer|blender)\b/g, " ▪ "); }
+      else if (!hier.some(function (g) { return /^(Pürierstab|Standmixer|Zerkleinerer|Thermomix|Passiermühle|Handrührgerät|Küchenmaschine)$/.test(g); })) {
+        if (/\b(pürier\w*|puree[ds]?|purée)\b/.test(rest)) hier.push("Pürierstab~");
+        else if (/\b(mixen|mixt|gemixt|blend(en|ed|ing)?|blitz\w*)\b/.test(rest)) hier.push("Standmixer~");
+      }
+      if (/\bknethaken\b/.test(rest) && hier.indexOf("Küchenmaschine") === -1 && hier.indexOf("Handrührgerät") === -1) hier.push("Handrührgerät");
+      GERAET_WORTE.forEach(function (g) { if (g[1].test(rest)) hier.push(g[0]); });
+      hier.forEach(function (g) { da[g] = 1; });
+      if (/(\boder\b|\bbzw\b|\bor\b|\/)/.test(satz)) {
+        [["Pürierstab", "Standmixer", "Zerkleinerer", "Thermomix", "Küchenmaschine", "Handrührgerät", "Mörser", "Gewürzmühle"], ["Backofen", "Mini-Backofen", "Heißluftfritteuse", "Mikrowelle", "Grill", "Kontaktgrill"], ["Schnellkochtopf", "Multikocher", "Slow Cooker", "Reiskocher", "Gusseisentopf", "Bräter", "Römertopf", "Topf"], ["Springform", "Kastenform", "Tarteform", "Gugelhupfform", "Auflaufform", "Muffinblech"], ["Wok", "Gusseisenpfanne", "Pfanne"], ["Nudelmaschine", "Nudelholz"], ["Mikrowelle", "Topf"]].forEach(function (f) {
+          var x = hier.filter(function (g) { return f.indexOf(g) !== -1; });
+          if (x.length > 1) x.forEach(function (g) { oder[g] = (oder[g] || []).concat(x); });
+        });
+        // „von Hand oder in der Küchenmaschine kneten“: Gerät ist nicht nötig
+        if (/\b(von hand|mit den händen|by hand|mit einem schneebesen|mit einer gabel)\b/.test(satz)) ["Küchenmaschine", "Handrührgerät"].forEach(function (g) { if (hier.indexOf(g) !== -1) oder[g] = (oder[g] || []).concat(["=Hand"]); });
+      }
+    });
+    if (stufe) da["Thermomix"] = 1;
+    // „pürieren“/„mixen“ ohne Gerätenamen: nur wenn sonst kein passendes Gerät genannt ist
+    var mix = da["Pürierstab"] || da["Standmixer"] || da["Zerkleinerer"] || da["Thermomix"];
+    if (!mix && da["Pürierstab~"]) da["Pürierstab"] = 1; else if (!mix && da["Standmixer~"]) da["Standmixer"] = 1;
+    delete da["Pürierstab~"]; delete da["Standmixer~"];
+    if (da["Thermomix"]) { delete da["Topf"]; ["Pürierstab", "Standmixer", "Zerkleinerer"].forEach(function (g) { delete da[g]; }); }
+    if (da["Wok"] || da["Gusseisenpfanne"]) delete da["Pfanne"];
+    // Heißluftfritteuse, Brotbackautomat, Waffeleisen … statt Ofen, wenn kein Ofen ausdrücklich genannt ist
+    var alles = (r.steps || []).join(" ").toLowerCase().replace(/(toaster|dutch) oven|mini-?\s?(back)?ofen/g, "");
+    if ((da["Heißluftfritteuse"] || da["Brotbackautomat"] || da["Mini-Backofen"] || da["Waffeleisen"]) && !/\b(backofen|ofen|oven)\b/.test(alles)) delete da["Backofen"];
+    return { da: Object.keys(da).sort(function (a, b) { return GERAET_RANG[a] - GERAET_RANG[b]; }), oder: oder };
+  }
   function geraete(r) {
-    var t = (r.steps || []).filter(function (s) { return !/^## /.test(s); }).join(" \n ");
-    var out = [];
-    GERAETE.forEach(function (g) { if (g[1].test(t)) out.push(g[0]); });
-    // Heißluftfritteuse statt Ofen, wenn kein Ofen ausdrücklich genannt ist
-    if (out.indexOf("Heißluftfritteuse") !== -1 && !/\b(backofen|ofen|oven)\b/i.test(t)) out = out.filter(function (g) { return g !== "Backofen"; });
-    // Thermomix ersetzt Mixer und Topf
-    if (out.indexOf("Thermomix") !== -1) out = out.filter(function (g) { return g !== "Mixer oder Pürierstab" && g !== "Topf"; });
+    var f = geraeteFinden(r), gezeigt = {}, out = [];
+    // Gleichwertige zusammen zeigen: „Küchenmaschine oder Handrührgerät“ ist ein Eintrag
+    f.da.forEach(function (g) {
+      if (gezeigt[g]) return;
+      var mit = f.da.filter(function (x) { return x !== g && !gezeigt[x] && (f.oder[g] || []).indexOf(x) !== -1; });
+      gezeigt[g] = 1; mit.forEach(function (x) { gezeigt[x] = 1; });
+      out.push([g].concat(mit).join(" oder "));
+    });
     return out.slice(0, 5);
   }
   // Geräte gegen die Küche des Nutzers prüfen (Jakob, 12.12.2026): fehlt eins, gibt es Ersatz?
-  // ersatz: [Gerät, das es ersetzt] oder ["=Hilfsmittel ohne Gerät"]; leer = nicht ersetzbar
-  var GERAET_ERSATZ = {
-    "Heißluftfritteuse": ["Backofen"], "Backofen": ["Heißluftfritteuse"], "Thermomix": ["=Topf und Mixer oder Pürierstab"],
-    "Mixer oder Pürierstab": ["Thermomix"], "Backblech": ["Auflaufform", "Heißluftfritteuse"], "Auflaufform": ["Backblech", "=ofenfeste Pfanne"],
-    "Springform": ["Auflaufform"], "Kastenform": ["Auflaufform"], "Muffinblech": ["=Papierförmchen, doppelt gelegt"], "Nudelholz": ["=Glasflasche"],
-    "Waffeleisen": [], "Pfanne": ["Topf"], "Topf": ["Pfanne"]
-  };
   function geraeteCheck(r, vorhanden) {
     if (!vorhanden || !vorhanden.length) return { fehlt: [], ersetzt: [] };
-    var hat = function (g) { return g === "Pfanne" || g === "Topf" || vorhanden.indexOf(g) !== -1; };
-    var fehlt = [], ersetzt = [];
-    geraete(r).forEach(function (g) {
-      if (hat(g)) return;
+    vorhanden = geraeteUmstellen(vorhanden);
+    var hat = function (g) { return g === "=Hand" || GERAET_VORAUSGESETZT.indexOf(g) !== -1 || vorhanden.indexOf(g) !== -1; };
+    var fehlt = [], ersetzt = [], f = geraeteFinden(r), erledigt = {};
+    f.da.forEach(function (g) {
+      if (hat(g) || erledigt[g]) return;
+      var gleich = f.oder[g] || []; if (gleich.some(hat)) return;
+      gleich.forEach(function (x) { erledigt[x] = 1; });
       var ers = (GERAET_ERSATZ[g] || []).filter(function (x) { return x.charAt(0) === "=" || hat(x); })[0];
       if (ers) ersetzt.push({ geraet: g, durch: ers.replace(/^=/, "") }); else fehlt.push(g);
     });
     return { fehlt: fehlt, ersetzt: ersetzt };
+  }
+  // Auswahl von vor dem 25.12.2026 übernehmen: „Mixer oder Pürierstab“ wird zu beiden, Pfanne/Topf/Backblech setzt die App voraus
+  function geraeteUmstellen(liste) {
+    var out = [];
+    (liste || []).forEach(function (g) {
+      (g === "Mixer oder Pürierstab" ? ["Pürierstab", "Standmixer"] : GERAET_VORAUSGESETZT.indexOf(g) !== -1 ? [] : [g]).forEach(function (x) { if (out.indexOf(x) === -1) out.push(x); });
+    });
+    return out;
   }
   // "Ofen vorheizen" rechtzeitig: zwei Schritte bevor der Ofen gebraucht wird, falls das Rezept es nicht schon früher sagt
   function vorheizHinweis(r) {
@@ -6389,7 +6495,7 @@
     classify: classify, completeness: completeness, pruefeRezept: pruefeRezept, focusFromNutrition: focusFromNutrition,
     teilenDiagnose: teilenDiagnose, lerneTeilenFehler: lerneTeilenFehler, lerneTitel: lerneTitel, mehrereRezepte: mehrereRezepte, titelSignal: titelSignal, zeitAnalyse: zeitAnalyse, schrittArbeiten: schrittArbeiten, pruefeSchrittLogik: pruefeSchrittLogik,
     modellSetzen: modellSetzen, uebVerdacht: uebVerdacht, uebVarianten: uebVarianten, uebVarianteZurueck: uebVarianteZurueck, uebWaehlen: uebWaehlen, uebPruefen: uebPruefen, uebFremd: uebFremd, uebPlatzhalter: uebPlatzhalter, uebEinsetzen: uebEinsetzen, berechneNaehrwerte: berechneNaehrwerte, weltSetzen: weltSetzen, pruefeNaehrwerte: pruefeNaehrwerte, eigenerNaehrwert: eigenerNaehrwert, kcalAusNaehrstoffen: kcalAusNaehrstoffen, NW_FELDER: NW_FELDER, findNutrientEntry: findNutrientEntry, NUTRIENT_KEYS: NUTRIENT_KEYS,
-    teilPaketLesen: teilPaketLesen, teilPaketPruefen: teilPaketPruefen, paketPruefen: paketPruefen, geraeteCheck: geraeteCheck, GERAETE_LISTE: GERAETE.map(function (g) { return g[0]; }), normName: normName, fmtQty: fmtQty, rundeMenge: rundeMenge, skalierHinweis: skalierHinweis, schrittTimer: schrittTimer, enthaeltZutat: enthaeltZutat, guessAisle: guessAisle, geraete: geraete, vorheizHinweis: vorheizHinweis, fmtIngredient: fmtIngredient,
+    teilPaketLesen: teilPaketLesen, teilPaketPruefen: teilPaketPruefen, paketPruefen: paketPruefen, geraeteCheck: geraeteCheck, GERAETE_LISTE: GERAETE.map(function (g) { return g[0]; }), GERAET_KENNUNG: GERAET_KENNUNG, geraeteUmstellen: geraeteUmstellen, normName: normName, fmtQty: fmtQty, rundeMenge: rundeMenge, skalierHinweis: skalierHinweis, schrittTimer: schrittTimer, enthaeltZutat: enthaeltZutat, guessAisle: guessAisle, geraete: geraete, vorheizHinweis: vorheizHinweis, fmtIngredient: fmtIngredient,
     shoppingList: shoppingList, shoppingText: shoppingText,
     toCookidoo: toCookidoo,
     parseInstagramExport: parseInstagramExport, shortcodeOf: shortcodeOf, extractUrls: extractUrls,
