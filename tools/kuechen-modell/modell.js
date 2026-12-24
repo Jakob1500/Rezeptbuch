@@ -1,0 +1,17 @@
+const fs=require("fs"),R="/home/claude/rezeptbuch";const W=JSON.parse(fs.readFileSync(R+"/daten/zutaten-welt.json")),NW=JSON.parse(fs.readFileSync(R+"/daten/naehrwerte.json")).zutaten;
+const wort=t=>(String(t).toLowerCase().replace(/ß/g,"ss").match(/[a-zäöüéèàê]{4,}/g)||[]);
+const st=w=>w.replace(/^(auf|ab|an|aus|ein|unter|um|hin|her|weg|zu|durch|über|nach|vor|bei|mit|zusammen|fest|hinein|heraus|darüber|herunter)(ge|zu)(?=.{4})/,"$1").replace(/^ge(?=.{4,}t$|.{4,}en$)/,"").replace(/(ernden|enden|ende|ender|endes|ungen|ung|sten|ste|tem|ten|ter|tes|te|ern|em|en|er|es|et|st|e|n|t|s)$/,"").replace(/ä/g,"a").replace(/ö/g,"o").replace(/ü/g,"u");
+const zut=new Set();Object.keys(NW).forEach(k=>wort(k).forEach(x=>zut.add(st(x))));W.e.forEach(e=>wort(e[0]).forEach(x=>zut.add(st(x))));
+const C={};const add=(t,g)=>new Set(wort(t).map(st)).forEach(x=>C[x]=(C[x]||0)+g);
+JSON.parse(fs.readFileSync("/tmp/wn/dekorpus.json")).forEach(t=>add(t,3));for(const i of[0,1])JSON.parse(fs.readFileSync("/tmp/wn/paar"+i+".json")).forEach(p=>add(p[1],1));
+{const q=fs.readFileSync(R+"/kern/rezept-kern.js","utf8");const i=q.indexOf("GLOSSAR = ["),j=q.indexOf("function nachUebersetzung"),a=q.indexOf("var KUECHENFREMD"),b=q.indexOf("\n",a),n=q.indexOf("NL_EN = [");const t=(q.slice(0,i)+q.slice(j,a)+q.slice(b)).split("\n").filter(z=>/[äöüß]|en\b/.test(z));t.forEach(z=>(z.match(/"[^"]{4,}"/g)||[]).forEach(x=>{if(!/=/.test(x))add(x,1)}));
+fs.readFileSync(R+"/tests/kern.test.js","utf8").split("\n").forEach(z=>(z.match(/caption: ?"[^"]+"/g)||[]).forEach(x=>{if(/[äöüß]| und /.test(x))x.split("\\n").forEach(y=>add(y,1))}))}
+const S=+process.argv[2]||3;const ok=new Set(Object.keys(C).filter(k=>C[k]>=S));
+const bekannt=w=>{const s=st(w);if(ok.has(s)||zut.has(s))return true;for(let i=3;i<=s.length-3;i++){const a=s.slice(0,i).replace(/(s|n|en|e|er)$/,""),a0=s.slice(0,i),b=s.slice(i);if((ok.has(b)||zut.has(b))&&(ok.has(a0)||zut.has(a0)||ok.has(a)||zut.has(a)))return true}return false};
+const verd=t=>wort(t).filter(w=>!bekannt(w));module.exports={verd,ok,zut,C,st};
+if(require.main===module&&process.argv[3]!=="schreiben"){console.log("Wortstämme",ok.size,"Zutatenstämme",zut.size);
+ // Fehlalarm auf echtem Deutsch (nicht im Modell)
+ const cp=require("child_process");const sm=[];for(const d of["dasnessie_recipes","fschloesser_rezepte"]){cp.execSync("find /home/claude/korpus/"+d+" -name '*.md'").toString().trim().split("\n").forEach(f=>{const t=fs.readFileSync(f,"utf8");t.split(/(?<=[.!?])\s+(?=[A-ZÄÖÜ])|\n/).forEach(z=>{if(z.length>25&&z.length<200&&/\b(und|geben|den|die|das|mit)\b/.test(z)&&!/^[-*|]/.test(z))sm.push(z)})})}
+ const v=sm.map(z=>[z,verd(z)]).filter(x=>x[1].length);console.log("echtes Deutsch",sm.length,"Fehlalarm",(v.length/sm.length*100).toFixed(1)+"%");const h={};v.forEach(x=>x[1].forEach(w=>h[w]=(h[w]||0)+1));console.log(Object.entries(h).sort((a,b)=>b[1]-a[1]).slice(0,60).map(x=>x.join(" ")).join(", "));
+ JSON.parse(fs.readFileSync("/tmp/wn/erg.json")).forEach(d=>{const x=verd(d.a);if(x.length)console.log("! "+d.s+" → "+d.a+"  ["+x+"]")})}
+if(process.argv[3]==="schreiben"){const l=[...ok].filter(x=>x.length>1).sort();fs.writeFileSync(R+"/daten/kuechen-modell.json",JSON.stringify({meta:{was:"Wortstämme, die in Rezeptdeutsch üblich sind – automatisch gelernt, keine Texte enthalten",quellen:"skoenig/kochbuch (gemeinfrei, deutsch) und based.cooking (gemeinfrei, englisch, mit Bergamot übersetzt)",schwelle:S,saetze:5603,stand:"2026-12-24"},s:l.join(" ")}));console.log("geschrieben",l.length)}

@@ -511,7 +511,7 @@ a { color: var(--accent); }
   function A(input) { return K.analyse(input, { lernen: [ZENTRAL, S.lernen] }); }
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.42";
+  var APP_VERSION = "0.20.43";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = false;
@@ -1961,6 +1961,15 @@ a { color: var(--accent); }
     });
   }
   // Wächter (Jakob, 24.12.): Fehlt eine Zutat des Rezepts im deutschen Satz, wird er mit einem sicheren Platzhalter neu übersetzt. Klappt auch das nicht, steht das Original dabei.
+  // Schiedsrichter davor: Klingt ein Satz nicht nach Rezept, übersetzt die App ihn in fünf sinngleichen Fassungen und nimmt die, die am besten nach Küche klingt.
+  var MODELL_LADEN = null;
+  function modellLaden() { return MODELL_LADEN = MODELL_LADEN || fetch("kuechen-modell.json").then(function (a) { if (!a.ok) throw 0; return a.json(); }).then(function (d) { K.modellSetzen(d, NW); }).catch(function () { MODELL_LADEN = null; }); }
+  function schiedsrichter(tr, lang, r, original, x) {
+    return modellLaden().then(function () {
+      var en = x.en || original, erste = K.nachUebersetzung(en, x.de); if (!K.uebVerdacht(erste, r).length) return x;
+      return Promise.all(K.uebVarianten(en).map(function (v, k) { return uebersetze(tr, "en", v).then(function (de) { return K.nachUebersetzung(en, K.uebVarianteZurueck(de, k)); }); })).then(function (l) { return { de: K.uebWaehlen(erste, l, r), en: x.en }; });
+    }).catch(function () { return x; });
+  }
   function waechter(tr, lang, r, original, x) {
     var fertig = function (y) { return K.nachUebersetzung ? K.nachUebersetzung(y.en || original, y.de) : y.de; }, fehlt = K.uebPruefen(r, original, fertig(x)); if (!fehlt.length) { x.zweifel = K.uebFremd(fertig(x)); return x; }
     var p = K.uebPlatzhalter(original, fehlt, lang); x.zweifel = true; if (!p) return x;
@@ -1977,7 +1986,7 @@ a { color: var(--accent); }
     if (!zutaten.some(Boolean)) zutaten = [];
     return Promise.all(steps.map(function (st) {
       var kopf = /^## /.test(st);
-      return uebersetzeZwei(tr, lang, kopf ? st.slice(3) : st).then(function (x) { return kopf ? x : waechter(tr, lang, r, st, x); }).then(function (x) { return { de: kopf ? "## " + x.de : x.de, en: x.en, zweifel: x.zweifel }; });
+      return uebersetzeZwei(tr, lang, kopf ? st.slice(3) : st).then(function (x) { return kopf ? x : schiedsrichter(tr, lang, r, st, x).then(function (y) { return waechter(tr, lang, r, st, y); }); }).then(function (x) { return { de: kopf ? "## " + x.de : x.de, en: x.en, zweifel: x.zweifel }; });
     })).then(function (neu) {
       var zw = steps.filter(function (st, k) { return neu[k].zweifel; }); if (zw.length) r.uebZweifel = zw; else delete r.uebZweifel;
       if (neu.length) K.uebersetzeSchritte(r, neu.map(function (x) { return x.de; }), lang === "nl" ? neu.map(function (x) { return x.en; }) : null);
@@ -3081,7 +3090,7 @@ a { color: var(--accent); }
         '<p>Zitierweise nach APA, 7. Auflage. Bei Seiten, die sich ändern können, steht das Abrufdatum dabei.</p><ol class="refs">' + QUELLEN.map(function (q) {
           return '<li>' + q[0] + (q[1] ? ' <a href="' + esc(q[1]) + '" target="_blank" rel="noopener">' + esc(q[1]) + '</a>' : '') + '</li>';
         }).join("") + '</ol>' +
-        '<p class="small muted">Zutatennamen in anderen Sprachen: Open Food Facts (ODbL 1.0). Nährwerte seltener Zutaten: Anses, Ciqual 2025 (Licence Ouverte 2.0). Texterkennung für Kassenbons: Tesseract (Apache-Lizenz 2.0).</p>' +
+        '<p class="small muted">Zutatennamen in anderen Sprachen: Open Food Facts (ODbL 1.0). Rezeptsprache gelernt aus skoenig/kochbuch und based.cooking (beide gemeinfrei). Nährwerte seltener Zutaten: Anses, Ciqual 2025 (Licence Ouverte 2.0). Texterkennung für Kassenbons: Tesseract (Apache-Lizenz 2.0).</p>' +
         '<p class="small muted">Nährwerte von Produkten, die du ausdrücklich aus Open Food Facts übernimmst: Enthält Daten von Open Food Facts, verfügbar unter der Open Database License (ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/). Nur zur Information, nicht für medizinische Zwecke.</p>' +
         '<p class="small muted">Die Nährwertdaten stehen unter der Lizenz CC BY 4.0. Übersetzer: Bergamot-Translator (Mozilla u. a., Mozilla Public License 2.0); Sprachmodelle Englisch→Deutsch und Niederländisch→Englisch, Version 2 (Niederländisch wird über Englisch übersetzt): Bergamot-Projekt und Mozilla, Creative Commons BY-SA 4.0.</p>') +
       '</div><p class="foot">Kombüse ' + APP_VERSION + ' · Kern ' + esc(K.VERSION) + '</p><button class="btn soft" data-a="close-sheet">Fertig</button>');
@@ -3543,7 +3552,7 @@ a { color: var(--accent); }
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
-    { id: 9, version: "0.20.42", punkte: [
+    { id: 9, version: "0.20.43", punkte: [
       "Der Vorrat denkt mit: Was du beim Einkaufen abhakst, liegt danach im Vorrat. Tippst du auf „Gekocht“, zieht die App die Mengen selbst ab.",
       "Die Einkaufsliste prüft, ob dein Vorrat fürs Rezept reicht. „Wohl leer“ heißt: vermutlich zu wenig – ist noch etwas da, wische nach links.",
       "Neu zum Einschalten unter „Ich & Haushalt“ → Funktionen: Kassenbon fotografieren und Barcode scannen.",

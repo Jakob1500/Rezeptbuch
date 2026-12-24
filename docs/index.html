@@ -503,7 +503,7 @@ a { color: var(--accent); }
 
 <script>(function (root) {
 "use strict";
-var VERSION = "0.8.7";
+var VERSION = "0.8.8";
 var SCHEMA_VERSION = 1;
 var AISLES = ["Obst & Gemüse", "Kühlregal", "Fleisch & Fisch", "Brot & Backwaren",
 "Trockenware & Konserven", "Gewürze, Öle & Saucen", "Tiefkühl", "Getränke", "Süßes & Snacks", "Drogerie & Haushalt", "Sonstiges"];
@@ -5312,6 +5312,50 @@ out.push({ fund: m[0], de: k[1] });
 });
 return out;
 }
+var MODELL = null, MODELL_ZUTAT = null;
+function mWorte(t) { return lower(t).replace(/ß/g, "ss").match(/[a-zäöüéèàê]{4,}/g) || []; }
+function mStamm(w) { return w.replace(/^(auf|ab|an|aus|ein|unter|um|hin|her|weg|zu|durch|über|nach|vor|bei|mit|zusammen|fest|hinein|heraus|darüber|herunter)(ge|zu)(?=.{4})/, "$1").replace(/^ge(?=.{4,}t$|.{4,}en$)/, "").replace(/(ernden|enden|ende|ender|endes|ungen|ung|sten|ste|tem|ten|ter|tes|te|ern|em|en|er|es|et|st|e|n|t|s)$/, "").replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u"); }
+function modellSetzen(d, tabelle) {
+if (!d || !d.s) {
+MODELL = null;
+return false;
+}
+MODELL = {};
+MODELL_ZUTAT = {};
+d.s.split(" ").forEach(function (x) { MODELL[x] = 1; });
+var z = function (n) { mWorte(n).forEach(function (x) { MODELL_ZUTAT[mStamm(x)] = 1; }); };
+Object.keys(tabelle && tabelle.zutaten || tabelle || {}).forEach(z);
+if (WELT)
+WELT.e.forEach(function (e) { z(e[0]); });
+return true;
+}
+function mBekannt(w, extra) {
+var s = mStamm(w), k = function (x) { return x.length > 1 && (MODELL[x] === 1 || MODELL_ZUTAT[x] === 1 || extra[x] === 1); };
+if (k(s))
+return true;
+for (var i = 3; i <= s.length - 3; i++) {
+var a = s.slice(0, i);
+if (k(s.slice(i)) && (k(a) || k(a.replace(/(s|n|en|e|er)$/, ""))))
+return true;
+}
+return false;
+}
+function uebVerdacht(de, r) { if (!MODELL)
+return []; var extra = {}; ((r && r.ingredients) || []).forEach(function (i) { mWorte(i.name).forEach(function (x) { extra[mStamm(x)] = 1; }); }); return mWorte(de).filter(function (w) { return !mBekannt(w, extra); }); }
+var VARIANTEN = [["Now ", "(?:Nun|Jetzt)"], ["Then ", "(?:Dann|Danach|Anschließend)"], ["Please ", "Bitte"], ["For this recipe, ", "Für dieses Rezept"], ["In the kitchen, ", "In der Küche"]];
+function uebVarianten(en) { var t = String(en); return /^[A-Z][a-z]/.test(t) ? VARIANTEN.map(function (v) { return v[0] + t.charAt(0).toLowerCase() + t.slice(1); }) : []; }
+function uebVarianteZurueck(de, k) { var t = String(de || "").replace(new RegExp("(^|,? )" + VARIANTEN[k][1] + "(,)?(?= )", "i"), "").replace(/^[\s,]+/, ""); return t.charAt(0).toUpperCase() + t.slice(1); }
+function uebWaehlen(erste, andere, r) {
+var best = erste, n = uebVerdacht(erste, r).length;
+if (!n)
+return erste;
+var st = function (t) { var o = {}; mWorte(t).forEach(function (w) { o[mStamm(w)] = 1; }); return o; }, muss = Object.keys(st(erste)).filter(function (w) { return MODELL_ZUTAT[w]; }), lang = mWorte(erste).length;
+andere.forEach(function (t) { var o = st(t), v = uebVerdacht(t, r).length; if (v < n && mWorte(t).length >= lang - 2 && muss.every(function (w) { return o[w]; })) {
+best = t;
+n = v;
+} });
+return best;
+}
 var KUECHENFREMD = /(^|[^a-zäöüß])(anziehen|zieh(t|en)? .{2,25} an|raketen?|baggern?|bestechen|beben|schädel|daten|aktien|erziel(e|en|t)|fluff|dollop|schleichen|knallen|würgen|beweisen|peitschen|blitzen|glaser|entwölken|niederstanzen|trommeln|nieselregen|schuruhe|vergiebe|saison|lagerbestand|in den vorrat)(?![a-zäöüß])/i;
 function uebFremd(de) { return KUECHENFREMD.test(String(de || "")); }
 function uebPruefen(r, original, de) { return schrittZutaten(r, original).filter(function (z) { return !wSteht(de, z.de); }); }
@@ -7834,7 +7878,7 @@ parseText: parseText, parseTranscript: parseTranscript, parseSchemaOrg: parseSch
 parseIngredientLine: parseIngredientLine, parseDuration: parseDuration,
 classify: classify, completeness: completeness, pruefeRezept: pruefeRezept, focusFromNutrition: focusFromNutrition,
 teilenDiagnose: teilenDiagnose, lerneTeilenFehler: lerneTeilenFehler, lerneTitel: lerneTitel, mehrereRezepte: mehrereRezepte, titelSignal: titelSignal, zeitAnalyse: zeitAnalyse, schrittArbeiten: schrittArbeiten, pruefeSchrittLogik: pruefeSchrittLogik,
-uebPruefen: uebPruefen, uebFremd: uebFremd, uebPlatzhalter: uebPlatzhalter, uebEinsetzen: uebEinsetzen, berechneNaehrwerte: berechneNaehrwerte, weltSetzen: weltSetzen, pruefeNaehrwerte: pruefeNaehrwerte, eigenerNaehrwert: eigenerNaehrwert, kcalAusNaehrstoffen: kcalAusNaehrstoffen, NW_FELDER: NW_FELDER, findNutrientEntry: findNutrientEntry, NUTRIENT_KEYS: NUTRIENT_KEYS,
+modellSetzen: modellSetzen, uebVerdacht: uebVerdacht, uebVarianten: uebVarianten, uebVarianteZurueck: uebVarianteZurueck, uebWaehlen: uebWaehlen, uebPruefen: uebPruefen, uebFremd: uebFremd, uebPlatzhalter: uebPlatzhalter, uebEinsetzen: uebEinsetzen, berechneNaehrwerte: berechneNaehrwerte, weltSetzen: weltSetzen, pruefeNaehrwerte: pruefeNaehrwerte, eigenerNaehrwert: eigenerNaehrwert, kcalAusNaehrstoffen: kcalAusNaehrstoffen, NW_FELDER: NW_FELDER, findNutrientEntry: findNutrientEntry, NUTRIENT_KEYS: NUTRIENT_KEYS,
 teilPaketLesen: teilPaketLesen, teilPaketPruefen: teilPaketPruefen, paketPruefen: paketPruefen, geraeteCheck: geraeteCheck, GERAETE_LISTE: GERAETE.map(function (g) { return g[0]; }), normName: normName, fmtQty: fmtQty, rundeMenge: rundeMenge, skalierHinweis: skalierHinweis, schrittTimer: schrittTimer, enthaeltZutat: enthaeltZutat, guessAisle: guessAisle, geraete: geraete, vorheizHinweis: vorheizHinweis, fmtIngredient: fmtIngredient,
 shoppingList: shoppingList, shoppingText: shoppingText,
 toCookidoo: toCookidoo,
@@ -8305,7 +8349,7 @@ root.RezeptKern = api;
   function A(input) { return K.analyse(input, { lernen: [ZENTRAL, S.lernen] }); }
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.42";
+  var APP_VERSION = "0.20.43";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = false;
@@ -9755,6 +9799,15 @@ root.RezeptKern = api;
     });
   }
   // Wächter (Jakob, 24.12.): Fehlt eine Zutat des Rezepts im deutschen Satz, wird er mit einem sicheren Platzhalter neu übersetzt. Klappt auch das nicht, steht das Original dabei.
+  // Schiedsrichter davor: Klingt ein Satz nicht nach Rezept, übersetzt die App ihn in fünf sinngleichen Fassungen und nimmt die, die am besten nach Küche klingt.
+  var MODELL_LADEN = null;
+  function modellLaden() { return MODELL_LADEN = MODELL_LADEN || fetch("kuechen-modell.json").then(function (a) { if (!a.ok) throw 0; return a.json(); }).then(function (d) { K.modellSetzen(d, NW); }).catch(function () { MODELL_LADEN = null; }); }
+  function schiedsrichter(tr, lang, r, original, x) {
+    return modellLaden().then(function () {
+      var en = x.en || original, erste = K.nachUebersetzung(en, x.de); if (!K.uebVerdacht(erste, r).length) return x;
+      return Promise.all(K.uebVarianten(en).map(function (v, k) { return uebersetze(tr, "en", v).then(function (de) { return K.nachUebersetzung(en, K.uebVarianteZurueck(de, k)); }); })).then(function (l) { return { de: K.uebWaehlen(erste, l, r), en: x.en }; });
+    }).catch(function () { return x; });
+  }
   function waechter(tr, lang, r, original, x) {
     var fertig = function (y) { return K.nachUebersetzung ? K.nachUebersetzung(y.en || original, y.de) : y.de; }, fehlt = K.uebPruefen(r, original, fertig(x)); if (!fehlt.length) { x.zweifel = K.uebFremd(fertig(x)); return x; }
     var p = K.uebPlatzhalter(original, fehlt, lang); x.zweifel = true; if (!p) return x;
@@ -9771,7 +9824,7 @@ root.RezeptKern = api;
     if (!zutaten.some(Boolean)) zutaten = [];
     return Promise.all(steps.map(function (st) {
       var kopf = /^## /.test(st);
-      return uebersetzeZwei(tr, lang, kopf ? st.slice(3) : st).then(function (x) { return kopf ? x : waechter(tr, lang, r, st, x); }).then(function (x) { return { de: kopf ? "## " + x.de : x.de, en: x.en, zweifel: x.zweifel }; });
+      return uebersetzeZwei(tr, lang, kopf ? st.slice(3) : st).then(function (x) { return kopf ? x : schiedsrichter(tr, lang, r, st, x).then(function (y) { return waechter(tr, lang, r, st, y); }); }).then(function (x) { return { de: kopf ? "## " + x.de : x.de, en: x.en, zweifel: x.zweifel }; });
     })).then(function (neu) {
       var zw = steps.filter(function (st, k) { return neu[k].zweifel; }); if (zw.length) r.uebZweifel = zw; else delete r.uebZweifel;
       if (neu.length) K.uebersetzeSchritte(r, neu.map(function (x) { return x.de; }), lang === "nl" ? neu.map(function (x) { return x.en; }) : null);
@@ -10875,7 +10928,7 @@ root.RezeptKern = api;
         '<p>Zitierweise nach APA, 7. Auflage. Bei Seiten, die sich ändern können, steht das Abrufdatum dabei.</p><ol class="refs">' + QUELLEN.map(function (q) {
           return '<li>' + q[0] + (q[1] ? ' <a href="' + esc(q[1]) + '" target="_blank" rel="noopener">' + esc(q[1]) + '</a>' : '') + '</li>';
         }).join("") + '</ol>' +
-        '<p class="small muted">Zutatennamen in anderen Sprachen: Open Food Facts (ODbL 1.0). Nährwerte seltener Zutaten: Anses, Ciqual 2025 (Licence Ouverte 2.0). Texterkennung für Kassenbons: Tesseract (Apache-Lizenz 2.0).</p>' +
+        '<p class="small muted">Zutatennamen in anderen Sprachen: Open Food Facts (ODbL 1.0). Rezeptsprache gelernt aus skoenig/kochbuch und based.cooking (beide gemeinfrei). Nährwerte seltener Zutaten: Anses, Ciqual 2025 (Licence Ouverte 2.0). Texterkennung für Kassenbons: Tesseract (Apache-Lizenz 2.0).</p>' +
         '<p class="small muted">Nährwerte von Produkten, die du ausdrücklich aus Open Food Facts übernimmst: Enthält Daten von Open Food Facts, verfügbar unter der Open Database License (ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/). Nur zur Information, nicht für medizinische Zwecke.</p>' +
         '<p class="small muted">Die Nährwertdaten stehen unter der Lizenz CC BY 4.0. Übersetzer: Bergamot-Translator (Mozilla u. a., Mozilla Public License 2.0); Sprachmodelle Englisch→Deutsch und Niederländisch→Englisch, Version 2 (Niederländisch wird über Englisch übersetzt): Bergamot-Projekt und Mozilla, Creative Commons BY-SA 4.0.</p>') +
       '</div><p class="foot">Kombüse ' + APP_VERSION + ' · Kern ' + esc(K.VERSION) + '</p><button class="btn soft" data-a="close-sheet">Fertig</button>');
@@ -11337,7 +11390,7 @@ root.RezeptKern = api;
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
-    { id: 9, version: "0.20.42", punkte: [
+    { id: 9, version: "0.20.43", punkte: [
       "Der Vorrat denkt mit: Was du beim Einkaufen abhakst, liegt danach im Vorrat. Tippst du auf „Gekocht“, zieht die App die Mengen selbst ab.",
       "Die Einkaufsliste prüft, ob dein Vorrat fürs Rezept reicht. „Wohl leer“ heißt: vermutlich zu wenig – ist noch etwas da, wische nach links.",
       "Neu zum Einschalten unter „Ich & Haushalt“ → Funktionen: Kassenbon fotografieren und Barcode scannen.",

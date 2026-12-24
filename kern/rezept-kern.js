@@ -22,7 +22,7 @@
 (function (root) {
   "use strict";
 
-  var VERSION = "0.8.7";
+  var VERSION = "0.8.8";
   var SCHEMA_VERSION = 1;
 
   // ---------------------------------------------------------------------------
@@ -4055,6 +4055,31 @@
     return out;
   }
   /** Prüft einen übersetzten Satz: welche Zutaten des Rezepts sind darin verloren gegangen? */
+  // Schiedsrichter (Jakob, 24.12.: Regeln statt Liste): ein aus rund 5600 freien Rezeptsätzen gelerntes Modell weiß, welche Wörter in Rezepten üblich sind
+  // (daten/kuechen-modell.json). Alles andere ist verdächtig – auch Fehler, die noch nie jemand gesehen hat. Ohne die Datei ändert sich nichts.
+  var MODELL = null, MODELL_ZUTAT = null;
+  function mWorte(t) { return lower(t).replace(/ß/g, "ss").match(/[a-zäöüéèàê]{4,}/g) || []; }
+  function mStamm(w) { return w.replace(/^(auf|ab|an|aus|ein|unter|um|hin|her|weg|zu|durch|über|nach|vor|bei|mit|zusammen|fest|hinein|heraus|darüber|herunter)(ge|zu)(?=.{4})/,"$1").replace(/^ge(?=.{4,}t$|.{4,}en$)/,"").replace(/(ernden|enden|ende|ender|endes|ungen|ung|sten|ste|tem|ten|ter|tes|te|ern|em|en|er|es|et|st|e|n|t|s)$/,"").replace(/ä/g,"a").replace(/ö/g,"o").replace(/ü/g,"u"); }
+  function modellSetzen(d, tabelle) {
+    if (!d || !d.s) { MODELL = null; return false; } MODELL = {}; MODELL_ZUTAT = {}; d.s.split(" ").forEach(function (x) { MODELL[x] = 1; });
+    var z = function (n) { mWorte(n).forEach(function (x) { MODELL_ZUTAT[mStamm(x)] = 1; }); }; Object.keys(tabelle && tabelle.zutaten || tabelle || {}).forEach(z); if (WELT) WELT.e.forEach(function (e) { z(e[0]); });
+    return true;
+  }
+  function mBekannt(w, extra) {
+    var s = mStamm(w), k = function (x) { return x.length > 1 && (MODELL[x] === 1 || MODELL_ZUTAT[x] === 1 || extra[x] === 1); }; if (k(s)) return true;
+    for (var i = 3; i <= s.length - 3; i++) { var a = s.slice(0, i); if (k(s.slice(i)) && (k(a) || k(a.replace(/(s|n|en|e|er)$/, "")))) return true; } return false;
+  }
+  /** Wörter eines deutschen Satzes, die in Rezepten nicht üblich sind (Zutaten dieses Rezepts zählen als bekannt) */
+  function uebVerdacht(de, r) { if (!MODELL) return []; var extra = {}; ((r && r.ingredients) || []).forEach(function (i) { mWorte(i.name).forEach(function (x) { extra[mStamm(x)] = 1; }); }); return mWorte(de).filter(function (w) { return !mBekannt(w, extra); }); }
+  // Derselbe Satz in leicht anderem Zusammenhang: Der Übersetzer wählt dann oft ein anderes Wort, der Sinn bleibt gleich
+  var VARIANTEN = [["Now ", "(?:Nun|Jetzt)"], ["Then ", "(?:Dann|Danach|Anschließend)"], ["Please ", "Bitte"], ["For this recipe, ", "Für dieses Rezept"], ["In the kitchen, ", "In der Küche"]];
+  function uebVarianten(en) { var t = String(en); return /^[A-Z][a-z]/.test(t) ? VARIANTEN.map(function (v) { return v[0] + t.charAt(0).toLowerCase() + t.slice(1); }) : []; }
+  function uebVarianteZurueck(de, k) { var t = String(de || "").replace(new RegExp("(^|,? )" + VARIANTEN[k][1] + "(,)?(?= )", "i"), "").replace(/^[\s,]+/, ""); return t.charAt(0).toUpperCase() + t.slice(1); }
+  /** Beste Fassung wählen: weniger unübliche Wörter, aber alle Zutaten der ersten Fassung müssen bleiben */
+  function uebWaehlen(erste, andere, r) {
+    var best = erste, n = uebVerdacht(erste, r).length; if (!n) return erste; var st = function (t) { var o = {}; mWorte(t).forEach(function (w) { o[mStamm(w)] = 1; }); return o; }, muss = Object.keys(st(erste)).filter(function (w) { return MODELL_ZUTAT[w]; }), lang = mWorte(erste).length;
+    andere.forEach(function (t) { var o = st(t), v = uebVerdacht(t, r).length; if (v < n && mWorte(t).length >= lang - 2 && muss.every(function (w) { return o[w]; })) { best = t; n = v; } }); return best;
+  }
   // Wörter, die in keinem Rezept richtig sind: Der Satz gilt dann als unsicher, die App zeigt das Original dazu
   var KUECHENFREMD = /(^|[^a-zäöüß])(anziehen|zieh(t|en)? .{2,25} an|raketen?|baggern?|bestechen|beben|schädel|daten|aktien|erziel(e|en|t)|fluff|dollop|schleichen|knallen|würgen|beweisen|peitschen|blitzen|glaser|entwölken|niederstanzen|trommeln|nieselregen|schuruhe|vergiebe|saison|lagerbestand|in den vorrat)(?![a-zäöüß])/i;
   function uebFremd(de) { return KUECHENFREMD.test(String(de || "")); }
@@ -6211,7 +6236,7 @@
     parseIngredientLine: parseIngredientLine, parseDuration: parseDuration,
     classify: classify, completeness: completeness, pruefeRezept: pruefeRezept, focusFromNutrition: focusFromNutrition,
     teilenDiagnose: teilenDiagnose, lerneTeilenFehler: lerneTeilenFehler, lerneTitel: lerneTitel, mehrereRezepte: mehrereRezepte, titelSignal: titelSignal, zeitAnalyse: zeitAnalyse, schrittArbeiten: schrittArbeiten, pruefeSchrittLogik: pruefeSchrittLogik,
-    uebPruefen: uebPruefen, uebFremd: uebFremd, uebPlatzhalter: uebPlatzhalter, uebEinsetzen: uebEinsetzen, berechneNaehrwerte: berechneNaehrwerte, weltSetzen: weltSetzen, pruefeNaehrwerte: pruefeNaehrwerte, eigenerNaehrwert: eigenerNaehrwert, kcalAusNaehrstoffen: kcalAusNaehrstoffen, NW_FELDER: NW_FELDER, findNutrientEntry: findNutrientEntry, NUTRIENT_KEYS: NUTRIENT_KEYS,
+    modellSetzen: modellSetzen, uebVerdacht: uebVerdacht, uebVarianten: uebVarianten, uebVarianteZurueck: uebVarianteZurueck, uebWaehlen: uebWaehlen, uebPruefen: uebPruefen, uebFremd: uebFremd, uebPlatzhalter: uebPlatzhalter, uebEinsetzen: uebEinsetzen, berechneNaehrwerte: berechneNaehrwerte, weltSetzen: weltSetzen, pruefeNaehrwerte: pruefeNaehrwerte, eigenerNaehrwert: eigenerNaehrwert, kcalAusNaehrstoffen: kcalAusNaehrstoffen, NW_FELDER: NW_FELDER, findNutrientEntry: findNutrientEntry, NUTRIENT_KEYS: NUTRIENT_KEYS,
     teilPaketLesen: teilPaketLesen, teilPaketPruefen: teilPaketPruefen, paketPruefen: paketPruefen, geraeteCheck: geraeteCheck, GERAETE_LISTE: GERAETE.map(function (g) { return g[0]; }), normName: normName, fmtQty: fmtQty, rundeMenge: rundeMenge, skalierHinweis: skalierHinweis, schrittTimer: schrittTimer, enthaeltZutat: enthaeltZutat, guessAisle: guessAisle, geraete: geraete, vorheizHinweis: vorheizHinweis, fmtIngredient: fmtIngredient,
     shoppingList: shoppingList, shoppingText: shoppingText,
     toCookidoo: toCookidoo,

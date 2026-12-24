@@ -1,0 +1,1 @@
+Bau des Küchen-Modells (24.12.2026): sm.py zerlegt skoenig/kochbuch und based.cooking (beide gemeinfrei) in Sätze, t.js übersetzt die englischen mit Bergamot, modell.js zählt Wortstämme und schreibt daten/kuechen-modell.json (node modell.js 3 schreiben). Pfade in den Skripten anpassen.
