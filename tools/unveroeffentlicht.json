@@ -21,6 +21,7 @@
     {"name": "Vorrat: „leer“ wandert sofort zu „Nicht zu Hause“ (nach Warengruppen), „Gerade verschoben“ holt es zurück; echte Menge vom Barcode oder Bon ersetzt die Schätzung", "merkmal": "verschobenListe"},
     {"name": "Englische Beiträge: „FOR 2“, Abschnitte auf Deutsch, keine Unzen neben Gramm, Kategorie und Saison genauer; Übersetzer startet bei Fehlern neu", "merkmal": "uebersetzungHeilen"},
     {"name": "Kalorien und Schritte aus dem Lern-Export 24.12. berichtigt: veganes Hack, frische Tomaten, Sirup, Bohnendosen, Portionen aus Reis und Hack; Folgen-Titel; richtige Zutaten je Schritt; Barcode sagt, wenn die Packungsgröße fehlt", "merkmal": "titelAusBeitrag"},
+    {"name": "Barcode: unbekanntes Produkt einmal einer Zutat zuordnen, die App merkt es sich auf dem Gerät", "merkmal": "produktMerken"},
     {"name": "Testprotokoll (Zahnrad → Test)", "merkmal": "protokollSheet"}
   ]
 }

@@ -8511,7 +8511,7 @@ root.RezeptKern = api;
   function A(input) { return K.analyse(input, { lernen: [ZENTRAL, S.lernen] }); }
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.46";
+  var APP_VERSION = "0.20.47";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = false;
@@ -10880,9 +10880,25 @@ root.RezeptKern = api;
     }).catch(function () { clearTimeout(uhr); toast("Open Food Facts antwortet gerade nicht"); });
   }
   function barcodeZeigen(code, p) {
-    if (!p || !p.key) { sheet('<h2>' + (p ? 'Nicht zugeordnet' : 'Produkt nicht gefunden') + '</h2><p>' + (p ? '„' + esc(p.produkt) + '“ kann die App keiner Zutat zuordnen.' : 'Die Nummer ' + esc(code) + ' steht nicht in der Datenbank.') + '</p><button class="btn accent" data-a="barcode">Nächstes Produkt</button><button class="btn soft" data-a="close-sheet">Fertig</button>'); return; }
+    if (!p || !p.key) { sheet('<h2>' + (p ? 'Nicht zugeordnet' : 'Produkt nicht gefunden') + '</h2><p>' + (p ? '„' + esc(p.produkt) + '“ kann die App keiner Zutat zuordnen.' : 'Die Nummer ' + esc(code) + ' steht nicht in der Datenbank.') + '</p>' + zuordnenFeld(code, p) + '<button class="btn soft" data-a="barcode">Anderes Produkt scannen</button>'); return; }
     UI.bar = Object.assign({}, p, { anzahl: 1, pack: p.g || undefined, quelle: "barcode" });
-    sheet('<h2>' + esc(p.name) + '</h2><p>' + esc(p.produkt || "") + (p.g ? " · " + esc(mengeKurz(p.g, p.gang)) : "") + '</p>' + (p.g ? '' : '<p class="small muted">Die Packungsgröße steht nicht in der Datenbank. Die App rechnet mit etwa ' + esc(mengeKurz(V.packung(p.key, p.gang), p.gang)) + '.</p>') + '<button class="btn accent" data-a="barcode-ok">In den Vorrat</button><button class="btn soft" data-a="close-sheet">Abbrechen</button><p class="small muted">Quelle: Open Food Facts</p>');
+    sheet('<h2>' + esc(p.name) + '</h2><p>' + esc(p.produkt || "") + (p.g ? (p.produkt ? " · " : "") + esc(mengeKurz(p.g, p.gang)) : "") + '</p>' + (p.g ? '' : '<p class="small muted">Die Packungsgröße steht nicht in der Datenbank. Die App rechnet mit etwa ' + esc(mengeKurz(V.packung(p.key, p.gang), p.gang)) + '.</p>') + '<button class="btn accent" data-a="barcode-ok">In den Vorrat</button><button class="btn soft" data-a="close-sheet">Abbrechen</button><button class="btn soft" data-a="produkt-falsch" data-code="' + esc(code) + '">Falsche Zutat – ändern</button><p class="small muted">' + (p.selbst ? 'Von dir zugeordnet' : 'Quelle: Open Food Facts') + '</p>');
+  }
+  // Unbekanntes Produkt: einmal zuordnen, die App merkt sich Nummer → Zutat auf dem Gerät (Jakob, 24.12.)
+  function zuordnenFeld(code, p) {
+    return '<div class="field"><label for="prodname">Was ist es?</label><input class="input" id="prodname" data-code="' + esc(code) + '" data-g="' + esc((p && p.g) || "") + '" data-p="' + esc((p && p.produkt) || "") + '" autocomplete="off" placeholder="z. B. ' + (p && p.g ? 'Hafermilch' : 'Hafermilch 1 l') + '"></div><div class="chips" id="prodvor" aria-label="Vorschläge"></div>' +
+      '<p class="small muted">Einmal zuordnen, beim nächsten Scan weiß die App Bescheid.' + (p && p.g ? '' : ' Ohne Menge rechnet sie mit einer üblichen Packung.') + '</p><button class="btn accent" data-a="produkt-merken">Zuordnen</button>';
+  }
+  function produktVorschlaege(t) {
+    var w = String(t || "").replace(/\d.*$/, "").trim().toLowerCase(), aus = []; if (w.length < 2) return [];
+    Object.keys(S.pantry).concat(Object.keys(V.PACK)).forEach(function (k) { var n = V.anzeige(k, (S.pantry[k] || {}).name), l = n.toLowerCase(); if (l !== w && l.indexOf(w) !== -1 && aus.indexOf(n) === -1) aus.push(n); });
+    return aus.sort(function (a, b) { return a.toLowerCase().indexOf(w) - b.toLowerCase().indexOf(w) || a.length - b.length; }).slice(0, 4);
+  }
+  function produktMerken() {
+    var f = $("#prodname"); if (!f) return; var t = f.value.trim(), a = t ? V.artikel(f.dataset.g ? t.replace(/\d.*$/, "") + " " + f.dataset.g + " g" : t, NW.zutaten || NW) : null;
+    if (!a || a.drogerie || !a.key) { toast(!t ? "Bitte eine Zutat eintragen" : a && a.drogerie ? "Das gehört nicht in den Vorrat" : "Diese Zutat kennt die App nicht – versuch einen einfacheren Namen"); return; }
+    var p = { key: a.key, name: a.name, gang: a.gang, g: a.g || null, produkt: f.dataset.p || "", selbst: true };
+    S.meta.produkte = S.meta.produkte || {}; S.meta.produkte[f.dataset.code] = p; save("meta"); barcodeZeigen(f.dataset.code, p);
   }
   function barcodeUebernehmen() { var b = UI.bar; if (!b) return; UI.bar = null; var zur = eingekauft([b]); render(); barcodeSheet(); toastZurueck(b.name + " im Vorrat", zur); }
 
@@ -11587,7 +11603,7 @@ root.RezeptKern = api;
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
-    { id: 9, version: "0.20.46", punkte: [
+    { id: 9, version: "0.20.47", punkte: [
       "Der Vorrat denkt mit: Was du beim Einkaufen abhakst, liegt danach im Vorrat. Tippst du auf „Gekocht“, zieht die App die Mengen selbst ab.",
       "Die Einkaufsliste prüft, ob dein Vorrat fürs Rezept reicht. „Wohl leer“ heißt: vermutlich zu wenig – ist noch etwas da, wische nach links.",
       "Neu zum Einschalten unter „Ich & Haushalt“ → Funktionen: Kassenbon fotografieren und Barcode scannen.",
@@ -12271,6 +12287,9 @@ root.RezeptKern = api;
       case "barcode": barcodeSheet(); break;
       case "barcode-nr": var bn = (($("#ean") || {}).value || "").replace(/\D/g, ""); if (/^(\d{8}|\d{12,13})$/.test(bn) && V.pruefziffer(bn.length === 12 ? "0" + bn : bn)) barcodeSuchen(bn.length === 12 ? "0" + bn : bn); else toast("Bitte alle Ziffern unter dem Strichcode eingeben"); break;
       case "barcode-ok": barcodeUebernehmen(); break;
+      case "produkt-merken": produktMerken(); break;
+      case "produkt-vorschlag": var pvF = $("#prodname"); if (pvF) { var pvM = pvF.value.match(/\d.*$/); pvF.value = el.dataset.n + (pvM ? " " + pvM[0] : ""); $("#prodvor").innerHTML = ""; } break;
+      case "produkt-falsch": var pfP = (S.meta.produkte || {})[el.dataset.code] || {}; sheet('<h2>Zutat ändern</h2>' + (pfP.produkt ? '<p>' + esc(pfP.produkt) + '</p>' : '') + zuordnenFeld(el.dataset.code, pfP)); break;
       case "toggle-have": UI.showHave = !UI.showHave; render(); break;
       case "copy-item": copy(el.dataset.t, "„" + el.dataset.t + "“ kopiert"); break;
       case "copy-all": copy(K.shoppingText(shoppingItems().concat(extraItems()).filter(function (i) { return !S.shopping.done[i.key]; })), "Einkaufsliste kopiert"); break;
@@ -12404,6 +12423,7 @@ root.RezeptKern = api;
     }
   });
   document.addEventListener("input", function (ev) {
+    if (ev.target.id === "prodname") $("#prodvor").innerHTML = produktVorschlaege(ev.target.value).map(function (n) { return '<button class="chip" style="min-height:44px" data-a="produkt-vorschlag" data-n="' + esc(n) + '">' + esc(n) + '</button>'; }).join("");
     if (ev.target.id === "q") { UI.q = ev.target.value; var pos = ev.target.selectionStart; render(); var q = $("#q"); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (e) { /* egal */ } } }
     if (ev.target.id === "paste") UI.pasteText = ev.target.value;
     if (ev.target.id === "nw-such" && UI.nw) { clearTimeout(UI.nwT); UI.nwT = setTimeout(function () { nwLesen(); nwSheet(); var q = $("#nw-such"); if (q) { q.focus(); var L2 = q.value.length; try { q.setSelectionRange(L2, L2); } catch (e) { /* egal */ } } }, 250); }
