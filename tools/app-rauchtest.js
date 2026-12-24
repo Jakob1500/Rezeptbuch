@@ -35,8 +35,8 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   // Erster Gebrauch: Angebot, alle gespeicherten Instagram-Rezepte zu holen (0.20.34)
   check("Erster Gebrauch: Instagram-Export wird angeboten", !!(await page.$('.sheet [data-a="export-spaeter"]')) && !!(await page.$('.sheet label[for="expfile"]')));
   await klick('.sheet [data-a="export-spaeter"]'); await page.waitForTimeout(200); await coachWeg();
-  check("Reiter „Neu“ ist weg, + oben bei Rezepte", !(await page.$('.tabbar [data-t="neu"]')) && !!(await page.$('#add-neu')));
-  await klick('#add-neu'); await page.waitForTimeout(250); await coachWeg();
+  check("Reiter „Neu“ ist weg, Plus-Knopf bei Rezepte", !(await page.$('.tabbar [data-t="neu"]')) && !!(await page.$('#add-neu')));
+  await klick('#add-neu'); await klick('[data-a="fab-neu"]'); await page.waitForTimeout(250); await coachWeg();
   check("+ öffnet „Hinzufügen“ ohne Export-Abschnitt", !!(await page.$('#paste')) && !(await page.$('#app label[for="expfile"]')));
   await klick('#app [data-a="tab"][data-t="rezepte"]'); await page.waitForTimeout(250); await coachWeg();
   await klick('[data-a="close-sheet"]');

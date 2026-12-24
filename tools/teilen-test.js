@@ -46,7 +46,7 @@ const text = async p => (await p.innerText("body").catch(() => ""));
   for (const [name, link, erwartet] of [["gepackte Liste", "#z=l." + gepackt(liste), /Einkaufsliste von Lena/], ["alter Wochenplan-Link", "#w=" + Buffer.from(JSON.stringify(woche)).toString("base64url"), /Wochenplan von Lena/]]) {
     await s.p.evaluate((x) => navigator.clipboard.writeText("Unsere Liste:\nhttp://127.0.0.1:8769/" + x), link);
     await s.p.evaluate(() => { const b = document.querySelector('[data-a="share-paste"]'); if (b) b.click(); else { location.hash = ""; } });
-    if (!(await s.p.$('[data-a="share-paste"]'))) { await s.p.evaluate(() => { const b = document.querySelector('[data-t="neu"], #add-neu'); if (b) b.click(); }); await s.p.waitForTimeout(500); await s.p.evaluate(() => document.querySelector('[data-a="share-paste"]').click()); }
+    if (!(await s.p.$('[data-a="share-paste"]'))) { await s.p.evaluate(() => { const b = document.querySelector('[data-t="neu"], #add-neu'); if (b) b.click(); const c = document.querySelector('[data-a="fab-neu"]'); if (c) c.click(); }); await s.p.waitForTimeout(500); await s.p.evaluate(() => document.querySelector('[data-a="share-paste"]').click()); }
     await s.p.waitForTimeout(1000);
     check("Einfügen in der App: " + name, erwartet.test(await text(s.p)), (await text(s.p)).slice(0, 160));
     await s.p.keyboard.press("Escape"); await s.p.waitForTimeout(400);
