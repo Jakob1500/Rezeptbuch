@@ -87,7 +87,7 @@ h2 { margin: 0; font-size: 1.05rem; font-weight: 650; letter-spacing: -0.01em; }
 .monat .frage > span { font-weight: 600; min-width: 0; }
 .monat .seg { flex: 0 0 200px; } .monat .seg button { min-height: 44px; }
 .toast.oben { bottom: auto; top: calc(12px + env(safe-area-inset-top, 0px)); }
-.monat { gap: 10px; }
+.monat, .vermutet { gap: 10px; }
 .toast.mitknopf { display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 24px); width: max-content; }
 .toast.mitknopf button { border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; min-height: 44px; padding: 0 6px; flex: none; }
 .kurzliste { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 6px; } .bonliste { max-height: 46vh; overflow: auto; }
@@ -493,7 +493,7 @@ a { color: var(--accent); }
 @media (min-width: 700px) { .topbar h1 { font-size: 2.25rem; } }
 </style>
 </head>
-<body><div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#E8590C;color:#fff;font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;cursor:pointer" onclick="var n=document.getElementById('testneu');n.style.display=n.style.display==='block'?'none':'block'">TESTVERSION – nicht die echte Kombüse · Was ist neu? ▾</div><div id="testneu" onclick="this.style.display='none'" style="display:none;position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 24px);z-index:99999;background:#fff;color:#222;border:2px solid #E8590C;border-radius:12px;padding:12px 14px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25)"><b>Nur in der Test-App (noch nicht veröffentlicht)</b><ul style="margin:8px 0 0;padding-left:18px"><li>Kurzbefehl: Beschreibung, Blog und Ton in einem; Bio-Link aus der Zwischenablage; Laden direkt in der App</li><li>Blogrezepte: nur die Rezeptkarte (keine Kommentare, Menüs, Werbung); Blogsuche, wenn nur die Adresse genannt ist</li><li>Ampel: „Blog passt nicht zum Beitrag“</li><li>Ampel: Hinweis ab 1100 kcal pro Portion</li><li>Deutsch und Englisch in einer Beschreibung: keine doppelten Zutaten</li><li>Portionen fehlen: Schätzung aus der Hauptzutat nach offiziellen Mengen (Nudeln 110 g, Reis 90 g, Kartoffeln 275 g, Hülsenfrüchte 70 g, Hack 100 g pro Person)</li><li>Wischen in der Einkaufsliste zeigt farbig, was passiert: rechts „Habe ich zu Hause“ (Haus-Knopf dafür entfällt), links „Löschen“ bzw. „Diesmal nicht“; Kochmodus zeigt „Nächster Schritt“</li><li>Vorrat neu: nach Warengruppen, Stufen „da / wenig / leer“ per Tippen, Eingekauftes kommt von selbst hinein, „Gekocht“ zieht Mengen ab (mit „Rückgängig“)</li><li>Einkaufsliste: rechnet nach, ob der Vorrat fürs Rezept reicht; „wohl leer“ mit Wischen „Ist noch da“; Dosentomaten und frische Tomaten getrennt</li><li>Vorrats-Check einmal im Monat (höchstens 5 Zutaten)</li><li>Kassenbon fotografieren (ein Tipp, erkennt auch den Laden) und Barcode scannen (Ich &amp; Haushalt → Funktionen, erst einschalten)</li><li>Viel mehr Zutaten erkannt, mit Verzeichnis in fünf Sprachen (Open Food Facts, Ciqual)</li><li>Wochenplan reserviert Vorrat: Was für andere geplante Gerichte gebraucht wird, zählt nicht als frei und kommt auf die Einkaufsliste</li><li>Testprotokoll (Zahnrad → Test)</li></ul><div style="margin-top:8px;color:#888;font-size:12px">Alles andere ist wie in der echten Kombüse. Antippen zum Schließen.</div></div>
+<body><div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#E8590C;color:#fff;font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;cursor:pointer" onclick="var n=document.getElementById('testneu');n.style.display=n.style.display==='block'?'none':'block'">TESTVERSION – nicht die echte Kombüse · Was ist neu? ▾</div><div id="testneu" onclick="this.style.display='none'" style="display:none;position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 24px);z-index:99999;background:#fff;color:#222;border:2px solid #E8590C;border-radius:12px;padding:12px 14px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25)"><b>Nur in der Test-App (noch nicht veröffentlicht)</b><ul style="margin:8px 0 0;padding-left:18px"><li>Kurzbefehl: Beschreibung, Blog und Ton in einem; Bio-Link aus der Zwischenablage; Laden direkt in der App</li><li>Blogrezepte: nur die Rezeptkarte (keine Kommentare, Menüs, Werbung); Blogsuche, wenn nur die Adresse genannt ist</li><li>Ampel: „Blog passt nicht zum Beitrag“</li><li>Ampel: Hinweis ab 1100 kcal pro Portion</li><li>Deutsch und Englisch in einer Beschreibung: keine doppelten Zutaten</li><li>Portionen fehlen: Schätzung aus der Hauptzutat nach offiziellen Mengen (Nudeln 110 g, Reis 90 g, Kartoffeln 275 g, Hülsenfrüchte 70 g, Hack 100 g pro Person)</li><li>Wischen in der Einkaufsliste zeigt farbig, was passiert: rechts „Habe ich zu Hause“ (Haus-Knopf dafür entfällt), links „Löschen“ bzw. „Diesmal nicht“; Kochmodus zeigt „Nächster Schritt“</li><li>Vorrat neu: nach Warengruppen, Stufen „da / wenig / leer“ per Tippen, Eingekauftes kommt von selbst hinein, „Gekocht“ zieht Mengen ab (mit „Rückgängig“)</li><li>Einkaufsliste: rechnet nach, ob der Vorrat fürs Rezept reicht; „wohl leer“ mit Wischen „Ist noch da“; Dosentomaten und frische Tomaten getrennt</li><li>Vorrats-Check einmal im Monat (höchstens 5 Zutaten)</li><li>Kassenbon fotografieren (ein Tipp, erkennt auch den Laden) und Barcode scannen (Ich &amp; Haushalt → Funktionen, erst einschalten)</li><li>Viel mehr Zutaten erkannt, mit Verzeichnis in fünf Sprachen (Open Food Facts, Ciqual)</li><li>Wochenplan reserviert Vorrat: Was für andere geplante Gerichte gebraucht wird, zählt nicht als frei und kommt auf die Einkaufsliste</li><li>Automatisch reserviert nach dem Einkauf; „Vermutlich gekocht“, wenn nie getippt wird; Verbrauch lernt aus Korrekturen</li><li>Übersetzung auf die Küche eingegrenzt: jede Zutat des Rezepts wird im Schritt geprüft und notfalls neu übersetzt</li><li>Testprotokoll (Zahnrad → Test)</li></ul><div style="margin-top:8px;color:#888;font-size:12px">Alles andere ist wie in der echten Kombüse. Antippen zum Schließen.</div></div>
 
 
 <div class="app" id="app" aria-live="polite"></div>
@@ -504,7 +504,7 @@ a { color: var(--accent); }
 
 <script>(function (root) {
 "use strict";
-var VERSION = "0.8.6";
+var VERSION = "0.8.7";
 var SCHEMA_VERSION = 1;
 var AISLES = ["Obst & Gemüse", "Kühlregal", "Fleisch & Fisch", "Brot & Backwaren",
 "Trockenware & Konserven", "Gewürze, Öle & Saucen", "Tiefkühl", "Getränke", "Süßes & Snacks", "Drogerie & Haushalt", "Sonstiges"];
@@ -5086,9 +5086,33 @@ return satz;
 var t = satz.replace(/(^|[^A-Za-zÄÖÜäöüß])fügen\b/, "$1hinzufügen");
 return t.replace(/\s+hinzu(?=[\s.,;!?]|$)/, "").replace(/\s{2,}/g, " ");
 }
+var KUECHE_EN = [
+[/\btoss in\b/gi, "add"], [/\btoss(es|ed|ing)?\b/gi, function (_, e) { return e === "ed" ? "mixed" : e === "ing" ? "mixing" : "mix"; }],
+[/\bzest (?:and juice )?the (\w+)/gi, function (m, x) { return /juice/i.test(m) ? "grate the zest of the " + x + " and squeeze out the juice" : "grate the zest of the " + x; }],
+[/\bfold (the [\w' ]+?) (into|through)\b/gi, "gently mix $1 into"], [/\bfold through\b/gi, "gently mix in"],
+[/\bstock\b(?! ?(cubes?|pot|powder))/gi, "broth"], [/\bknobs? of (butter|margarine)/gi, "piece of $1"],
+[/\bcore the\b/gi, "remove the core from the"], [/\bpit the\b/gi, "remove the stones from the"], [/\bpitted dates\b/gi, "dates without stones"], [/\bdevein(ed)?\b/gi, function (_, e) { return e ? "cleaned" : "clean"; }],
+[/\b(?:prove|proof) (the [\w ]*?dough)\b/gi, "let $1 rise"], [/\blet (it|the dough) (?:prove|proof)\b/gi, "let $1 rise"],
+[/\b(loaf|cake|baking|muffin|tart|roasting|springform) tins?\b/gi, "$1 pan"], [/\b(grease|line|butter|oil) (the|a|your) tin\b/gi, "$1 $2 baking pan"],
+[/\bsear(ed|ing)?\b/gi, function (_, e) { return e === "ed" ? "fried" : e === "ing" ? "frying" : "fry"; }], [/\bbast(e|ing)\b(?! of)/gi, function (_, e) { return e === "ing" ? "brushing" : "brush"; }],
+[/\bthe greens\b/gi, "the leafy vegetables"], [/\bchar the\b/gi, "roast the"], [/\bscore (the [\w ]+?)(?=[.,;]| with| in|$)/gi, "cut slits into $1"], [/\bdust (with|the)\b/gi, "sprinkle $1"],
+[/\bdress the ([\w ]+?)(?= with| and|[.,;]|$)/gi, "mix the $1 with the dressing"], [/\bwith the dressing with\b/gi, "with"], [/\bin (?:\w+ )?batches\b/gi, "in portions"], [/\buntil (?:well |evenly |fully )?coated\b/gi, "until everything is covered"],
+[/\bcoat (the [\w ]+?|\w+) (?:in|with)\b/gi, "cover $1 with"], [/\bdredge (the [\w ]+?|\w+) (in|with|through)\b/gi, "turn $1 in"], [/\bblitz(ed|ing)?\b/gi, function (_, e) { return e ? "pureed" : "puree"; }],
+[/\bpulse\b(?= (?:the|until|a few|in|\w+ times))/gi, "chop"], [/\bbrais(e|ed|ing)\b/gi, function (_, e) { return e === "ed" ? "stewed" : e === "ing" ? "stewing" : "stew"; }],
+[/\bskim off\b/gi, "remove"], [/\bbloom (the [\w ]*?spices)\b/gi, "briefly fry $1"], [/\bscatter\b/gi, "sprinkle"], [/\bplate up\b/gi, "arrange on plates"], [/^dig in!?$/i, "Enjoy your meal!"], [/\bdig in\b/gi, "enjoy"],
+[/\bglaze (the [\w ]+?)(?=[.,;]|$)/gi, "brush $1 with the glaze"], [/\btranslucent\b/gi, "glassy"], [/\bcrisp\b(?! up)/gi, "crispy"], [/\bcrisp up\b/gi, "become crispy"],
+[/\bminced? (meat|beef|pork)\b/gi, "ground $1"], [/\bthe mince\b/gi, "the ground meat"], [/\bhob\b/gi, "stove"],
+[/\btip (in|into)\b/gi, "pour $1"], [/\bpit(ted|ting)? and (halved?|chop(?:ped)?|slice[ds]?)\b/gi, "halve and remove the stones from"], [/\bdredge\b/gi, "turn"], [/\bdollop(s|ed)?\b(?! of)/gi, "put"], [/\ba (?:big |generous )?dollop of\b/gi, "a spoonful of"],
+[/\bgive (?:it|everything|them) a (?:good |quick |gentle )?(stir|mix)\b/gi, "stir well"], [/\b(leave|allow|set aside|cover and leave) (?:it )?to (?:prove|proof)\b/gi, "let the dough rise"], [/\bdice (the [\w ]+?)(?= and| into|[.,;]|$)/gi, "cut $1 into cubes"], [/\bwilt (the \w+)/gi, "briefly cook $1"], [/\begg wash\b/gi, "beaten egg"], [/\bwilt(ed|s)?\b/gi, function (_, e) { return e === "ed" ? "collapsed" : e ? "collapses" : "collapse"; }], [/\bkeep an eye on\b/gi, "watch"], [/\bleave the skins? on\b/gi, "do not remove the skin"], [/\bbubble away\b/gi, "simmer"],
+[/\bprepared tin\b/gi, "prepared baking pan"], [/\bthe tin\b(?! of)/gi, "the baking pan"], [/\bfluff\b/gi, "loosen"], [/\b(pop|chuck|throw|bung|stick|slide) (it|them|the [\w ]+?|everything) (in|into|on)\b/gi, "put $2 $3"],
+[/\b(whizz?|zap|whiz)(ed)?\b/gi, function (_, a, e) { return e ? "pureed" : "puree"; }], [/\b(?:turn(?:ing)?|flip(?:ping)?)(?: (?:them|it))?(?: over)? (?:halfway through|half way through|halfway)\b/gi, "turn over after half of the time"], [/\bpunch down\b/gi, "knead"], [/\bknock back\b/gi, "knead"],
+[/\bcream (the [\w ]+?|together [\w ]+?)(?=[.,;]| until|$)/gi, "beat $1 until fluffy"], [/\bstir through (the|some|your)\b/gi, "stir in $1"], [/\bstir through\b/gi, "stir in"], [/\bsift\b/gi, "sieve"], [/\bsmash(ed)? (the)\b/gi, "crush $2"], [/\bloosen the sauce\b/gi, "dilute the sauce"], [/\breserve\b/gi, "keep"], [/\btop up with\b/gi, "add"], [/\bshape into\b/gi, "form the mixture into"], [/\bgas mark \d\b/gi, ""]
+];
 function vorUebersetzung(text, lang) {
 var und = lang === "nl" ? " en " : " and ";
 var BR = { "½": "1/2", "¼": "1/4", "¾": "3/4", "⅓": "1/3", "⅔": "2/3", "⅛": "1/8" };
+if (lang === "en")
+KUECHE_EN.forEach(function (x) { text = String(text || "").replace(x[0], function () { var a = arguments, neu = typeof x[1] === "function" ? x[1].apply(null, a) : x[1].replace(/\$(\d)/g, function (_, n) { return a[+n] || ""; }); return /^[A-Z]/.test(a[0]) ? neu.charAt(0).toUpperCase() + neu.slice(1) : neu; }); });
 return String(text || "").replace(/(\d)\s*([½¼¾⅓⅔⅛])/g, function (_, d, b) { return d + " " + BR[b]; }).replace(/[½¼¾⅓⅔⅛]/g, function (b) { return BR[b]; })
 .replace(/(\d{2,3})\s?°?\s?([cC])\b(?!\w)/g, "$1 °C").replace(/\s\+\s/g, und).replace(/\s&\s/g, und).replace(/\bnooch\b/gi, "nutritional yeast").replace(/\bevoo\b/gi, "extra virgin olive oil").replace(/(\d)\s*[º°o]\s*F\b/g, "$1 °F");
 }
@@ -5119,7 +5143,9 @@ var GLOSSAR = [
 [/\bcashews?\b/i, /Cashew[a-zäöü]*n[aä]h?ne\w*/g, "Cashews"],
 [/\bsoak/i, /\b(tränken|tränkt)\b/g, "einweichen"],
 [/\bnon-?stick\b/i, /Antihaft-[A-Za-zÄÖÜäöüß-]+/g, "beschichtete Form"],
-[/\bcheck at\b/i, /bei (\d+) zu überprüfen/g, "nach $1 Minuten prüfen"]
+[/\bcheck at\b/i, /bei (\d+) zu überprüfen/g, "nach $1 Minuten prüfen"],
+[/\bdates\b/i, /\bDaten\b/g, "Datteln"], [/\bon top\b/i, /\ban (?:die|der) (?:Spitze|Oberseite)\b/g, "obenauf"], [/\bcream\b(?! ?(cheese|of))/i, /\bCreme\b/g, "Sahne"], [/\bslotted spoon\b/i, /(?:geschlitzten?|Schlitz-?|gelochten?) ?L[a-zö]+/g, "Schaumlöffel"],
+[/\bmake a (?:small )?well\b/i, /\b(Einen|einen) (?:kleinen )?Brunnen\b/g, "eine Mulde"], [/\bwell\b/i, /\bBrunnen\b/g, "Mulde"], [/\btear\b/i, /\b(zer)?reißen\b/g, "zupfen"], [/\bsweat/i, /(?<!an)\bschwitzen\b/g, "anschwitzen"], [/\btofu\b/i, /\bTowfu\b/g, "Tofu"]
 ];
 var ZUTAT_GLOSSAR = [
 [/\b(?:rocket)\b/i, /(?:\b(?:[Dd]en|[Dd]ie|[Dd]as|[Dd]em|[Dd]er|[Ee]inen|[Ee]inem|[Ee]ine)\s+)?(?:Raketen?)(?![a-zäöüß])/g, "Rucola"],
@@ -5232,6 +5258,90 @@ return;
 t = t.replace(g[1], g[2]);
 });
 return fToC(t);
+}
+var WAECHTER_SYN = [["möhr", "karott"], ["pilz", "champignon"], ["hack", "faschiert"], ["bohn", "fisol"], ["chili", "peperoni", "pfefferschot"], ["paprika", "pfeffer"], ["brüh", "bouillon", "fond"], ["öl", "oel"], ["sahn", "rahm", "creme"], ["frühlingszwiebel", "lauchzwiebel"], ["joghurt", "jogurt"], ["nudel", "pasta", "spaghetti"], ["speisestärk", "maisstärk"], ["hefeflock", "nährhef"], ["pflanzenmilch", "milch"], ["pflanzendrink", "milch"], ["butter", "margarin"], ["öl", "olivenöl"], ["knoblauch", "zeh"], ["ei", "eier"], ["petersili", "kräuter"], ["zitronensaft", "zitron"], ["limettensaft", "limett"]];
+var WAECHTER_TRAEGER = {
+en: { s: [["spinach", "Spinat"], ["rice", "Reis"], ["cheese", "Käse"]], p: [["carrots", "(?:Karotten|Möhren)"], ["potatoes", "Kartoffeln"], ["tomatoes", "Tomaten"]] },
+nl: { s: [["spinazie", "Spinat"], ["rijst", "Reis"], ["kaas", "Käse"]], p: [["wortels", "(?:Karotten|Möhren|Wurzeln)"], ["aardappelen", "Kartoffeln"], ["tomaten", "Tomaten"]] }
+};
+function wStamm(w) { return lower(w).replace(/ß/g, "ss").replace(/(ern|en|er|n|e|s)$/, ""); }
+function wNomen(name) { var n = String(name || "").replace(/\(.*?\)/g, " ").split(/[\s,/-]+/).filter(function (x) { return /^[A-ZÄÖÜ]/.test(x) && x.length > 1; }); return n.length ? n[n.length - 1] : ""; }
+function wEsc(x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+function wSteht(de, name) {
+var nom = wNomen(name);
+if (!nom)
+return true;
+var t = lower(de).replace(/ß/g, "ss"), st = wStamm(nom);
+if (st.length < 2)
+return true;
+if (st.length < 4 ? new RegExp("(^|[^a-zäöü])" + wEsc(st) + "(e|er|en|n|s)?([^a-zäöü]|$)").test(t) : t.indexOf(st) !== -1)
+return true;
+return WAECHTER_SYN.some(function (g) { return g.some(function (x) { return st.indexOf(x) !== -1; }) && g.some(function (x) { return new RegExp((x.length < 4 ? "(^|[^a-zäöü]|[a-zäöü]{3})" : "") + x).test(t); }); });
+}
+function schrittZutaten(r, satz) {
+var t = String(satz || ""), out = [], belegt = [];
+var kand = [];
+(r.ingredients || []).forEach(function (i) {
+if (!i.name || !(i.nameOriginal || !/[äöüß]/i.test(i.name)) || /\b(water|salt|pepper|zout|oil|olie)\b/i.test(i.nameOriginal || i.name))
+return;
+var o = lower(i.nameOriginal || i.name).replace(/\(.*?\)|,.*$/g, " ").replace(/[^a-zà-ÿ'\s-]/g, " ").replace(/\s+/g, " ").trim(), g = 0;
+if (!o)
+return;
+kand.push([o, i.name]);
+while (g++ < 6) {
+var v = o.replace(PLUS_VORN, "");
+if (v === o || v.length < 3)
+break;
+o = v;
+kand.push([o, i.name]);
+}
+var w = o.split(" ");
+if (w.length > 1) {
+var kopf = w[w.length - 1], h = translateIngredient(kopf);
+if (h && kopf.length > 3)
+kand.push([kopf, h.display.split("~")[0]]);
+}
+});
+kand.sort(function (a, b) { return b[0].length - a[0].length; }).forEach(function (k) {
+var stamm = k[0].replace(/(ies|y)$/, "(?:y|ies)").replace(/(?:es|s)$/, ""), re = new RegExp("\\b" + (/\(/.test(stamm) ? stamm : wEsc(stamm) + "(?:es|s|en|n)?") + "\\b", "i"), m = re.exec(t);
+if (!m)
+return;
+if (belegt.some(function (b) { return m.index < b[1] && m.index + m[0].length > b[0]; }))
+return;
+belegt.push([m.index, m.index + m[0].length]);
+out.push({ fund: m[0], de: k[1] });
+});
+return out;
+}
+var KUECHENFREMD = /(^|[^a-zäöüß])(anziehen|zieh(t|en)? .{2,25} an|raketen?|baggern?|bestechen|beben|schädel|daten|aktien|erziel(e|en|t)|fluff|dollop|schleichen|knallen|würgen|beweisen|peitschen|blitzen|glaser|entwölken|niederstanzen|trommeln|nieselregen|schuruhe|vergiebe|saison|lagerbestand|in den vorrat)(?![a-zäöüß])/i;
+function uebFremd(de) { return KUECHENFREMD.test(String(de || "")); }
+function uebPruefen(r, original, de) { return schrittZutaten(r, original).filter(function (z) { return !wSteht(de, z.de); }); }
+function uebPlatzhalter(original, fehlt, lang) {
+var T = WAECHTER_TRAEGER[lang === "nl" ? "nl" : "en"], text = String(original), karten = [], weg = {};
+fehlt.slice(0, 3).forEach(function (f) {
+var pl = lang === "nl" ? /(en|s)$/.test(f.fund) : /[^s]s$/i.test(f.fund), t = (pl ? T.p.concat(T.s) : T.s.concat(T.p)).filter(function (x) { return !weg[x[0]] && text.toLowerCase().indexOf(x[0].replace(/(es|s|en)$/, "")) === -1; })[0];
+if (!t)
+return;
+weg[t[0]] = 1;
+text = text.replace(new RegExp("\\b" + wEsc(f.fund) + "\\b", "i"), t[0]);
+karten.push({ de: f.de, traeger: t[1], pl: pl });
+});
+return karten.length ? { text: text, karten: karten } : null;
+}
+function uebEinsetzen(de, karten) {
+var t = String(de || ""), ok = true;
+karten.forEach(function (k) {
+var re = new RegExp("(\\b(?:[Dd]en|[Dd]ie|[Dd]as|[Dd]em|[Dd]er|[Ee]inen|[Ee]inem|[Ee]iner|[Ee]ine|[Ee]in)\\s+)?((?:[a-zäöüß]+(?:en|er|es|e)\\s+)?)\\b" + k.traeger + "\\b"), m = re.exec(t);
+if (!m) {
+ok = false;
+return;
+}
+var name = k.pl && /(e|er|el)$/.test(k.de) && /\b(mit|von|zu|aus|bei|nach|den)\s+(den\s+)?$/i.test(t.slice(0, m.index) + (/^den/i.test(m[1] || "") ? m[1] : "")) && !/(^|\s)den\s+$/i.test(m[1] || "") ? k.de + "n" : k.de, behalten = k.pl && /(n|e|er|s)$/.test(k.de) ? m[1] || "" : "", vorn = m.index === 0 || /[.!?]\s*$/.test(t.slice(0, m.index)), neu = behalten + (m[2] || "") + name;
+if (vorn)
+neu = neu.charAt(0).toUpperCase() + neu.slice(1);
+t = t.slice(0, m.index) + neu + t.slice(m.index + m[0].length);
+});
+return ok ? t.replace(/\s{2,}/g, " ") : null;
 }
 function uebersetzeSchritte(r, stepsDe, stepsEn) {
 var st = (stepsDe || []).map(function (x, k) {
@@ -7725,7 +7835,7 @@ parseText: parseText, parseTranscript: parseTranscript, parseSchemaOrg: parseSch
 parseIngredientLine: parseIngredientLine, parseDuration: parseDuration,
 classify: classify, completeness: completeness, pruefeRezept: pruefeRezept, focusFromNutrition: focusFromNutrition,
 teilenDiagnose: teilenDiagnose, lerneTeilenFehler: lerneTeilenFehler, lerneTitel: lerneTitel, mehrereRezepte: mehrereRezepte, titelSignal: titelSignal, zeitAnalyse: zeitAnalyse, schrittArbeiten: schrittArbeiten, pruefeSchrittLogik: pruefeSchrittLogik,
-berechneNaehrwerte: berechneNaehrwerte, weltSetzen: weltSetzen, pruefeNaehrwerte: pruefeNaehrwerte, eigenerNaehrwert: eigenerNaehrwert, kcalAusNaehrstoffen: kcalAusNaehrstoffen, NW_FELDER: NW_FELDER, findNutrientEntry: findNutrientEntry, NUTRIENT_KEYS: NUTRIENT_KEYS,
+uebPruefen: uebPruefen, uebFremd: uebFremd, uebPlatzhalter: uebPlatzhalter, uebEinsetzen: uebEinsetzen, berechneNaehrwerte: berechneNaehrwerte, weltSetzen: weltSetzen, pruefeNaehrwerte: pruefeNaehrwerte, eigenerNaehrwert: eigenerNaehrwert, kcalAusNaehrstoffen: kcalAusNaehrstoffen, NW_FELDER: NW_FELDER, findNutrientEntry: findNutrientEntry, NUTRIENT_KEYS: NUTRIENT_KEYS,
 teilPaketLesen: teilPaketLesen, teilPaketPruefen: teilPaketPruefen, paketPruefen: paketPruefen, geraeteCheck: geraeteCheck, GERAETE_LISTE: GERAETE.map(function (g) { return g[0]; }), normName: normName, fmtQty: fmtQty, rundeMenge: rundeMenge, skalierHinweis: skalierHinweis, schrittTimer: schrittTimer, enthaeltZutat: enthaeltZutat, guessAisle: guessAisle, geraete: geraete, vorheizHinweis: vorheizHinweis, fmtIngredient: fmtIngredient,
 shoppingList: shoppingList, shoppingText: shoppingText,
 toCookidoo: toCookidoo,
@@ -7803,7 +7913,7 @@ root.RezeptKern = api;
     if (!e || e.g == null) return null;
     var kauf = e.kauf || e.at || jetzt, tage = Math.max(0, (jetzt - (e.stand || kauf)) / TAG);
     if ((jetzt - kauf) / TAG > (e.halt || haltbar(key, e.gang))) return 0;
-    return Math.max(0, e.g - SCHWUND * (e.pack || packung(key, e.gang)) * tage / 7);
+    return Math.max(0, e.g - (e.v ? Math.max(0.03, Math.min(0.6, SCHWUND + e.v)) : SCHWUND) * (e.pack || packung(key, e.gang)) * tage / 7);
   }
   /** Stufe für die Anzeige: "da" | "wenig" | "leer" */
   function stufe(e, key, jetzt) {
@@ -7830,19 +7940,31 @@ root.RezeptKern = api;
     if (istDauer(key, gang)) { pantry[key] = { have: true, stufe: "da", at: jetzt, kauf: jetzt, name: o.name || (a && a.name), gang: gang, quelle: o.quelle }; return vorher; }
     var p = o.pack || (a && a.packEcht && a.pack) || packung(key, gang), da = a ? rest(a, key, jetzt) || 0 : 0, dazu = o.g || Math.max(1, Math.ceil(((o.bedarf || 0) - da) / p)) * p;
     pantry[key] = { have: true, at: jetzt, kauf: jetzt, stand: jetzt, g: Math.round(da + dazu), pack: p, name: o.name || (a && a.name), gang: gang, quelle: o.quelle };
+    if (a && a.v) pantry[key].v = a.v; // gelernter Verbrauch bleibt
     if (o.pack) pantry[key].packEcht = true;
     return vorher;
   }
   /** Von Hand gesetzt (Antippen, „Habe ich zu Hause“, „ist noch da“) */
   function setzen(pantry, key, st, o) {
-    o = o || {}; var jetzt = o.jetzt || Date.now(), a = pantry[key] || {}, gang = o.gang || a.gang || "", vorher = kopie(pantry[key]) || null;
+    o = o || {}; var jetzt = o.jetzt || Date.now(), a = pantry[key] || {}, gang = o.gang || a.gang || "", vorher = kopie(pantry[key]) || null, gelernt = lernen("basis" in o ? o.basis : pantry[key], key, st, jetzt);
     if (istDauer(key, gang)) { pantry[key] = { have: st !== "leer", stufe: st, at: jetzt, kauf: a.kauf, name: o.name || a.name, gang: gang }; return vorher; }
     var p = a.pack || packung(key, gang), g = st === "leer" ? 0 : st === "wenig" ? p * 0.25 : Math.max(p, (o.bedarf || 0) * RESERVE);
     pantry[key] = { have: st !== "leer", at: jetzt, kauf: jetzt, stand: jetzt, g: Math.round(g), pack: p, name: o.name || a.name, gang: gang, bestaetigt: st === "leer" ? 0 : jetzt };
+    if (gelernt) pantry[key].v = gelernt;
     if (a.packEcht) pantry[key].packEcht = true;
     return vorher;
   }
   /** Nach dem Kochen: Mengen abziehen. zutaten = [{ key, g, gang }]; gibt { vorher, namen } zurück, vorher zum Rückgängigmachen */
+  function lernen(vor, key, st, jetzt) { // Korrektur von Hand zeigt, ob eine Zutat schneller oder langsamer verschwindet als gedacht → neuer Aufschlag je Woche (Anteil einer Packung)
+    if (!vor || vor.g == null || vor.stufe) return vor && vor.v || 0; jetzt = jetzt || Date.now();
+    var v = vor.v || 0, kauf = vor.kauf || vor.at || jetzt; if ((jetzt - kauf) / TAG > (vor.halt || haltbar(key, vor.gang))) return v; // verdorben ist kein Verbrauch
+    var a = rest(vor, key, jetzt) / (vor.pack || packung(key, vor.gang)), w = Math.max(1, (jetzt - kauf) / TAG / 7), ziel = st === "leer" ? 0 : st === "wenig" ? 0.25 : null;
+    if (ziel != null && a > ziel + 0.05) v += 0.5 * Math.min(1, a - ziel) / w; else if ((st === "da" && a < 0.35) || (st === "wenig" && a < 0.05)) v -= 0.04;
+    return Math.round(Math.max(-0.07, Math.min(0.5, v)) * 1000) / 1000;
+  }
+  function tippQuote(q) { return q ? q.t / (q.t + q.u) : 0.6; }
+  function tippMerken(q, getippt, gekocht) { q = q || { t: 1.5, u: 1, n: 0 }; return { t: Math.round((q.t * 0.9 + (getippt ? 1 : 0)) * 1000) / 1000, u: Math.round((q.u * 0.9 + (getippt ? 0 : gekocht)) * 1000) / 1000, n: (q.n || 0) + 1 }; }
+  function vermutlichGekocht(q, spur) { var c = spur === "koch" ? 0.97 : spur === "offen" ? 0.9 : 0.5, r = tippQuote(q), p = c * (1 - r) / (c * (1 - r) + 1 - c); return { ja: p > 0.5, p: p, c: c }; }
   function kochen(pantry, zutaten, jetzt) {
     jetzt = jetzt || Date.now(); var vorher = {}, namen = [];
     zutaten.forEach(function (z) {
@@ -8021,7 +8143,7 @@ root.RezeptKern = api;
     return namen.length ? { key: null, produkt: namen[0], g: g } : null;
   }
   var api = { VERSION: "0.1.0", mit: mit, schluessel: schluessel, anzeige: anzeige, packung: packung, haltbar: haltbar, istDauer: istDauer, rest: rest, stufe: stufe, reicht: reicht, kaufen: kaufen, setzen: setzen, kochen: kochen, zurueck: zurueck, umstellen: umstellen, monatsfrage: monatsfrage,
-    artikel: artikel, bonLesen: bonLesen, bonDazu: bonDazu, ladenErkennen: ladenErkennen, mengeText: mengeText, barcodeLesen: barcodeLesen, pruefziffer: pruefziffer, produkt: produkt, PACK: PACK, TAGE: TAGE, RESERVE: RESERVE };
+    artikel: artikel, lernen: lernen, tippQuote: tippQuote, tippMerken: tippMerken, vermutlichGekocht: vermutlichGekocht, bonLesen: bonLesen, bonDazu: bonDazu, ladenErkennen: ladenErkennen, mengeText: mengeText, barcodeLesen: barcodeLesen, pruefziffer: pruefziffer, produkt: produkt, PACK: PACK, TAGE: TAGE, RESERVE: RESERVE };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; try { mit(require("./rezept-kern.js")); } catch (e) { /* im Browser über mit() */ } }
   root.VorratKern = api; if (root.RezeptKern) mit(root.RezeptKern);
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -8184,7 +8306,7 @@ root.RezeptKern = api;
   function A(input) { return K.analyse(input, { lernen: [ZENTRAL, S.lernen] }); }
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.41";
+  var APP_VERSION = "0.20.42";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = true;
@@ -8380,21 +8502,73 @@ root.RezeptKern = api;
   function minUnit(m) { return !m ? "Minuten" : m < 60 ? "Minuten" : "Stunden"; }
   function initials(t) { var w = String(t || "?").replace(/[^A-Za-zÄÖÜäöüß ]/g, "").trim().split(/\s+/); return ((w[0] || "?")[0] + ((w[1] || "")[0] || "")).toUpperCase(); }
   function dateDe(ts) { if (!ts) return "noch nie"; var d = new Date(ts); return d.toLocaleDateString("de-DE", { day: "numeric", month: "long" }) + ", " + d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); }
+  function mahlMengen(r, portionen) {
+    var f = r.servings ? (portionen || defaultServings(r)) / r.servings : 1, g = {};
+    r.ingredients.forEach(function (i) { if (i.optional || i.teilrezept) return; var k = V.schluessel(i), m = K.zutatGramm(i, NW); if (m && !V.istDauer(k, i.aisle)) g[k] = (g[k] || 0) + m * f; });
+    return g;
+  }
   // Wochenplan reserviert Vorrat (Jakob, 24.12.): alle geplanten, noch nicht gekochten Gerichte ab heute, der Reihe nach
   function planTermine() {
     if (planTermine.l) return planTermine.l; var l = [], heute = tagKey(new Date()), ok = S.meta.planOk || {};
+    // Eingekauft, aber nicht im Wochenplan: automatisch reserviert, bis es gekocht ist (Jakob, 24.12.)
+    var geplant = {}; if (fnAn("woche")) Object.keys(S.plan).forEach(function (d) { if (d >= heute) (S.plan[d] || []).forEach(function (id) { if (!ok[d + "|" + id]) geplant[id] = 1; }); });
+    if (fnAn("vorrat")) (S.meta.mahl || []).forEach(function (m) { var e = S.recipes[m.id]; if (e && !geplant[m.id]) l.push({ id: m.id, d: "0", m: m, r: e.recipe, g: mahlMengen(e.recipe, m.s) }); });
     if (fnAn("vorrat") && fnAn("woche")) Object.keys(S.plan).sort().forEach(function (d) { if (d < heute) return; (S.plan[d] || []).forEach(function (id) {
-      var e = S.recipes[id]; if (!e || ok[d + "|" + id]) return; var r = e.recipe, f = r.servings ? (UI.servings[id] || defaultServings(r)) / r.servings : 1, g = {};
-      r.ingredients.forEach(function (i) { if (i.optional || i.teilrezept) return; var k = V.schluessel(i), m = K.zutatGramm(i, NW); if (m && !V.istDauer(k, i.aisle)) g[k] = (g[k] || 0) + m * f; });
-      l.push({ id: id, d: d, r: r, g: g });
+      var e = S.recipes[id]; if (!e || ok[d + "|" + id]) return; l.push({ id: id, d: d, r: e.recipe, g: mahlMengen(e.recipe, UI.servings[id]) });
     }); });
     return planTermine.l = l;
   }
   // Was ist für andere geplante Gerichte vergeben? Ist das Rezept selbst geplant, zählen nur die Gerichte davor.
   function reserviert(k, r) { var sum = 0; planTermine().some(function (t) { if (t.r === r) return true; sum += t.g[k] || 0; return false; }); return sum; }
   function planGekocht(id) { // gekocht: heutiger, sonst nächster Termin gilt als erledigt und reserviert nichts mehr
-    planTermine.l = null; var t = planTermine().filter(function (x) { return x.id === id; })[0]; if (!t) return null; var k = t.d + "|" + id; (S.meta.planOk = S.meta.planOk || {})[k] = 1; planTermine.l = null; save("meta");
-    return function () { delete S.meta.planOk[k]; planTermine.l = null; save("meta"); };
+    planTermine.l = null; var t = planTermine().filter(function (x) { return x.id === id; })[0], altT = S.meta.tipp, altM = JSON.stringify(S.meta.mahl || []); S.meta.mahl = (S.meta.mahl || []).filter(function (m) { return m.id !== id; }); if (S.recipes[id]) delete S.recipes[id].kochSpur;
+    if (!t) return null; S.meta.tipp = V.tippMerken(altT, true); var k = t.d + "|" + id; if (!t.m) (S.meta.planOk = S.meta.planOk || {})[k] = 1; planTermine.l = null; save("meta");
+    return function () { S.meta.tipp = altT; S.meta.mahl = JSON.parse(altM); if (S.meta.planOk) delete S.meta.planOk[k]; planTermine.l = null; save("meta"); };
+  }
+  // Nach „Einkauf abschließen“: Gerichte, deren Zutaten (fast) alle im Wagen waren, sind ohne Wochenplan reserviert
+  function mahlEinkauf() {
+    if (!fnAn("vorrat")) return 0; var items = shoppingItems(), n = 0; if (!items.some(function (it) { return S.shopping.done[it.key]; })) return 0;
+    S.shopping.list.forEach(function (x) {
+      var e = S.recipes[x.id]; if (!e) return; var vks = {}, alle = 0, offen = 0, tage = 10; e.recipe.ingredients.forEach(function (i) { if (!i.optional && !i.teilrezept) vks[V.schluessel(i)] = i.aisle || ""; });
+      items.forEach(function (it) { if (!(it.vk in vks) || it.have) return; alle++; if (!S.shopping.done[it.key]) offen++; }); if (offen > alle * 0.3) return;
+      Object.keys(vks).forEach(function (k) { tage = Math.min(tage, V.haltbar(k, vks[k])); }); // das Frischeste gibt das Tempo vor: 4 bis 10 Tage
+      S.meta.mahl = (S.meta.mahl || []).filter(function (m) { return m.id !== x.id; }); S.meta.mahl.push({ id: x.id, s: x.servings, at: Date.now(), bis: Date.now() + Math.max(4, tage) * 864e5 }); n++;
+    });
+    if (n) { planTermine.l = null; save("meta"); } return n;
+  }
+  // Kochmodus zu mehr als der Hälfte durchgeblättert, aber nie „Fertig gekocht“: starke Spur
+  function kochSpur() {
+    if (!UI.cook || !fnAn("vorrat")) return; var id = UI.cook.id, e = S.recipes[id]; if (!e || UI.cook.spur || Date.now() - UI.cook.start < 180000 || UI.cook.step < (cookList(e.recipe).length - 1) * 0.6) return;
+    UI.cook.spur = 1; e.kochSpur = Date.now(); save("recipes"); if ((S.plan[tagKey(new Date())] || []).indexOf(id) !== -1) return;
+    var m = (S.meta.mahl || []).filter(function (x) { return x.id === id; })[0]; if (!m) (S.meta.mahl = S.meta.mahl || []).push(m = { id: id, s: UI.servings[id] || defaultServings(e.recipe), at: Date.now() }); m.bis = Date.now() + 4 * 36e5; m.koch = 1; save("meta");
+  }
+  // Tag vorbei, niemand hat „Gekocht“ getippt: Die App entscheidet nach Spuren und danach, wie oft hier sonst getippt wird
+  function mahlVorbei(x) {
+    var e = S.recipes[x.id]; if (!e) return; var spur = e.kochSpur && (x.koch || tagKey(new Date(e.kochSpur)) === x.d) ? "koch" : e.viewedAt && (x.d ? tagKey(new Date(e.viewedAt)) === x.d : e.viewedAt > x.at + 6e5) ? "offen" : "", v = V.vermutlichGekocht(S.meta.tipp, spur); delete e.kochSpur;
+    S.meta.tipp = V.tippMerken(S.meta.tipp, false, v.c); if (!(v.ja || x.sicher) || x.fest) return;
+    var g = mahlMengen(e.recipe, x.s), vor = {}, ab = {}; Object.keys(g).forEach(function (k) { if (S.pantry[k] && S.pantry[k].g != null) vor[k] = V.rest(S.pantry[k], k, Date.now()); });
+    var erg = V.kochen(S.pantry, Object.keys(g).map(function (k) { return { key: k, g: g[k] }; })); Object.keys(erg.vorher).forEach(function (k) { ab[k] = Math.max(0, Math.round(vor[k] - S.pantry[k].g)); });
+    if (erg.namen.length) { S.meta.vermutet = (S.meta.vermutet || []).filter(function (y) { return y.id !== x.id; }).slice(-2).concat([{ id: x.id, s: x.s, d: x.d || "", at: Date.now(), ab: ab, c: v.c }]); save("pantry"); }
+  }
+  function mahlPruefen() {
+    if (!fnAn("vorrat")) return; var jetzt = Date.now(), heute = tagKey(new Date()), ok = S.meta.planOk || {}, faellig = [];
+    if (fnAn("woche")) Object.keys(S.plan).sort().forEach(function (d) { if (d < heute) S.plan[d].forEach(function (id) { if (!ok[d + "|" + id]) { faellig.push({ id: id, d: d }); S.meta.mahl = (S.meta.mahl || []).filter(function (m) { return m.id !== id; }); } }); });
+    S.meta.mahl = (S.meta.mahl || []).filter(function (m) { if (!S.recipes[m.id]) return false; if (m.bis > jetzt) return true; faellig.push(m); return false; });
+    if (!faellig.length) return; faellig.forEach(mahlVorbei); planTermine.l = null; save("meta"); save("recipes");
+  }
+  function vermutetKarte() {
+    var l = (S.meta.vermutet || []).filter(function (x) { return S.recipes[x.id] && Date.now() - x.at < 3 * 864e5; }); if (!l.length || !fnAn("vorrat")) return "";
+    return l.map(function (x) { return '<section class="note info vermutet"><b>Vermutlich gekocht: ' + esc(titleOf(S.recipes[x.id])) + '</b><span>Die Zutaten sind vom Vorrat abgezogen.</span><div class="btnrow"><button class="btn soft" data-a="vermutet-nein" data-id="' + esc(x.id) + '">Nicht gekocht</button><button class="btn soft" data-a="vermutet-ja" data-id="' + esc(x.id) + '">Stimmt</button></div></section>'; }).join("");
+  }
+  function vermutetWeg(id, war) {
+    var x = (S.meta.vermutet || []).filter(function (y) { return y.id === id; })[0]; if (!x) return false; S.meta.vermutet = S.meta.vermutet.filter(function (y) { return y !== x; });
+    var t = S.meta.tipp; if (war === "getippt" && t) S.meta.tipp = { t: t.t + 1, u: Math.max(0, t.u - x.c), n: t.n };
+    if (war === "nein") { // zurücklegen und noch drei Tage reservieren, danach nicht noch einmal vermuten
+      if (t) S.meta.tipp = { t: t.t, u: Math.max(0, t.u - x.c), n: t.n };
+      Object.keys(x.ab).forEach(function (k) { var e = S.pantry[k]; if (e && e.g != null && x.ab[k]) { e.g = Math.round(V.rest(e, k, Date.now()) + x.ab[k]); e.stand = Date.now(); e.have = true; } });
+      (S.meta.mahl = S.meta.mahl || []).push({ id: id, s: x.s, at: Date.now(), bis: Date.now() + 3 * 864e5, fest: 1 }); save("pantry");
+    }
+    planTermine.l = null; save("meta"); return true;
   }
   // Ist eine Zutat da – und reicht sie? x = Zutat aus einem Rezept oder Schlüssel; gramm = benötigte Menge (null = unbekannt); res = für andere Gerichte reserviert
   function vorratStand(x, gramm, res) {
@@ -8510,7 +8684,7 @@ root.RezeptKern = api;
   }
   // Nach „Gekocht“: Rezeptmenge still vom Vorrat abziehen (nur Zutaten mit Menge, nie Gewürze und Öle)
   function vorratKochen(id) {
-    if (!fnAn("vorrat")) return; var e = S.recipes[id]; if (!e) return; var planZur = planGekocht(id);
+    if (!fnAn("vorrat")) return; var e = S.recipes[id]; if (!e) return; var planZur = planGekocht(id); if (!planZur && vermutetWeg(id, "getippt")) return; // war schon vermutet und abgezogen
     var r = e.recipe, f = r.servings ? (UI.servings[id] || defaultServings(r)) / r.servings : 1;
     var z = r.ingredients.filter(function (i) { return !i.teilrezept && !i.optional; }).map(function (i) { var g = K.zutatGramm(i, NW); return { key: V.schluessel(i), g: g == null ? null : g * f, gang: i.aisle }; });
     var erg = V.kochen(S.pantry, z); if (!erg.namen.length) return; save("pantry");
@@ -9090,7 +9264,7 @@ root.RezeptKern = api;
     }).join("");
   }
   function render() {
-    planTermine.l = null; renderTabs();
+    planTermine.l = null; planAufraeumen(); renderTabs();
     if (!UI.detail && UI.tab === "kategorien") coachMerken("kategorien");
     var html = UI.detail ? viewDetail(UI.detail) : ({ rezepte: viewRezepte, kategorien: viewKategorien, einkauf: viewEinkauf, vorrat: viewVorrat, neu: viewNeu })[UI.tab]();
     $("#app").innerHTML = html;
@@ -9136,7 +9310,7 @@ root.RezeptKern = api;
     return naechsteTage(7).map(function (d, k) { var key = tagKey(d); return { key: key, name: tagName(d, k), ids: (S.plan[key] || []).filter(function (id) { return S.recipes[id]; }) }; });
   }
   function planAufraeumen() {
-    var heute = tagKey(new Date()), weg = false;
+    mahlPruefen(); var heute = tagKey(new Date()), weg = false;
     Object.keys(S.plan).forEach(function (d) { if (d < heute || !S.plan[d].length) { delete S.plan[d]; weg = true; } });
     if (weg) save("plan");
     Object.keys(S.meta.planOk || {}).forEach(function (k) { if (k.slice(0, 10) < heute) { delete S.meta.planOk[k]; save("meta"); } });
@@ -9350,7 +9524,7 @@ root.RezeptKern = api;
     var kacheln = kachelBlock(mine);
     var neu = mine.slice(0, 3);
     var neuBlock = neu.length ? '<section class="sec"><div class="sec-head"><h2>Neu gespeichert</h2><button class="link" data-a="schnell" data-k="alle">Alle Rezepte</button></div><div class="group">' + neu.map(recipeRow).join("") + '</div></section>' : "";
-    return head + banner + guide("start") + wocheBlock() + kacheln + neuBlock + ausblendHinweis(all);
+    return head + banner + guide("start") + vermutetKarte() + wocheBlock() + kacheln + neuBlock + ausblendHinweis(all);
   }
   function relDay(ts) {
     if (!ts) return "";
@@ -9581,6 +9755,12 @@ root.RezeptKern = api;
       return uebersetze(tr, "en", en).then(function (de) { return { de: de, en: en }; });
     });
   }
+  // Wächter (Jakob, 24.12.): Fehlt eine Zutat des Rezepts im deutschen Satz, wird er mit einem sicheren Platzhalter neu übersetzt. Klappt auch das nicht, steht das Original dabei.
+  function waechter(tr, lang, r, original, x) {
+    var fertig = function (y) { return K.nachUebersetzung ? K.nachUebersetzung(y.en || original, y.de) : y.de; }, fehlt = K.uebPruefen(r, original, fertig(x)); if (!fehlt.length) { x.zweifel = K.uebFremd(fertig(x)); return x; }
+    var p = K.uebPlatzhalter(original, fehlt, lang); x.zweifel = true; if (!p) return x;
+    return uebersetzeZwei(tr, lang, p.text).then(function (y) { var de = K.uebEinsetzen(K.nachUebersetzung ? K.nachUebersetzung(y.en || p.text, y.de) : y.de, p.karten); if (!de || K.uebPruefen(r, original, de).length) return x; return { de: de, en: x.en, zweifel: K.uebFremd(de) }; }, function () { return x; });
+  }
   function uebersetzeRezept(tr, e) {
     var r = e.recipe, lang = foreignLang(r, e) || "en";
     var titel = titleForeign(r, e) ? r.title : (!r.titleTranslated && r.titleOriginal && !/[äöüß]/i.test(titleOf(e)) && K.isEnglishTitle(r.titleOriginal) ? r.titleOriginal : "");
@@ -9592,8 +9772,9 @@ root.RezeptKern = api;
     if (!zutaten.some(Boolean)) zutaten = [];
     return Promise.all(steps.map(function (st) {
       var kopf = /^## /.test(st);
-      return uebersetzeZwei(tr, lang, kopf ? st.slice(3) : st).then(function (x) { return { de: kopf ? "## " + x.de : x.de, en: x.en }; });
+      return uebersetzeZwei(tr, lang, kopf ? st.slice(3) : st).then(function (x) { return kopf ? x : waechter(tr, lang, r, st, x); }).then(function (x) { return { de: kopf ? "## " + x.de : x.de, en: x.en, zweifel: x.zweifel }; });
     })).then(function (neu) {
+      var zw = steps.filter(function (st, k) { return neu[k].zweifel; }); if (zw.length) r.uebZweifel = zw; else delete r.uebZweifel;
       if (neu.length) K.uebersetzeSchritte(r, neu.map(function (x) { return x.de; }), lang === "nl" ? neu.map(function (x) { return x.en; }) : null);
       return Promise.all(zutaten.map(function (z) { return z ? uebersetzeZwei(tr, lang, z).then(function (x) { return x.de; }) : Promise.resolve(""); }));
     }).then(function (zDe) {
@@ -10000,6 +10181,7 @@ root.RezeptKern = api;
       (steps && !hideSteps ? '<section class="sec"><div class="sec-head"><h2>Zubereitung</h2>' + (orig && r.stepsOriginal ? '<span class="small muted">Original</span>' : '') + '</div>' +
         (stepLang ? '<div class="note info"><b>Die Schritte sind noch auf ' + LANG_NAME[stepLang] + '.</b><span>Die App übersetzt sie auf deinem iPhone – privat, kostenlos, nach dem ersten Laden offline.</span><button class="btn accent" data-a="translate" data-id="' + esc(id) + '">' + ic("lang") + 'Auf Deutsch übersetzen</button></div>' : '') +
         '<div class="group"><ol class="steps">' + steps + '</ol>' +
+        (!orig && r.stepsTranslated && (r.uebZweifel || []).length ? '<p class="small muted" style="padding:0 14px 10px">Übersetzung unsicher, im Original steht: ' + r.uebZweifel.slice(0, 3).map(function (x) { return '„' + esc(x) + '“'; }).join(" · ") + '</p>' : '') +
         (r.stepsTeilung && !orig ? '<button class="row" data-a="schritte-zusammen" data-id="' + esc(id) + '">' + ic("lang") + '<span class="main"><span class="title">Wie im Original zusammenführen</span><span class="sub">Die App hat lange Schritte automatisch geteilt.</span></span></button>' : '') +
         ((r.schritteErgaenzt || []).length ? '<p class="small muted" style="padding:0 14px 10px">In Klammern ergänzt: welche Zutaten mit „alles“ gemeint sind.</p>' : '') +
         (r.logik && r.logik.ohneSchritt && r.logik.ohneSchritt.length ? '<p class="small muted" style="padding:0 14px 12px">In keinem Schritt erwähnt: ' + esc(r.logik.ohneSchritt.join(", ")) + '. Wenn etwas fehlt: „Mehr → Rezept bearbeiten“ oder „Problem melden“.</p>' : '') +
@@ -10324,7 +10506,7 @@ root.RezeptKern = api;
     var da = l.filter(function (x) { return x.st !== "leer" || x.neu; }), leer = l.filter(function (x) { return x.st === "leer" && !x.neu; }), g = {};
     da.forEach(function (x) { (g[x.gang] = g[x.gang] || []).push(x); });
     var n = l.filter(function (x) { return x.st !== "leer"; }).length;
-    return '<header class="topbar"><h1>Vorrat</h1></header><p class="hello">' + n + (n === 1 ? ' Zutat' : ' Zutaten') + ' zu Hause</p>' + guide("vorrat") + monatsKarte() +
+    return '<header class="topbar"><h1>Vorrat</h1></header><p class="hello">' + n + (n === 1 ? ' Zutat' : ' Zutaten') + ' zu Hause</p>' + guide("vorrat") + vermutetKarte() + monatsKarte() +
       (fnAn("bon") || fnAn("barcode") ? '<div class="btnrow">' + (fnAn("bon") ? '<button class="btn soft" data-a="bon">' + ic("camera") + 'Kassenbon</button>' : '') + (fnAn("barcode") ? '<button class="btn soft" data-a="barcode">' + ic("camera") + 'Barcode</button>' : '') + '</div>' : '') +
       K.AISLES.filter(function (a) { return g[a]; }).map(function (a) { return '<section class="sec"><div class="sec-head"><h2>' + esc(a) + '</h2><span class="small muted num">' + g[a].length + '</span></div><div class="group">' + g[a].map(vorratZeile).join("") + '</div></section>'; }).join("") +
       (leer.length ? '<section class="sec"><div class="sec-head"><h2>Nicht zu Hause</h2><button class="link" data-a="vorrat-mehr" aria-expanded="' + !!UI.vorratMehr + '">' + (UI.vorratMehr ? 'Ausblenden' : leer.length + ' anzeigen') + '</button></div>' + (UI.vorratMehr ? '<div class="group">' + leer.map(vorratZeile).join("") + '</div>' : '') + '</section>' : '');
@@ -10501,7 +10683,7 @@ root.RezeptKern = api;
       '<section class="sec"><div class="sec-head"><h2>Instagram</h2></div>' + '<div class="group"><button class="row" data-a="export-anleitung">' + ic("file") + '<span class="main"><span class="title">Alle aus Instagram holen</span><span class="sub">Instagram-Export (ZIP oder JSON) einlesen – nur neue Rezepte kommen dazu</span></span>' + ic("chev", "chev") + '</button></div>' + '<div class="group"><button class="row" data-a="setup">' + ic("share") + '<span class="main"><span class="title">Kurzbefehl einrichten</span><span class="sub">„In die Kombüse“ im Teilen-Menü' + (scVersion() ? ' · Version ' + (scVersion() === "komplett" ? "Komplett" : "Einfach") : '') + '</span></span>' + ic("chev", "chev") + '</button></div></section>' +
       '<section class="sec"><div class="sec-head"><h2>Sprache</h2></div><div class="group"><button class="row" data-a="translate">' + ic("lang") + '<span class="main"><span class="title">Zubereitung auf Deutsch übersetzen</span><span class="sub">' + englishEntries().length + ' Rezepte noch nicht auf Deutsch · Übersetzung auf dem iPhone (Bergamot)</span></span>' + ic("chev", "chev") + '</button></div></section>' +
       (verworfene().length ? '<section class="sec"><div class="group"><button class="row" data-a="verworfen-zeigen">' + ic("x") + '<span class="main"><span class="title">Nicht gespeichert</span><span class="sub">' + verworfene().length + ' Rezept' + (verworfene().length === 1 ? '' : 'e') + ', 30 Tage aufgehoben</span></span></button></div></section>' : '') +
-      (TESTPROTOKOLL ? '<section class="sec"><div class="sec-head"><h2>Test</h2></div><div class="group"><button class="row" data-a="frage-test">' + ic("jar") + '<span class="main"><span class="title">Vorrats-Check jetzt zeigen</span><span class="sub">Kommt sonst einmal im Monat</span></span></button><button class="row" data-a="protokoll-show">' + ic("sparkle") + '<span class="main"><span class="title">Testprotokoll</span><span class="sub">' + (S.protokoll || []).length + ' Importe · exportieren für Claude</span></span>' + ic("chev", "chev") + '</button></div></section>' : '') +
+      (TESTPROTOKOLL ? '<section class="sec"><div class="sec-head"><h2>Test</h2></div><div class="group"><button class="row" data-a="frage-test">' + ic("jar") + '<span class="main"><span class="title">Vorrats-Check jetzt zeigen</span><span class="sub">Kommt sonst einmal im Monat</span></span></button><button class="row" data-a="vermutet-test">' + ic("jar") + '<span class="main"><span class="title">„Vermutlich gekocht“ jetzt zeigen</span><span class="sub">Kommt sonst einige Tage nach dem Einkauf</span></span></button><button class="row" data-a="protokoll-show">' + ic("sparkle") + '<span class="main"><span class="title">Testprotokoll</span><span class="sub">' + (S.protokoll || []).length + ' Importe · exportieren für Claude</span></span>' + ic("chev", "chev") + '</button></div></section>' : '') +
       '<section class="sec"><div class="sec-head"><h2>Lernen</h2></div><div class="group"><button class="row" data-a="lern-show">' + ic("sparkle") + '<span class="main"><span class="title">Was die App gelernt hat</span><span class="sub">' + lernZahl() + ' Regeln · ansehen, löschen, an Jakob schicken</span></span>' + ic("chev", "chev") + '</button></div></section>' +
       '<section class="sec"><div class="sec-head"><h2>Hilfe</h2></div><div class="group"><button class="row" data-a="coach-start" data-k="teilen">' + ic("share") + '<span class="main"><span class="title">So holst du ein Rezept aus Instagram</span><span class="sub">Schritt für Schritt mit Bildern</span></span>' + ic("chev", "chev") + '</button>' +
         (imSafari() ? '<button class="row" data-a="coach-start" data-k="installieren">' + ic("home") + '<span class="main"><span class="title">Als App auf den Home-Bildschirm</span></span>' + ic("chev", "chev") + '</button>' : '') +
@@ -11156,11 +11338,13 @@ root.RezeptKern = api;
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
-    { id: 9, version: "0.20.41", punkte: [
+    { id: 9, version: "0.20.42", punkte: [
       "Der Vorrat denkt mit: Was du beim Einkaufen abhakst, liegt danach im Vorrat. Tippst du auf „Gekocht“, zieht die App die Mengen selbst ab.",
       "Die Einkaufsliste prüft, ob dein Vorrat fürs Rezept reicht. „Wohl leer“ heißt: vermutlich zu wenig – ist noch etwas da, wische nach links.",
       "Neu zum Einschalten unter „Ich & Haushalt“ → Funktionen: Kassenbon fotografieren und Barcode scannen.",
       "Der Wochenplan reserviert Zutaten: Reicht der Vorrat nicht für alle geplanten Gerichte, steht der Rest auf der Einkaufsliste.",
+      "Nach dem Einkauf sind die Zutaten für deine Gerichte von selbst reserviert. Vergisst du „Gekocht“, merkt die App das meist und zieht sie trotzdem ab – du kannst widersprechen.",
+      "Übersetzungen kennen jetzt die Küche: „stock“ ist Brühe, nicht Vorrat, und jede Zutat des Rezepts steht richtig im Schritt.",
       "Die App erkennt deutlich mehr Zutaten, auch in englischen und niederländischen Rezepten." ] },
     { id: 8, version: "0.20.39", punkte: [
       "Neuer Kurzbefehl „In die Kombüse“: holt Beschreibung, Blog und – wenn nötig – den Ton des Reels. Laden kannst du ihn direkt in der App.",
@@ -11630,7 +11814,10 @@ root.RezeptKern = api;
         var at = (($("#addtext") || {}).value || "").trim(), ae = S.recipes[id];
         if (at && ae && ae.input) { ae.input.commentText = (ae.input.commentText ? ae.input.commentText + "\n\n" : "") + at; reanalyse(ae); save("recipes"); toast("Rezept ergänzt"); }
         closeSheet(); render(); break;
-      case "cook-next": UI.cook.step++; renderCook(); break;
+      case "cook-next": UI.cook.step++; renderCook(); kochSpur(); break;
+      case "vermutet-ja": vermutetWeg(id, "ja"); render(); toast("Danke"); break;
+      case "vermutet-nein": vermutetWeg(id, "nein"); render(); toast("Zurück im Vorrat, noch 3 Tage reserviert"); break;
+      case "vermutet-test": var vtN = (S.meta.mahl || []).length; (S.meta.mahl || []).forEach(function (m) { m.bis = 0; m.sicher = 1; }); mahlPruefen(); closeSheet(); UI.detail = null; UI.tab = "vorrat"; render(); toast(vtN ? "So sieht es aus, wenn „Gekocht“ nie getippt wird" : "Erst einen Einkauf abschließen"); break;
       case "cook-prev": if (UI.cook.step > 0) { UI.cook.step--; renderCook(); } break;
       case "cook-close": endCook(); break;
       case "cook-done": var cid = UI.cook.id, ce = S.recipes[cid]; ce.cooked = (ce.cooked || 0) + 1; ce.lastCooked = Date.now();
@@ -11796,8 +11983,9 @@ root.RezeptKern = api;
       case "unlist": S.shopping.list = S.shopping.list.filter(function (x) { return x.id !== id; }); save("shopping"); render(); break;
       case "clear-list":
         var altL = JSON.stringify(S.shopping), gekN = Object.keys(S.shopping.gekauft || {}).length, altP = JSON.stringify(S.pantry);
+        var altMa = JSON.stringify(S.meta.mahl || []), mahlN = mahlEinkauf();
         S.shopping = { list: [], done: {}, extra: [], gaenge: S.shopping.gaenge || {} }; save("shopping"); render();
-        toastZurueck(gekN ? gekN + (gekN === 1 ? " Zutat" : " Zutaten") + " im Vorrat" : "Liste geleert", function () { S.shopping = JSON.parse(altL); S.pantry = JSON.parse(altP); save("shopping"); save("pantry"); }); break;
+        toastZurueck(gekN ? gekN + (gekN === 1 ? " Zutat" : " Zutaten") + " im Vorrat" + (mahlN ? ", reserviert für " + mahlN + (mahlN === 1 ? " Gericht" : " Gerichte") : "") : "Liste geleert", function () { S.meta.mahl = JSON.parse(altMa); save("meta"); S.shopping = JSON.parse(altL); S.pantry = JSON.parse(altP); save("shopping"); save("pantry"); }); break;
       case "done":
         var dIt = shoppingItems().concat(extraItems()).filter(function (x) { return x.key === el.dataset.k; })[0];
         if (S.shopping.done[el.dataset.k]) delete S.shopping.done[el.dataset.k]; else S.shopping.done[el.dataset.k] = true;
@@ -11809,7 +11997,8 @@ root.RezeptKern = api;
       case "vorrat-stufe":
         var vsK = el.dataset.k, vsF = { da: "wenig", wenig: "leer", leer: "da" }, vsA = el.dataset.v || "leer", vsN = vsF[vsA];
         if (S.shopping.gekauft) delete S.shopping.gekauft[vsK];
-        V.setzen(S.pantry, vsK, vsN, { name: (S.pantry[vsK] || {}).name, gang: (S.pantry[vsK] || {}).gang || gangFuer(V.anzeige(vsK)) });
+        var vsB = UI.stufeBasis = UI.stufeBasis || {}; if (!vsB[vsK] || Date.now() - vsB[vsK].at > 6e5) vsB[vsK] = { at: Date.now(), e: S.pantry[vsK] ? JSON.parse(JSON.stringify(S.pantry[vsK])) : null };
+        V.setzen(S.pantry, vsK, vsN, { basis: vsB[vsK].e, name: (S.pantry[vsK] || {}).name, gang: (S.pantry[vsK] || {}).gang || gangFuer(V.anzeige(vsK)) });
         save("pantry"); save("shopping"); UI.vorratOffen = UI.vorratOffen || {}; UI.vorratOffen[vsK] = 1; render(); break;
       case "vorrat-mehr": UI.vorratMehr = !UI.vorratMehr; render(); break;
       case "frage-setzen": V.setzen(S.pantry, el.dataset.k, el.dataset.v, { name: (S.pantry[el.dataset.k] || {}).name, gang: (S.pantry[el.dataset.k] || {}).gang || gangFuer(V.anzeige(el.dataset.k)) }); save("pantry"); UI.frageOk = UI.frageOk || {}; UI.frageOk[el.dataset.k] = el.dataset.v; if (UI.frage && UI.frage.every(function (x) { return UI.frageOk[x]; })) frageZu("Danke – Vorrat ist aktuell"); else render(); break;
