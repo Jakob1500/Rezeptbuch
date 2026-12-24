@@ -1,0 +1,174 @@
+{
+ "Hauptgericht": {
+  "https://www.eat-this.org": [
+   61213,
+   60875,
+   60599,
+   59937,
+   58506
+  ],
+  "https://biancazapatka.com": [
+   83396,
+   82372,
+   79384,
+   81660,
+   34362
+  ]
+ },
+ "Frühstück": {
+  "https://www.eat-this.org": [
+   52688,
+   49910,
+   54151,
+   35641,
+   10770
+  ],
+  "https://biancazapatka.com": [
+   81182,
+   78211,
+   56758,
+   78105,
+   76460
+  ]
+ },
+ "Salat & Bowl": {
+  "https://www.eat-this.org": [
+   57282,
+   57216,
+   56298,
+   12604,
+   51696
+  ],
+  "https://biancazapatka.com": [
+   83483,
+   83335,
+   80595,
+   36241,
+   82049
+  ]
+ },
+ "Suppe & Eintopf": {
+  "https://www.eat-this.org": [
+   53048,
+   49630,
+   47062,
+   42582,
+   41156
+  ],
+  "https://biancazapatka.com": [
+   81491,
+   80669,
+   80398,
+   77209,
+   75904
+  ]
+ },
+ "Snack": {
+  "https://www.eat-this.org": [
+   61145,
+   59131,
+   59739,
+   55952,
+   53344,
+   55860
+  ],
+  "https://biancazapatka.com": [
+   78931,
+   81214,
+   77755
+  ],
+  "https://drveganblog.com": [
+   12179
+  ]
+ },
+ "Beilage": {
+  "https://www.eat-this.org": [
+   54062,
+   53541,
+   52958,
+   52527,
+   54032
+  ],
+  "https://biancazapatka.com": [
+   79322,
+   72226
+  ],
+  "https://drveganblog.com": [
+   12194,
+   12068,
+   11994
+  ]
+ },
+ "Dessert": {
+  "https://www.eat-this.org": [
+   61375,
+   58126,
+   52158,
+   51462,
+   49162
+  ],
+  "https://biancazapatka.com": [
+   82862,
+   82439,
+   82182,
+   78406,
+   78590
+  ]
+ },
+ "Backen": {
+  "https://www.eat-this.org": [
+   4056,
+   53410,
+   52849,
+   50160,
+   53220
+  ],
+  "https://biancazapatka.com": [
+   82679,
+   81412,
+   79160,
+   83172,
+   82782
+  ]
+ },
+ "Getränk": {
+  "https://www.eat-this.org": [
+   57489,
+   24962,
+   23000,
+   19256
+  ],
+  "https://biancazapatka.com": [
+   72560,
+   57689,
+   38887,
+   38675
+  ],
+  "https://www.noracooks.com": [
+   28726
+  ],
+  "https://elavegan.com": [
+   31826
+  ]
+ },
+ "Sauce & Dip": {
+  "https://www.eat-this.org": [
+   56987,
+   52317
+  ],
+  "https://biancazapatka.com": [
+   79951,
+   72897,
+   8703,
+   68426,
+   47985,
+   37238
+  ],
+  "https://www.noracooks.com": [
+   25481
+  ],
+  "https://drveganblog.com": [
+   12033
+  ]
+ }
+}
