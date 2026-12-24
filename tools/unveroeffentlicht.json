@@ -26,6 +26,7 @@
     {"name": "Vorrat: Eingabefeld mit Vorschlägen, um Lebensmittel von Hand hinzuzufügen", "merkmal": "vorratAdd"},
     {"name": "Beispielbilder für Rezepte ohne eigenes Foto, wählbar unter Einstellungen → Darstellung", "merkmal": "beispielBild"},
     {"name": "Die App zählt nach Einwilligung, welche Bereiche und Funktionen benutzt werden, und schickt es mit „An Jakob schicken“ mit", "merkmal": "nutzungZaehlen"},
+    {"name": "Neues Standard-Aussehen und Baukasten: Startfrage beim Einrichten, 13 wählbare Teile unter „Ich & Haushalt“ → „Dein Design“, gewähltes Aussehen geht nach Einwilligung mit „An Jakob schicken“ mit", "merkmal": "bauSchritt"},
     {"name": "Testprotokoll (Zahnrad → Test)", "merkmal": "protokollSheet"}
   ]
 }

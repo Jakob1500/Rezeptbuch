@@ -28,6 +28,7 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   await klick('[data-a="einwilligung-ok"]');
   check("Einführung beim ersten Start", /Willkommen in der Kombüse/.test(gesehen.join("\n")), gesehen[0]);
   if (!(await page.$('[data-a="ob-wahl"]'))) await klick('[data-a="onboard"]');
+  check("Einrichter beginnt mit dem Aussehen", !!(await page.$('.dstart [data-a="design-standard"]')) && !!(await page.$('.dstart [data-a="design-selbst"]'))); await page.$eval('[data-a="design-standard"]', e => e.click()); await page.waitForTimeout(300);
   const obSeiten = []; // Erstbefragung: eine Frage pro Seite
   for (let k = 0; k < 12 && (await page.$('[data-a="ob-weiter"]')); k++) { obSeiten.push((await page.innerText("#layer .sheet h2")).trim()); await page.$eval('[data-a="ob-weiter"]', e => e.click()); await page.waitForTimeout(250); }
   check("Einrichter: sieben Fragen (Haushalt bis Funktionen), dann Abschluss", obSeiten.length === 7 && /Küchengeräte/.test(obSeiten.join("|")) && /gut kochst/.test(obSeiten.join("|")) && !!(await page.$('[data-a="onboard-save"]')), obSeiten.join(" / "));
@@ -140,7 +141,7 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   check("Woche „Einkaufen“: Einkaufsliste offen, Zutaten drauf", /Einkauf/.test(await page.innerText("h1")) && /Mehl/.test(await page.innerText("body")));
   // ---- Eigene Listen
   await coachWeg(); await page.click('.tabbar [data-t="rezepte"]'); await page.waitForTimeout(300);
-  const t4 = await page.$('text=Blechpizza'); if (t4) { await t4.click(); await page.waitForTimeout(400); }
+  const t4 = await page.$('text=Blechpizza'); if (t4) { await t4.click({ force: true }); await page.waitForTimeout(400); }
   await klick('[data-a="more"]'); await klick('[data-a="listen"]');
   await page.fill("#liste-neu", "Meal-Prep"); await page.keyboard.press("Enter"); await page.waitForTimeout(300);
   check("Liste angelegt und Rezept drin", (await page.getAttribute('.sheet [data-a="liste-tag"]', "aria-checked")) === "true");
@@ -183,7 +184,7 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   await coachWeg(); await page.click('.tabbar [data-t="rezepte"]'); await page.waitForTimeout(300);
   // Kacheln: langes Drücken -> anpassen, „Ich habe …“ hinzufügen
   check("Startseite: 6 Kacheln, erste „Zuletzt hinzugefügt“", (await page.$$(".kacheln .kachel")).length === 6 && /Zuletzt hinzugefügt/.test(await page.innerText(".kacheln .kachel")), (await page.$$(".kacheln .kachel")).length);
-  const k0 = await page.$(".kacheln .kachel"); const bb = await k0.boundingBox();
+  const k0 = await page.$(".kacheln .kachel"); await k0.evaluate(e => e.scrollIntoView({ block: "center" })); await page.waitForTimeout(200); const bb = await k0.boundingBox();
   await page.mouse.move(bb.x + 20, bb.y + 20); await page.mouse.down(); await page.waitForTimeout(800); await page.mouse.up(); await page.waitForTimeout(300);
   check("Langes Drücken: Kacheln anpassen", /Kacheln anpassen/.test(await page.innerText("body")));
   await klick('[data-a="kachel-dazu"][data-k="reste"]'); await klick('[data-a="kachel-fertig"]');

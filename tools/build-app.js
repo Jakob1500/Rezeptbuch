@@ -51,10 +51,11 @@ fs.copyFileSync(path.join(root, "daten/bls-suche.json"), path.join(docs, "bls-su
 fs.copyFileSync(path.join(root, "daten/zutaten-welt.json"), path.join(docs, "zutaten-welt.json"));
 fs.copyFileSync(path.join(root, "daten/kuechen-modell.json"), path.join(docs, "kuechen-modell.json"));
 fs.cpSync(path.join(root, "app/bilder"), path.join(docs, "bilder"), { recursive: true }); // Beispielbilder für Rezepte ohne Foto
+fs.cpSync(path.join(root, "app/schriften"), path.join(docs, "schriften"), { recursive: true }); // Schriften der App (OFL)
 fs.mkdirSync(path.join(docs, "lesen"), { recursive: true }); fs.copyFileSync(path.join(root, "app/bon-leser.js"), path.join(docs, "lesen/bon-leser.js")); // übrige Dateien in docs/lesen sind fest (Tesseract)
 fs.writeFileSync(path.join(docs, "manifest.webmanifest"), JSON.stringify({
   name: "Kombüse – Rezepte aus Instagram", short_name: "Kombüse", lang: "de", start_url: "./", scope: "./", display: "standalone",
-  background_color: "#FCFBF8", theme_color: "#FCFBF8",
+  background_color: "#F5F3EE", theme_color: "#F5F3EE",
   icons: [{ src: "icon-192.png", sizes: "192x192", type: "image/png" }, { src: "icon-512.png", sizes: "512x512", type: "image/png" },
           { src: "icon.svg", sizes: "any", type: "image/svg+xml" }]
 }, null, 1));
@@ -66,7 +67,7 @@ const daten = datenHash.digest("hex").slice(0, 10);
 fs.writeFileSync(path.join(docs, "sw.js"), `// Offline-Speicher der App (nur eigene Dateien, keine fremden Abrufe)
 const CACHE = "rezeptbuch-${ver}";
 const DATEN = "rezeptbuch-daten-${daten}";
-const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png"];
+const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png", "schriften/jakarta.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== DATEN).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener("fetch", e => {
@@ -83,7 +84,7 @@ self.addEventListener("fetch", e => {
     }).catch(() => caches.match("index.html").then(hit => hit || caches.match("./"))));
     return;
   }
-  const gross = /(bls-suche|zutaten-welt|kuechen-modell)\\.json$/.test(u.pathname) || /\\/(bergamot|lesen|bilder)\\//.test(u.pathname);
+  const gross = /(bls-suche|zutaten-welt|kuechen-modell)\\.json$/.test(u.pathname) || /\\/(bergamot|lesen|bilder|schriften)\\//.test(u.pathname);
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
     if (res.ok && gross) { const copy = res.clone(); caches.open(DATEN).then(c => c.put(e.request, copy)); }
     return res;

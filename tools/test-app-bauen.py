@@ -47,7 +47,7 @@ for alt, neu in ersetzen:
 import json as _json
 NEU_IM_TEST = [x["name"] for x in _json.load(open(os.path.join(ROOT, "tools", "unveroeffentlicht.json"), encoding="utf-8"))["punkte"]]
 import html as _html
-leiste = ('<div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#E8590C;color:#fff;'
+leiste = ('<style>body{padding-top:21px}#testleiste{white-space:nowrap;overflow:hidden}</style><div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#E8590C;color:#fff;'
           'font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;cursor:pointer" '
           'onclick="var n=document.getElementById(\'testneu\');n.style.display=n.style.display===\'block\'?\'none\':\'block\'">'
           'TESTVERSION – nicht die echte Kombüse · Was ist neu? ▾</div>'
@@ -108,7 +108,7 @@ for groesse in (512, 192, 180):
 
 json.dump({
     "name": "Kombüse TEST", "short_name": "Kombüse TEST", "lang": "de", "start_url": "./", "scope": "./",
-    "display": "standalone", "background_color": "#FCFBF8", "theme_color": "#E8590C",
+    "display": "standalone", "background_color": "#F5F3EE", "theme_color": "#E8590C",
     "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}],
 }, open(os.path.join(ziel, "manifest.webmanifest"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
@@ -118,12 +118,13 @@ shutil.copyfile(os.path.join(DOCS, "zutaten-welt.json"), os.path.join(ziel, "zut
 shutil.copyfile(os.path.join(DOCS, "kuechen-modell.json"), os.path.join(ziel, "kuechen-modell.json"))
 shutil.copytree(os.path.join(DOCS, "lesen"), os.path.join(ziel, "lesen"), dirs_exist_ok=True)
 shutil.copytree(os.path.join(DOCS, "bilder"), os.path.join(ziel, "bilder"), dirs_exist_ok=True)
+shutil.copytree(os.path.join(DOCS, "schriften"), os.path.join(ziel, "schriften"), dirs_exist_ok=True)
 daten = hashlib.sha1(open(os.path.join(ziel, "zutaten-welt.json"), "rb").read() + open(os.path.join(ziel, "kuechen-modell.json"), "rb").read() + open(os.path.join(ziel, "lesen", "bon-leser.js"), "rb").read() + b"".join(open(os.path.join(ziel, "bilder", f), "rb").read() for f in sorted(os.listdir(os.path.join(ziel, "bilder"))))).hexdigest()[:8]
 ver = hashlib.sha1(seite.encode("utf-8")).hexdigest()[:10] + "-" + format(int(time.time()), "x")
 open(os.path.join(ziel, "sw.js"), "w", encoding="utf-8").write("""// Offline-Speicher der TEST-App – löscht nur eigene Speicher, nie die der echten App
 const CACHE = "kombuese-test-%s";
 const DATEN = "kombuese-test-daten-%s";
-const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png"];
+const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "schriften/jakarta.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("kombuese-test-") && k !== CACHE && k !== DATEN).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener("fetch", e => {
@@ -137,7 +138,7 @@ self.addEventListener("fetch", e => {
     }).catch(() => caches.match("index.html").then(hit => hit || caches.match("./"))));
     return;
   }
-  const gross = /(bls-suche|zutaten-welt|kuechen-modell)\\.json$/.test(u.pathname) || /\\/(bergamot|lesen|bilder)\\//.test(u.pathname);
+  const gross = /(bls-suche|zutaten-welt|kuechen-modell)\\.json$/.test(u.pathname) || /\\/(bergamot|lesen|bilder|schriften)\\//.test(u.pathname);
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
     if (res.ok && gross) { const copy = res.clone(); caches.open(DATEN).then(c => c.put(e.request, copy)); }
     return res;
