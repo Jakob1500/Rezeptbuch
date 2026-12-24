@@ -117,7 +117,8 @@ import shutil
 shutil.copyfile(os.path.join(DOCS, "zutaten-welt.json"), os.path.join(ziel, "zutaten-welt.json"))
 shutil.copyfile(os.path.join(DOCS, "kuechen-modell.json"), os.path.join(ziel, "kuechen-modell.json"))
 shutil.copytree(os.path.join(DOCS, "lesen"), os.path.join(ziel, "lesen"), dirs_exist_ok=True)
-daten = hashlib.sha1(open(os.path.join(ziel, "zutaten-welt.json"), "rb").read() + open(os.path.join(ziel, "kuechen-modell.json"), "rb").read() + open(os.path.join(ziel, "lesen", "bon-leser.js"), "rb").read()).hexdigest()[:8]
+shutil.copytree(os.path.join(DOCS, "bilder"), os.path.join(ziel, "bilder"), dirs_exist_ok=True)
+daten = hashlib.sha1(open(os.path.join(ziel, "zutaten-welt.json"), "rb").read() + open(os.path.join(ziel, "kuechen-modell.json"), "rb").read() + open(os.path.join(ziel, "lesen", "bon-leser.js"), "rb").read() + b"".join(open(os.path.join(ziel, "bilder", f), "rb").read() for f in sorted(os.listdir(os.path.join(ziel, "bilder"))))).hexdigest()[:8]
 ver = hashlib.sha1(seite.encode("utf-8")).hexdigest()[:10] + "-" + format(int(time.time()), "x")
 open(os.path.join(ziel, "sw.js"), "w", encoding="utf-8").write("""// Offline-Speicher der TEST-App – löscht nur eigene Speicher, nie die der echten App
 const CACHE = "kombuese-test-%s";
@@ -136,7 +137,7 @@ self.addEventListener("fetch", e => {
     }).catch(() => caches.match("index.html").then(hit => hit || caches.match("./"))));
     return;
   }
-  const gross = /(bls-suche|zutaten-welt|kuechen-modell)\\.json$/.test(u.pathname) || /\\/(bergamot|lesen)\\//.test(u.pathname);
+  const gross = /(bls-suche|zutaten-welt|kuechen-modell)\\.json$/.test(u.pathname) || /\\/(bergamot|lesen|bilder)\\//.test(u.pathname);
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
     if (res.ok && gross) { const copy = res.clone(); caches.open(DATEN).then(c => c.put(e.request, copy)); }
     return res;

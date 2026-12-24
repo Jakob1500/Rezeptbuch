@@ -36,7 +36,7 @@ if (!files.length) { console.error("Aufruf: node tools/lernen-uebernehmen.js <da
 const zentral = JSON.parse(fs.readFileSync(ZPFAD, "utf8"));
 const KEYS = ["ignorieren", "keinSchritt", "istSchritt", "keineZutat", "keineFloskel"];
 const zaehler = { floskeln: {}, zutatAlias: {} }; KEYS.forEach(k => zaehler[k] = {});
-const prodEin = {}, korrEin = [];
+const prodEin = {}, korrEin = [], nutzEin = {};
 const unbekannt = {}, nwEin = {}, tFehler = [], titelEin = []; let ok = 0;
 const BLS = require("../daten/bls-suche.json");
 
@@ -51,11 +51,15 @@ files.forEach(f => {
   Object.keys(j.unbekannt || {}).forEach(u => { unbekannt[u] = (unbekannt[u] || 0) + j.unbekannt[u]; });
   Object.values(j.produkte || {}).forEach(p => { const id = K.produktNorm(p.name) + " → " + p.a; (prodEin[id] = prodEin[id] || { p, n: 0 }).n++; });
   (j.korrekturen || []).forEach(k => korrEin.push(k));
+  if (j.nutzung) Object.keys(j.nutzung.an || {}).forEach(k => { const t = nutzEin[k] = nutzEin[k] || { n: 0, tage: 0, personen: 0 }; t.n += j.nutzung.an[k]; t.tage += j.nutzung.tage || 1; t.personen++; });
   Object.keys(j.verbrauch || {}).forEach(k => korrEin.push({ art: "Verbrauch (" + (j.personen || "?") + " Personen)", von: k + " " + j.verbrauch[k].angenommen, zu: String(j.verbrauch[k].gelernt) }));
   (j.titel || []).forEach(t => titelEin.push(Object.assign({ datei: path.basename(f) }, t)));
   (j.teilenFehler || []).forEach(f => tFehler.push(Object.assign({ datei: path.basename(f.datei || "") || "" }, f)));
   Object.keys(j.naehrwerte || {}).forEach(k => { (nwEin[k] = nwEin[k] || []).push(Object.assign({ datei: path.basename(f) }, j.naehrwerte[k])); });
 });
+
+// Was gefällt: je Funktion Tipps, wie viele Personen sie nutzen und wie oft pro Tag
+if (Object.keys(nutzEin).length) { console.log("\nNutzung (was gefällt):"); Object.keys(nutzEin).sort((a, b) => nutzEin[b].personen - nutzEin[a].personen || nutzEin[b].n - nutzEin[a].n).forEach(k => { const t = nutzEin[k]; console.log(`  ${k}: ${t.n}-mal, ${t.personen} von ${ok} Dateien, ${(t.n / t.tage).toFixed(1)} pro Tag`); }); console.log(""); }
 
 const neu = [];
 const nimm = (art, text, n, fn) => { if (n < min || ohne[K.lernNorm(text)]) return; neu.push(`${art}: ${text} (${n}×)`); if (schreiben) fn(); };

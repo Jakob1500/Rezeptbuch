@@ -50,6 +50,7 @@ fs.writeFileSync(path.join(docs, "index.html"), page);
 fs.copyFileSync(path.join(root, "daten/bls-suche.json"), path.join(docs, "bls-suche.json"));
 fs.copyFileSync(path.join(root, "daten/zutaten-welt.json"), path.join(docs, "zutaten-welt.json"));
 fs.copyFileSync(path.join(root, "daten/kuechen-modell.json"), path.join(docs, "kuechen-modell.json"));
+fs.cpSync(path.join(root, "app/bilder"), path.join(docs, "bilder"), { recursive: true }); // Beispielbilder für Rezepte ohne Foto
 fs.mkdirSync(path.join(docs, "lesen"), { recursive: true }); fs.copyFileSync(path.join(root, "app/bon-leser.js"), path.join(docs, "lesen/bon-leser.js")); // übrige Dateien in docs/lesen sind fest (Tesseract)
 fs.writeFileSync(path.join(docs, "manifest.webmanifest"), JSON.stringify({
   name: "Kombüse – Rezepte aus Instagram", short_name: "Kombüse", lang: "de", start_url: "./", scope: "./", display: "standalone",
@@ -60,7 +61,7 @@ fs.writeFileSync(path.join(docs, "manifest.webmanifest"), JSON.stringify({
 const ver = require(path.join(root, "kern/rezept-kern.js")).VERSION + "-" + Date.now().toString(36);
 // Große Daten (Übersetzer, BLS-Suche) in einem eigenen Speicher, der nur wechselt, wenn sich diese Dateien ändern (App-Vergleich C4)
 const datenHash = require("crypto").createHash("sha1");
-["bls-suche.json", "bergamot/registry.json", "zutaten-welt.json", "kuechen-modell.json", "lesen/bon-leser.js"].forEach(f => { const pf = path.join(docs, f); if (fs.existsSync(pf)) datenHash.update(fs.readFileSync(pf)); });
+["bls-suche.json", "bergamot/registry.json", "zutaten-welt.json", "kuechen-modell.json", "lesen/bon-leser.js"].concat(fs.readdirSync(path.join(docs, "bilder")).map(f => "bilder/" + f)).forEach(f => { const pf = path.join(docs, f); if (fs.existsSync(pf)) datenHash.update(fs.readFileSync(pf)); });
 const daten = datenHash.digest("hex").slice(0, 10);
 fs.writeFileSync(path.join(docs, "sw.js"), `// Offline-Speicher der App (nur eigene Dateien, keine fremden Abrufe)
 const CACHE = "rezeptbuch-${ver}";
@@ -82,7 +83,7 @@ self.addEventListener("fetch", e => {
     }).catch(() => caches.match("index.html").then(hit => hit || caches.match("./"))));
     return;
   }
-  const gross = /(bls-suche|zutaten-welt|kuechen-modell)\\.json$/.test(u.pathname) || /\\/(bergamot|lesen)\\//.test(u.pathname);
+  const gross = /(bls-suche|zutaten-welt|kuechen-modell)\\.json$/.test(u.pathname) || /\\/(bergamot|lesen|bilder)\\//.test(u.pathname);
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
     if (res.ok && gross) { const copy = res.clone(); caches.open(DATEN).then(c => c.put(e.request, copy)); }
     return res;

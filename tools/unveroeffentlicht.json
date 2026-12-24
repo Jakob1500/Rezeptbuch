@@ -24,6 +24,8 @@
     {"name": "Barcode: unbekanntes Produkt einmal einer Zutat zuordnen, die App merkt es sich auf dem Gerät", "merkmal": "produktMerken"},
     {"name": "Lebensmittel werden beim Eintippen vorgeschlagen; Marken wie Knoppers gehen in Einkauf und Vorrat, im Rezept steht der allgemeine Begriff; Korrekturen lernt die App je Person; Verbrauch je Lebensmittel nach Personenzahl", "merkmal": "lebensmittelVorschlaege"},
     {"name": "Vorrat: Eingabefeld mit Vorschlägen, um Lebensmittel von Hand hinzuzufügen", "merkmal": "vorratAdd"},
+    {"name": "Beispielbilder für Rezepte ohne eigenes Foto, wählbar unter Einstellungen → Darstellung", "merkmal": "beispielBild"},
+    {"name": "Die App zählt nach Einwilligung, welche Bereiche und Funktionen benutzt werden, und schickt es mit „An Jakob schicken“ mit", "merkmal": "nutzungZaehlen"},
     {"name": "Testprotokoll (Zahnrad → Test)", "merkmal": "protokollSheet"}
   ]
 }
