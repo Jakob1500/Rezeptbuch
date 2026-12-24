@@ -1,6 +1,6 @@
 // Offline-Speicher der TEST-App – löscht nur eigene Speicher, nie die der echten App
-const CACHE = "kombuese-test-85e30f3e3b-6b2c5a55";
-const DATEN = "kombuese-test-daten";
+const CACHE = "kombuese-test-419742d6d9-6b2cd98e";
+const DATEN = "kombuese-test-daten-15e31912";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("kombuese-test-") && k !== CACHE && k !== DATEN).map(k => caches.delete(k))))); self.clients.claim(); });
@@ -15,7 +15,7 @@ self.addEventListener("fetch", e => {
     }).catch(() => caches.match("index.html").then(hit => hit || caches.match("./"))));
     return;
   }
-  const gross = /bls-suche\.json$/.test(u.pathname) || /\/bergamot\//.test(u.pathname);
+  const gross = /(bls-suche|zutaten-welt)\.json$/.test(u.pathname) || /\/(bergamot|lesen)\//.test(u.pathname);
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
     if (res.ok && gross) { const copy = res.clone(); caches.open(DATEN).then(c => c.put(e.request, copy)); }
     return res;
