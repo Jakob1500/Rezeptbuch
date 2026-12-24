@@ -27,6 +27,7 @@
     {"name": "Beispielbilder für Rezepte ohne eigenes Foto, wählbar unter Einstellungen → Darstellung", "merkmal": "beispielBild"},
     {"name": "Die App zählt nach Einwilligung, welche Bereiche und Funktionen benutzt werden, und schickt es mit „An Jakob schicken“ mit", "merkmal": "nutzungZaehlen"},
     {"name": "Neues Standard-Aussehen und Baukasten: Startfrage beim Einrichten, 13 wählbare Teile unter „Ich & Haushalt“ → „Dein Design“, gewähltes Aussehen geht nach Einwilligung mit „An Jakob schicken“ mit", "merkmal": "bauSchritt"},
+    {"name": "Vorrat neu geordnet: „Bald aufbrauchen“, „Geht zur Neige“, Fächer nach Ort mit Zeichnungen, Ort änderbar (lange drücken), Putzmittel und Drogerie, Kreis statt Balken", "merkmal": "ortSheet"},
     {"name": "Testprotokoll (Zahnrad → Test)", "merkmal": "protokollSheet"}
   ]
 }

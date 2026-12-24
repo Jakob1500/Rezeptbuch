@@ -62,6 +62,7 @@
 
   // Gewürze, Salz, Öl, Essig, Saucen: Verbrauch lässt sich kaum berechnen → nie beim Kochen abziehen, nur Monatsfrage (Empfehlung 23.12.)
   function istDauer(key, gang) {
+    if (gang === "Drogerie & Haushalt") return true; // Putzmittel und Drogerie: nur da/wenig/leer, keine Mengen (Jakob, 24.12.2026)
     if (/tomatenmark|passierte|brühe$/.test(key) && !/pulver/.test(key)) return /brühe$/.test(key);
     if (gang === "Gewürze, Öle & Saucen") return true;
     return /(öl|essig|salz|pfeffer|pulver|gewürz|senf|sauce|soße|natron|backpulver|vanillezucker|kreuzkümmel|kurkuma|zimt|oregano|muskat|chiliflocke|kardamom|nelke|lorbeer|thymian|rosmarin|majoran|currypaste|honig|ahornsirup|agavendicksaft)$/.test(key) && gang !== "Kühlregal";

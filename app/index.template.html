@@ -76,18 +76,27 @@ h2 { margin: 0; font-family: var(--font-display); font-size: 1.2rem; font-weight
 .wisch-hinter.links.nochda { background: var(--wisch-ok, #2E7D4F); }
 .wohl { color: var(--warn, #9A5B00); font-weight: 600; }
 .schilder { display: flex; flex-wrap: wrap; gap: 8px; }
-.schild { min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-pille); background: var(--surface); color: var(--ink); font-weight: 500; }
-.schild b { color: var(--brand-text); font-weight: 650; margin-left: 8px; }
-.stufe { display: inline-flex; align-items: center; gap: 4px; min-width: 92px; min-height: 44px; justify-content: flex-start; padding: 0 12px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--ink); font-size: .9rem; font-weight: 600; flex: none; }
-.stufe i { width: 7px; height: 16px; border-radius: 3px; background: var(--accent); }
-.stufe i + i { margin-right: 4px; }
-.stufe.wenig i + i, .stufe.leer i { background: none; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.app > p, .app .hero p, .app .sec > p, .sheet > p, .note p, .cook .body > p { margin-block: 0; } .app > p.hello { margin-top: -14px; }
+.feld { flex: 1; min-width: 0; display: flex; align-items: center; min-height: 52px; background: var(--surface); border-radius: var(--r-ctl); }
+.feld:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+.feld .plus { width: 50px; height: 52px; border: 0; background: none; display: grid; place-items: center; color: var(--brand-text); flex: none; } .feld .plus svg { width: 22px; height: 22px; }
+.feld input { flex: 1; min-width: 0; height: 52px; border: 0; background: none; padding: 0 16px 0 0; outline: none; font-size: 1rem; }
+.addrow .kamera { width: 52px; height: 52px; }
+.bald { background: var(--surface); border-radius: var(--r-group); padding: 16px 0 2px; } .bald .sec-head { padding: 0 16px 8px; } .bald .row { border-top: 1px solid var(--line); } .bald .row::before { display: none; } .bald .sub { color: var(--brand-text); }
+.faecher { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } @media (min-width: 560px) { .faecher { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.fach { border: 0; background: var(--surface); border-radius: var(--r-group); padding: 18px 16px 16px; min-height: 152px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; text-align: left; min-width: 0; }
+.fach b { display: block; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; } .fach .sub { display: block; font-size: 0.86rem; color: var(--muted); }
+.ortbild { width: 56px; height: 56px; display: block; flex: none; } .fachkopf { display: flex; align-items: center; gap: 16px; } .fachkopf h1 { margin: 0; font-family: var(--font-display); font-size: 1.8rem; font-weight: var(--fw-titel); letter-spacing: var(--ls-titel); line-height: 1.12; overflow-wrap: anywhere; }
+.row[data-ort] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.schild { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-pille); background: var(--surface); color: var(--ink); font-weight: 500; }
+.stufe { display: inline-flex; align-items: center; gap: 8px; min-width: 98px; min-height: 44px; justify-content: flex-start; padding: 0 12px; border: 0; border-radius: min(var(--r-klein), 14px); background: var(--surface-2); color: var(--ink); font-size: .9rem; font-weight: 600; flex: none; }
+.halb { width: 20px; height: 20px; flex: none; color: var(--accent); } .halb.leer { color: var(--muted); }
 .stufe.leer { color: var(--muted); }
 .monat .frage { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .monat .frage > span { font-weight: 600; min-width: 0; }
 .monat .seg { flex: 0 0 200px; } .monat .seg button { min-height: 44px; }
 .toast.oben { bottom: auto; top: calc(12px + env(safe-area-inset-top, 0px)); }
-.monat, .vermutet { gap: 10px; }
+.monat, .vermutet { gap: 10px; } .app .monat { background: var(--surface); gap: 12px; } .monat > .btn { margin-top: 4px; }
 .toast.mitknopf { display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 24px); width: max-content; }
 .toast.mitknopf button { border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; min-height: 44px; padding: 0 6px; flex: none; }
 .kurzliste { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 6px; } .bonliste { max-height: 46vh; overflow: auto; }
@@ -111,7 +120,7 @@ h2 { margin: 0; font-family: var(--font-display); font-size: 1.2rem; font-weight
 .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; margin-inline: -4px; padding-inline: 4px; }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r-pille); padding: 7px 14px; font-size: 0.9rem; min-height: 36px; white-space: nowrap; }
-.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--brand-soft); color: var(--auf-soft); border-color: transparent; font-weight: 600; }
 .chip .count { color: var(--muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
 .chip[aria-pressed="true"] .count { color: inherit; opacity: 0.7; }
 .filtergroup { display: grid; gap: 6px; }
@@ -125,7 +134,7 @@ h2 { margin: 0; font-family: var(--font-display); font-size: 1.2rem; font-weight
 
 /* Knöpfe */
 a.btn { text-decoration: none; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: var(--r-ctl); min-height: 50px; padding: 12px 18px; font-weight: 650; font-size: 1rem; background: var(--ink); color: var(--bg); width: 100%; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: var(--r-ctl); min-height: 50px; padding: 12px 18px; font-weight: 650; font-size: 1rem; background: var(--brand); color: var(--brand-ink); width: 100%; }
 .btn.accent { background: var(--brand); color: var(--brand-ink); }
 .btn.soft { background: var(--surface-2); color: var(--ink); }
 .app > .btn.soft, .app > .btnrow .btn.soft, .app > .addrow .btn.soft, .app > div:not([class]) > .btn.soft, .app > .sec > .btn.soft, .app > .toolbar .fbtn { background: var(--surface); }
@@ -175,7 +184,7 @@ a.btn { text-decoration: none; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; } .labels .tags { gap: 14px 8px; } .labels button.tag { min-height: 32px; }
 .tag { font-size: 0.82rem; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); }
 .note { background: var(--warn-soft); color: var(--ink); border-radius: var(--r-group); padding: 12px 14px; font-size: 0.9rem; display: grid; gap: 6px; }
-.note.info { background: var(--accent-soft); }
+.note.info { background: color-mix(in srgb, var(--accent-soft) 45%, var(--surface)); padding: 16px 18px; } .note.info > b { font-size: 1.05rem; }
 .field { display: grid; gap: 6px; }
 .field label { font-size: 0.85rem; color: var(--muted); padding-inline: 4px; }
 .input, textarea.input { width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r-feld); padding: 12px 16px; min-height: 48px; font-size: 1rem; outline: none; }
@@ -228,7 +237,7 @@ body.mitfab .app { padding-bottom: calc(var(--tabbar-h) + 92px + env(safe-area-i
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 16px; max-width: 640px; width: 100%; margin: 0 auto; }
 .sheet:focus { outline: none; }
 .sheet .grab { touch-action: none; width: 38px; height: 5px; border-radius: 3px; background: var(--line); justify-self: center; }
-.sheet h2 { font-size: 1.25rem; }
+.sheet h2 { font-size: 1.4rem; } .sheet .sec-head h2 { font-size: 1.1rem; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom, 0px)); z-index: 40;
   background: var(--ink); color: var(--bg); border-radius: 999px; padding: 10px 18px; font-size: 0.92rem; font-weight: 600; width: max-content; max-width: calc(100% - 32px); }
 .empty { text-align: center; padding: 28px 16px; display: grid; gap: 10px; justify-items: center; }
@@ -338,7 +347,7 @@ a { color: var(--accent); }
 .fbtn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 14px; border-radius: var(--r-feld); border: 0; background: var(--surface-2); font-weight: 600; font-size: 0.92rem; }
 .fbtn svg { width: 18px; height: 18px; }
 .fbtn .n { background: var(--accent); color: var(--accent-ink); border-radius: 9px; min-width: 18px; height: 18px; font-size: 0.72rem; display: grid; place-items: center; padding: 0 5px; }
-.chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
+.chip.on { background: var(--brand-soft); color: var(--auf-soft); border-color: transparent; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
 .chip.on svg { width: 14px; height: 14px; }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface-2); border-radius: min(var(--r-klein), 14px); padding: 3px; gap: 3px; }
 .seg button { border: 0; background: none; padding: 1px 4px; border-radius: min(var(--r-klein), 11px); min-height: 36px; font-size: 0.88rem; font-weight: 600; color: var(--muted); }
@@ -610,7 +619,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
   V.mitProfil(function () { V.personen(S.prefs.persons); return [ZENTRAL, S.lernen]; });
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.52";
+  var APP_VERSION = "0.20.53";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = false;
@@ -1062,7 +1071,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
     try { $("#layer .dstart").focus({ preventScroll: true }); } catch (e) { /* egal */ }
   }
   function designFertig(text) {
-    UI.bau = null; S.prefs.designGefragt = true; designMerken(); save("prefs"); bauZeigen(); UI.tab = "rezepte"; UI.detail = null; render(); window.scrollTo(0, 0);
+    UI.bau = null; UI.ort = null; S.prefs.designGefragt = true; designMerken(); save("prefs"); bauZeigen(); UI.tab = "rezepte"; UI.detail = null; render(); window.scrollTo(0, 0);
     if (UI.nachDesign) { UI.nachDesign = false; onboardSheet(false); } else toast(text);
   }
   function designStandard() { S.prefs.design = {}; S.prefs.ohneFoto = "bild"; S.prefs.theme = "system"; applyTheme(); closeSheet(); designFertig("Standard ist eingestellt"); }
@@ -1078,7 +1087,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
   function bauStart(kurz) { closeSheet(); UI.homeSuche = false; UI.kachelEdit = false; UI.bau = { i: 0, teile: TEILE.filter(function (t, n) { return (!kurz || n < TEILE_KURZ) && (t[0] !== "eink" || fnAn("einkauf")) && (t[0] !== "vor" || fnAn("vorrat")) && (t[0] !== "liste" || fnAn("woche")) && (t[0] !== "kurz" || fnAn("einkauf") || fnAn("vorrat")); }) }; bauSchritt(0); }
   function bauSchritt(n) {
     UI.bau.i = n; var t = UI.bau.teile[n], d = t[2] === "detail" ? sichtbare(entries()).filter(bildUrl)[0] || entries()[0] : null;
-    UI.detail = d ? d.id : null; UI.tab = d || t[2] === "detail" ? "rezepte" : t[2]; UI.cat = null; UI.liste = null; render(); bauZeigen(true); bauBlick();
+    UI.detail = d ? d.id : null; UI.tab = d || t[2] === "detail" ? "rezepte" : t[2]; UI.cat = null; UI.liste = null; UI.ort = t[0] === "vor" ? "gewuerz" : null; render(); bauZeigen(true); bauBlick();
   }
   function bauBlick() { var t = UI.bau.teile[UI.bau.i], z = t[4] && document.querySelector("#app " + t[4].split(", ").join(", #app ")); window.scrollTo(0, z ? Math.max(0, z.getBoundingClientRect().top + window.scrollY - 70) : 0); }
   function bauZeigen(fokus) {
@@ -1127,7 +1136,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
     naehrwert: { t: "Nährwerte zuordnen", s: [["search", "Such das Lebensmittel in der amtlichen Datenbank (BLS) und tippe auf den passenden Eintrag."], ["edit", "Findest du nichts, trag die Werte von der Verpackung selbst ein. Die App prüft, ob sie stimmen können."], ["check", "Die Zuordnung gilt danach für alle deine Rezepte."]] },
     rezepte: { t: "So funktioniert dein Rezeptbuch", s: [["share", "Auf Instagram bei einem Rezept auf Teilen tippen und „In die Kombüse“ wählen."], ["sparkle", "Die App erkennt Zutaten, Schritte, Zeit und Labels von selbst."], ["search", "Hier findest du alles wieder: suchen oder nach Labels filtern."]] },
     einkauf: { t: "Einkaufsliste", s: [["tap", "Auf eine Zutat tippen kopiert sie, zum Beispiel für eine Liefer-App."], ["check", "Kreis antippen = eingekauft. Die Zutat liegt dann in deinem Vorrat."], ["home", "„Wohl leer“ heißt: Der Vorrat reicht vermutlich nicht. Ist noch etwas da, wische nach links."], ["scale", "Gleiche Zutaten aus mehreren Rezepten werden zusammengerechnet."]] },
-    vorrat: { t: "Vorrat", s: [["jar", "Was du beim Einkaufen abhakst, landet hier. Nach dem Kochen zieht die App die Mengen selbst ab."], ["tap", "Stimmt etwas nicht? Tippe auf die Stufe: da → wenig → leer."]] },
+    vorrat: { t: "Vorrat", s: [["jar", "Was du beim Einkaufen abhakst, landet hier. Nach dem Kochen zieht die App die Mengen selbst ab."], ["tap", "Alles liegt in Fächern. Stimmt etwas nicht? Fach öffnen und auf da, wenig oder leer tippen."]] },
     neu: { t: "Rezept hinzufügen", s: [["share", "Am schnellsten: in Instagram teilen und „In die Kombüse“ wählen."], ["copy", "Oder hier Text einfügen, etwa eine Caption oder ein Rezept von einer Webseite."], ["file", "Alle gespeicherten Instagram-Rezepte auf einmal holst du unter Einstellungen → „Alle aus Instagram holen“."]] },
     kochen: { t: "Kochmodus", s: [["clock", "Zeiten im Schritt werden zum Timer: antippen startet ihn."], ["flame", "Braucht ein späterer Schritt den Ofen, erinnert dich die App rechtzeitig ans Vorheizen."], ["info", "Der Bildschirm bleibt an. Den Ton am Ende hörst du, solange die App offen ist."]] },
     extra: { t: "Eigene Einträge", s: [["plus", "Unter „Was noch?“ trägst du ein, was nicht aus einem Rezept kommt, zum Beispiel Spülmittel."], ["check", "Abhaken, Kopieren und Teilen funktionieren wie bei den anderen Zutaten."]] },
@@ -1158,7 +1167,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
     naehrwert: ['#nw-such', '[data-a="nw-tab"][data-t="eigen"]', null],
     rezepte: ['#add-neu', null, '[data-a="home-suche"]'],
     einkauf: ['#app [data-a="copy-item"]', '#app .check[data-a="done"]', null],
-    vorrat: ['.tab[data-t="vorrat"]', '#app [data-a="vorrat-stufe"]'],
+    vorrat: ['.tab[data-t="vorrat"]', '#app .fach'],
     neu: ['#app [data-a="setup"]', '#paste', null],
     kochen: ['[data-a="timer-start"]', null, null],
     extra: ['#extra-q', null],
@@ -1472,7 +1481,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
   // Gezählte Nutzung (Jakob 24.12.2026: „damit ich weiß, was gefällt“): nur Anzahl je Funktion, erst nach Einwilligung, bleibt auf dem Gerät bis „An Jakob schicken“
   var NUTZUNG_NAMEN = { "tab": { rezepte: "Bereich Rezepte", kategorien: "Bereich Kategorien", einkauf: "Bereich Einkauf", vorrat: "Bereich Vorrat" }, "open": "Rezept geöffnet", "cook": "Kochmodus gestartet", "mark-cooked": "Als gekocht markiert", "fav": "Favorit gesetzt",
     "to-list": "Auf die Einkaufsliste", "import-commit": "Rezept gespeichert", "fab-einfuegen": "Geteiltes einfügen", "fab-neu": "Rezept selbst eingeben", "home-suche": "Suche", "filters": "Filter", "plan": "Wochenplan", "woche-vorschlag": "Wochenvorschlag", "plan-einkauf": "Woche einkaufen",
-    "bon": "Kassenbon", "barcode": "Barcode", "vorrat-add": "Vorrat eingetippt", "vorrat-stufe": "Vorrat-Stufe geändert", "extra-add": "Einkauf eingetippt", "clear-list": "Einkauf abgeschlossen", "reste": "Reste-Suche", "share-recipe": "Rezept geteilt", "share-list": "Liste geteilt", "share-plan": "Plan geteilt",
+    "bon": "Kassenbon", "barcode": "Barcode", "vorrat-add": "Vorrat eingetippt", "vorrat-stufe": "Vorrat-Stufe geändert", "ort-auf": "Vorrat-Fach geöffnet", "ort-setzen": "Vorrat-Ort geändert", "bald-rezept": "Bald aufbrauchen: Rezept finden", "extra-add": "Einkauf eingetippt", "clear-list": "Einkauf abgeschlossen", "reste": "Reste-Suche", "share-recipe": "Rezept geteilt", "share-list": "Liste geteilt", "share-plan": "Plan geteilt",
     "foto-machen": "Foto gemacht", "foto-album": "Foto gewählt", "translate": "Übersetzt", "orig-toggle": "Original angesehen", "ersatz": "Ersatz gesucht", "timer-start": "Timer", "serv": "Portionen geändert", "pref-theme": { system: "Darstellung: Wie iPhone", hell: "Darstellung: Hell", dunkel: "Darstellung: Dunkel" }, "pref-ohnefoto": { bild: "Ohne Foto: Beispielbild", farbe: "Ohne Foto: Farbfläche", symbol: "Ohne Foto: Symbol" }, "design-selbst": "Baukasten geöffnet", "design-bau": "Baukasten geöffnet" };
   function nutzungSpeicher() {
     if (!S.lernen || einwilligungFehlt()) return null;
@@ -2138,7 +2147,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
       var list = filteredList(all.filter(function (e) { return inCat(e, UI.cat); }));
       var sortSeg = '<div class="seg" role="group" aria-label="Sortierung">' + [["neu", "Neueste"], ["zeit", "Schnellste"], ["vorrat", "Vorrat"], ["az", "A–Z"]].map(function (x) {
         return '<button data-a="sort" data-v="' + x[0] + '" aria-pressed="' + (UI.sort === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>';
-      return '<header class="topbar"><button class="iconbtn" data-a="cat-back" aria-label="Alle Kategorien">' + ic("back") + '</button><span class="glyph" aria-hidden="true">' + ic(GANG_ICON[UI.cat] || "g_haupt") + '</span></header>' +
+      return '<header class="topbar"><button class="iconbtn" data-a="cat-back" aria-label="Alle Kategorien">' + ic("back") + '</button></header>' +
         '<section class="hero"><h1>' + esc(UI.cat) + '</h1><p class="small muted">' + list.length + (list.length === 1 ? " Rezept" : " Rezepte") + '</p></section>' +
         (list.length > 1 ? sortSeg : '') +
         (list.length ? '<div class="group">' + list.map(recipeRow).join("") + '</div>' : '<div class="group empty">' + ic(GANG_ICON[UI.cat] || "g_haupt") + '<p class="muted small">In dieser Kategorie ist noch nichts.</p></div>') +
@@ -2911,7 +2920,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
     if (gl[k]) return gl[k];
     if (vorschlag && vorschlag !== "Sonstiges") return vorschlag;
     var g = K.einkaufsGang ? K.einkaufsGang(name, { gelernt: gl, bls: BLS_SUCHE && BLS_SUCHE.eintraege }) : "Sonstiges";
-    if (g === "Sonstiges" && !BLS_SUCHE && !UI.blsLaedt) { UI.blsLaedt = true; fetch("bls-suche.json").then(function (r) { return r.json(); }).then(function (j) { BLS_SUCHE = j; if (UI.tab === "einkauf" && !UI.detail) render(); }, function () { /* offline: bleibt Sonstiges */ }); }
+    if (g === "Sonstiges" && !BLS_SUCHE && !UI.blsLaedt) { UI.blsLaedt = true; fetch("bls-suche.json").then(function (r) { return r.json(); }).then(function (j) { BLS_SUCHE = j; if ((UI.tab === "einkauf" || UI.tab === "vorrat") && !UI.detail && !/^INPUT$/.test((document.activeElement || {}).tagName || "")) render(); }, function () { /* offline: bleibt Sonstiges */ }); }
     return g;
   }
   function shoppingItems() {
@@ -2931,7 +2940,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
   }
   function extraItems() {
     return (S.shopping.extra || []).map(function (x) { var it = { key: "x:" + x.t, text: x.t, name: x.t, aisle: gangFuer(x.t), recipes: [], extra: true, have: false };
-      var a = extraItems.merk[x.t]; if (a === undefined) a = extraItems.merk[x.t] = V.artikel(x.t, NW.zutaten || NW) || null; if (a && a.key && it.aisle !== "Drogerie & Haushalt") { it.vk = a.key; it.kaufG = a.g; it.kaufName = a.name; } return it; });
+      var a = extraItems.merk[x.t]; if (a === undefined) a = extraItems.merk[x.t] = V.artikel(x.t, NW.zutaten || NW) || null; if (it.aisle === "Drogerie & Haushalt") a = haushaltArtikel(x.t); if (a && a.key) { it.vk = a.key; it.kaufG = a.g; it.kaufName = a.name; } return it; });
   }
   extraItems.merk = {};
   // Abhaken = eingekauft: kommt sofort in den Vorrat; Haken weg = wie vorher
@@ -2962,10 +2971,12 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
   }
   // Von Hand in den Vorrat (Jakob, 24.12.): mit Menge genau, ohne Menge eine übliche Packung
   function vorratAdd() {
-    var el = $("#vorrat-q"), t = el ? el.value.replace(/\s+/g, " ").trim().slice(0, 60) : ""; if (!t) return;
-    var a = V.artikel(t, NW.zutaten || NW); if (a && a.drogerie) { toast("Das gehört nicht in den Vorrat"); return; }
+    var el = $("#vorrat-q"), t = el ? el.value.replace(/\s+/g, " ").trim().slice(0, 60) : ""; if (!t) { if (el) el.focus(); return; }
+    var a = V.artikel(t, NW.zutaten || NW); if (a ? a.drogerie : gangFuer(t) === "Drogerie & Haushalt") a = haushaltArtikel(t);
     if (!a) { allgemeinSheet("hand:", t, "", ""); return; } vorratHand(a);
   }
+  // Putzmittel und Drogerie (Jakob, 24.12.2026): ohne Menge, eigenes Fach, kommt nie in Rezepte
+  function haushaltArtikel(t) { var a = V.eigenes(t, "Drogerie & Haushalt"); a.g = null; return a; }
   function vorratHand(a) {
     var alt = S.pantry[a.key] ? JSON.parse(JSON.stringify(S.pantry[a.key])) : null, o = { name: a.name, gang: gangFuer(a.name, a.gang) };
     if (a.g) V.kaufen(S.pantry, a.key, Object.assign({ g: a.g, quelle: "hand" }, o)); else V.setzen(S.pantry, a.key, "da", o);
@@ -2974,7 +2985,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
   }
   function extraAdd() {
     var el = $("#extra-q"), t = el ? el.value.replace(/\s+/g, " ").trim().slice(0, 60) : "";
-    if (!t) return;
+    if (!t) { if (el) el.focus(); return; }
     S.shopping.extra = S.shopping.extra || [];
     if (!S.shopping.extra.some(function (x) { return x.t.toLowerCase() === t.toLowerCase(); })) S.shopping.extra.push({ t: t, at: Date.now() });
     save("shopping"); render();
@@ -2986,7 +2997,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
     if (!liste.some(function (x) { return x.toLowerCase() === w.toLowerCase(); })) liste.push(w);
   }
   var extraZeile = function () {
-    return '<div class="addrow" style="margin-top:4px"><input class="input" id="extra-q" placeholder="Was noch? z. B. Spülmittel" autocomplete="off" enterkeyhint="done" aria-label="Eigener Eintrag"><button class="btn soft" data-a="extra-add">Hinzufügen</button></div>' +
+    return '<div class="addrow"><div class="feld"><button class="plus" data-a="extra-add" aria-label="Auf die Liste setzen">' + ic("plus") + '</button><input id="extra-q" placeholder="Was brauchst du noch?" autocomplete="off" enterkeyhint="done" aria-label="Eigener Eintrag"></div></div>' +
       (S.meta.guides.einkauf ? guide("extra") : '');
   };
   function viewEinkauf() {
@@ -3033,10 +3044,12 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
 
   // ------------------------------------------------------------------ Ansicht: Vorrat
   var STUFE_TEXT = { da: "da", wenig: "wenig", leer: "leer" };
-  function stufeKnopf(k, st) { return '<button class="stufe ' + st + '" data-a="vorrat-stufe" data-k="' + esc(k) + '" data-v="' + st + '" aria-label="' + esc(V.anzeige(k, (S.pantry[k] || {}).name)) + ': ' + STUFE_TEXT[st] + '. Tippen zum Ändern"><i></i><i></i>' + STUFE_TEXT[st] + '</button>'; }
+  // Kreis: voll = da, halb = wenig, leer (Jakob, 24.12.2026)
+  function halb(st) { return '<svg class="halb ' + st + '" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="' + (st === "da" ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="2"></circle>' + (st === "wenig" ? '<path d="M12 2.500a9.500 9.500 0 0 0 0 19z" fill="currentColor"></path>' : '') + '</svg>'; }
+  function stufeKnopf(k, st) { return '<button class="stufe ' + st + '" data-a="vorrat-stufe" data-k="' + esc(k) + '" data-v="' + st + '" aria-label="' + esc(V.anzeige(k, (S.pantry[k] || {}).name)) + ': ' + STUFE_TEXT[st] + '. Tippen zum Ändern">' + halb(st) + STUFE_TEXT[st] + '</button>'; }
   function planNamen(k) { var n = []; planTermine().forEach(function (t) { if (t.g[k]) { var x = titleOf(S.recipes[t.id]); if (n.indexOf(x) === -1) n.push(x); } }); return n.slice(0, 2).join(", ") + (n.length > 2 ? " …" : ""); }
-  function vorratSchild(x) { return '<button class="schild" data-a="vorrat-stufe" data-k="' + esc(x.k) + '" data-v="' + x.st + '" aria-label="' + esc(x.name) + ': ' + STUFE_TEXT[x.st] + '. Tippen zum Ändern">' + esc(x.name) + (x.st === "wenig" ? '<b>wenig</b>' : '') + '</button>'; }
-  function vorratZeile(x) { return '<div class="row"><span class="main"><span>' + esc(x.name) + '</span>' + (x.st !== "leer" && planNamen(x.k) ? '<span class="sub">eingeplant: ' + esc(planNamen(x.k)) + '</span>' : '') + '</span>' + stufeKnopf(x.k, x.st) + '</div>'; }
+  function vorratSchild(x) { return '<button class="schild" data-a="vorrat-stufe" data-k="' + esc(x.k) + '" data-v="' + x.st + '" aria-label="' + esc(x.name) + ': ' + STUFE_TEXT[x.st] + '. Tippen zum Ändern"' + (UI.ort ? ' data-ort="' + esc(x.k) + '"' : '') + '>' + halb(x.st) + esc(x.name) + '</button>'; }
+  function vorratZeile(x) { return '<div class="row"' + (UI.ort ? ' data-ort="' + esc(x.k) + '"' : '') + '><span class="main"><span>' + esc(x.name) + '</span>' + (x.noch != null && x.noch <= 3 && x.st !== "leer" ? '<span class="sub">hält etwa noch ' + (x.noch <= 1 ? '1 Tag' : x.noch + ' Tage') + '</span>' : x.st !== "leer" && planNamen(x.k) ? '<span class="sub">eingeplant: ' + esc(planNamen(x.k)) + '</span>' : '') + '</span>' + stufeKnopf(x.k, x.st) + (UI.ort ? '<button class="sr" data-a="ort-aendern" data-k="' + esc(x.k) + '">Ort von ' + esc(x.name) + ' ändern</button>' : '') + '</div>'; }
   // Was zuletzt auf „leer“ gewandert ist (drei Tage, höchstens zehn), mit dem Stand davor zum Zurückholen (Jakob, 24.12.)
   function verschobenListe() { return (S.meta.verschoben || []).filter(function (v) { return Date.now() - v.at < 3 * 864e5; }); }
   function verschobenMerken(k, vorher, w) { S.meta.verschoben = [{ k: k, e: vorher || null, at: Date.now(), w: w }].concat(verschobenListe().filter(function (v) { return v.k !== k; })).slice(0, 10); save("meta"); }
@@ -3044,25 +3057,79 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
     var v = verschobenListe().filter(function (x) { return x.k === k; })[0]; if (!v) return; S.meta.verschoben = S.meta.verschoben.filter(function (x) { return x !== v; });
     if (v.e) S.pantry[k] = JSON.parse(JSON.stringify(v.e)); else delete S.pantry[k]; if (UI.stufeBasis) delete UI.stufeBasis[k]; save("pantry"); save("meta");
   }
-  function viewVorrat() {
-    var jetzt = Date.now(), std = K.standardVorrat(), l = [], keys = {};
-    Object.keys(S.pantry).concat(Object.keys(std).filter(function (k) { return !S.pantry[k]; })).forEach(function (k) {
-      if (keys[k]) return; keys[k] = 1; var e = S.pantry[k], st = e ? V.stufe(e, k, jetzt) : std[k].have ? "da" : "leer", name = V.anzeige(k, e && e.name);
-      l.push({ k: k, st: st, name: name, gang: gangFuer(name, e && e.gang) });
-    });
-    l.sort(function (a, b) { return a.name.localeCompare(b.name, "de"); });
-    var da = l.filter(function (x) { return x.st !== "leer"; }), leer = l.filter(function (x) { return x.st === "leer"; }), g = {}, lg = {};
-    leer.forEach(function (x) { (lg[x.gang] = lg[x.gang] || []).push(x); });
-    var weg = verschobenListe().filter(function (v) { return leer.some(function (x) { return x.k === v.k; }); });
-    da.forEach(function (x) { (g[x.gang] = g[x.gang] || []).push(x); });
-    var n = l.filter(function (x) { return x.st !== "leer"; }).length;
-    return '<header class="topbar"><h1>Vorrat</h1></header><p class="hello">' + n + (n === 1 ? ' Zutat' : ' Zutaten') + ' zu Hause</p>' + guide("vorrat") + vermutetKarte() + monatsKarte() +
-      '<div class="addrow"><input class="input" id="vorrat-q" placeholder="Was hast du da? z. B. Reis 1 kg" autocomplete="off" enterkeyhint="done" aria-label="Lebensmittel in den Vorrat"><button class="btn soft" data-a="vorrat-add">Hinzufügen</button></div>' +
-      (fnAn("bon") || fnAn("barcode") ? '<div class="btnrow">' + (fnAn("bon") ? '<button class="btn soft" data-a="bon">' + ic("camera") + 'Kassenbon</button>' : '') + (fnAn("barcode") ? '<button class="btn soft" data-a="barcode">' + ic("camera") + 'Barcode</button>' : '') + '</div>' : '') +
-      K.AISLES.filter(function (a) { return g[a]; }).map(function (a) { return '<section class="sec"><div class="sec-head"><h2>' + esc(a) + '</h2><span class="small muted num">' + g[a].length + '</span></div>' + (dz("vor") === "schilder" ? '<div class="schilder">' + g[a].map(vorratSchild).join("") + '</div>' : '<div class="group">' + g[a].map(vorratZeile).join("") + '</div>') + '</section>'; }).join("") +
-      (weg.length ? '<section class="sec"><div class="sec-head"><h2>Gerade verschoben</h2><button class="link" data-a="verschoben-mehr" aria-expanded="' + !!UI.verschobenMehr + '">' + (UI.verschobenMehr ? 'Ausblenden' : weg.length + ' anzeigen') + '</button></div>' + (UI.verschobenMehr ? '<div class="group">' + weg.map(function (v) { return '<div class="row"><span class="main"><span>' + esc(V.anzeige(v.k, v.e && v.e.name)) + '</span><span class="sub">' + (v.w === "koch" ? "beim Kochen aufgebraucht" : "auf „leer“ gesetzt") + '</span></span><button class="btn soft" style="width:auto;flex:none;min-height:44px;padding:0 14px;font-size:.95rem" data-a="verschoben-zurueck" data-k="' + esc(v.k) + '" aria-label="' + esc(V.anzeige(v.k, v.e && v.e.name)) + ' zurückholen">Zurückholen</button></div>'; }).join("") + '</div>' : '') + '</section>' : '') +
-      (leer.length ? '<section class="sec"><div class="sec-head"><h2>Nicht zu Hause</h2><button class="link" data-a="vorrat-mehr" aria-expanded="' + !!UI.vorratMehr + '">' + (UI.vorratMehr ? 'Ausblenden' : leer.length + ' anzeigen') + '</button></div>' + (UI.vorratMehr ? K.AISLES.concat(Object.keys(lg).filter(function (a) { return K.AISLES.indexOf(a) === -1; })).filter(function (a) { return lg[a]; }).map(function (a) { return '<div class="sec-head" style="margin-top:8px"><h3 class="small muted" style="margin:0">' + esc(a) + '</h3><span class="small muted num">' + lg[a].length + '</span></div><div class="group">' + lg[a].map(vorratZeile).join("") + '</div>'; }).join("") : '') + '</section>' : '');
+  // ------------------------------------------------------------------ Fächer im Vorrat (Jakob, 24.12.2026): oben was eilt, darunter die Orte
+  var ORTE = [["kuehl", "Kühlschrank"], ["obst", "Obst und Gemüse"], ["brot", "Brotkasten"], ["schrank", "Schrank"], ["frost", "Gefrierfach"], ["gewuerz", "Gewürze und Öle"], ["getraenk", "Getränke"], ["snack", "Süßes und Snacks"], ["haushalt", "Putzmittel und Drogerie"]];
+  var GANG_ORT = { "Obst & Gemüse": "obst", "Kühlregal": "kuehl", "Fleisch & Fisch": "kuehl", "Brot & Backwaren": "brot", "Trockenware & Konserven": "schrank", "Gewürze, Öle & Saucen": "gewuerz", "Tiefkühl": "frost", "Getränke": "getraenk", "Süßes & Snacks": "snack", "Drogerie & Haushalt": "haushalt" };
+  var ORTBILD = { kuehl: '<rect x="11" y="3" width="26" height="40" rx="6" style="fill:var(--accent)"/><path d="M11 17h26" style="stroke:var(--surface)" stroke-width="2"/><path d="M16.5 9v4M16.5 22v7" style="stroke:var(--brand-soft)" stroke-width="3" stroke-linecap="round"/><path d="M16 45h4M28 45h4" stroke="#7A5236" stroke-width="3" stroke-linecap="round"/>',
+    obst: '<circle cx="16" cy="18" r="8" fill="#C4472B"/><circle cx="31" cy="17" r="9" fill="#6E8F4E"/><path d="M31 9c0-3 2-5 5-5" stroke="#7A5236" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="4" y="22" width="40" height="22" rx="4" fill="#E0A06A"/><path d="M4 33h40M13 22v22M35 22v22" stroke="#A9531B" stroke-width="2.5"/>',
+    brot: '<path d="M6 21c0-7 5-11 18-11s18 4 18 11c0 3-1.5 5-3 6v11a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4V27c-1.5-1-3-3-3-6z" fill="#C98343"/><path d="M10 21c0-5 4-7.5 14-7.500S38 16 38 21c0 2-1 3.5-2.5 4.500V37a2 2 0 0 1-2 2h-19a2 2 0 0 1-2-2V25.500C11 24.5 10 23 10 21z" fill="#F0C98F"/><path d="M19 22v6M24 20v6M29 22v6" stroke="#C98343" stroke-width="2.5" stroke-linecap="round"/>',
+    schrank: '<rect x="4" y="4" width="40" height="40" rx="6" fill="#E0A06A"/><rect x="8" y="8" width="32" height="14" rx="2" fill="#7A3C12"/><rect x="8" y="26" width="32" height="14" rx="2" fill="#7A3C12"/><rect x="12" y="12" width="7" height="10" rx="1.5" fill="#F3D3B4"/><rect x="22" y="14" width="6" height="8" rx="1.5" fill="#6E8F4E"/><rect x="31" y="11" width="6" height="11" rx="1.5" fill="#F5E9D8"/><rect x="12" y="31" width="11" height="9" rx="1.5" fill="#F5E9D8"/><rect x="28" y="29" width="8" height="11" rx="1.5" fill="#D9772F"/>',
+    frost: '<rect x="5" y="9" width="38" height="32" rx="6" fill="#8FB6C6"/><rect x="5" y="9" width="38" height="9" rx="4.5" fill="#4F7F93"/><path d="M24 22v16M17 26l14 8M31 26l-14 8" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><path d="M11 44h4M33 44h4" stroke="#4F7F93" stroke-width="3" stroke-linecap="round"/>',
+    gewuerz: '<rect x="6" y="16" width="16" height="28" rx="4" fill="#F5E9D8" stroke="#E0A06A" stroke-width="2"/><path d="M7 28h14v12a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3z" fill="#D9772F"/><rect x="7" y="8" width="14" height="8" rx="2.5" fill="#7A5236"/><rect x="27" y="20" width="15" height="24" rx="4" fill="#F5E9D8" stroke="#E0A06A" stroke-width="2"/><path d="M28 32h13v8a3 3 0 0 1-3 3h-7a3 3 0 0 1-3-3z" fill="#6E8F4E"/><rect x="28" y="12" width="13" height="8" rx="2.5" fill="#7A5236"/>',
+    getraenk: '<path d="M13 3h8v8c0 3 4 5 4 10v19a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4V21c0-5 4-7 4-10z" fill="#6E8F4E"/><rect x="12.5" y="2" width="9" height="5" rx="1.5" fill="#7A5236"/><rect x="9" y="25" width="16" height="10" fill="#F5E9D8"/><path d="M29 23h14l-2 19a2.5 2.5 0 0 1-2.5 2h-5a2.5 2.5 0 0 1-2.5-2z" fill="#DCE8EC"/><path d="M29.8 30h12.400l-1.3 11.500a2.5 2.5 0 0 1-2.5 2.500h-5a2.5 2.5 0 0 1-2.5-2.500z" fill="#E3A03C"/>',
+    snack: '<rect x="8" y="3" width="32" height="30" rx="3" fill="#7A3C12"/><path d="M8 13h32M8 23h32M18.7 3v30M29.3 3v30" stroke="#A56236" stroke-width="2"/><path d="M6 24l5 3 4.5-3 4.5 3 4-3 4 3 4.5-3 4.5 3 5-3v18a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="#C4472B"/><rect x="13" y="32" width="22" height="7" rx="2" fill="#F5E9D8"/>',
+    haushalt: '<path d="M15 4h15a3 3 0 0 1 3 3v3h-8v5h-9V9h-1z" fill="#C4472B"/><path d="M33 7h5" stroke="#C4472B" stroke-width="3" stroke-linecap="round"/><path d="M25 12c1 3 4 4 5 7" stroke="#C4472B" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M16 15h9c0 5 7 6 7 13v13a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V28c0-6 6-8 6-13z" fill="#8FB6C6"/><rect x="10" y="29" width="22" height="9" fill="#F5E9D8"/><path d="M41 15v4M41 24v.200M44 20h.2" stroke="#8FB6C6" stroke-width="2.5" stroke-linecap="round"/>',
+    kiste: '<path d="M5 17h38v23a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="#C98343"/><path d="M9 6h30l4 11H5z" fill="#E0A06A"/><path d="M24 6v11" stroke="#C98343" stroke-width="2"/><rect x="17" y="25" width="14" height="5" rx="2.5" fill="#7A3C12"/>',
+    weg: '<rect x="11" y="13" width="26" height="31" rx="7" fill="none" stroke="#A39A90" stroke-width="2.5" stroke-dasharray="5 4"/><rect x="14" y="5" width="20" height="8" rx="3" fill="#B9B1A5"/>' };
+  function ortBild(o) { return '<svg class="ortbild" viewBox="0 0 48 48" aria-hidden="true">' + (ORTBILD[o] || ORTBILD.kiste) + '</svg>'; }
+  function ortName(o) { var x = ORTE.filter(function (y) { return y[0] === o; })[0]; return x ? x[1] : o === "weg" ? "Nicht zu Hause" : o; } // eigene Orte heißen wie ihr Schlüssel
+  function ortVon(k, gang) { return (S.prefs.orte || {})[k] || (gang === "Getränke" && /(milch|drink)$/.test(k) ? "kuehl" : GANG_ORT[gang]) || "schrank"; }
+  function eigeneOrte() { var o = {}; Object.keys(S.prefs.orte || {}).forEach(function (k) { var n = S.prefs.orte[k]; if (!ORTE.some(function (x) { return x[0] === n; })) o[n] = 1; }); return Object.keys(o).sort(function (a, b) { return a.localeCompare(b, "de"); }); }
+  function ortHalt() { Object.keys(S.prefs.orte || {}).forEach(function (k) { var e = S.pantry[k]; if (e && S.prefs.orte[k] === "frost" && e.g != null && !e.halt) e.halt = 180; }); } // Eingefrorenes hält länger
+  function ortSetzen(k, o) {
+    var e = S.pantry[k], alt = ortVon(k, gangFuer(V.anzeige(k, e && e.name), e && e.gang)); S.prefs.orte = S.prefs.orte || {}; if (o === alt) { closeSheet(); return; }
+    var vorO = S.prefs.orte[k], vorE = e ? JSON.parse(JSON.stringify(e)) : null; S.prefs.orte[k] = o;
+    if (e && alt === "frost" && e.halt) { delete e.halt; e.kauf = Date.now(); } // aufgetaut: Haltbarkeit zählt ab heute
+    ortHalt(); save("prefs"); save("pantry"); closeSheet(); render();
+    toastZurueck(V.anzeige(k, e && e.name) + " → " + ortName(o), function () { if (vorO) S.prefs.orte[k] = vorO; else delete S.prefs.orte[k]; if (vorE) S.pantry[k] = vorE; save("prefs"); save("pantry"); });
   }
+  function ortSheet(k) {
+    var e = S.pantry[k], n = V.anzeige(k, e && e.name), akt = ortVon(k, gangFuer(n, e && e.gang)), l = ORTE.map(function (x) { return x[0]; }).concat(eigeneOrte()); ["Keller", "Speisekammer"].forEach(function (x) { if (l.indexOf(x) === -1) l.push(x); });
+    UI.ortK = k; sheet('<h2>Wo liegt das?</h2><p class="small muted">' + esc(n) + ' – die App merkt sich den Ort.</p><div class="wrapchips">' + l.map(function (o) { return '<button class="chip' + (o === akt ? ' on' : '') + '" aria-pressed="' + (o === akt) + '" data-a="ort-setzen" data-o="' + esc(o) + '">' + esc(ortName(o)) + '</button>'; }).join("") + '</div>' +
+      '<div class="addrow"><div class="feld"><button class="plus" data-a="ort-neu" aria-label="Ort anlegen">' + ic("plus") + '</button><input id="ort-q" maxlength="24" placeholder="Anderer Ort" autocomplete="off" enterkeyhint="done" aria-label="Anderer Ort"></div></div><button class="btn soft" data-a="close-sheet">Schließen</button>');
+  }
+  function ortNeu() { var el = $("#ort-q"), n = el ? el.value.replace(/\s+/g, " ").trim().slice(0, 24) : ""; if (n.length < 2) { if (el) el.focus(); return; } var da = ORTE.filter(function (x) { return x[1].toLowerCase() === n.toLowerCase(); })[0]; if (n.toLowerCase() === "nicht zu hause" || n === "weg") return; ortSetzen(UI.ortK, da ? da[0] : eigeneOrte().filter(function (x) { return x.toLowerCase() === n.toLowerCase(); })[0] || n); }
+  // Lange drücken auf eine Zutat im Fach: Ort ändern
+  (function () {
+    var tm = null, lang = false, x0 = 0, y0 = 0, weg = function () { clearTimeout(tm); tm = null; };
+    document.addEventListener("pointerdown", function (ev) { var z = ev.target.closest && ev.target.closest("[data-ort]"); weg(); lang = false; if (!z) return; x0 = ev.clientX; y0 = ev.clientY; tm = setTimeout(function () { lang = true; try { if (navigator.vibrate) navigator.vibrate(20); } catch (e) { /* egal */ } ortSheet(z.dataset.ort); }, 550); });
+    document.addEventListener("pointermove", function (ev) { if (tm && Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) > 12) weg(); });
+    ["pointerup", "pointercancel", "scroll"].forEach(function (t) { document.addEventListener(t, function () { weg(); if (lang) setTimeout(function () { lang = false; }, 450); }, true); });
+    document.addEventListener("click", function (ev) { if (lang) { lang = false; ev.stopPropagation(); ev.preventDefault(); } }, true);
+    document.addEventListener("contextmenu", function (ev) { if (ev.target.closest && ev.target.closest("[data-ort]")) ev.preventDefault(); });
+  })();
+  function vorratListe() {
+    var jetzt = Date.now(), std = K.standardVorrat(), l = [], keys = {}; ortHalt();
+    Object.keys(S.pantry).concat(Object.keys(std).filter(function (k) { return !S.pantry[k]; })).forEach(function (k) {
+      if (keys[k]) return; keys[k] = 1; var e = S.pantry[k], st = e ? V.stufe(e, k, jetzt) : std[k].have ? "da" : "leer", name = V.anzeige(k, e && e.name), gang = gangFuer(name, e && e.gang);
+      l.push({ k: k, st: st, name: name, ort: ortVon(k, gang), noch: e && e.g != null && e.kauf && st !== "leer" ? Math.ceil((e.halt || V.haltbar(k, e.gang)) - (jetzt - e.kauf) / 864e5) : null });
+    });
+    return l.sort(function (a, b) { return a.name.localeCompare(b.name, "de"); });
+  }
+  function baldListe(l) { return l.filter(function (x) { return x.noch != null && x.noch <= 3; }).sort(function (a, b) { return a.noch - b.noch; }); }
+  function vorratGruppe(l) { return dz("vor") === "schilder" ? '<div class="schilder">' + l.map(vorratSchild).join("") + '</div>' : '<div class="group">' + l.map(vorratZeile).join("") + '</div>'; }
+  function viewVorrat() {
+    var l = vorratListe(), da = l.filter(function (x) { return x.st !== "leer"; }), leer = l.filter(function (x) { return x.st === "leer"; }), zahl = function (n, o) { return n + (o === "haushalt" || o === "alles" ? " Artikel" : n === 1 ? " Zutat" : " Zutaten"); };
+    var weg = verschobenListe().filter(function (v) { return leer.some(function (x) { return x.k === v.k; }); }), reihe = ORTE.map(function (x) { return x[0]; }).concat(eigeneOrte());
+    if (UI.ort) {
+      var f = (UI.ort === "weg" ? leer : da.filter(function (x) { return x.ort === UI.ort; }));
+      return '<header class="topbar"><button class="iconbtn" data-a="ort-zu" aria-label="Zurück zum Vorrat">' + ic("back") + '</button></header><section class="fachkopf">' + ortBild(UI.ort) + '<div><h1>' + esc(ortName(UI.ort)) + '</h1><p class="muted" style="margin:4px 0 0">' + zahl(f.length, UI.ort) + '</p></div></section>' +
+        (UI.ort === "weg" && weg.length ? '<section class="sec"><div class="sec-head"><h2>Gerade verschoben</h2></div>' + '<div class="group">' + weg.map(function (v) { return '<div class="row"><span class="main"><span>' + esc(V.anzeige(v.k, v.e && v.e.name)) + '</span><span class="sub">' + (v.w === "koch" ? "beim Kochen aufgebraucht" : "auf „leer“ gesetzt") + '</span></span><button class="btn soft" style="width:auto;flex:none;min-height:44px;padding:0 14px;font-size:.95rem" data-a="verschoben-zurueck" data-k="' + esc(v.k) + '" aria-label="' + esc(V.anzeige(v.k, v.e && v.e.name)) + ' zurückholen">Zurückholen</button></div>'; }).join("") + '</div>' + '</section>' : '') +
+        (UI.ort === "weg" ? reihe.map(function (o) { var g = f.filter(function (x) { return x.ort === o; }); return g.length ? '<section class="sec"><div class="sec-head"><h2>' + esc(ortName(o)) + '</h2></div>' + vorratGruppe(g) + '</section>' : ''; }).join("") : f.length ? vorratGruppe(f) : '<div class="group empty"><p class="muted">Hier liegt gerade nichts.</p></div>') +
+        (f.length ? '<p class="foot">Lange drücken, um den Ort zu ändern.</p>' : '');
+    }
+    var bald = baldListe(da).slice(0, 4), wenig = da.filter(function (x) { return x.st === "wenig" && bald.indexOf(x) === -1; }), kocht = sichtbare(entries()).filter(function (e) { var m = missingOf(e.recipe); return m.total >= 3 && !m.missing; }).length;
+    var bon = fnAn("bon"), bar = fnAn("barcode"), kam = '';
+    if (bon && bar) kam = '<button class="iconbtn kamera" data-a="vorrat-kamera" aria-label="Kassenbon oder Barcode" aria-expanded="' + !!UI.vkam + '">' + ic("camera") + '</button>';
+    else if (bon || bar) kam = '<button class="iconbtn kamera" data-a="' + (bon ? 'bon' : 'barcode') + '" aria-label="' + (bon ? 'Kassenbon fotografieren' : 'Barcode scannen') + '">' + ic("camera") + '</button>';
+    return '<header class="topbar"><h1>Vorrat</h1></header><p class="hello">' + (kocht ? 'Reicht für ' + kocht + ' deiner Rezepte' : zahl(da.length, "alles") + ' zu Hause') + '</p>' + guide("vorrat") + vermutetKarte() + monatsKarte() +
+      '<div class="addrow"><div class="feld"><button class="plus" data-a="vorrat-add" aria-label="In den Vorrat">' + ic("plus") + '</button><input id="vorrat-q" placeholder="Was hast du da?" autocomplete="off" enterkeyhint="done" aria-label="Was hast du da? Zum Beispiel Reis 1 kg"></div>' + kam + '</div>' +
+      (bon && bar && UI.vkam ? '<div class="btnrow"><button class="btn soft" data-a="bon">Kassenbon</button><button class="btn soft" data-a="barcode">Barcode</button></div>' : '') +
+      (bald.length ? '<section class="bald"><div class="sec-head"><h2>Bald aufbrauchen</h2><button class="link" data-a="bald-rezept">Rezept finden</button></div>' + bald.map(vorratZeile).join("") + '</section>' : '') +
+      (wenig.length ? '<section class="sec"><div class="sec-head"><h2>Geht zur Neige</h2></div><div class="schilder">' + (UI.neigeMehr ? wenig : wenig.slice(0, 8)).map(vorratSchild).join("") + (wenig.length > 8 && !UI.neigeMehr ? '<button class="schild" data-a="neige-mehr">+ ' + (wenig.length - 8) + ' weitere</button>' : '') + '</div></section>' : '') +
+      '<div class="faecher">' + reihe.map(function (o) { var n = da.filter(function (x) { return x.ort === o; }).length; return n ? fachKachel(o, zahl(n, o)) : ''; }).join("") + (leer.length ? fachKachel("weg", weg.length ? weg.length + " gerade verschoben" : zahl(leer.length)) : '') + '</div>';
+  }
+  function fachKachel(o, sub) { return '<button class="fach" data-a="ort-auf" data-k="' + esc(o) + '">' + ortBild(o) + '<span><b>' + esc(ortName(o)) + '</b><span class="sub">' + esc(sub) + '</span></span></button>'; }
   // Einmal im Monat (Idee Jakob, 23.12.): höchstens fünf Zutaten, die am längsten nicht bestätigt wurden – Gewürze und Öle zuerst
   function monatsKarte() {
     if (!fnAn("vorrat")) return "";
@@ -3230,7 +3297,8 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
   }
   function produktMerken() {
     var f = $("#prodname"); if (!f) return; var t = f.value.trim(), a = t ? V.artikel(f.dataset.g ? t.replace(/\d.*$/, "") + " " + f.dataset.g + " g" : t, NW.zutaten || NW) : null;
-    if (!t || (a && a.drogerie)) { toast(!t ? "Bitte ein Lebensmittel eintragen" : "Das gehört nicht in den Vorrat"); return; }
+    if (!t) { toast("Bitte eintragen, was es ist"); return; }
+    if (a ? a.drogerie : gangFuer(t) === "Drogerie & Haushalt") a = haushaltArtikel(t);
     if (!a) { allgemeinSheet(f.dataset.code, t, f.dataset.g, f.dataset.p); return; }
     produktFertig(f.dataset.code, a, f.dataset.g, f.dataset.p);
   }
@@ -3243,7 +3311,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
   function allgemeinFertig(ohne) {
     var d = UI.neuProdukt, b = ohne ? "" : (($("#allgname") || {}).value || "").trim(); if (!d) return; if (!ohne && b.length < 2) { toast("Bitte einen Begriff eintragen"); return; }
     var a = V.eigenes(d.t + (d.g ? " " + d.g + " g" : "")), z = b ? V.artikel(b, NW.zutaten || NW) || V.eigenes(b) : null;
-    if (z && z.drogerie) { toast("Das gehört nicht in den Vorrat"); return; }
+    if (z && z.drogerie) { a = haushaltArtikel(d.t); z = null; }
     if (z) { var zn = z.allgemein || z.name; K.lerneProdukt(S.lernen, a.name, zn, { gang: z.gang, wo: wo(d.code) }); a = { key: z.key, name: a.name, allgemein: zn, gang: z.gang, g: a.g }; }
     UI.neuProdukt = null; produktFertig(d.code, a, d.g, d.p);
   }
@@ -3964,7 +4032,8 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
-    { id: 9, version: "0.20.52", punkte: [
+    { id: 9, version: "0.20.53", punkte: [
+      "Der Vorrat ist neu geordnet: oben steht, was bald weg muss, darunter die Orte wie Kühlschrank und Schrank. Putzmittel und Drogerie haben ein eigenes Fach.",
       "Kombüse sieht neu aus: große Bilder, ruhige Karten. Unter „Ich & Haushalt“ → „Dein Design“ stellst du das Aussehen selbst zusammen.",
       "Der Vorrat denkt mit: Was du beim Einkaufen abhakst, liegt danach im Vorrat. Tippst du auf „Gekocht“, zieht die App die Mengen selbst ab.",
       "Die Einkaufsliste prüft, ob dein Vorrat fürs Rezept reicht. „Wohl leer“ heißt: vermutlich zu wenig – ist noch etwas da, wische nach links.",
@@ -4358,7 +4427,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
     var a = el.dataset.a, id = el.dataset.id;
     nutzungZaehlen(a, el);
     switch (a) {
-      case "tab": UI.tab = el.dataset.t; UI.detail = null; if (UI.tab === "kategorien" && el.closest(".tabbar")) { UI.cat = null; UI.liste = null; }
+      case "tab": UI.tab = el.dataset.t; UI.detail = null; UI.ort = null; UI.vkam = false; UI.neigeMehr = false; if (UI.tab === "kategorien" && el.closest(".tabbar")) { UI.cat = null; UI.liste = null; }
         if (el.closest(".tabbar")) { UI.homeSuche = false; UI.q = ""; UI.chip = null; }
         render(); window.scrollTo(0, 0); break;
       case "fab": UI.fab = !UI.fab; renderFab(); break;
@@ -4644,12 +4713,18 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
         save("pantry"); save("shopping");
         if (vsN === "leer") { verschobenMerken(vsK, vsB[vsK].e, "hand"); render(); toastZurueck(V.anzeige(vsK, (S.pantry[vsK] || {}).name) + " → Nicht zu Hause", function () { verschobenZurueck(vsK); }); } else render();
         break;
-      case "verschoben-mehr": UI.verschobenMehr = !UI.verschobenMehr; render(); break;
       case "verschoben-zurueck": verschobenZurueck(el.dataset.k); render(); toast("Wieder im Vorrat"); break;
-      case "vorrat-mehr": UI.vorratMehr = !UI.vorratMehr; render(); break;
+      case "ort-auf": UI.ortY = window.scrollY; UI.ort = el.dataset.k; render(); window.scrollTo(0, 0); break;
+      case "ort-zu": UI.ort = null; render(); window.scrollTo(0, UI.ortY || 0); break;
+      case "ort-aendern": ortSheet(el.dataset.k); break;
+      case "ort-setzen": ortSetzen(UI.ortK, el.dataset.o); break;
+      case "ort-neu": ortNeu(); break;
+      case "vorrat-kamera": UI.vkam = !UI.vkam; render(); break;
+      case "neige-mehr": UI.neigeMehr = true; render(); break;
+      case "bald-rezept": UI.reste = baldListe(vorratListe()).slice(0, 4).map(function (x) { return x.name; }).join(", "); resteSheet(); break;
       case "frage-setzen": V.setzen(S.pantry, el.dataset.k, el.dataset.v, { name: (S.pantry[el.dataset.k] || {}).name, gang: (S.pantry[el.dataset.k] || {}).gang || gangFuer(V.anzeige(el.dataset.k)) }); save("pantry"); UI.frageOk = UI.frageOk || {}; UI.frageOk[el.dataset.k] = el.dataset.v; if (UI.frage && UI.frage.every(function (x) { return UI.frageOk[x]; })) frageZu("Danke – Vorrat ist aktuell"); else render(); break;
       case "frage-zu": frageZu(""); break;
-      case "frage-test": UI.frage = null; S.meta.vorratFrage = 1; UI.frageTest = true; closeSheet(); UI.detail = null; UI.tab = "vorrat"; render(); break;
+      case "frage-test": UI.frage = null; S.meta.vorratFrage = 1; UI.frageTest = true; closeSheet(); UI.detail = null; UI.ort = null; UI.tab = "vorrat"; render(); break;
       case "bon": bonSheet(); break;
       case "bon-mehr": bonSheet(true); break;
       case "bon-text": bonTextSheet(); break;
@@ -4817,6 +4892,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
     if (UI.cook) { if (ev.key === "Escape") endCook(); if (ev.key === "ArrowRight" && UI.cook.step < cookList(S.recipes[UI.cook.id].recipe).length - 1) { UI.cook.step++; renderCook(); } if (ev.key === "ArrowLeft" && UI.cook.step > 0) { UI.cook.step--; renderCook(); } return; }
     if (ev.key === "Escape" && $("#layer").innerHTML) closeSheet(); else if (ev.key === "Escape" && UI.fab) { UI.fab = false; renderFab(); }
     if (ev.key === "Enter" && ev.target && ev.target.id === "vorrat-q") { ev.preventDefault(); vorratAdd(); }
+    if (ev.key === "Enter" && ev.target && ev.target.id === "ort-q") { ev.preventDefault(); ortNeu(); }
     if (ev.key === "Enter" && ev.target && ev.target.id === "extra-q") { ev.preventDefault(); extraAdd(); }
     if (ev.key === "Enter" && ev.target && ev.target.id === "reste-q") { ev.preventDefault(); UI.reste = ev.target.value.trim(); resteSheet(); }
     if (ev.key === "Enter" && ev.target && ev.target.id === "liste-neu") { ev.preventDefault(); var lb = $('[data-a="liste-neu"]'); listeNeu(lb ? lb.dataset.id : ""); }
