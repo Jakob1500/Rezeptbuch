@@ -1,5 +1,5 @@
 // Offline-Speicher der TEST-App – löscht nur eigene Speicher, nie die der echten App
-const CACHE = "kombuese-test-64f2b63f21-6b2d9cc5";
+const CACHE = "kombuese-test-f5ffe8e88f-6b2d9f24";
 const DATEN = "kombuese-test-daten-492cd317";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "schriften/jakarta.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
