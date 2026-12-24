@@ -112,10 +112,15 @@ json.dump({
     "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}],
 }, open(os.path.join(ziel, "manifest.webmanifest"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
+# Noch nicht veröffentlichte große Dateien liegen nur im Test-Ordner (24.12.2026)
+import shutil
+shutil.copyfile(os.path.join(DOCS, "zutaten-welt.json"), os.path.join(ziel, "zutaten-welt.json"))
+shutil.copytree(os.path.join(DOCS, "lesen"), os.path.join(ziel, "lesen"), dirs_exist_ok=True)
+daten = hashlib.sha1(open(os.path.join(ziel, "zutaten-welt.json"), "rb").read() + open(os.path.join(ziel, "lesen", "bon-leser.js"), "rb").read()).hexdigest()[:8]
 ver = hashlib.sha1(seite.encode("utf-8")).hexdigest()[:10] + "-" + format(int(time.time()), "x")
 open(os.path.join(ziel, "sw.js"), "w", encoding="utf-8").write("""// Offline-Speicher der TEST-App – löscht nur eigene Speicher, nie die der echten App
 const CACHE = "kombuese-test-%s";
-const DATEN = "kombuese-test-daten";
+const DATEN = "kombuese-test-daten-%s";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("kombuese-test-") && k !== CACHE && k !== DATEN).map(k => caches.delete(k))))); self.clients.claim(); });
@@ -130,11 +135,11 @@ self.addEventListener("fetch", e => {
     }).catch(() => caches.match("index.html").then(hit => hit || caches.match("./"))));
     return;
   }
-  const gross = /bls-suche\\.json$/.test(u.pathname) || /\\/bergamot\\//.test(u.pathname);
+  const gross = /(bls-suche|zutaten-welt)\\.json$/.test(u.pathname) || /\\/(bergamot|lesen)\\//.test(u.pathname);
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
     if (res.ok && gross) { const copy = res.clone(); caches.open(DATEN).then(c => c.put(e.request, copy)); }
     return res;
   })));
 });
-""" % ver)
+""" % (ver, daten))
 print("Test-App gebaut:", ziel, "·", round(len(seite) / 1024), "KB")

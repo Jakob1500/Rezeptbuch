@@ -22,7 +22,7 @@
 (function (root) {
   "use strict";
 
-  var VERSION = "0.8.5";
+  var VERSION = "0.8.6";
   var SCHEMA_VERSION = 1;
 
   // ---------------------------------------------------------------------------
@@ -335,7 +335,18 @@
     }
     // „sprigs thyme“, „pods cardamom“, „leaves of basil“
     var m = s.match(/^(?:pods?|sprigs?|leaves|stalks?|florets?|takjes?|blaadjes)\s+(?:of\s+)?(.+)$/); if (m && direkt(m[1])) return { display: direkt(m[1]), rest: m[1] };
+    for (i = 0; i < kandidaten.length; i++) { var wk = kandidaten[i], wg = 0; if (wk !== s && /^\s(leaves|leaf|stalks?|pods?|tips|blaadjes)\b/.test(s.slice(wk.length))) continue; do { var wh = weltName(wk); if (wh) return { display: wh, rest: wk }; var wv = wk.replace(PLUS_VORN, ""); if (wv === wk) break; wk = wv; } while (wg++ < 8); }
     return fensterSuche(s, direkt);
+  }
+  // Großes Zutaten-Verzeichnis (daten/zutaten-welt.json, 24.12.2026): Namen aus Open Food Facts, Nährwerte aus Ciqual. Lädt die App getrennt; ohne die Datei ändert sich nichts.
+  var WELT = null, WELT_TAB = null;
+  function weltSetzen(d, tabelle) { WELT = d && d.n && d.e && d.c ? d : null; WELT_TAB = tabelle && tabelle.zutaten ? tabelle.zutaten : tabelle || null; return !!WELT; }
+  function weltId(k) { if (!WELT || !k) return null; var f = [k, k.replace(/s$/, ""), k.replace(/es$/, ""), k.replace(/ies$/, "y"), k.replace(/n$/, ""), k.replace(/en$/, ""), k + "s", k + "n", k + "en"]; for (var i = 0; i < f.length; i++) if (f[i].length > 2 && Object.prototype.hasOwnProperty.call(WELT.n, f[i])) return WELT.n[f[i]]; return null; }
+  // Fremder Name → deutscher Name; null, wenn es schon ein deutscher Name ist oder keiner bekannt ist
+  function weltName(k) { var id = weltId(k); if (id == null || id < 0 || !WELT.e[id][0]) return null; if (WELT_TAB && WELT_TAB[normName(k)]) return null; var d = WELT.e[id][0]; return d.charAt(0).toUpperCase() + d.slice(1); }
+  function weltNaehrwert(key) {
+    var id = weltId(key); if (id == null) return null; var e = WELT.e[id < 0 ? -id - 1 : id]; if (e[1] < 0) return null; var c = WELT.c[e[1]], n = {}; WELT.meta.felder.forEach(function (f, i) { if (c[1][i] != null) n[f] = c[1][i]; });
+    return { key: key, entry: { name: c[0] + (e[2] ? " (ähnliche Zutat)" : ""), n: n, quelle: "ciqual", naeherung: !!e[2], gang: c[2] || "" } };
   }
   // Zutatenkern in unbekannter Formulierung suchen („rich sun-dried tomato paste“, „Kanzi appels“): längste bekannte Wortgruppe, möglichst weit rechts.
   // Nur für nicht-deutsche Namen – deutsche Wörter aus dem eigenen Wortschatz schalten die Suche ab.
@@ -1242,7 +1253,7 @@
     if (/^(enjoy|etwas|außerdem|ausserdem|sonst|sonstiges|teil \d+|bereiding|voor erbij|ingrediënten|crispy|hand|beutel|saft|süße|sirup|gesalzene|helle|rote|dinkel-|holz-|agaven-|crunch\b.*)$/i.test(res.name.replace(/[!.:]+$/, "")) || /\b(rezepte|recipes)\b/i.test(res.name)) return null;
     if (res.qty == null && res.name.split(/\s+/).length >= 4 && /^(ich|du|ihr|wir|das ist|es ist|dieses?|this|it|i|we|you)\b/i.test(res.name)) return null;
     // "1 Paprika", "2 Paprika (rot)": im Deutschen das Gemüse, nicht das Gewürz (nur mit Löffel/Gramm ist es Pulver)
-    if (/^paprika(pulver)?$/i.test(res.name) && /^paprika\b/i.test(res.nameOriginal || res.raw.replace(/^[\d\s.,½¼¾-]+/, "")) && (!res.unit || /^(Stk|Stück)$/.test(res.unit)) && res.qty != null) {
+    if (/^paprika(pulver)?$/i.test(res.name) && /^paprika\b/i.test(res.nameOriginal || res.raw.replace(/^[\d\s.,½¼¾-]+/, "")) && (!res.unit || /^(Stk|Stück)$/.test(res.unit) || (res.unit === "g" && res.qty >= 40) || res.unit === "kg") && res.qty != null) { // auch „200 g Paprika“ ist Gemüse (24.12.2026)
       res.name = "Paprika"; delete res.nameOriginal;
     }
     res.key = normName(res.name);
@@ -4919,6 +4930,7 @@
     }
     // Klassen, bei denen das Wortende entscheidet: Apfelessig ist Essig (nicht Apfel), Weißweinessig kein Wein, Tamarinde kein Rind (24.12.2026)
     if (/essig(essenz)?$/.test(key)) return table.essig ? { key: "essig", entry: table.essig } : null;
+    var welt = weltNaehrwert(key); if (welt) return welt;
     if (NW_KEIN_TREFFER.test(key)) return null;
     // Komposita: "babyspinat" endet auf "spinat", "hähnchenbrustfilet" beginnt mit "hähnchenbrust"
     var best = null;
@@ -5095,6 +5107,7 @@
       // Öl/Fett zum Confieren oder Frittieren wird nicht gegessen (Jakob, Runde 4 Nr. 3: Option A) – nicht mitzählen, im Rezept sagen
       if (/(öl|oil|fett|schmalz|frittierfett)\b/i.test(i.name || "") && /(confi|frittier|ausback|ausbraten|deep[- ]?fr|for frying|zum braten in viel|reichlich öl zum|frituur)/i.test((i.raw || "") + " " + (i.note || ""))) { ausgelassen.push(i.name); return; }
       var hit = eigene[i.key] ? { key: i.key, entry: eigene[i.key], eigene: true } : findNutrientEntry(nwSchluessel(i), table, nwZustand(i));
+      if (hit && hit.entry.quelle === "ciqual" && (i.staple || isSpice(i) || isMinor(i))) return; // Gewürze zählen weiter nicht mit
       if (!hit) { if (!i.staple && !isSpice(i) && !isMinor(i)) { unmatched.push(i.name); offen.push({ name: i.name, key: i.key, grund: "unbekannt", unit: i.unit || "" }); } return; }
       var g = gramsOf(i, hit.entry);
       if (g != null && i.group && teilAnteil[i.group] != null) g = g * teilAnteil[i.group].faktor;
@@ -6116,7 +6129,7 @@
     parseIngredientLine: parseIngredientLine, parseDuration: parseDuration,
     classify: classify, completeness: completeness, pruefeRezept: pruefeRezept, focusFromNutrition: focusFromNutrition,
     teilenDiagnose: teilenDiagnose, lerneTeilenFehler: lerneTeilenFehler, lerneTitel: lerneTitel, mehrereRezepte: mehrereRezepte, titelSignal: titelSignal, zeitAnalyse: zeitAnalyse, schrittArbeiten: schrittArbeiten, pruefeSchrittLogik: pruefeSchrittLogik,
-    berechneNaehrwerte: berechneNaehrwerte, pruefeNaehrwerte: pruefeNaehrwerte, eigenerNaehrwert: eigenerNaehrwert, kcalAusNaehrstoffen: kcalAusNaehrstoffen, NW_FELDER: NW_FELDER, findNutrientEntry: findNutrientEntry, NUTRIENT_KEYS: NUTRIENT_KEYS,
+    berechneNaehrwerte: berechneNaehrwerte, weltSetzen: weltSetzen, pruefeNaehrwerte: pruefeNaehrwerte, eigenerNaehrwert: eigenerNaehrwert, kcalAusNaehrstoffen: kcalAusNaehrstoffen, NW_FELDER: NW_FELDER, findNutrientEntry: findNutrientEntry, NUTRIENT_KEYS: NUTRIENT_KEYS,
     teilPaketLesen: teilPaketLesen, teilPaketPruefen: teilPaketPruefen, paketPruefen: paketPruefen, geraeteCheck: geraeteCheck, GERAETE_LISTE: GERAETE.map(function (g) { return g[0]; }), normName: normName, fmtQty: fmtQty, rundeMenge: rundeMenge, skalierHinweis: skalierHinweis, schrittTimer: schrittTimer, enthaeltZutat: enthaeltZutat, guessAisle: guessAisle, geraete: geraete, vorheizHinweis: vorheizHinweis, fmtIngredient: fmtIngredient,
     shoppingList: shoppingList, shoppingText: shoppingText,
     toCookidoo: toCookidoo,

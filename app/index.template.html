@@ -511,7 +511,7 @@ a { color: var(--accent); }
   function A(input) { return K.analyse(input, { lernen: [ZENTRAL, S.lernen] }); }
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.40";
+  var APP_VERSION = "0.20.41";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = false;
@@ -628,7 +628,7 @@ a { color: var(--accent); }
   }
   var pending = {}, timer = null;
   function save(k) {
-    pending[k] = 1;
+    pending[k] = 1; planTermine.l = null;
     if (k !== "meta") { S.meta.lastChange = Date.now(); pending.meta = 1; }
     clearTimeout(timer);
     timer = setTimeout(sofortSpeichern, 250);
@@ -707,21 +707,39 @@ a { color: var(--accent); }
   function minUnit(m) { return !m ? "Minuten" : m < 60 ? "Minuten" : "Stunden"; }
   function initials(t) { var w = String(t || "?").replace(/[^A-Za-zÄÖÜäöüß ]/g, "").trim().split(/\s+/); return ((w[0] || "?")[0] + ((w[1] || "")[0] || "")).toUpperCase(); }
   function dateDe(ts) { if (!ts) return "noch nie"; var d = new Date(ts); return d.toLocaleDateString("de-DE", { day: "numeric", month: "long" }) + ", " + d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); }
-  // Ist eine Zutat da – und reicht sie? x = Zutat aus einem Rezept oder Schlüssel; gramm = benötigte Menge (null = unbekannt)
-  function vorratStand(x, gramm) {
+  // Wochenplan reserviert Vorrat (Jakob, 24.12.): alle geplanten, noch nicht gekochten Gerichte ab heute, der Reihe nach
+  function planTermine() {
+    if (planTermine.l) return planTermine.l; var l = [], heute = tagKey(new Date()), ok = S.meta.planOk || {};
+    if (fnAn("vorrat") && fnAn("woche")) Object.keys(S.plan).sort().forEach(function (d) { if (d < heute) return; (S.plan[d] || []).forEach(function (id) {
+      var e = S.recipes[id]; if (!e || ok[d + "|" + id]) return; var r = e.recipe, f = r.servings ? (UI.servings[id] || defaultServings(r)) / r.servings : 1, g = {};
+      r.ingredients.forEach(function (i) { if (i.optional || i.teilrezept) return; var k = V.schluessel(i), m = K.zutatGramm(i, NW); if (m && !V.istDauer(k, i.aisle)) g[k] = (g[k] || 0) + m * f; });
+      l.push({ id: id, d: d, r: r, g: g });
+    }); });
+    return planTermine.l = l;
+  }
+  // Was ist für andere geplante Gerichte vergeben? Ist das Rezept selbst geplant, zählen nur die Gerichte davor.
+  function reserviert(k, r) { var sum = 0; planTermine().some(function (t) { if (t.r === r) return true; sum += t.g[k] || 0; return false; }); return sum; }
+  function planGekocht(id) { // gekocht: heutiger, sonst nächster Termin gilt als erledigt und reserviert nichts mehr
+    planTermine.l = null; var t = planTermine().filter(function (x) { return x.id === id; })[0]; if (!t) return null; var k = t.d + "|" + id; (S.meta.planOk = S.meta.planOk || {})[k] = 1; planTermine.l = null; save("meta");
+    return function () { delete S.meta.planOk[k]; planTermine.l = null; save("meta"); };
+  }
+  // Ist eine Zutat da – und reicht sie? x = Zutat aus einem Rezept oder Schlüssel; gramm = benötigte Menge (null = unbekannt); res = für andere Gerichte reserviert
+  function vorratStand(x, gramm, res) {
     var k = V.schluessel(x), e = S.pantry[k];
     var g0 = (S.shopping.gekauft || {}); if (vorratStand.einkauf && k in g0) e = g0[k]; // während des Einkaufs zählt der Stand davor, sonst springt die Liste
-    if (e) return V.reicht(e, k, typeof gramm === "function" ? gramm() : gramm, Date.now());
+    if (e) { var gb = typeof gramm === "function" ? gramm() : gramm, st = V.reicht(e, k, res ? (gb || 0) + res : gb, Date.now()); if (res && !st.da && V.reicht(e, k, gb, Date.now()).da) { st.verplant = true; st.wohlLeer = false; } return st; }
     var std = K.standardVorrat()[k];
     return { da: std ? !!std.have : /^(wasser|eiswürfel|nudelwasser)$/.test(k), wohlLeer: false };
   }
-  function haveKey(x, faktor) { return vorratStand(x, typeof x === "object" ? function () { var g = K.zutatGramm(x, NW); return g == null ? null : g * (faktor || 1); } : null).da; }
+  function haveKey(x, faktor, r) { return vorratStand(x, typeof x === "object" ? function () { var g = K.zutatGramm(x, NW); return g == null ? null : g * (faktor || 1); } : null, r ? reserviert(V.schluessel(x), r) : 0).da; }
   // Wie viele Zutaten fehlen dir für ein Rezept? (Grundvorrat und eigener Vorrat zählen als vorhanden, wenn die Menge wohl reicht)
   function missingOf(r, portionen) {
     var need = r.ingredients.filter(function (i) { return !i.optional && !i.teilrezept; }), f = r.servings ? (portionen || defaultServings(r)) / r.servings : 1;
-    var miss = need.filter(function (i) { return !haveKey(i, f); });
+    var miss = need.filter(function (i) { return !haveKey(i, f, r); });
     return { missing: miss.length, total: need.length, names: miss.map(function (i) { return i.name; }) };
   }
+  // Großes Zutaten-Verzeichnis (24.12.): eigene Datei, wird nach dem Start im Hintergrund geladen; ohne sie läuft alles wie bisher
+  function weltLaden() { fetch("zutaten-welt.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { if (K.weltSetzen(j, NW) && UI.detail && !$("#layer").innerHTML) render(); }).catch(function () { /* offline beim ersten Mal: nächster Start */ }); }
   function greeting() {
     var h = new Date().getHours(), n = S.prefs.name ? ", " + S.prefs.name : "";
     return (h < 11 ? "Guten Morgen" : h < 17 ? "Hallo" : "Guten Abend") + n;
@@ -819,11 +837,11 @@ a { color: var(--accent); }
   }
   // Nach „Gekocht“: Rezeptmenge still vom Vorrat abziehen (nur Zutaten mit Menge, nie Gewürze und Öle)
   function vorratKochen(id) {
-    if (!fnAn("vorrat")) return; var e = S.recipes[id]; if (!e) return;
+    if (!fnAn("vorrat")) return; var e = S.recipes[id]; if (!e) return; var planZur = planGekocht(id);
     var r = e.recipe, f = r.servings ? (UI.servings[id] || defaultServings(r)) / r.servings : 1;
     var z = r.ingredients.filter(function (i) { return !i.teilrezept && !i.optional; }).map(function (i) { var g = K.zutatGramm(i, NW); return { key: V.schluessel(i), g: g == null ? null : g * f, gang: i.aisle }; });
     var erg = V.kochen(S.pantry, z); if (!erg.namen.length) return; save("pantry");
-    setTimeout(function () { toastZurueck("Vorrat angepasst: " + erg.namen.slice(0, 2).join(", ") + (erg.namen.length > 2 ? " +" + (erg.namen.length - 2) : ""), function () { V.zurueck(S.pantry, erg.vorher); save("pantry"); }); }, 400);
+    setTimeout(function () { toastZurueck("Vorrat angepasst: " + erg.namen.slice(0, 2).join(", ") + (erg.namen.length > 2 ? " +" + (erg.namen.length - 2) : ""), function () { V.zurueck(S.pantry, erg.vorher); if (planZur) planZur(); save("pantry"); }); }, 400);
   }
 
   // ------------------------------------------------------------------ Anleitungen beim ersten Gebrauch
@@ -1399,7 +1417,7 @@ a { color: var(--accent); }
     }).join("");
   }
   function render() {
-    renderTabs();
+    planTermine.l = null; renderTabs();
     if (!UI.detail && UI.tab === "kategorien") coachMerken("kategorien");
     var html = UI.detail ? viewDetail(UI.detail) : ({ rezepte: viewRezepte, kategorien: viewKategorien, einkauf: viewEinkauf, vorrat: viewVorrat, neu: viewNeu })[UI.tab]();
     $("#app").innerHTML = html;
@@ -1448,6 +1466,14 @@ a { color: var(--accent); }
     var heute = tagKey(new Date()), weg = false;
     Object.keys(S.plan).forEach(function (d) { if (d < heute || !S.plan[d].length) { delete S.plan[d]; weg = true; } });
     if (weg) save("plan");
+    Object.keys(S.meta.planOk || {}).forEach(function (k) { if (k.slice(0, 10) < heute) { delete S.meta.planOk[k]; save("meta"); } });
+  }
+  // Was fehlt für genau diesen Termin, wenn die Gerichte davor schon gekocht sind?
+  function planFehlt(id, d) {
+    var r = S.recipes[id].recipe, f = r.servings ? (UI.servings[id] || defaultServings(r)) / r.servings : 1, res = {};
+    planTermine().some(function (t) { if (t.id === id && t.d === d) return true; Object.keys(t.g).forEach(function (k) { res[k] = (res[k] || 0) + t.g[k]; }); return false; });
+    var need = r.ingredients.filter(function (i) { return !i.optional && !i.teilrezept; });
+    return { total: need.length, missing: need.filter(function (i) { return !vorratStand(i, function () { var g = K.zutatGramm(i, NW); return g == null ? null : g * f; }, res[V.schluessel(i)] || 0).da; }).length };
   }
   function planBlock() {
     if (!fnAn("woche")) return "";
@@ -1557,12 +1583,12 @@ a { color: var(--accent); }
   function wocheBlock() {
     if (!fnAn("woche")) return "";
     var karten = [];
-    planDieseWoche().forEach(function (t) { t.ids.forEach(function (id) { karten.push({ tag: t.name, id: id }); }); });
+    planDieseWoche().forEach(function (t) { t.ids.forEach(function (id) { karten.push({ tag: t.name, id: id, d: t.key, ok: !!(S.meta.planOk || {})[t.key + "|" + id] }); }); });
     if (!karten.length) return "";
-    return '<section class="sec"><div class="sec-head"><h2>Diese Woche</h2><span style="display:flex;gap:12px;align-items:baseline"><span class="small muted">' + karten.length + ' geplant</span><button class="link" data-a="share-plan">Teilen</button></span></div><div class="wochen">' +
+    return '<section class="sec"><div class="sec-head"><h2>Diese Woche</h2><span style="display:flex;gap:12px;align-items:baseline">' + (karten.length > 1 && fnAn("einkauf") ? '<button class="link" data-a="plan-einkauf">Alles einkaufen</button>' : '<span class="small muted">' + karten.length + ' geplant</span>') + '<button class="link" data-a="share-plan">Teilen</button></span></div><div class="wochen">' +
       karten.map(function (k, n) {
-        var e = S.recipes[k.id], m = missingOf(e.recipe);
-        return '<div class="wkarte' + (n === 0 ? ' erste' : '') + '"><button class="wk-main" data-a="open" data-id="' + esc(k.id) + '"><span class="wtag">' + esc(k.tag) + '</span><span class="title">' + esc(titleOf(e)) + '</span><span class="sub">' + (m.total ? (m.missing ? (m.missing === 1 ? "1 Zutat fehlt" : m.missing + " Zutaten fehlen") : "Alles da") : "") + '</span></button>' +
+        var e = S.recipes[k.id], m = planFehlt(k.id, k.d);
+        return '<div class="wkarte' + (n === 0 ? ' erste' : '') + '"><button class="wk-main" data-a="open" data-id="' + esc(k.id) + '"><span class="wtag">' + esc(k.tag) + '</span><span class="title">' + esc(titleOf(e)) + '</span><span class="sub">' + (k.ok ? "Gekocht" : m.total ? (m.missing ? (m.missing === 1 ? "1 Zutat fehlt" : m.missing + " Zutaten fehlen") : "Alles da") : "") + '</span></button>' +
           '<div class="wk-act"><button class="btn accent" data-a="open" data-id="' + esc(k.id) + '">' + ic("play") + 'Kochen</button><button class="btn soft" data-a="woche-einkauf" data-id="' + esc(k.id) + '">' + ic("bag") + 'Einkaufen</button></div></div>';
       }).join("") + '</div></section>';
   }
@@ -1599,7 +1625,7 @@ a { color: var(--accent); }
   function wocheNehmen() {
     var frei = planDieseWoche().filter(function (t) { return !t.ids.length; }), ids = UI.wocheAktuell || [], n = 0;
     ids.forEach(function (id, k) { var t = frei[k]; if (!t) return; (S.plan[t.key] = S.plan[t.key] || []).push(id); n++; });
-    UI.wocheLetzte = ids; save("plan"); closeSheet(); render(); toast(n ? n + " Rezepte eingeplant · „Alles auf die Einkaufsliste“ steht bei „Diese Woche“" : "Diese Woche ist schon voll");
+    UI.wocheLetzte = ids; save("plan"); closeSheet(); render(); toast(n ? n + " Rezepte eingeplant · „Alles einkaufen“ steht bei „Diese Woche“" : "Diese Woche ist schon voll");
   }
   // Kacheln auf der Startseite: Auswahl per langem Drücken anpassen (wie auf dem iPhone-Home-Bildschirm)
   var KACHEL_EXTRA = [["reste", "Ich habe …", "search", "Reste verwerten", "reste"], ["woche", "Woche vorschlagen", "clock", "mit gemeinsamen Zutaten", "woche-vorschlag"]];
@@ -2212,7 +2238,7 @@ a { color: var(--accent); }
     var ings = r.ingredients.map(function (i, ingN) {
       var q = i.qty != null ? (i.qtyEstimated ? "≈ " : "") + sq(i, i.qty, f) + (i.qtyMax != null ? "–" + sq(i, i.qtyMax, f) : "") : "";
       var name = orig && i.nameOriginal ? i.nameOriginal : i.name;
-      var have = haveKey(i, f);
+      var have = haveKey(i, f, r);
       var gh = "";
       if ((i.group || "") !== lastGroup) { lastGroup = i.group || ""; gh = '<div class="row ing-group"><span class="main"><span class="small muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.04em">' + esc(lastGroup || "Weitere Zutaten") + '</span></span></div>'; }
       var weg = !orig && UI.abgehakt && UI.abgehakt[id] && UI.abgehakt[id][ingN];
@@ -2516,8 +2542,11 @@ a { color: var(--accent); }
     var items = K.shoppingList(list, S.pantry, NW).filter(function (it) { return !weg[it.key]; }), summe = {};
     // Spaghetti und Penne kommen aus demselben Vorrat: Bedarf zusammenzählen
     items.forEach(function (it) { it.vk = V.schluessel(it.key); if (!(it.vk in summe)) summe[it.vk] = 0; if (it.gramm == null || summe[it.vk] == null) summe[it.vk] = null; else summe[it.vk] += it.gramm; });
-    vorratStand.einkauf = true;
-    items.forEach(function (it) { var st = vorratStand(it.key, summe[it.vk]); it.have = st.da && !S.shopping.done[it.key]; it.wohlLeer = st.wohlLeer && fnAn("vorrat"); it.bedarf = summe[it.vk]; it.aisle = gangFuer(it.name, it.aisle); });
+    // Geplante Gerichte, die (noch) nicht auf der Liste stehen, brauchen auch etwas davon
+    var liste = {}, res = {}; S.shopping.list.forEach(function (x) { var e = S.recipes[x.id]; if (!e) return; var f = e.recipe.servings ? x.servings / e.recipe.servings : 1, g = liste[x.id] = {}; e.recipe.ingredients.forEach(function (i) { if (i.optional || i.teilrezept) return; var k = V.schluessel(i), m = K.zutatGramm(i, NW); if (m) g[k] = (g[k] || 0) + m * f; }); });
+    planTermine().forEach(function (t) { Object.keys(t.g).forEach(function (k) { var m = t.g[k], l = liste[t.id]; if (l && l[k]) { var ab = Math.min(l[k], m); l[k] -= ab; m -= ab; } if (m > 1) { var x = res[k] = res[k] || { g: 0, n: [] }; x.g += m; var n = titleOf(S.recipes[t.id]); if (x.n.indexOf(n) === -1) x.n.push(n); } }); });
+    vorratStand.einkauf = true; var resDrin = {};
+    items.forEach(function (it) { var rs = res[it.vk], st = vorratStand(it.key, summe[it.vk], rs ? rs.g : 0); if (rs) { it.auchFuer = rs; if (!resDrin[it.vk]) { resDrin[it.vk] = 1; it.resG = rs.g; } } it.verplant = !!st.verplant; it.have = st.da && !S.shopping.done[it.key]; it.wohlLeer = st.wohlLeer && fnAn("vorrat"); it.bedarf = summe[it.vk] == null && !rs ? null : (summe[it.vk] || 0) + (rs ? rs.g : 0); it.aisle = gangFuer(it.name, it.aisle); });
     vorratStand.einkauf = false;
     return items;
   }
@@ -2531,7 +2560,7 @@ a { color: var(--accent); }
     if (!fnAn("vorrat")) return; var gk = S.shopping.gekauft = S.shopping.gekauft || {};
     if (!(vk in gk)) gk[vk] = S.pantry[vk] ? JSON.parse(JSON.stringify(S.pantry[vk])) : null;
     if (gk[vk]) S.pantry[vk] = JSON.parse(JSON.stringify(gk[vk])); else delete S.pantry[vk];
-    var da = false; shoppingItems().concat(extraItems()).forEach(function (it) { if (it.vk === vk && S.shopping.done[it.key]) { da = true; V.kaufen(S.pantry, vk, { bedarf: it.gramm || 0, g: it.kaufG, name: V.anzeige(vk, it.kaufName || it.name), gang: it.aisle }); } });
+    var da = false; shoppingItems().concat(extraItems()).forEach(function (it) { if (it.vk === vk && S.shopping.done[it.key]) { da = true; V.kaufen(S.pantry, vk, { bedarf: (it.gramm || 0) + (it.resG || 0), g: it.kaufG, name: V.anzeige(vk, it.kaufName || it.name), gang: it.aisle }); } });
     if (!da) delete gk[vk]; save("pantry");
   }
   // Kommt ein Rezept dazu, wird für seine Zutaten neu gerechnet (alte Haken und „Diesmal nicht“ gelten nicht mehr)
@@ -2600,7 +2629,7 @@ a { color: var(--accent); }
     var done = !!S.shopping.done[i.key];
     return '<div class="row' + (done ? " done" : "") + '"><button class="check" role="checkbox" aria-checked="' + done + '" data-a="done" data-k="' + esc(i.key) + '" aria-label="' + esc(i.name) + ' in den Wagen">' + ic("check") + '</button>' +
       '<button class="main" style="background:none;border:0;text-align:left;padding:0" data-a="copy-item" data-t="' + esc(i.text) + '" aria-label="' + esc(i.text) + ' kopieren"><span class="title">' + esc(i.text) + '</span>' +
-      '<span class="sub">' + (i.extra ? "eigener Eintrag" : (i.wohlLeer && !done ? '<b class="wohl">wohl leer</b> · ' : '') + esc(i.partsText ? i.partsText + " · " : "") + esc(i.recipes.length > 1 ? i.recipes.length + " Rezepte" : i.recipes[0] || "")) + '</span></button>' +
+      '<span class="sub">' + (i.extra ? "eigener Eintrag" : (i.wohlLeer && !done ? '<b class="wohl">wohl leer</b> · ' : '') + esc(i.partsText ? i.partsText + " · " : "") + esc(i.recipes.length > 1 ? i.recipes.length + " Rezepte" : i.recipes[0] || "") + (i.auchFuer && !i.have ? ' · <b class="wohl">+ ' + esc(mengeKurz(Math.round(i.auchFuer.g), i.aisle)) + '</b> eingeplant für ' + esc(i.auchFuer.n.join(", ")) : "")) + '</span></button>' +
       (i.extra ? '<button class="ibtn" data-a="extra-weg" data-t="' + esc(i.text) + '" aria-label="' + esc(i.text) + ' entfernen" title="Entfernen">' + ic("x") + '</button>' : '') +
       (done ? '' : '<button class="ibtn" data-a="gang" data-k="' + esc(i.key) + '" data-n="' + esc(i.name) + '" aria-label="' + esc(i.name) + ': Gang ändern (jetzt ' + esc(i.aisle) + ')" title="Gang ändern">⇅</button>') +
       (i.extra ? '' : i.wohlLeer && !done ? '<button class="sr" data-a="noch-da" data-k="' + esc(i.key) + '">' + esc(i.name) + ' ist noch da</button>' : '<button class="sr" data-a="diesmal-weg" data-k="' + esc(i.key) + '">' + esc(i.name) + ' diesmal von der Liste nehmen</button>') +
@@ -2610,7 +2639,8 @@ a { color: var(--accent); }
   // ------------------------------------------------------------------ Ansicht: Vorrat
   var STUFE_TEXT = { da: "da", wenig: "wenig", leer: "leer" };
   function stufeKnopf(k, st) { return '<button class="stufe ' + st + '" data-a="vorrat-stufe" data-k="' + esc(k) + '" data-v="' + st + '" aria-label="' + esc(V.anzeige(k, (S.pantry[k] || {}).name)) + ': ' + STUFE_TEXT[st] + '. Tippen zum Ändern"><i></i><i></i>' + STUFE_TEXT[st] + '</button>'; }
-  function vorratZeile(x) { return '<div class="row"><span class="main"><span>' + esc(x.name) + '</span></span>' + stufeKnopf(x.k, x.st) + '</div>'; }
+  function planNamen(k) { var n = []; planTermine().forEach(function (t) { if (t.g[k]) { var x = titleOf(S.recipes[t.id]); if (n.indexOf(x) === -1) n.push(x); } }); return n.slice(0, 2).join(", ") + (n.length > 2 ? " …" : ""); }
+  function vorratZeile(x) { return '<div class="row"><span class="main"><span>' + esc(x.name) + '</span>' + (x.st !== "leer" && planNamen(x.k) ? '<span class="sub">eingeplant: ' + esc(planNamen(x.k)) + '</span>' : '') + '</span>' + stufeKnopf(x.k, x.st) + '</div>'; }
   function viewVorrat() {
     var jetzt = Date.now(), std = K.standardVorrat(), l = [], keys = {};
     Object.keys(S.pantry).concat(Object.keys(std).filter(function (k) { return !S.pantry[k]; })).forEach(function (k) {
@@ -2622,7 +2652,7 @@ a { color: var(--accent); }
     da.forEach(function (x) { (g[x.gang] = g[x.gang] || []).push(x); });
     var n = l.filter(function (x) { return x.st !== "leer"; }).length;
     return '<header class="topbar"><h1>Vorrat</h1></header><p class="hello">' + n + (n === 1 ? ' Zutat' : ' Zutaten') + ' zu Hause</p>' + guide("vorrat") + monatsKarte() +
-      (fnAn("bon") || fnAn("barcode") ? '<div class="btnrow">' + (fnAn("bon") ? '<button class="btn soft" data-a="bon">' + ic("file") + 'Kassenbon</button>' : '') + (fnAn("barcode") ? '<button class="btn soft" data-a="barcode">' + ic("camera") + 'Barcode</button>' : '') + '</div>' : '') +
+      (fnAn("bon") || fnAn("barcode") ? '<div class="btnrow">' + (fnAn("bon") ? '<button class="btn soft" data-a="bon">' + ic("camera") + 'Kassenbon</button>' : '') + (fnAn("barcode") ? '<button class="btn soft" data-a="barcode">' + ic("camera") + 'Barcode</button>' : '') + '</div>' : '') +
       K.AISLES.filter(function (a) { return g[a]; }).map(function (a) { return '<section class="sec"><div class="sec-head"><h2>' + esc(a) + '</h2><span class="small muted num">' + g[a].length + '</span></div><div class="group">' + g[a].map(vorratZeile).join("") + '</div></section>'; }).join("") +
       (leer.length ? '<section class="sec"><div class="sec-head"><h2>Nicht zu Hause</h2><button class="link" data-a="vorrat-mehr" aria-expanded="' + !!UI.vorratMehr + '">' + (UI.vorratMehr ? 'Ausblenden' : leer.length + ' anzeigen') + '</button></div>' + (UI.vorratMehr ? '<div class="group">' + leer.map(vorratZeile).join("") + '</div>' : '') + '</section>' : '');
   }
@@ -2637,12 +2667,52 @@ a { color: var(--accent); }
   }
   function frageZu(msg) { S.meta.vorratFrage = Date.now(); save("meta"); UI.frage = []; UI.frageTest = false; render(); if (msg) toast(msg); }
 
-  // ------------------------------------------------------------------ Kassenbon: Text liest das iPhone (Live Text), die App wertet ihn aus. Kein Foto, kein Netz.
-  function bonSheet() {
-    sheet('<h2>Kassenbon einlesen</h2><ol class="kurzliste"><li>Tippe ins Feld und dann noch einmal, bis das Menü erscheint.</li><li>Wähle <b>Text scannen</b> (bei neueren iPhones unter „Automatisch ausfüllen“) und halte die Kamera auf den Bon.</li><li>Tippe auf <b>Einfügen</b>, danach auf <b>Auswerten</b>.</li></ol>' +
+  // ------------------------------------------------------------------ Kassenbon: ein Tipp öffnet die Kamera, gelesen wird im Gerät (lesen/bon-leser.js). Kein Foto gespeichert, nichts verschickt.
+  function bonSheet(plus) {
+    UI.bonPlus = plus ? UI.bon : null; var alt = $("#bonfoto"); if (alt) alt.remove();
+    var i = document.createElement("input"); i.type = "file"; i.id = "bonfoto"; i.accept = "image/*"; i.setAttribute("capture", "environment"); i.className = "sr"; i.setAttribute("aria-label", "Kassenbon fotografieren"); document.body.appendChild(i);
+    i.addEventListener("change", function () { var f = i.files && i.files[0]; i.remove(); if (f) bonFoto(f); }); i.click();
+  }
+  function bonTextSheet() {
+    UI.bonPlus = null;
+    sheet('<h2>Text vom Bon einsetzen</h2><p>Zweimal ins Feld tippen und <b>Text scannen</b> wählen, oder den Text aus einem Foto kopieren und hier einsetzen.</p>' +
       '<textarea class="input" id="bontext" rows="6" placeholder="Hier erscheint der Text vom Bon" aria-label="Text vom Kassenbon"></textarea>' +
-      '<p class="small muted">Du hast schon ein Foto? In der Fotos-App den Text gedrückt halten, „Alles auswählen“, kopieren und hier einsetzen. Der Bon wird nicht gespeichert.</p>' +
       '<button class="btn accent" data-a="bon-lesen">Auswerten</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>');
+  }
+  var BON_ORDNER = "lesen/";
+  // Foto verkleinern und Schatten herausrechnen: jeder Bildpunkt im Vergleich zu seiner Umgebung
+  function bonBild(img) {
+    var m = Math.min(1, 2600 / Math.max(img.naturalWidth, img.naturalHeight), Math.sqrt(4.2e6 / (img.naturalWidth * img.naturalHeight))), w = Math.round(img.naturalWidth * m), h = Math.round(img.naturalHeight * m), c = document.createElement("canvas"); c.width = w; c.height = h;
+    var x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(img, 0, 0, w, h); var b = x.getImageData(0, 0, w, h), d = b.data, n = w * h, g = new Uint8Array(n), S1 = new Float64Array((w + 1) * (h + 1)), i, y, q;
+    for (i = 0; i < n; i++) g[i] = (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8;
+    for (y = 0; y < h; y++) { var z = 0; for (i = 0; i < w; i++) { z += g[y * w + i]; S1[(y + 1) * (w + 1) + i + 1] = S1[y * (w + 1) + i + 1] + z; } }
+    var R = Math.max(12, Math.round(w / 45));
+    for (y = 0; y < h; y++) { var y0 = Math.max(0, y - R), y1 = Math.min(h, y + R + 1); for (i = 0; i < w; i++) { var x0 = Math.max(0, i - R), x1 = Math.min(w, i + R + 1), mw = (S1[y1 * (w + 1) + x1] - S1[y0 * (w + 1) + x1] - S1[y1 * (w + 1) + x0] + S1[y0 * (w + 1) + x0]) / ((y1 - y0) * (x1 - x0)); q = (y * w + i) * 4; var v = 235 * Math.min(1, (g[y * w + i] + 6) / Math.max(40, mw)); v = v > 215 ? 255 : v < 90 ? 0 : (v - 90) * 2.04; d[q] = d[q + 1] = d[q + 2] = v; d[q + 3] = 255; } }
+    x.putImageData(b, 0, 0); return c;
+  }
+  function bonFoto(f) {
+    var url = URL.createObjectURL(f), img = new Image(), lauf = UI.bonLauf = Date.now(), w = null, uhr = null;
+    sheet('<h2>Bon wird gelesen …</h2><p id="bonstand" role="status">Das dauert ein paar Sekunden. Beim ersten Mal lädt die App dafür einmalig etwa 5 MB.</p><button class="btn soft" data-a="bon-stopp">Abbrechen</button>');
+    function ende() { clearTimeout(uhr); if (w) w.terminate(); w = null; UI.bonWorker = null; }
+    function schief(t) { ende(); if (UI.bonLauf !== lauf) return; sheet('<h2>Das hat nicht geklappt</h2><p>' + esc(t) + '</p><button class="btn accent" data-a="bon">Noch einmal</button><button class="btn soft" data-a="bon-text">Text selbst einsetzen</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>'); }
+    img.onerror = function () { URL.revokeObjectURL(url); schief("Das Bild lässt sich nicht öffnen."); };
+    img.onload = function () {
+      URL.revokeObjectURL(url); var c; try { c = bonBild(img); } catch (e) { schief("Das Bild ist zu groß für den Speicher."); return; } img.onerror = img.onload = null; img.removeAttribute("src");
+      c.toBlob(function (bl) { c.width = c.height = 1; if (!bl) { schief("Das Bild lässt sich nicht lesen."); return; } bl.arrayBuffer().then(function (buf) {
+        if (UI.bonLauf !== lauf) return; var psm = 6, erst = null;
+        try { w = UI.bonWorker = new Worker(BON_ORDNER + "bon-leser.js"); } catch (e) { schief("Die Texterkennung startet auf diesem Gerät nicht."); return; }
+        uhr = setTimeout(function () { schief("Das Lesen dauert zu lange. Bitte mit gutem Licht noch einmal."); }, 90000);
+        w.onerror = function () { schief(navigator.onLine ? "Die Texterkennung startet gerade nicht." : "Für das erste Mal braucht die App kurz Internet."); };
+        w.onmessage = function (ev) {
+          if (UI.bonLauf !== lauf) { ende(); return; } if (ev.data.fehler) { schief(navigator.onLine ? "Die Texterkennung startet gerade nicht." : "Für das erste Mal braucht die App kurz Internet."); return; }
+          if (ev.data.text == null) return; var b = V.bonLesen(ev.data.text, NW.zutaten || NW, true);
+          if (psm === 6) { erst = b; psm = 4; w.postMessage({ bild: buf, psm: 4 }); return; } // zweiter Durchgang mit anderer Seitenaufteilung findet übersehene Zeilen
+          b = V.bonDazu(erst, b); b.unbekannt = b.unbekannt.filter(function (x) { return !b.laden || V.ladenErkennen(x) !== b.laden; }); ende(); UI.bon = UI.bonPlus ? V.bonDazu(UI.bonPlus, b) : b; UI.bonPlus = null; bonErgebnis();
+        };
+        w.postMessage({ bild: buf, psm: psm });
+      }); }, "image/png");
+    };
+    img.src = url;
   }
   function bonAuswerten() {
     var t = ($("#bontext") || {}).value || ""; if (t.trim().length < 5) { toast("Noch kein Text im Feld"); return; }
@@ -2652,11 +2722,11 @@ a { color: var(--accent); }
   function fmtKomma(x) { return String(Math.round(x * 100) / 100).replace(".", ","); }
   function bonErgebnis() {
     var b = UI.bon; if (!b) return;
-    if (!b.artikel.length) { sheet('<h2>Keine Lebensmittel erkannt</h2><p>Halte die Kamera etwas näher und gerade über den Bon, am besten bei gutem Licht. Lange Bons in zwei Teilen scannen.</p><button class="btn accent" data-a="bon">Noch einmal</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>'); return; }
-    sheet('<h2>' + b.artikel.length + (b.artikel.length === 1 ? ' Lebensmittel' : ' Lebensmittel') + ' erkannt</h2><div class="group bonliste">' + b.artikel.map(function (x, n) {
-      return '<div class="row"><span class="main"><span class="title">' + esc(x.name) + '</span><span class="sub">' + esc((x.anzahl > 1 ? x.anzahl + " × " : "") + mengeKurz(x.g, x.gang) + " · Bon: " + x.zeile) + '</span></span><button class="ibtn" data-a="bon-weg" data-n="' + n + '" aria-label="' + esc(x.name) + ' nicht übernehmen">' + ic("x") + '</button></div>'; }).join("") + '</div>' +
+    if (!b.artikel.length) { sheet('<h2>Keine Lebensmittel erkannt</h2><p>Halte die Kamera etwas näher und gerade über den Bon, am besten bei gutem Licht. Lange Bons in zwei Teilen fotografieren.</p><button class="btn accent" data-a="bon">Noch einmal</button><button class="btn soft" data-a="bon-text">Text selbst einsetzen</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>'); return; }
+    sheet('<h2>' + b.artikel.length + (b.artikel.length === 1 ? ' Lebensmittel' : ' Lebensmittel') + ' erkannt</h2>' + (b.laden ? '<p class="small muted">Laden: ' + esc(b.laden) + '</p>' : '') + '<div class="group bonliste">' + b.artikel.map(function (x, n) {
+      return '<div class="row"><span class="main"><span class="title">' + esc(x.name) + '</span><span class="sub">' + esc((x.anzahl > 1 ? x.anzahl + " × " : "") + mengeKurz(x.g, x.gang) + " · Bon: " + x.zeile) + '</span></span><button class="ibtn" data-a="bon-weg" data-n="' + n + '" data-k="' + esc(x.key) + '" aria-label="' + esc(x.name) + ' nicht übernehmen">' + ic("x") + '</button></div>'; }).join("") + '</div>' +
       (b.unbekannt.length ? '<p class="small muted">Nicht zugeordnet: ' + esc(b.unbekannt.slice(0, 8).join(", ")) + (b.unbekannt.length > 8 ? " …" : "") + '</p>' : '') +
-      '<button class="btn accent" data-a="bon-ok">In den Vorrat</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>');
+      '<button class="btn accent" data-a="bon-ok">In den Vorrat</button><button class="btn soft" data-a="bon-mehr">Bon geht weiter: noch ein Foto</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>');
   }
   // Eingekauftes übernehmen und auf der Einkaufsliste abhaken
   function eingekauft(liste) {
@@ -2665,13 +2735,13 @@ a { color: var(--accent); }
     liste.forEach(function (x) {
       items.forEach(function (it) { if (it.vk === x.key && !it.have) { if (!S.shopping.done[it.key] && !(x.key in S.shopping.gekauft)) S.shopping.gekauft[x.key] = S.pantry[x.key] ? JSON.parse(JSON.stringify(S.pantry[x.key])) : null; if (S.shopping.done[it.key]) x.schon = true; S.shopping.done[it.key] = true; } });
       if (x.schon && S.shopping.gekauft[x.key] !== undefined) { if (S.shopping.gekauft[x.key]) S.pantry[x.key] = JSON.parse(JSON.stringify(S.shopping.gekauft[x.key])); else delete S.pantry[x.key]; } // schon von Hand abgehakt: nicht doppelt zählen
-      V.kaufen(S.pantry, x.key, { g: x.g ? x.g * (x.gewogen ? 1 : x.anzahl || 1) : V.packung(x.key, x.gang) * (x.anzahl || 1), pack: x.pack, name: x.name, gang: gangFuer(x.name, x.gang), quelle: x.quelle });
+      V.kaufen(S.pantry, x.key, { g: x.g ? x.g * (x.gewogen ? 1 : x.anzahl || 1) : V.packung(x.key, x.gang) * (x.anzahl || 1), pack: x.pack, name: x.name, gang: gangFuer(x.name, x.gang), quelle: x.quelle }); if (x.laden && S.pantry[x.key]) S.pantry[x.key].laden = x.laden;
     });
     save("pantry"); save("shopping");
     return function () { S.pantry = JSON.parse(vorP); S.shopping = JSON.parse(vorS); save("pantry"); save("shopping"); };
   }
   function bonUebernehmen() {
-    var b = UI.bon; if (!b) return; UI.bon = null; b.artikel.forEach(function (x) { x.quelle = "bon"; });
+    var b = UI.bon; if (!b) return; UI.bon = null; b.artikel.forEach(function (x) { x.quelle = "bon"; x.laden = b.laden; });
     var zur = eingekauft(b.artikel); closeSheet(); render(); toastZurueck(b.artikel.length + " Zutaten im Vorrat", zur);
   }
 
@@ -2770,7 +2840,7 @@ a { color: var(--accent); }
   // „Ich & Haushalt“ (Jakob, 12.12.): alles, was die Person und ihren Haushalt betrifft – bleibt auf ihren Geräten
   var NIVEAUS = [["einsteiger", "Einsteiger", "einfache Rezepte, mehr Hinweise"], ["geuebt", "Geübt", "koche regelmäßig"], ["profi", "Profi", "darf gern aufwendig sein"]];
   var FUNKTIONEN = [["einkauf", "Einkaufsliste", "bag"], ["vorrat", "Vorrat", "jar"], ["woche", "Wochenplan", "clock"]];
-  var FUNKTIONEN_EXTRA = [["bon", "Kassenbon einlesen", "file", "Text scannt dein iPhone selbst, nichts verlässt das Gerät"], ["barcode", "Barcode scannen", "camera", "Fragt mit der Strichcode-Nummer bei Open Food Facts nach"]]; // erst einschalten (Jakob, 24.12.)
+  var FUNKTIONEN_EXTRA = [["bon", "Kassenbon einlesen", "file", "Foto machen, die App liest es auf dem Gerät. Nichts wird verschickt"], ["barcode", "Barcode scannen", "camera", "Fragt mit der Strichcode-Nummer bei Open Food Facts nach"]]; // erst einschalten (Jakob, 24.12.)
   function fnAn(k) { var f = S.prefs.funktionen || {}; if (k === "bon" || k === "barcode") return f[k] === true && f.vorrat !== false; return f[k] !== false; }
   function geraeteFelder(dataA) {
     var hat = S.prefs.geraete || [];
@@ -2893,7 +2963,7 @@ a { color: var(--accent); }
         '<ul><li>Ein Rezept braucht etwa 4 KB, 1.000 Rezepte so viel wie ein Foto.</li><li>Videos speichert die App nicht. Fotos nur, wenn du selbst eins als Titelbild wählst (verkleinert, etwa 200 KB).</li>' +
         '<li>Die Sicherung ist eine einzige Datei, die du selbst ablegst, zum Beispiel in deinem iCloud Drive. Tipp: Schalte in den iCloud-Einstellungen den „Erweiterten Datenschutz“ ein, dann ist sie Ende-zu-Ende-verschlüsselt.</li>' +
         '<li>Löschst du die App vom Home-Bildschirm, sind die Daten weg. Deshalb erinnert die App ans Sichern.</li>' +
-        '<li>Nur wenn du bei einer Zutat auf „In Open Food Facts suchen“ tippst, geht der Suchbegriff (z. B. „Kashk“) an Open Food Facts in Frankreich. Sonst verlässt nichts dein iPhone, außer du teilst es selbst.</li></ul>', true,
+        '<li>Nur wenn du bei einer Zutat auf „In Open Food Facts suchen“ tippst, geht der Suchbegriff (z. B. „Kashk“) an Open Food Facts in Frankreich. Beim Barcode geht nur die Nummer dorthin. Ein Foto vom Kassenbon liest die App auf dem Gerät und verwirft es sofort. Sonst verlässt nichts dein iPhone, außer du teilst es selbst.</li></ul>', true,
         '<p><b>Technisch:</b> Die Daten liegen in der Browser-Datenbank (IndexedDB) der App. Die App bittet iOS um dauerhaften Speicher, damit nichts automatisch gelöscht wird. Die App vom Home-Bildschirm und Safari haben getrennte Speicher, nutze daher immer das App-Symbol.</p>' +
         '<p><b>Sicherung:</b> Eine JSON-Datei mit Rezepten, Vorrat, Einkaufsliste, eigenen Zuordnungen und Folgen-Status. Beim Laden auf einem anderen Gerät kommen neue Rezepte dazu; bei doppelten gewinnt die neuere Fassung. Die App erinnert an die Sicherung, wenn sich seit mehr als 24 Stunden etwas geändert hat.</p>') +
       sec("share", "Wie Rezepte aus Instagram ankommen",
@@ -2951,6 +3021,7 @@ a { color: var(--accent); }
         '<p>Zitierweise nach APA, 7. Auflage. Bei Seiten, die sich ändern können, steht das Abrufdatum dabei.</p><ol class="refs">' + QUELLEN.map(function (q) {
           return '<li>' + q[0] + (q[1] ? ' <a href="' + esc(q[1]) + '" target="_blank" rel="noopener">' + esc(q[1]) + '</a>' : '') + '</li>';
         }).join("") + '</ol>' +
+        '<p class="small muted">Zutatennamen in anderen Sprachen: Open Food Facts (ODbL 1.0). Nährwerte seltener Zutaten: Anses, Ciqual 2025 (Licence Ouverte 2.0). Texterkennung für Kassenbons: Tesseract (Apache-Lizenz 2.0).</p>' +
         '<p class="small muted">Nährwerte von Produkten, die du ausdrücklich aus Open Food Facts übernimmst: Enthält Daten von Open Food Facts, verfügbar unter der Open Database License (ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/). Nur zur Information, nicht für medizinische Zwecke.</p>' +
         '<p class="small muted">Die Nährwertdaten stehen unter der Lizenz CC BY 4.0. Übersetzer: Bergamot-Translator (Mozilla u. a., Mozilla Public License 2.0); Sprachmodelle Englisch→Deutsch und Niederländisch→Englisch, Version 2 (Niederländisch wird über Englisch übersetzt): Bergamot-Projekt und Mozilla, Creative Commons BY-SA 4.0.</p>') +
       '</div><p class="foot">Kombüse ' + APP_VERSION + ' · Kern ' + esc(K.VERSION) + '</p><button class="btn soft" data-a="close-sheet">Fertig</button>');
@@ -3412,10 +3483,11 @@ a { color: var(--accent); }
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
-    { id: 9, version: "0.20.40", punkte: [
+    { id: 9, version: "0.20.41", punkte: [
       "Der Vorrat denkt mit: Was du beim Einkaufen abhakst, liegt danach im Vorrat. Tippst du auf „Gekocht“, zieht die App die Mengen selbst ab.",
       "Die Einkaufsliste prüft, ob dein Vorrat fürs Rezept reicht. „Wohl leer“ heißt: vermutlich zu wenig – ist noch etwas da, wische nach links.",
-      "Neu zum Einschalten unter „Ich & Haushalt“ → Funktionen: Kassenbon einlesen und Barcode scannen.",
+      "Neu zum Einschalten unter „Ich & Haushalt“ → Funktionen: Kassenbon fotografieren und Barcode scannen.",
+      "Der Wochenplan reserviert Zutaten: Reicht der Vorrat nicht für alle geplanten Gerichte, steht der Rest auf der Einkaufsliste.",
       "Die App erkennt deutlich mehr Zutaten, auch in englischen und niederländischen Rezepten." ] },
     { id: 8, version: "0.20.39", punkte: [
       "Neuer Kurzbefehl „In die Kombüse“: holt Beschreibung, Blog und – wenn nötig – den Ton des Reels. Laden kannst du ihn direkt in der App.",
@@ -3904,9 +3976,12 @@ a { color: var(--accent); }
       case "plan-tag": var pd = el.dataset.d, pl = S.plan[pd] = S.plan[pd] || [], pi = pl.indexOf(id); if (pi === -1) pl.push(id); else pl.splice(pi, 1); save("plan"); render(); planSheet(id); break;
       case "plan-weg": S.plan[el.dataset.d] = (S.plan[el.dataset.d] || []).filter(function (x) { return x !== id; }); save("plan"); render(); break;
       case "plan-einkauf":
-        var pn = 0;
-        planDieseWoche().forEach(function (t) { t.ids.forEach(function (pid) { if (!S.shopping.list.some(function (x) { return x.id === pid; })) { S.shopping.list.push({ id: pid, servings: UI.servings[pid] || defaultServings(S.recipes[pid].recipe) }); pn++; } }); });
-        save("shopping"); render(); toast(pn ? pn + (pn === 1 ? " Rezept" : " Rezepte") + " auf der Einkaufsliste, ohne was du schon hast" : "Schon alles auf der Liste"); break;
+        var pn = 0, pz = {}; planTermine.l = null;
+        planDieseWoche().forEach(function (t) { t.ids.forEach(function (pid) { if (!(S.meta.planOk || {})[t.key + "|" + pid]) pz[pid] = (pz[pid] || 0) + 1; }); }); // zweimal geplant = doppelte Menge
+        Object.keys(pz).forEach(function (pid) {
+          var pr = S.recipes[pid].recipe, ps = pz[pid] * (UI.servings[pid] || defaultServings(pr)), px = S.shopping.list.filter(function (x) { return x.id === pid; })[0];
+          if (px && px.servings >= ps) return; listeNeuRechnen(pr); if (px) px.servings = ps; else S.shopping.list.push({ id: pid, servings: ps }); pn++; });
+        UI.tab = "einkauf"; UI.detail = null; save("shopping"); render(); toast(pn ? pn + (pn === 1 ? " Rezept" : " Rezepte") + " auf der Einkaufsliste, ohne was du schon hast" : "Schon alles auf der Liste"); break;
       case "listen": listenSheet(id); break;
       case "kat-waehlen": UI.katWahl = null; katSheet(id); break;
       case "kat-toggle": (function () { var w = UI.katWahl && UI.katWahl.id === id ? UI.katWahl.k : [], c = el.dataset.c, i = w.indexOf(c); if (i === -1) w.push(c); else w.splice(i, 1); UI.katWahl = { id: id, k: w }; katSheet(id); })(); break;
@@ -4068,6 +4143,9 @@ a { color: var(--accent); }
       case "frage-zu": frageZu(""); break;
       case "frage-test": UI.frage = null; S.meta.vorratFrage = 1; UI.frageTest = true; closeSheet(); UI.detail = null; UI.tab = "vorrat"; render(); break;
       case "bon": bonSheet(); break;
+      case "bon-mehr": bonSheet(true); break;
+      case "bon-text": bonTextSheet(); break;
+      case "bon-stopp": UI.bonLauf = 0; if (UI.bonWorker) { UI.bonWorker.terminate(); UI.bonWorker = null; } closeSheet(); break;
       case "bon-lesen": bonAuswerten(); break;
       case "bon-weg": if (UI.bon) { UI.bon.artikel.splice(+el.dataset.n, 1); bonErgebnis(); } break;
       case "bon-ok": bonUebernehmen(); break;
@@ -4266,6 +4344,7 @@ a { color: var(--accent); }
     if (upd) toast(upd + (upd === 1 ? " Rezept" : " Rezepte") + " mit der verbesserten Erkennung neu ausgewertet");
     setTimeout(meldeUnbekannte, 3000);
   });
+    setTimeout(weltLaden, 1200);
   if ("serviceWorker" in navigator && (/^https:/.test(location.protocol) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && !/claude/.test(location.hostname)) {
     try {
       var hadSW = !!navigator.serviceWorker.controller, reloaded = false;

@@ -171,7 +171,7 @@
   }
   /** Artikelname (Bon oder Produktname) → { key, name, gang, g } oder null, wenn kein bekanntes Lebensmittel. */
   function artikel(text, tabelle) {
-    var roh = umlaute(String(text || "")), g = mengeText(roh);
+    var roh = umlaute(String(text || "").replace(/(\d{2,3}0)6(?=\s|$)/g, "$1g").replace(/\b(\d)\s?[kK]6(?=\s|$)/g, "$1kg").replace(/\b[Ii1l][Kk][Gg]\b/g, "1kg").replace(/\bt[o0]+m+\.\s*pass?\.?/i, "Tom.Pass.").replace(/\btofu\s+(ger(ä|ae)uchert|r(ä|ae)ucher)\w*/i, "Räuchertofu")), g = mengeText(roh);
     if (DROGERIE.test(roh)) return { drogerie: true };
     var n = roh.replace(/(\d+\s*[x×]\s*)?\d+(?:[.,]\d+)?\s*(kg|g|gr|ml|cl|l|liter|er|stk|stück|%)(?![a-zäöüß])\.?/gi, " ").replace(/\b\d+(?:[.,]\d+)?\b/g, " ").replace(/[*#_|]+/g, " ");
     var kurz = null; for (var a = 0; a < KURZ.length && !kurz; a++) if (KURZ[a][0].test(n)) kurz = KURZ[a][1];
@@ -180,13 +180,14 @@
     // „ZWIEBELN ROT“, „LINSEN ROT“, „CHAMPIGNONS BRAUN“: Farbe steht auf Bons hinten
     kandidaten.slice().forEach(function (x) { var m = x.match(/^(.*?)\s+(rot|braun|gelb|grün|gruen|weiß|weiss|schwarz)e?\b\.?(.*)$/i); if (m) kandidaten.unshift({ rot: "rote", braun: "braune", gelb: "gelbe", "grün": "grüne", gruen: "grüne", "weiß": "weiße", weiss: "weiße", schwarz: "schwarze" }[m[2].toLowerCase()] + " " + m[1], m[1]); });
     if (kurz) kandidaten.unshift(kurz);
-    for (var c = 0; c < kandidaten.length; c++) {
+    for (var genau = 1; genau >= 0; genau--) for (var c = 0; c < kandidaten.length; c++) { // erst genau bekannte Namen, dann ähnliche
       var t = titel(kandidaten[c]); if (t.replace(/[^a-zäöü]/gi, "").length < 3) continue;
       var w = t.split(" ");
       var formen = [t]; for (var l = w.length - 1; l >= 1; l--) for (var s = 0; s + l <= w.length; s++) formen.push(w.slice(s, s + l).join(" "));
       for (var f = 0; f < formen.length && f < 30; f++) {
         if (formen[f].replace(/[^a-zäöüß]/gi, "").length < 3) continue;
         var i = K.parseIngredientLine((/^(rote |gelbe |grüne )?paprika$/i.test(formen[f]) ? "1 " : "") + formen[f].replace(/\.$/, "")); if (!i) continue;
+        if (genau && !(tabelle && tabelle[i.key]) && !(f === 0 && c === 0 && kurz)) continue;
         var bekannt = (tabelle && tabelle[i.key]) || K.vorratsSchluessel(i.key) || i.staple || i.nameOriginal || (f === 0 && c === 0 && kurz) || (tabelle && formen[f].length >= 5 && K.findNutrientEntry(i.key, tabelle) && i.aisle !== "Sonstiges");
         if (!bekannt) continue;
         if (/^(natur|bio|rot|mix)$/i.test(i.name)) continue;
@@ -199,10 +200,26 @@
     return null;
   }
   /** Ganzer Bontext → { artikel: [{key,name,gang,g,anzahl,zeile}], unbekannt: [Zeilen], uebersprungen } */
-  function bonLesen(text, tabelle) {
+  // Von welchem Laden ist der Bon? Kopf zuerst, dann der ganze Text; ein Lesefehler im Namen ist erlaubt.
+  var LAEDEN = [["REWE", /\brewe\b/], ["EDEKA", /\b(edeka|e ?center|e ?neukauf|nah ?und ?gut|marktkauf)\b/], ["ALDI", /\baldi\b/], ["Lidl", /\blidl\b/], ["PENNY", /\bpenny\b/], ["Netto", /\bnetto (marken|markt|discount|city)|\bnetto[- ]online|^\W*netto\W*$/m], ["Kaufland", /\bkaufland\b/], ["dm", /\bdm[- ]?(drogerie|markt)|^\W*dm\W*$/m], ["Rossmann", /\brossmann\b/], ["denns BioMarkt", /\bdenn'?s\b|\bbiomarkt\b/], ["Alnatura", /\balnatura\b/], ["famila", /\bfamila\b/], ["tegut", /\btegut\b/], ["BUDNI", /\bbudni(kowsky)?\b/], ["Norma", /\bnorma\b/], ["GLOBUS", /\bglobus\b/], ["Bio Company", /\bbio ?company\b/], ["HIT", /\bhit[- ]?(markt|handelsgruppe)/], ["nahkauf", /\bnahkauf\b/], ["Müller", /\bmüller (gmbh|handels|drogerie|ltd)/], ["Combi", /\bcombi[- ]?(markt|verbraucher)/], ["Metro", /\bmetro (cash|deutschland)/]];
+  function abstand1(a, b) { if (Math.abs(a.length - b.length) > 1) return false; var i = 0, j = 0, f = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; } else { if (f++) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } } } return f + (a.length - i) + (b.length - j) <= 1; }
+  function ladenErkennen(text) {
+    var t = String(text || "").toLowerCase(), kopf = t.split("\n").filter(function (z) { return z.trim(); }).slice(0, 7).join("\n");
+    for (var r = 0; r < 2; r++) for (var i = 0; i < LAEDEN.length; i++) if (LAEDEN[i][1].test(r ? t : kopf)) return LAEDEN[i][0];
+    var w = kopf.split(/[^a-zäöüß0-9]+/); for (i = 0; i < LAEDEN.length; i++) { var n = LAEDEN[i][0].toLowerCase(); if (n.length < 4 || / /.test(n) || n === "netto" || n === "norma") continue; if (w.some(function (x) { return x.length >= 4 && abstand1(x.replace(/0/g, "o").replace(/1/g, "l"), n); })) return LAEDEN[i][0]; }
+    return "";
+  }
+  // Zweites Foto desselben Bons: Doppeltes aus der Überlappung nicht noch einmal zählen
+  function bonDazu(a, b) { var da = {}; a.artikel.forEach(function (x) { da[x.key] = 1; }); return { artikel: a.artikel.concat(b.artikel.filter(function (x) { return !da[x.key]; })), unbekannt: a.unbekannt.concat(b.unbekannt.filter(function (x) { return a.unbekannt.indexOf(x) === -1; })), uebersprungen: a.uebersprungen + b.uebersprungen, laden: a.laden || b.laden }; }
+  function bonLesen(text, tabelle, foto) {
     var out = [], unbekannt = [], idx = {}, letzte = null, fertig = false, skip = 0;
     String(text || "").replace(/\r/g, "").split("\n").forEach(function (z) {
       z = z.replace(/\s+/g, " ").trim(); if (!z || fertig) return;
+      if (foto) { // Lesefehler am Rand abschneiden: „: © BANANEN 6,32 A |“ → „BANANEN 6,32 A“
+        z = z.replace(/^(?:[^A-Za-zÄÖÜäöüß0-9]+|[A-Za-zÄÖÜäöüß]{1,2}[.,:;]?\s+(?=[^\d]*[A-Za-zÄÖÜäöüß]{3}))+/, "").replace(/(\d{1,3}[.,]\s?\d{2})\s*([AB]\b)?(?!\s*(?:€|EUR|x|\*|\d)).{0,12}$/i, "$1 $2").trim();
+        if (!z) return;
+        if (!/\d[.,]\s?\d{2}/.test(z) && !BON_ENDE.test(z) && !/\bstk\b|^\W*eur\W*$/i.test(z) && !z.split(/\s+/).some(function (x) { return x.replace(/[^A-Za-zÄÖÜäöüß]/g, "").length >= 4; })) return;
+      }
       if (/^\W*(eur|€|preis eur|eur\s+mwst)\W*$/i.test(z) && !fertig && out.length + unbekannt.length <= 6 && !out.some(function (x) { return x.preis; })) { out.length = 0; unbekannt.length = 0; idx = {}; letzte = null; return; } // Kopf des Bons endet mit „EUR“
       if (/^\d{5}\s+[A-ZÄÖÜ]/i.test(z) || /(straße|strasse|str\.|weg|platz|allee)\s*\d+/i.test(z)) return;
       if (BON_ENDE.test(z) && (out.length || unbekannt.length)) { fertig = !/^\W*zwischensumme/i.test(z); return; }
@@ -217,12 +234,12 @@
       var name = z.replace(/\s+-?\d{1,3}[.,:]{1,2}\s?\d{1,3}[.:,\s]*(€|EUR)?\s*[A-F0-9*]{0,3}\s*[A-F*]?$/i, "").replace(/\s+[AB]\s*\*?$/, "").trim();
       var anz = name.match(/^(\d{1,2})\s*[x×]\s+(?=\D)/i), n = 1; if (anz) { n = +anz[1]; name = name.slice(anz[0].length); }
       name = name.replace(/^\d{4,}\s+/, ""); if (name.replace(/[^A-Za-zÄÖÜäöüß]/g, "").length < 3) return;
-      var a = artikel(name, tabelle);
+      var a = artikel(name, tabelle); if (foto && a && !/\d[.,]\s?\d{2}/.test(z) && /^(ei|bier|knochen|rum)$/.test(a.key)) return;
       if (!a) { if (name.replace(/[^A-Za-zÄÖÜäöüß]/g, "").length > 4 && !/\sx$/i.test(name)) unbekannt.push(name); letzte = null; return; } if (a.drogerie) { skip++; letzte = null; return; }
       if (idx[a.key]) { idx[a.key].anzahl += n; if (a.g) idx[a.key].g = a.g; letzte = null; return; }
       a.anzahl = n; a.zeile = name; if (/\d[.,]\s?\d{2}\s*(€|EUR)?\s*[A-F0-9*]{0,3}\s*[A-F*]?$/i.test(z)) a.preis = true; idx[a.key] = a; out.push(a); letzte = a;
     });
-    return { artikel: out, unbekannt: unbekannt, uebersprungen: skip };
+    return { artikel: out, unbekannt: unbekannt, uebersprungen: skip, laden: ladenErkennen(text) };
   }
 
   // ------------------------------------------------------------------ Barcode (EAN-13, EAN-8, UPC-A) aus einem Graustufenbild – eigener kleiner Leser, keine fremde Bibliothek
@@ -287,7 +304,7 @@
   }
 
   var api = { VERSION: "0.1.0", mit: mit, schluessel: schluessel, anzeige: anzeige, packung: packung, haltbar: haltbar, istDauer: istDauer, rest: rest, stufe: stufe, reicht: reicht, kaufen: kaufen, setzen: setzen, kochen: kochen, zurueck: zurueck, umstellen: umstellen, monatsfrage: monatsfrage,
-    artikel: artikel, bonLesen: bonLesen, mengeText: mengeText, barcodeLesen: barcodeLesen, pruefziffer: pruefziffer, produkt: produkt, PACK: PACK, TAGE: TAGE, RESERVE: RESERVE };
+    artikel: artikel, bonLesen: bonLesen, bonDazu: bonDazu, ladenErkennen: ladenErkennen, mengeText: mengeText, barcodeLesen: barcodeLesen, pruefziffer: pruefziffer, produkt: produkt, PACK: PACK, TAGE: TAGE, RESERVE: RESERVE };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; try { mit(require("./rezept-kern.js")); } catch (e) { /* im Browser über mit() */ } }
   root.VorratKern = api; if (root.RezeptKern) mit(root.RezeptKern);
 })(typeof globalThis !== "undefined" ? globalThis : this);
