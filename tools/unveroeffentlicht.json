@@ -23,6 +23,7 @@
     {"name": "Kalorien und Schritte aus dem Lern-Export 24.12. berichtigt: veganes Hack, frische Tomaten, Sirup, Bohnendosen, Portionen aus Reis und Hack; Folgen-Titel; richtige Zutaten je Schritt; Barcode sagt, wenn die Packungsgröße fehlt", "merkmal": "titelAusBeitrag"},
     {"name": "Barcode: unbekanntes Produkt einmal einer Zutat zuordnen, die App merkt es sich auf dem Gerät", "merkmal": "produktMerken"},
     {"name": "Lebensmittel werden beim Eintippen vorgeschlagen; Marken wie Knoppers gehen in Einkauf und Vorrat, im Rezept steht der allgemeine Begriff; Korrekturen lernt die App je Person; Verbrauch je Lebensmittel nach Personenzahl", "merkmal": "lebensmittelVorschlaege"},
+    {"name": "Vorrat: Eingabefeld mit Vorschlägen, um Lebensmittel von Hand hinzuzufügen", "merkmal": "vorratAdd"},
     {"name": "Testprotokoll (Zahnrad → Test)", "merkmal": "protokollSheet"}
   ]
 }

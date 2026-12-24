@@ -8637,7 +8637,7 @@ root.RezeptKern = api;
   V.mitProfil(function () { V.personen(S.prefs.persons); return [ZENTRAL, S.lernen]; });
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.48";
+  var APP_VERSION = "0.20.49";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = false;
@@ -10807,6 +10807,18 @@ root.RezeptKern = api;
     if (S.lernen) { S.lernen.gaenge = S.lernen.gaenge || {}; S.lernen.gaenge[K.normName(name)] = gang; save("lernen"); } // geht wie alles Gelernte an Jakob
     closeSheet(); render(); toast(name + " → " + gang);
   }
+  // Von Hand in den Vorrat (Jakob, 24.12.): mit Menge genau, ohne Menge eine übliche Packung
+  function vorratAdd() {
+    var el = $("#vorrat-q"), t = el ? el.value.replace(/\s+/g, " ").trim().slice(0, 60) : ""; if (!t) return;
+    var a = V.artikel(t, NW.zutaten || NW); if (a && a.drogerie) { toast("Das gehört nicht in den Vorrat"); return; }
+    if (!a) { allgemeinSheet("hand:", t, "", ""); return; } vorratHand(a);
+  }
+  function vorratHand(a) {
+    var alt = S.pantry[a.key] ? JSON.parse(JSON.stringify(S.pantry[a.key])) : null, o = { name: a.name, gang: gangFuer(a.name, a.gang) };
+    if (a.g) V.kaufen(S.pantry, a.key, Object.assign({ g: a.g, quelle: "hand" }, o)); else V.setzen(S.pantry, a.key, "da", o);
+    save("pantry"); closeSheet(); render(); var n = $("#vorrat-q"); if (n) try { n.focus({ preventScroll: true }); } catch (e) { /* egal */ }
+    toastZurueck(a.name + " im Vorrat", function () { if (alt) S.pantry[a.key] = alt; else delete S.pantry[a.key]; save("pantry"); render(); });
+  }
   function extraAdd() {
     var el = $("#extra-q"), t = el ? el.value.replace(/\s+/g, " ").trim().slice(0, 60) : "";
     if (!t) return;
@@ -10887,6 +10899,7 @@ root.RezeptKern = api;
     da.forEach(function (x) { (g[x.gang] = g[x.gang] || []).push(x); });
     var n = l.filter(function (x) { return x.st !== "leer"; }).length;
     return '<header class="topbar"><h1>Vorrat</h1></header><p class="hello">' + n + (n === 1 ? ' Zutat' : ' Zutaten') + ' zu Hause</p>' + guide("vorrat") + vermutetKarte() + monatsKarte() +
+      '<div class="addrow"><input class="input" id="vorrat-q" placeholder="Was hast du da? z. B. Reis 1 kg" autocomplete="off" enterkeyhint="done" aria-label="Lebensmittel in den Vorrat"><button class="btn soft" data-a="vorrat-add">Hinzufügen</button></div>' +
       (fnAn("bon") || fnAn("barcode") ? '<div class="btnrow">' + (fnAn("bon") ? '<button class="btn soft" data-a="bon">' + ic("camera") + 'Kassenbon</button>' : '') + (fnAn("barcode") ? '<button class="btn soft" data-a="barcode">' + ic("camera") + 'Barcode</button>' : '') + '</div>' : '') +
       K.AISLES.filter(function (a) { return g[a]; }).map(function (a) { return '<section class="sec"><div class="sec-head"><h2>' + esc(a) + '</h2><span class="small muted num">' + g[a].length + '</span></div><div class="group">' + g[a].map(vorratZeile).join("") + '</div></section>'; }).join("") +
       (weg.length ? '<section class="sec"><div class="sec-head"><h2>Gerade verschoben</h2><button class="link" data-a="verschoben-mehr" aria-expanded="' + !!UI.verschobenMehr + '">' + (UI.verschobenMehr ? 'Ausblenden' : weg.length + ' anzeigen') + '</button></div>' + (UI.verschobenMehr ? '<div class="group">' + weg.map(function (v) { return '<div class="row"><span class="main"><span>' + esc(V.anzeige(v.k, v.e && v.e.name)) + '</span><span class="sub">' + (v.w === "koch" ? "beim Kochen aufgebraucht" : "auf „leer“ gesetzt") + '</span></span><button class="btn soft" style="width:auto;flex:none;min-height:44px;padding:0 14px;font-size:.95rem" data-a="verschoben-zurueck" data-k="' + esc(v.k) + '" aria-label="' + esc(V.anzeige(v.k, v.e && v.e.name)) + ' zurückholen">Zurückholen</button></div>'; }).join("") + '</div>' : '') + '</section>' : '') +
@@ -11030,7 +11043,7 @@ root.RezeptKern = api;
     eigene.concat(grund || lebensmittelNamen()).forEach(function (x) { var k = x.n.toLowerCase(), pos = k.indexOf(w); if (pos < 0 || k === w || ein[k] || (nurZutat && x.art === "p")) return; ein[k] = 1; aus.push({ n: x.n, r: (pos === 0 ? 0 : /[\s-]/.test(k[pos - 1]) ? 20 : 40) + k.length - (x.nah ? 12 : 0) }); });
     return aus.sort(function (a, b) { return a.r - b.r || (a.n < b.n ? -1 : 1); }).slice(0, 5).map(function (x) { return x.n; });
   }
-  var VORSCHLAG_FELDER = { "extra-q": 0, prodname: 0, allgname: 1, "reste-q": 1, "ohne-q": 1, "ohne-immer-q": 1 };
+  var VORSCHLAG_FELDER = { "extra-q": 0, "vorrat-q": 0, prodname: 0, allgname: 1, "reste-q": 1, "ohne-q": 1, "ohne-immer-q": 1 };
   function vorschlagZeigen(el) {
     var box = el.id === "prodname" || el.id === "allgname" ? el.parentNode : el.closest(".addrow"), z = box && box.nextElementSibling; if (!box) return;
     if (!z || !z.classList.contains("lmvor")) { z = document.createElement("div"); z.className = "lmvor"; z.setAttribute("role", "group"); z.setAttribute("aria-label", "Vorschläge"); box.parentNode.insertBefore(z, box.nextSibling); }
@@ -11040,6 +11053,7 @@ root.RezeptKern = api;
   function vorschlagNehmen(id, n) {
     var el = $("#" + id); if (!el) return;
     if (id === "extra-q") { var mg = el.value.match(/^\s*\d+(?:[.,]\d+)?\s*(?:kg|g|ml|l|x)?\s/i); el.value = (mg ? mg[0].trim() + " " : "") + n; extraAdd(); return; }
+    if (id === "vorrat-q") { var mv = el.value.match(/\d+(?:[.,]\d+)?\s*(?:kg|g|ml|l)\b/i); el.value = n + (mv ? " " + mv[0] : ""); vorratAdd(); return; }
     if (id === "ohne-q") { el.value = n; ohneAdd(UI.ohne, "#ohne-q"); render(); filterSheet(); return; }
     if (id === "ohne-immer-q") { el.value = n; ohneAdd(S.prefs.ohne, "#ohne-immer-q"); save("prefs"); render(); ohneNeuZeigen(); return; }
     if (id === "reste-q") { var v = el.value.split(","); v.pop(); el.value = v.map(function (x) { return x.trim(); }).concat([n]).join(", ") + ", "; }
@@ -11075,11 +11089,12 @@ root.RezeptKern = api;
     if (z) { var zn = z.allgemein || z.name; K.lerneProdukt(S.lernen, a.name, zn, { gang: z.gang, wo: wo(d.code) }); a = { key: z.key, name: a.name, allgemein: zn, gang: z.gang, g: a.g }; }
     UI.neuProdukt = null; produktFertig(d.code, a, d.g, d.p);
   }
-  function wo(code) { return /^bon:/.test(code) ? "Kassenbon" : "Barcode"; }
+  function wo(code) { return /^bon:/.test(code) ? "Kassenbon" : /^hand:/.test(code) ? "Vorrat" : "Barcode"; }
   function produktFertig(code, a, g, roh) {
     var begriff = a.allgemein || a.name, vor = (S.meta.produkte || {})[code];
     if (roh && K.produktNorm(roh) !== K.produktNorm(a.name)) K.lerneProdukt(S.lernen, roh, begriff, { gang: a.gang, wo: wo(code), vorher: vor && !vor.selbst ? vor.allgemein || vor.name : "" });
     save("lernen"); extraItems.merk = {}; reanalyseAlle();
+    if (/^hand:/.test(code)) { vorratHand(a); return; }
     if (/^bon:/.test(code)) { var b = UI.bon; if (!b) { closeSheet(); return; } b.unbekannt = b.unbekannt.filter(function (x) { return x !== roh; }); if (!b.artikel.some(function (x) { return x.key === a.key && x.name === a.name; })) b.artikel.push({ key: a.key, name: a.name, gang: a.gang, g: a.g || V.mengeText(roh), anzahl: 1, zeile: roh }); bonErgebnis(); return; }
     var p = { key: a.key, name: a.name, allgemein: a.allgemein, gang: a.gang, g: a.g || +g || null, produkt: roh || "", selbst: true };
     S.meta.produkte = S.meta.produkte || {}; S.meta.produkte[code] = p; save("meta"); barcodeZeigen(code, p);
@@ -11788,7 +11803,7 @@ root.RezeptKern = api;
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
-    { id: 9, version: "0.20.48", punkte: [
+    { id: 9, version: "0.20.49", punkte: [
       "Der Vorrat denkt mit: Was du beim Einkaufen abhakst, liegt danach im Vorrat. Tippst du auf „Gekocht“, zieht die App die Mengen selbst ab.",
       "Die Einkaufsliste prüft, ob dein Vorrat fürs Rezept reicht. „Wohl leer“ heißt: vermutlich zu wenig – ist noch etwas da, wische nach links.",
       "Neu zum Einschalten unter „Ich & Haushalt“ → Funktionen: Kassenbon fotografieren und Barcode scannen.",
@@ -12419,6 +12434,7 @@ root.RezeptKern = api;
       case "ohne-immer-weg": S.prefs.ohne = S.prefs.ohne.filter(function (w) { return w !== el.dataset.w; }); save("prefs"); render(); ohneNeuZeigen(); break;
       case "ob-ohne": if (S.prefs.ohne.indexOf(el.dataset.w) === -1) S.prefs.ohne.push(el.dataset.w); else S.prefs.ohne = S.prefs.ohne.filter(function (w) { return w !== el.dataset.w; }); save("prefs"); onboardSheet(); break;
       case "extra-add": extraAdd(); break;
+      case "vorrat-add": vorratAdd(); break;
       case "diesmal-weg": var dwZ = standMerken(["shopping"]); S.shopping.weg = S.shopping.weg || {}; S.shopping.weg[el.dataset.k] = true; delete S.shopping.done[el.dataset.k]; save("shopping"); render(); toastZurueck("Diesmal von der Liste genommen", dwZ); break;
       case "extra-weg": var exZ = standMerken(["shopping"]); S.shopping.extra = (S.shopping.extra || []).filter(function (x) { return x.t !== el.dataset.t; }); delete S.shopping.done["x:" + el.dataset.t]; save("shopping"); render(); toastZurueck("„" + el.dataset.t + "“ gelöscht", exZ); break;
       case "timer-start": timerStart(+el.dataset.min, el.dataset.t); break;
@@ -12627,6 +12643,7 @@ root.RezeptKern = api;
   document.addEventListener("keydown", function (ev) {
     if (UI.cook) { if (ev.key === "Escape") endCook(); if (ev.key === "ArrowRight" && UI.cook.step < cookList(S.recipes[UI.cook.id].recipe).length - 1) { UI.cook.step++; renderCook(); } if (ev.key === "ArrowLeft" && UI.cook.step > 0) { UI.cook.step--; renderCook(); } return; }
     if (ev.key === "Escape" && $("#layer").innerHTML) closeSheet(); else if (ev.key === "Escape" && UI.fab) { UI.fab = false; renderFab(); }
+    if (ev.key === "Enter" && ev.target && ev.target.id === "vorrat-q") { ev.preventDefault(); vorratAdd(); }
     if (ev.key === "Enter" && ev.target && ev.target.id === "extra-q") { ev.preventDefault(); extraAdd(); }
     if (ev.key === "Enter" && ev.target && ev.target.id === "reste-q") { ev.preventDefault(); UI.reste = ev.target.value.trim(); resteSheet(); }
     if (ev.key === "Enter" && ev.target && ev.target.id === "liste-neu") { ev.preventDefault(); var lb = $('[data-a="liste-neu"]'); listeNeu(lb ? lb.dataset.id : ""); }
