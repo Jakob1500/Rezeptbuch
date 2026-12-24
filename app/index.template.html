@@ -619,7 +619,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
   V.mitProfil(function () { V.personen(S.prefs.persons); return [ZENTRAL, S.lernen]; });
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.53";
+  var APP_VERSION = "0.20.54";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = false;
@@ -2976,7 +2976,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
     if (!a) { allgemeinSheet("hand:", t, "", ""); return; } vorratHand(a);
   }
   // Putzmittel und Drogerie (Jakob, 24.12.2026): ohne Menge, eigenes Fach, kommt nie in Rezepte
-  function haushaltArtikel(t) { var a = V.eigenes(t, "Drogerie & Haushalt"); a.g = null; return a; }
+  function haushaltArtikel(t) { var a = V.eigenes(t, "Drogerie & Haushalt"); a.g = null; var h = V.haushalt(t); if (h) a.key = h.key; return a; } // „Klopapier“ auf der Liste = Toilettenpapier auf dem Bon
   function vorratHand(a) {
     var alt = S.pantry[a.key] ? JSON.parse(JSON.stringify(S.pantry[a.key])) : null, o = { name: a.name, gang: gangFuer(a.name, a.gang) };
     if (a.g) V.kaufen(S.pantry, a.key, Object.assign({ g: a.g, quelle: "hand" }, o)); else V.setzen(S.pantry, a.key, "da", o);
@@ -3196,9 +3196,9 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
   function fmtKomma(x) { return String(Math.round(x * 100) / 100).replace(".", ","); }
   function bonErgebnis() {
     var b = UI.bon; if (!b) return;
-    if (!b.artikel.length) { sheet('<h2>Keine Lebensmittel erkannt</h2><p>Halte die Kamera etwas näher und gerade über den Bon, am besten bei gutem Licht. Lange Bons in zwei Teilen fotografieren.</p><button class="btn accent" data-a="bon">Noch einmal</button><button class="btn soft" data-a="bon-text">Text selbst einsetzen</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>'); return; }
-    sheet('<h2>' + b.artikel.length + (b.artikel.length === 1 ? ' Lebensmittel' : ' Lebensmittel') + ' erkannt</h2>' + (b.laden ? '<p class="small muted">Laden: ' + esc(b.laden) + '</p>' : '') + '<div class="group bonliste">' + b.artikel.map(function (x, n) {
-      return '<div class="row"><span class="main"><span class="title">' + esc(x.name) + '</span><span class="sub">' + esc((x.anzahl > 1 ? x.anzahl + " × " : "") + mengeKurz(x.g, x.gang) + " · Bon: " + x.zeile) + '</span></span><button class="ibtn" data-a="bon-weg" data-n="' + n + '" data-k="' + esc(x.key) + '" aria-label="' + esc(x.name) + ' nicht übernehmen">' + ic("x") + '</button></div>'; }).join("") + '</div>' +
+    if (!b.artikel.length) { sheet('<h2>Nichts erkannt</h2><p>Halte die Kamera etwas näher und gerade über den Bon, am besten bei gutem Licht. Lange Bons in zwei Teilen fotografieren.</p><button class="btn accent" data-a="bon">Noch einmal</button><button class="btn soft" data-a="bon-text">Text selbst einsetzen</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>'); return; }
+    sheet('<h2>' + b.artikel.length + ' Artikel erkannt</h2>' + (b.laden ? '<p class="small muted">Laden: ' + esc(b.laden) + '</p>' : '') + '<div class="group bonliste">' + b.artikel.map(function (x, n) {
+      return '<div class="row"><span class="main"><span class="title">' + esc(x.name) + '</span><span class="sub">' + esc((x.anzahl > 1 ? x.anzahl + " × " : "") + (x.gang === "Drogerie & Haushalt" ? "" : mengeKurz(x.g, x.gang) + " · ") + "Bon: " + x.zeile) + '</span></span><button class="ibtn" data-a="bon-weg" data-n="' + n + '" data-k="' + esc(x.key) + '" aria-label="' + esc(x.name) + ' nicht übernehmen">' + ic("x") + '</button></div>'; }).join("") + '</div>' +
       (b.unbekannt.length ? '<p class="small muted">Nicht zugeordnet – antippen und der App zeigen, was es ist:</p><div class="lmvor">' + b.unbekannt.slice(0, 12).map(function (u, n) { return '<button class="chip" data-a="bon-zuordnen" data-n="' + n + '">' + esc(u) + '</button>'; }).join("") + '</div>' : '') +
       '<button class="btn accent" data-a="bon-ok">In den Vorrat</button><button class="btn soft" data-a="bon-mehr">Bon geht weiter: noch ein Foto</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>');
   }
@@ -4032,7 +4032,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
-    { id: 9, version: "0.20.53", punkte: [
+    { id: 9, version: "0.20.54", punkte: [
       "Der Vorrat ist neu geordnet: oben steht, was bald weg muss, darunter die Orte wie Kühlschrank und Schrank. Putzmittel und Drogerie haben ein eigenes Fach.",
       "Kombüse sieht neu aus: große Bilder, ruhige Karten. Unter „Ich & Haushalt“ → „Dein Design“ stellst du das Aussehen selbst zusammen.",
       "Der Vorrat denkt mit: Was du beim Einkaufen abhakst, liegt danach im Vorrat. Tippst du auf „Gekocht“, zieht die App die Mengen selbst ab.",

@@ -186,7 +186,23 @@
     var v = parseFloat(m[2].replace(",", ".")), u = m[3].toLowerCase(); if (u === "kg" || u === "l" || u === "liter") v *= 1000;
     v *= m[1] ? +m[1] : 1; return v >= 5 && v <= 20000 ? Math.round(v) : null;
   }
-  var DROGERIE = /(spül|wasch|reiniger|toilettenp|küchenrolle|zahn|shampoo|duschgel|seife|deo|windel|müllb|alufolie|backpapier|frischhalte|taschent|batterie|blumen|rosen\b|kerze|zeitung|zeitschrift|zigaret|tabak|katzen|hunde|servietten)/i;
+  var DROGERIE = /(spül|wasch|reiniger|toilettenp|küchenrolle|\bzahn(?!brasse)|shampoo|duschgel|seife(?!nkraut)|\bdeo\b|\bdeo[\s-]?(spray|roller|stick|dorant)|windel|müllb|alufolie|backpapier|frischhalte|taschent|batterie|\b(schnitt)?blumen(?!kohl)|rosen\b|kerze|zeitung|zeitschrift|zigaret|tabak|\bkatzen|\bhunde(?!rt)|servietten)/i; // nicht: Sonnenblumenöl, Blumenkohl, Löwenzahn, Zahnbrasse, Fideo
+  // Putzmittel und Drogerie auf dem Bon (Jakob, 24.12.2026): Abkürzungen und Marken → üblicher Name. Reihenfolge zählt: Genaues zuerst.
+  var HAUSHALT = [[/klopapier|toi(l|\.|letten|let)*[\s.-]*pap|toipa\b|\btopa\b/, "Toilettenpapier"], [/küchen(rolle|tüch|papier|krepp)|kü\.?[\s-]?rolle|\bzewa\b/, "Küchenrolle"], [/taschent(uch|üch)|\btempo\b/, "Taschentücher"], [/feuchttüch|feuchtes toil/, "Feuchttücher"], [/serviette/, "Servietten"],
+    [/spül(masch\w*)?[\s.-]*tab|(maschinen|geschirr)[\s-]?tabs|\b(somat|finish)\b.*\btabs?\b|\btabs\b.*(all[\s-]?in|\bin 1\b)/, "Spülmaschinentabs"], [/klarspül/, "Klarspüler"], [/regenerier|spülmaschinensalz|spezialsalz/, "Spülmaschinensalz"], [/spül(schw|tuch|tüch|lapp|bürst)|topfreiniger|putzschw|schwamm(tuch|tüch)|schwämme\b/, "Spülschwämme"],
+    [/weichspül|\blenor\b/, "Weichspüler"], [/waschm|vollwasch|colorwasch|feinwasch|wollwasch|waschpulver|\b(persil|ariel|spee|weißer riese)\b/, "Waschmittel"], [/spülm|spüli\b|handspül|geschirrspülm|\b(pril|fairy)\b/, "Spülmittel"], [/fleck(en)?(entf|salz|tuch|tüch)/, "Fleckenentferner"], [/entkalk/, "Entkalker"], [/rohrrein|abflussrein|abflussfrei/, "Rohrreiniger"],
+    [/glasrein|fensterrein/, "Glasreiniger"], [/\bwc\b.*(rein|gel|stein|stick|tab|frisch)|wc-?rein|toilettenrein|\bwc[\s-]?ente\b/, "WC-Reiniger"], [/bad(ezimmer)?[\s.-]*rein/, "Badreiniger"], [/sche(ue|ü)rm/, "Scheuermilch"], [/essig(rein|essenz)/, null], [/allzweck|reiniger|\brein\.|\b(domestos|swiffer|meister proper|sagrotan|cillit)\b/, "Reiniger"],
+    [/müll(b|s|t)|abfall(b|s)|bio-?beutel/, "Müllbeutel"], [/gefrierb|allzweckb/, "Gefrierbeutel"], [/frischhalt|klarsichtf/, "Frischhaltefolie"], [/alu(minium)?[\s.-]?fol/, "Alufolie"], [/backpap/, "Backpapier"], [/(putz|mikrofaser|boden|staub)[\s-]?(tuch|tüch|lapp)/, "Putztücher"], [/(haushalts|gummi|einmal)handsch/, "Haushaltshandschuhe"], [/staubsaugerb|staubb/, "Staubsaugerbeutel"],
+    [/zahnbürst|zahnb\b/, "Zahnbürste"], [/zahnseid|interdental/, "Zahnseide"], [/mundsp|mundwass|\blisterine\b/, "Mundspülung"], [/zahn(p|c|g|w)|\b(elmex|aronal|colgate|meridol|sensodyne|blend-?a-?med|dentalux)\b/, "Zahnpasta"], [/shampoo|shamp\b|schampoo/, "Shampoo"], [/haarsp|pflegesp|conditioner|haarkur/, "Haarspülung"], [/haarspray|haargel|haarwachs|stylinggel/, "Haarstyling"],
+    [/dusch|\bd-?gel\b/, "Duschgel"], [/seife(?!nkraut)|handwasch|waschlotion/, "Seife"], [/\bdeo(s|rant|spray|roller|stick|creme)?\b/, "Deo"], [/sonnen(creme|milch|spray|schutz|lotion)|aftersun/, "Sonnencreme"], [/handcreme|gesichtscreme|tagescreme|nachtcreme|bodylot|body lot|körperm|körperlot|reinigungsmilch|\bnivea\b/, "Creme"], [/lippenpfl|labello/, "Lippenpflege"],
+    [/rasier|\bgillette\b/, "Rasierer"], [/tampon/, "Tampons"], [/slipeinl|damenbind|\bbinden\b|\balways\b/, "Binden"], [/windel|\bpampers\b/, "Windeln"], [/wattest(ä|a)b/, "Wattestäbchen"], [/wattep|\bwatte\b/, "Wattepads"], [/pflaster\b/, "Pflaster"], [/desinf/, "Desinfektionsmittel"], [/batterie/, "Batterien"], [/teelicht|kerze/, "Kerzen"], [/streichh/, "Streichhölzer"],
+    [/katzenstr/, "Katzenstreu"], [/katzenf|\b(whiskas|felix|sheba)\b/, "Katzenfutter"], [/hundef|\bpedigree\b/, "Hundefutter"]];
+  var KEIN_VORRAT = /(\b(schnitt)?blumen(?!kohl)|rosen\b|zeitung|zeitschrift|zigaret|tabak)/i;
+  function haushalt(text) {
+    var t = String(text || "").toLowerCase().replace(/ue/g, "ü").replace(/ae/g, "ä").replace(/oe/g, "ö").replace(/weiss/g, "weiß");
+    for (var i = 0; i < HAUSHALT.length; i++) if (HAUSHALT[i][0].test(t)) return HAUSHALT[i][1] ? { key: schluessel({ name: HAUSHALT[i][1] }), name: HAUSHALT[i][1], gang: "Drogerie & Haushalt", g: null, haushalt: true } : null;
+    return null;
+  }
   // Bons schreiben oft ohne Umlaute: RAEUCHERTOFU, SUESSKARTOFFELN, OLIVENOEL
   function umlaute(t) {
     return t.replace(/oel\b/gi, "öl").replace(/\b(r|kn|h|k|m|br|w|s|gem|gew|t|f|b|kr|sch|gr|g|d|sp|st)(ae|oe|ue)(?=[a-z]{2})/gi, function (_, a, u) { return a + { ae: "ä", oe: "ö", ue: "ü" }[u.toLowerCase()]; })
@@ -268,7 +284,9 @@
       var name = z.replace(/\s+-?\d{1,3}[.,:]{1,2}\s?\d{1,3}[.:,\s]*(€|EUR)?\s*[A-F0-9*]{0,3}\s*[A-F*]?$/i, "").replace(/\s+[AB]\s*\*?$/, "").trim();
       var anz = name.match(/^(\d{1,2})\s*[x×]\s+(?=\D)/i), n = 1; if (anz) { n = +anz[1]; name = name.slice(anz[0].length); }
       name = name.replace(/^\d{4,}\s+/, ""); if (name.replace(/[^A-Za-zÄÖÜäöüß]/g, "").length < 3) return;
-      var a = artikel(name, tabelle); if (foto && a && !/\d[.,]\s?\d{2}/.test(z) && /^(ei|bier|knochen|rum)$/.test(a.key)) return;
+      var gel = K.allgemein && profil ? K.allgemein(umlaute(name), profil()) : null, a = gel && gel.art === "gelernt" ? null : haushalt(name); a = a || artikel(name, tabelle);
+      if (a && a.drogerie && !KEIN_VORRAT.test(name)) { a = eigenes(name, "Drogerie & Haushalt"); a.g = null; a.haushalt = true; }
+      if (foto && a && !/\d[.,]\s?\d{2}/.test(z) && /^(ei|bier|knochen|rum)$/.test(a.key)) return;
       if (!a) { if (name.replace(/[^A-Za-zÄÖÜäöüß]/g, "").length > 4 && !/\sx$/i.test(name)) unbekannt.push(name); letzte = null; return; } if (a.drogerie) { skip++; letzte = null; return; }
       if (idx[a.key]) { idx[a.key].anzahl += n; if (a.g) idx[a.key].g = a.g; letzte = null; return; }
       a.anzahl = n; a.zeile = name; if (/\d[.,]\s?\d{2}\s*(€|EUR)?\s*[A-F0-9*]{0,3}\s*[A-F*]?$/i.test(z)) a.preis = true; idx[a.key] = a; out.push(a); letzte = a;
@@ -338,7 +356,7 @@
   }
 
   var api = { VERSION: "0.1.0", mit: mit, schluessel: schluessel, anzeige: anzeige, packung: packung, haltbar: haltbar, istDauer: istDauer, rest: rest, stufe: stufe, reicht: reicht, kaufen: kaufen, setzen: setzen, kochen: kochen, zurueck: zurueck, umstellen: umstellen, monatsfrage: monatsfrage,
-    artikel: artikel, eigenes: eigenes, mitProfil: mitProfil, personen: personen, schwund: schwund, lernen: lernen, tippQuote: tippQuote, tippMerken: tippMerken, vermutlichGekocht: vermutlichGekocht, bonLesen: bonLesen, bonDazu: bonDazu, ladenErkennen: ladenErkennen, mengeText: mengeText, barcodeLesen: barcodeLesen, pruefziffer: pruefziffer, produkt: produkt, PACK: PACK, TAGE: TAGE, RESERVE: RESERVE };
+    artikel: artikel, eigenes: eigenes, haushalt: haushalt, mitProfil: mitProfil, personen: personen, schwund: schwund, lernen: lernen, tippQuote: tippQuote, tippMerken: tippMerken, vermutlichGekocht: vermutlichGekocht, bonLesen: bonLesen, bonDazu: bonDazu, ladenErkennen: ladenErkennen, mengeText: mengeText, barcodeLesen: barcodeLesen, pruefziffer: pruefziffer, produkt: produkt, PACK: PACK, TAGE: TAGE, RESERVE: RESERVE };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; try { mit(require("./rezept-kern.js")); } catch (e) { /* im Browser über mit() */ } }
   root.VorratKern = api; if (root.RezeptKern) mit(root.RezeptKern);
 })(typeof globalThis !== "undefined" ? globalThis : this);

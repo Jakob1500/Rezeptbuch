@@ -8418,7 +8418,22 @@ root.RezeptKern = api;
     var v = parseFloat(m[2].replace(",", ".")), u = m[3].toLowerCase(); if (u === "kg" || u === "l" || u === "liter") v *= 1000;
     v *= m[1] ? +m[1] : 1; return v >= 5 && v <= 20000 ? Math.round(v) : null;
   }
-  var DROGERIE = /(spül|wasch|reiniger|toilettenp|küchenrolle|zahn|shampoo|duschgel|seife|deo|windel|müllb|alufolie|backpapier|frischhalte|taschent|batterie|blumen|rosen\b|kerze|zeitung|zeitschrift|zigaret|tabak|katzen|hunde|servietten)/i;
+  var DROGERIE = /(spül|wasch|reiniger|toilettenp|küchenrolle|\bzahn(?!brasse)|shampoo|duschgel|seife(?!nkraut)|\bdeo\b|\bdeo[\s-]?(spray|roller|stick|dorant)|windel|müllb|alufolie|backpapier|frischhalte|taschent|batterie|\b(schnitt)?blumen(?!kohl)|rosen\b|kerze|zeitung|zeitschrift|zigaret|tabak|\bkatzen|\bhunde(?!rt)|servietten)/i; // nicht: Sonnenblumenöl, Blumenkohl, Löwenzahn, Zahnbrasse, Fideo
+  var HAUSHALT = [[/klopapier|toi(l|\.|letten|let)*[\s.-]*pap|toipa\b|\btopa\b/, "Toilettenpapier"], [/küchen(rolle|tüch|papier|krepp)|kü\.?[\s-]?rolle|\bzewa\b/, "Küchenrolle"], [/taschent(uch|üch)|\btempo\b/, "Taschentücher"], [/feuchttüch|feuchtes toil/, "Feuchttücher"], [/serviette/, "Servietten"],
+    [/spül(masch\w*)?[\s.-]*tab|(maschinen|geschirr)[\s-]?tabs|\b(somat|finish)\b.*\btabs?\b|\btabs\b.*(all[\s-]?in|\bin 1\b)/, "Spülmaschinentabs"], [/klarspül/, "Klarspüler"], [/regenerier|spülmaschinensalz|spezialsalz/, "Spülmaschinensalz"], [/spül(schw|tuch|tüch|lapp|bürst)|topfreiniger|putzschw|schwamm(tuch|tüch)|schwämme\b/, "Spülschwämme"],
+    [/weichspül|\blenor\b/, "Weichspüler"], [/waschm|vollwasch|colorwasch|feinwasch|wollwasch|waschpulver|\b(persil|ariel|spee|weißer riese)\b/, "Waschmittel"], [/spülm|spüli\b|handspül|geschirrspülm|\b(pril|fairy)\b/, "Spülmittel"], [/fleck(en)?(entf|salz|tuch|tüch)/, "Fleckenentferner"], [/entkalk/, "Entkalker"], [/rohrrein|abflussrein|abflussfrei/, "Rohrreiniger"],
+    [/glasrein|fensterrein/, "Glasreiniger"], [/\bwc\b.*(rein|gel|stein|stick|tab|frisch)|wc-?rein|toilettenrein|\bwc[\s-]?ente\b/, "WC-Reiniger"], [/bad(ezimmer)?[\s.-]*rein/, "Badreiniger"], [/sche(ue|ü)rm/, "Scheuermilch"], [/essig(rein|essenz)/, null], [/allzweck|reiniger|\brein\.|\b(domestos|swiffer|meister proper|sagrotan|cillit)\b/, "Reiniger"],
+    [/müll(b|s|t)|abfall(b|s)|bio-?beutel/, "Müllbeutel"], [/gefrierb|allzweckb/, "Gefrierbeutel"], [/frischhalt|klarsichtf/, "Frischhaltefolie"], [/alu(minium)?[\s.-]?fol/, "Alufolie"], [/backpap/, "Backpapier"], [/(putz|mikrofaser|boden|staub)[\s-]?(tuch|tüch|lapp)/, "Putztücher"], [/(haushalts|gummi|einmal)handsch/, "Haushaltshandschuhe"], [/staubsaugerb|staubb/, "Staubsaugerbeutel"],
+    [/zahnbürst|zahnb\b/, "Zahnbürste"], [/zahnseid|interdental/, "Zahnseide"], [/mundsp|mundwass|\blisterine\b/, "Mundspülung"], [/zahn(p|c|g|w)|\b(elmex|aronal|colgate|meridol|sensodyne|blend-?a-?med|dentalux)\b/, "Zahnpasta"], [/shampoo|shamp\b|schampoo/, "Shampoo"], [/haarsp|pflegesp|conditioner|haarkur/, "Haarspülung"], [/haarspray|haargel|haarwachs|stylinggel/, "Haarstyling"],
+    [/dusch|\bd-?gel\b/, "Duschgel"], [/seife(?!nkraut)|handwasch|waschlotion/, "Seife"], [/\bdeo(s|rant|spray|roller|stick|creme)?\b/, "Deo"], [/sonnen(creme|milch|spray|schutz|lotion)|aftersun/, "Sonnencreme"], [/handcreme|gesichtscreme|tagescreme|nachtcreme|bodylot|body lot|körperm|körperlot|reinigungsmilch|\bnivea\b/, "Creme"], [/lippenpfl|labello/, "Lippenpflege"],
+    [/rasier|\bgillette\b/, "Rasierer"], [/tampon/, "Tampons"], [/slipeinl|damenbind|\bbinden\b|\balways\b/, "Binden"], [/windel|\bpampers\b/, "Windeln"], [/wattest(ä|a)b/, "Wattestäbchen"], [/wattep|\bwatte\b/, "Wattepads"], [/pflaster\b/, "Pflaster"], [/desinf/, "Desinfektionsmittel"], [/batterie/, "Batterien"], [/teelicht|kerze/, "Kerzen"], [/streichh/, "Streichhölzer"],
+    [/katzenstr/, "Katzenstreu"], [/katzenf|\b(whiskas|felix|sheba)\b/, "Katzenfutter"], [/hundef|\bpedigree\b/, "Hundefutter"]];
+  var KEIN_VORRAT = /(\b(schnitt)?blumen(?!kohl)|rosen\b|zeitung|zeitschrift|zigaret|tabak)/i;
+  function haushalt(text) {
+    var t = String(text || "").toLowerCase().replace(/ue/g, "ü").replace(/ae/g, "ä").replace(/oe/g, "ö").replace(/weiss/g, "weiß");
+    for (var i = 0; i < HAUSHALT.length; i++) if (HAUSHALT[i][0].test(t)) return HAUSHALT[i][1] ? { key: schluessel({ name: HAUSHALT[i][1] }), name: HAUSHALT[i][1], gang: "Drogerie & Haushalt", g: null, haushalt: true } : null;
+    return null;
+  }
   function umlaute(t) {
     return t.replace(/oel\b/gi, "öl").replace(/\b(r|kn|h|k|m|br|w|s|gem|gew|t|f|b|kr|sch|gr|g|d|sp|st)(ae|oe|ue)(?=[a-z]{2})/gi, function (_, a, u) { return a + { ae: "ä", oe: "ö", ue: "ü" }[u.toLowerCase()]; })
       .replace(/süss/gi, "süß").replace(/gem(ue)se/gi, "gemüse").replace(/gew(ue)rz/gi, "gewürz").replace(/weiss/gi, "weiß").replace(/n(ue)sse/gi, "nüsse").replace(/m(ue)sli/gi, "müsli").replace(/gr(ue)n/gi, "grün").replace(/ger(ae)uch/gi, "geräuch").replace(/m(oe)hren/gi, "möhren").replace(/\b(soja|hafer|mandel|kokos|vollkorn|dinkel|weizen|roggen|reis|erdnuss|kräuter|tomaten)\s+(joghurt|milch|drink|nudeln|mehl|flocken|öl|butter|mus|quark|mark)\b/gi, function (_, a, b) { return a + b.toLowerCase(); });
@@ -8493,7 +8508,9 @@ root.RezeptKern = api;
       var name = z.replace(/\s+-?\d{1,3}[.,:]{1,2}\s?\d{1,3}[.:,\s]*(€|EUR)?\s*[A-F0-9*]{0,3}\s*[A-F*]?$/i, "").replace(/\s+[AB]\s*\*?$/, "").trim();
       var anz = name.match(/^(\d{1,2})\s*[x×]\s+(?=\D)/i), n = 1; if (anz) { n = +anz[1]; name = name.slice(anz[0].length); }
       name = name.replace(/^\d{4,}\s+/, ""); if (name.replace(/[^A-Za-zÄÖÜäöüß]/g, "").length < 3) return;
-      var a = artikel(name, tabelle); if (foto && a && !/\d[.,]\s?\d{2}/.test(z) && /^(ei|bier|knochen|rum)$/.test(a.key)) return;
+      var gel = K.allgemein && profil ? K.allgemein(umlaute(name), profil()) : null, a = gel && gel.art === "gelernt" ? null : haushalt(name); a = a || artikel(name, tabelle);
+      if (a && a.drogerie && !KEIN_VORRAT.test(name)) { a = eigenes(name, "Drogerie & Haushalt"); a.g = null; a.haushalt = true; }
+      if (foto && a && !/\d[.,]\s?\d{2}/.test(z) && /^(ei|bier|knochen|rum)$/.test(a.key)) return;
       if (!a) { if (name.replace(/[^A-Za-zÄÖÜäöüß]/g, "").length > 4 && !/\sx$/i.test(name)) unbekannt.push(name); letzte = null; return; } if (a.drogerie) { skip++; letzte = null; return; }
       if (idx[a.key]) { idx[a.key].anzahl += n; if (a.g) idx[a.key].g = a.g; letzte = null; return; }
       a.anzahl = n; a.zeile = name; if (/\d[.,]\s?\d{2}\s*(€|EUR)?\s*[A-F0-9*]{0,3}\s*[A-F*]?$/i.test(z)) a.preis = true; idx[a.key] = a; out.push(a); letzte = a;
@@ -8560,7 +8577,7 @@ root.RezeptKern = api;
     return namen.length ? { key: null, produkt: namen[0], g: g } : null;
   }
   var api = { VERSION: "0.1.0", mit: mit, schluessel: schluessel, anzeige: anzeige, packung: packung, haltbar: haltbar, istDauer: istDauer, rest: rest, stufe: stufe, reicht: reicht, kaufen: kaufen, setzen: setzen, kochen: kochen, zurueck: zurueck, umstellen: umstellen, monatsfrage: monatsfrage,
-    artikel: artikel, eigenes: eigenes, mitProfil: mitProfil, personen: personen, schwund: schwund, lernen: lernen, tippQuote: tippQuote, tippMerken: tippMerken, vermutlichGekocht: vermutlichGekocht, bonLesen: bonLesen, bonDazu: bonDazu, ladenErkennen: ladenErkennen, mengeText: mengeText, barcodeLesen: barcodeLesen, pruefziffer: pruefziffer, produkt: produkt, PACK: PACK, TAGE: TAGE, RESERVE: RESERVE };
+    artikel: artikel, eigenes: eigenes, haushalt: haushalt, mitProfil: mitProfil, personen: personen, schwund: schwund, lernen: lernen, tippQuote: tippQuote, tippMerken: tippMerken, vermutlichGekocht: vermutlichGekocht, bonLesen: bonLesen, bonDazu: bonDazu, ladenErkennen: ladenErkennen, mengeText: mengeText, barcodeLesen: barcodeLesen, pruefziffer: pruefziffer, produkt: produkt, PACK: PACK, TAGE: TAGE, RESERVE: RESERVE };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; try { mit(require("./rezept-kern.js")); } catch (e) { /* im Browser über mit() */ } }
   root.VorratKern = api; if (root.RezeptKern) mit(root.RezeptKern);
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -8724,7 +8741,7 @@ root.RezeptKern = api;
   V.mitProfil(function () { V.personen(S.prefs.persons); return [ZENTRAL, S.lernen]; });
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.53";
+  var APP_VERSION = "0.20.54";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = false;
@@ -11081,7 +11098,7 @@ root.RezeptKern = api;
     if (!a) { allgemeinSheet("hand:", t, "", ""); return; } vorratHand(a);
   }
   // Putzmittel und Drogerie (Jakob, 24.12.2026): ohne Menge, eigenes Fach, kommt nie in Rezepte
-  function haushaltArtikel(t) { var a = V.eigenes(t, "Drogerie & Haushalt"); a.g = null; return a; }
+  function haushaltArtikel(t) { var a = V.eigenes(t, "Drogerie & Haushalt"); a.g = null; var h = V.haushalt(t); if (h) a.key = h.key; return a; } // „Klopapier“ auf der Liste = Toilettenpapier auf dem Bon
   function vorratHand(a) {
     var alt = S.pantry[a.key] ? JSON.parse(JSON.stringify(S.pantry[a.key])) : null, o = { name: a.name, gang: gangFuer(a.name, a.gang) };
     if (a.g) V.kaufen(S.pantry, a.key, Object.assign({ g: a.g, quelle: "hand" }, o)); else V.setzen(S.pantry, a.key, "da", o);
@@ -11301,9 +11318,9 @@ root.RezeptKern = api;
   function fmtKomma(x) { return String(Math.round(x * 100) / 100).replace(".", ","); }
   function bonErgebnis() {
     var b = UI.bon; if (!b) return;
-    if (!b.artikel.length) { sheet('<h2>Keine Lebensmittel erkannt</h2><p>Halte die Kamera etwas näher und gerade über den Bon, am besten bei gutem Licht. Lange Bons in zwei Teilen fotografieren.</p><button class="btn accent" data-a="bon">Noch einmal</button><button class="btn soft" data-a="bon-text">Text selbst einsetzen</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>'); return; }
-    sheet('<h2>' + b.artikel.length + (b.artikel.length === 1 ? ' Lebensmittel' : ' Lebensmittel') + ' erkannt</h2>' + (b.laden ? '<p class="small muted">Laden: ' + esc(b.laden) + '</p>' : '') + '<div class="group bonliste">' + b.artikel.map(function (x, n) {
-      return '<div class="row"><span class="main"><span class="title">' + esc(x.name) + '</span><span class="sub">' + esc((x.anzahl > 1 ? x.anzahl + " × " : "") + mengeKurz(x.g, x.gang) + " · Bon: " + x.zeile) + '</span></span><button class="ibtn" data-a="bon-weg" data-n="' + n + '" data-k="' + esc(x.key) + '" aria-label="' + esc(x.name) + ' nicht übernehmen">' + ic("x") + '</button></div>'; }).join("") + '</div>' +
+    if (!b.artikel.length) { sheet('<h2>Nichts erkannt</h2><p>Halte die Kamera etwas näher und gerade über den Bon, am besten bei gutem Licht. Lange Bons in zwei Teilen fotografieren.</p><button class="btn accent" data-a="bon">Noch einmal</button><button class="btn soft" data-a="bon-text">Text selbst einsetzen</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>'); return; }
+    sheet('<h2>' + b.artikel.length + ' Artikel erkannt</h2>' + (b.laden ? '<p class="small muted">Laden: ' + esc(b.laden) + '</p>' : '') + '<div class="group bonliste">' + b.artikel.map(function (x, n) {
+      return '<div class="row"><span class="main"><span class="title">' + esc(x.name) + '</span><span class="sub">' + esc((x.anzahl > 1 ? x.anzahl + " × " : "") + (x.gang === "Drogerie & Haushalt" ? "" : mengeKurz(x.g, x.gang) + " · ") + "Bon: " + x.zeile) + '</span></span><button class="ibtn" data-a="bon-weg" data-n="' + n + '" data-k="' + esc(x.key) + '" aria-label="' + esc(x.name) + ' nicht übernehmen">' + ic("x") + '</button></div>'; }).join("") + '</div>' +
       (b.unbekannt.length ? '<p class="small muted">Nicht zugeordnet – antippen und der App zeigen, was es ist:</p><div class="lmvor">' + b.unbekannt.slice(0, 12).map(function (u, n) { return '<button class="chip" data-a="bon-zuordnen" data-n="' + n + '">' + esc(u) + '</button>'; }).join("") + '</div>' : '') +
       '<button class="btn accent" data-a="bon-ok">In den Vorrat</button><button class="btn soft" data-a="bon-mehr">Bon geht weiter: noch ein Foto</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>');
   }
@@ -12137,7 +12154,7 @@ root.RezeptKern = api;
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
-    { id: 9, version: "0.20.53", punkte: [
+    { id: 9, version: "0.20.54", punkte: [
       "Der Vorrat ist neu geordnet: oben steht, was bald weg muss, darunter die Orte wie Kühlschrank und Schrank. Putzmittel und Drogerie haben ein eigenes Fach.",
       "Kombüse sieht neu aus: große Bilder, ruhige Karten. Unter „Ich & Haushalt“ → „Dein Design“ stellst du das Aussehen selbst zusammen.",
       "Der Vorrat denkt mit: Was du beim Einkaufen abhakst, liegt danach im Vorrat. Tippst du auf „Gekocht“, zieht die App die Mengen selbst ab.",
