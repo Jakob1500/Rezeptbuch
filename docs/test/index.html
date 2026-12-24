@@ -191,6 +191,27 @@ textarea.input { min-height: 140px; resize: vertical; line-height: 1.4; }
 .toggle[aria-checked="true"] { background: var(--accent); }
 .toggle[aria-checked="true"]::after { transform: translateX(20px); }
 
+/* Leichter treffen (Jakob, 24.12.): Die Tippfläche ist mindestens 44 × 44, der Knopf sieht aus wie immer */
+.check, .chip, .tag, .rchip button, .stepper button, .ibtn, .link, button.begriff { position: relative; }
+.check::before, button.chip::before, button.tag::before, .rchip button::before, .stepper button::before, .ibtn::before, .link::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+button.begriff::before { content: ""; position: absolute; inset: -9px -4px; }
+.chips { padding-block: 4px; margin-block: -4px -2px; }
+.app .schnellchips { padding-block: 4px; margin-block: -4px; position: relative; }
+
+/* Plus-Knopf unten rechts (Jakob, 24.12.) */
+#fab { position: fixed; right: max(16px, calc(50vw - 304px)); bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom, 0px)); z-index: 21; display: grid; justify-items: end; gap: 10px; }
+#fab[hidden] { display: none; }
+.fab { width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; box-shadow: 0 4px 14px rgba(0,0,0,.22); }
+.fab svg { width: 26px; height: 26px; transition: transform .18s; }
+#fab.auf .fab svg { transform: rotate(45deg); }
+.fabmenu { display: grid; justify-items: end; gap: 10px; }
+.fabmenu button { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 4px 14px rgba(0,0,0,.16); }
+.fabmenu svg { width: 20px; height: 20px; }
+.fabzu { position: fixed; inset: 0; z-index: -1; background: color-mix(in srgb, var(--bg) 72%, transparent); }
+body.mitfab .toast { bottom: calc(var(--tabbar-h) + 84px + env(safe-area-inset-bottom, 0px)); }
+body.mitfab .toast.oben { bottom: auto; }
+body.mitfab .app { padding-bottom: calc(var(--tabbar-h) + 92px + env(safe-area-inset-bottom, 0px)); }
+
 /* Tab-Leiste */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; transform: translate3d(0, 0, 0); will-change: transform; background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -493,11 +514,12 @@ a { color: var(--accent); }
 @media (min-width: 700px) { .topbar h1 { font-size: 2.25rem; } }
 </style>
 </head>
-<body><div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#E8590C;color:#fff;font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;cursor:pointer" onclick="var n=document.getElementById('testneu');n.style.display=n.style.display==='block'?'none':'block'">TESTVERSION – nicht die echte Kombüse · Was ist neu? ▾</div><div id="testneu" onclick="this.style.display='none'" style="display:none;position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 24px);z-index:99999;background:#fff;color:#222;border:2px solid #E8590C;border-radius:12px;padding:12px 14px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25)"><b>Nur in der Test-App (noch nicht veröffentlicht)</b><ul style="margin:8px 0 0;padding-left:18px"><li>Kurzbefehl: Beschreibung, Blog und Ton in einem; Bio-Link aus der Zwischenablage; Laden direkt in der App</li><li>Blogrezepte: nur die Rezeptkarte (keine Kommentare, Menüs, Werbung); Blogsuche, wenn nur die Adresse genannt ist</li><li>Ampel: „Blog passt nicht zum Beitrag“</li><li>Ampel: Hinweis ab 1100 kcal pro Portion</li><li>Deutsch und Englisch in einer Beschreibung: keine doppelten Zutaten</li><li>Portionen fehlen: Schätzung aus der Hauptzutat nach offiziellen Mengen (Nudeln 110 g, Reis 90 g, Kartoffeln 275 g, Hülsenfrüchte 70 g, Hack 100 g pro Person)</li><li>Wischen in der Einkaufsliste zeigt farbig, was passiert: rechts „Habe ich zu Hause“ (Haus-Knopf dafür entfällt), links „Löschen“ bzw. „Diesmal nicht“; Kochmodus zeigt „Nächster Schritt“</li><li>Vorrat neu: nach Warengruppen, Stufen „da / wenig / leer“ per Tippen, Eingekauftes kommt von selbst hinein, „Gekocht“ zieht Mengen ab (mit „Rückgängig“)</li><li>Einkaufsliste: rechnet nach, ob der Vorrat fürs Rezept reicht; „wohl leer“ mit Wischen „Ist noch da“; Dosentomaten und frische Tomaten getrennt</li><li>Vorrats-Check einmal im Monat (höchstens 5 Zutaten)</li><li>Kassenbon fotografieren (ein Tipp, erkennt auch den Laden) und Barcode scannen (Ich &amp; Haushalt → Funktionen, erst einschalten)</li><li>Viel mehr Zutaten erkannt, mit Verzeichnis in fünf Sprachen (Open Food Facts, Ciqual)</li><li>Wochenplan reserviert Vorrat: Was für andere geplante Gerichte gebraucht wird, zählt nicht als frei und kommt auf die Einkaufsliste</li><li>Automatisch reserviert nach dem Einkauf; „Vermutlich gekocht“, wenn nie getippt wird; Verbrauch lernt aus Korrekturen</li><li>Übersetzung auf die Küche eingegrenzt: jede Zutat des Rezepts wird im Schritt geprüft und notfalls neu übersetzt</li><li>Übersetzung: ein gelerntes Küchen-Modell erkennt unpassende Wörter und wählt unter mehreren Fassungen die beste</li><li>Testprotokoll (Zahnrad → Test)</li></ul><div style="margin-top:8px;color:#888;font-size:12px">Alles andere ist wie in der echten Kombüse. Antippen zum Schließen.</div></div>
+<body><div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#E8590C;color:#fff;font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;cursor:pointer" onclick="var n=document.getElementById('testneu');n.style.display=n.style.display==='block'?'none':'block'">TESTVERSION – nicht die echte Kombüse · Was ist neu? ▾</div><div id="testneu" onclick="this.style.display='none'" style="display:none;position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 24px);z-index:99999;background:#fff;color:#222;border:2px solid #E8590C;border-radius:12px;padding:12px 14px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25)"><b>Nur in der Test-App (noch nicht veröffentlicht)</b><ul style="margin:8px 0 0;padding-left:18px"><li>Kurzbefehl: Beschreibung, Blog und Ton in einem; Bio-Link aus der Zwischenablage; Laden direkt in der App</li><li>Blogrezepte: nur die Rezeptkarte (keine Kommentare, Menüs, Werbung); Blogsuche, wenn nur die Adresse genannt ist</li><li>Ampel: „Blog passt nicht zum Beitrag“</li><li>Ampel: Hinweis ab 1100 kcal pro Portion</li><li>Deutsch und Englisch in einer Beschreibung: keine doppelten Zutaten</li><li>Portionen fehlen: Schätzung aus der Hauptzutat nach offiziellen Mengen (Nudeln 110 g, Reis 90 g, Kartoffeln 275 g, Hülsenfrüchte 70 g, Hack 100 g pro Person)</li><li>Wischen in der Einkaufsliste zeigt farbig, was passiert: rechts „Habe ich zu Hause“ (Haus-Knopf dafür entfällt), links „Löschen“ bzw. „Diesmal nicht“; Kochmodus zeigt „Nächster Schritt“</li><li>Vorrat neu: nach Warengruppen, Stufen „da / wenig / leer“ per Tippen, Eingekauftes kommt von selbst hinein, „Gekocht“ zieht Mengen ab (mit „Rückgängig“)</li><li>Einkaufsliste: rechnet nach, ob der Vorrat fürs Rezept reicht; „wohl leer“ mit Wischen „Ist noch da“; Dosentomaten und frische Tomaten getrennt</li><li>Vorrats-Check einmal im Monat (höchstens 5 Zutaten)</li><li>Kassenbon fotografieren (ein Tipp, erkennt auch den Laden) und Barcode scannen (Ich &amp; Haushalt → Funktionen, erst einschalten)</li><li>Viel mehr Zutaten erkannt, mit Verzeichnis in fünf Sprachen (Open Food Facts, Ciqual)</li><li>Wochenplan reserviert Vorrat: Was für andere geplante Gerichte gebraucht wird, zählt nicht als frei und kommt auf die Einkaufsliste</li><li>Automatisch reserviert nach dem Einkauf; „Vermutlich gekocht“, wenn nie getippt wird; Verbrauch lernt aus Korrekturen</li><li>Übersetzung auf die Küche eingegrenzt: jede Zutat des Rezepts wird im Schritt geprüft und notfalls neu übersetzt</li><li>Übersetzung: ein gelerntes Küchen-Modell erkennt unpassende Wörter und wählt unter mehreren Fassungen die beste</li><li>Plus-Knopf unten rechts zum Auf- und Zuklappen, Rückgängig nach jedem Löschen, größere Tippflächen</li><li>Testprotokoll (Zahnrad → Test)</li></ul><div style="margin-top:8px;color:#888;font-size:12px">Alles andere ist wie in der echten Kombüse. Antippen zum Schließen.</div></div>
 
 
 <div class="app" id="app" aria-live="polite"></div>
 <div class="tabbar"><nav id="tabs" aria-label="Bereiche"></nav></div>
+<div id="fab" hidden></div>
 <input type="file" id="expfile" accept=".zip,.json,application/zip,application/json" multiple class="sr" aria-label="Instagram-Export auswählen">
 <div id="layer"></div>
 <div id="coach"></div>
@@ -8350,7 +8372,7 @@ root.RezeptKern = api;
   function A(input) { return K.analyse(input, { lernen: [ZENTRAL, S.lernen] }); }
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.43";
+  var APP_VERSION = "0.20.44";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = true;
@@ -8726,6 +8748,8 @@ root.RezeptKern = api;
     var t = document.createElement("div"); t.className = "toast mitknopf" + ($("#layer").innerHTML ? " oben" : ""); t.setAttribute("role", "status"); t.innerHTML = "<span>" + esc(msg) + "</span>"; var b = document.createElement("button"); b.type = "button"; b.textContent = "Rückgängig"; t.appendChild(b);
     b.addEventListener("click", function () { t.remove(); fn(); render(); toast("Rückgängig gemacht"); }); document.body.appendChild(t); setTimeout(function () { t.remove(); }, 7000);
   }
+  // Vor dem Löschen Stand merken → Funktion, die ihn zurückholt
+  function standMerken(keys) { var alt = {}; keys.forEach(function (k) { alt[k] = JSON.stringify(S[k]); }); return function () { keys.forEach(function (k) { S[k] = JSON.parse(alt[k]); save(k); }); }; }
   // Nach „Gekocht“: Rezeptmenge still vom Vorrat abziehen (nur Zutaten mit Menge, nie Gewürze und Öle)
   function vorratKochen(id) {
     if (!fnAn("vorrat")) return; var e = S.recipes[id]; if (!e) return; var planZur = planGekocht(id); if (!planZur && vermutetWeg(id, "getippt")) return; // war schon vermutet und abgezogen
@@ -8739,7 +8763,7 @@ root.RezeptKern = api;
   var GUIDES = {
     start: { t: "Kombüse", s: [
       ["book", "Hier sammelst du Rezepte aus Instagram. Alles bleibt auf deinem iPhone.", "Willkommen in der Kombüse"],
-      ["share", "Auf Instagram bei einem Rezept auf Teilen tippen und „In die Kombüse“ wählen. Den Kurzbefehl dafür richtest du einmal über das + oben ein.", "Rezepte speichern"],
+      ["share", "Auf Instagram bei einem Rezept auf Teilen tippen und „In die Kombüse“ wählen. Den Kurzbefehl dafür richtest du einmal über das + unten rechts ein.", "Rezepte speichern"],
       ["sparkle", "Zutaten, Schritte, Zeit, Nährwerte und ob es vegan ist. Englische Rezepte übersetzt die App auf Deutsch – ohne Internet.", "Den Rest erkennt die App"],
       ["bag", "Portionen umrechnen, im Kochmodus mit Timer kochen und nur das einkaufen, was dir noch fehlt.", "Kochen und Einkaufen"],
       ["info", "Stimmt etwas nicht, tippe im Rezept auf „Problem melden“. Gesammelt schickst du alles über „An Jakob schicken“.", "Hilf beim Testen"]] },
@@ -9307,8 +9331,16 @@ root.RezeptKern = api;
         (t[0] === "einkauf" && shopCount ? '<span class="pill">' + shopCount + '</span>' : '') + '</button>';
     }).join("");
   }
+  // Plus-Knopf: klappt auf und zu; nur dort, wo Rezepte stehen
+  function renderFab() {
+    var f = $("#fab"), an = (UI.tab === "rezepte" || UI.tab === "kategorien") && !UI.detail && !UI.homeSuche && !UI.kachelEdit; if (!an) UI.fab = false; f.hidden = !an; document.body.classList.toggle("mitfab", an); f.className = UI.fab ? "auf" : "";
+    if (!an) { f.innerHTML = ""; return; }
+    var menu = UI.fab ? '<div class="fabzu" data-a="fab"></div><div class="fabmenu"><button data-a="fab-einfuegen">' + ic("copy") + 'Geteiltes einfügen</button><button data-a="fab-neu">' + ic("edit") + 'Rezept selbst eingeben</button></div>' : '', alt = f.querySelector(".fab");
+    if (!alt) f.innerHTML = '<div class="fabplatz"></div><button class="fab" data-a="fab" id="add-neu">' + ic("plus") + '</button>';
+    f.querySelector(".fabplatz").innerHTML = menu; alt = f.querySelector(".fab"); alt.setAttribute("aria-expanded", UI.fab ? "true" : "false"); alt.setAttribute("aria-label", UI.fab ? "Schließen" : "Rezept hinzufügen");
+  }
   function render() {
-    planTermine.l = null; planAufraeumen(); renderTabs();
+    renderFab(); planTermine.l = null; planAufraeumen(); renderTabs();
     if (!UI.detail && UI.tab === "kategorien") coachMerken("kategorien");
     var html = UI.detail ? viewDetail(UI.detail) : ({ rezepte: viewRezepte, kategorien: viewKategorien, einkauf: viewEinkauf, vorrat: viewVorrat, neu: viewNeu })[UI.tab]();
     $("#app").innerHTML = html;
@@ -9554,13 +9586,12 @@ root.RezeptKern = api;
     var all = entries();
     var mine = sichtbare(all);
     var head = '<header class="topbar"><h1>Rezepte</h1><div class="acts">' +
-      '<button class="iconbtn" data-a="tab" data-t="neu" id="add-neu" aria-label="Rezept hinzufügen">' + ic("plus") + '</button>' +
       '<button class="iconbtn" data-a="' + (UI.homeSuche ? 'suche-zu' : 'home-suche') + '" aria-label="' + (UI.homeSuche ? 'Suche schließen' : 'Rezepte suchen') + '">' + ic(UI.homeSuche ? "x" : "search") + '</button>' +
       '<button class="iconbtn" data-a="profil" aria-label="Ich und Haushalt">' + ic("person") + '</button>' +
       '<button class="iconbtn" data-a="settings" aria-label="App-Einstellungen">' + ic("gear") + '</button></div></header>' +
       '<p class="hello">' + esc(greeting()) + (all.length ? " · " + all.length + (all.length === 1 ? " Rezept" : " Rezepte") : "") + '</p>';
     if (UI.homeSuche) return head + suchKopf() + suchErgebnis(mine);
-    if (!all.length) return head + guide("start") + '<div class="group empty">' + ic("book") + '<p><b>Noch keine Rezepte.</b></p><p class="muted small">Neue Rezepte kommen über das + oben – aus Instagram oder als Text. Schon viele auf Instagram gespeichert? Hol alle auf einmal.</p><div class="btnrow"><button class="btn accent" data-a="tab" data-t="neu">Rezept hinzufügen</button><button class="btn soft" data-a="export-anleitung">Alle aus Instagram holen</button></div></div>';
+    if (!all.length) return head + guide("start") + '<div class="group empty">' + ic("book") + '<p><b>Noch keine Rezepte.</b></p><p class="muted small">Neue Rezepte kommen über das + unten rechts – aus Instagram oder als Text. Schon viele auf Instagram gespeichert? Hol alle auf einmal.</p><div class="btnrow"><button class="btn accent" data-a="tab" data-t="neu">Rezept hinzufügen</button><button class="btn soft" data-a="export-anleitung">Alle aus Instagram holen</button></div></div>';
     planAufraeumen();
     // Höchstens ein Hinweis, über der Woche (Übersetzen wird hier nicht angezeigt)
     var geteilt = UI.shareBanner && !UEB.laeuft ? '<div class="banner">' + ic("share") + '<div class="main"><b>Rezept aus Instagram geteilt?</b> Hier einfügen, dann ist es gespeichert.</div><button class="btn accent" data-a="share-paste">Einfügen</button></div>' : "";
@@ -11235,7 +11266,7 @@ root.RezeptKern = api;
     UI.uebergabe = { link: link, hier: hier };
     sheet('<h2>Für deine Kombüse</h2><p>' + was + (p.von ? ' von ' + esc(p.von) : '') + ': ' + inhalt + '</p>' +
       '<button class="btn accent" data-a="uebergabe-kopieren">' + ic("copy") + 'Für meine Kombüse kopieren</button>' +
-      '<p class="small">Danach die Kombüse auf dem Home-Bildschirm öffnen → <b>„+“</b> → <b>„Geteiltes einfügen“</b> (falls iOS fragt: „Einsetzen“).</p>' +
+      '<p class="small">Danach die Kombüse auf dem Home-Bildschirm öffnen → <b>„+“ unten rechts</b> → <b>„Geteiltes einfügen“</b> (falls iOS fragt: „Einsetzen“).</p>' +
       '<button class="btn soft" data-a="uebergabe-hier">Hier in Safari übernehmen</button>');
   }
   function readHashImport() {
@@ -11391,13 +11422,14 @@ root.RezeptKern = api;
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
-    { id: 9, version: "0.20.43", punkte: [
+    { id: 9, version: "0.20.44", punkte: [
       "Der Vorrat denkt mit: Was du beim Einkaufen abhakst, liegt danach im Vorrat. Tippst du auf „Gekocht“, zieht die App die Mengen selbst ab.",
       "Die Einkaufsliste prüft, ob dein Vorrat fürs Rezept reicht. „Wohl leer“ heißt: vermutlich zu wenig – ist noch etwas da, wische nach links.",
       "Neu zum Einschalten unter „Ich & Haushalt“ → Funktionen: Kassenbon fotografieren und Barcode scannen.",
       "Der Wochenplan reserviert Zutaten: Reicht der Vorrat nicht für alle geplanten Gerichte, steht der Rest auf der Einkaufsliste.",
       "Nach dem Einkauf sind die Zutaten für deine Gerichte von selbst reserviert. Vergisst du „Gekocht“, merkt die App das meist und zieht sie trotzdem ab – du kannst widersprechen.",
       "Übersetzungen kennen jetzt die Küche: „stock“ ist Brühe, nicht Vorrat, und jede Zutat des Rezepts steht richtig im Schritt.",
+      "Neue Rezepte kommen jetzt über das + unten rechts. Nach dem Löschen gibt es immer „Rückgängig“, und kleine Knöpfe lassen sich leichter treffen.",
       "Die App erkennt deutlich mehr Zutaten, auch in englischen und niederländischen Rezepten." ] },
     { id: 8, version: "0.20.39", punkte: [
       "Neuer Kurzbefehl „In die Kombüse“: holt Beschreibung, Blog und – wenn nötig – den Ton des Reels. Laden kannst du ihn direkt in der App.",
@@ -11785,6 +11817,9 @@ root.RezeptKern = api;
       case "tab": UI.tab = el.dataset.t; UI.detail = null; if (UI.tab === "kategorien" && el.closest(".tabbar")) { UI.cat = null; UI.liste = null; }
         if (el.closest(".tabbar")) { UI.homeSuche = false; UI.q = ""; UI.chip = null; }
         render(); window.scrollTo(0, 0); break;
+      case "fab": UI.fab = !UI.fab; renderFab(); break;
+      case "fab-einfuegen": UI.fab = false; UI.tab = "neu"; render(); window.scrollTo(0, 0); importFromClipboard(); break;
+      case "fab-neu": UI.fab = false; UI.tab = "neu"; render(); window.scrollTo(0, 0); var fp = $("#paste"); if (fp) { fp.scrollIntoView({ block: "center" }); fp.focus(); } break;
       case "home-suche": UI.homeSuche = true; UI.chip = UI.chip || "alle"; render(); window.scrollTo(0, 0); setTimeout(function () { var q = $("#q"); if (q) q.focus(); }, 50); break;
       case "suche-zu": UI.homeSuche = false; UI.q = ""; UI.chip = null; render(); window.scrollTo(0, 0); break;
       case "schnell": if (UI.tab !== "rezepte") UI.tab = "rezepte"; UI.homeSuche = true; UI.chip = el.dataset.k; render(); window.scrollTo(0, 0); break;
@@ -11804,7 +11839,7 @@ root.RezeptKern = api;
       case "verworfen-zeigen": verworfenSheet(); break;
       case "alle-naehrwerte": alleNaehrwerteSheet(el.dataset.id); break;
       case "verworfen-doch": var vd = S.recipes[el.dataset.id]; if (vd) { delete vd.verworfen; vd.ernaehrungBewusst = true; vd.recipe.ernaehrungBewusst = true; vd.addedAt = Date.now(); save("recipes"); } render(); verworfenSheet(); toast("In der Kombüse gespeichert"); break;
-      case "verworfen-weg": delete S.recipes[el.dataset.id]; save("recipes"); render(); verworfenSheet(); toast("Gelöscht"); break;
+      case "verworfen-weg": var vwI = el.dataset.id, vwR = S.recipes[vwI]; delete S.recipes[vwI]; save("recipes"); render(); verworfenSheet(); toastZurueck("Gelöscht", function () { S.recipes[vwI] = vwR; save("recipes"); if ($("#layer").innerHTML) verworfenSheet(); }); break;
       case "nutri-toggle":
         if (S.prefs.nutrition) { S.prefs.nutrition = false; delete UI.filter["Nährwert-Fokus"]; save("prefs"); el.setAttribute("aria-checked", "false"); render(); toast("Nährwerte ausgeblendet"); }
         else if (!el.dataset.ok) { nutriConfirmSheet(); }
@@ -11887,7 +11922,7 @@ root.RezeptKern = api;
       case "nochmal": S.recipes[id].nochmal = el.dataset.v === "ja"; save("recipes"); closeSheet(); render(); toast(el.dataset.v === "ja" ? "Gemerkt: kommt wieder in die Vorschläge" : "Gemerkt: taucht in Vorschlägen nicht mehr auf"); break;
       case "plan": planSheet(id); break;
       case "plan-tag": var pd = el.dataset.d, pl = S.plan[pd] = S.plan[pd] || [], pi = pl.indexOf(id); if (pi === -1) pl.push(id); else pl.splice(pi, 1); save("plan"); render(); planSheet(id); break;
-      case "plan-weg": S.plan[el.dataset.d] = (S.plan[el.dataset.d] || []).filter(function (x) { return x !== id; }); save("plan"); render(); break;
+      case "plan-weg": var pwZ = standMerken(["plan"]); S.plan[el.dataset.d] = (S.plan[el.dataset.d] || []).filter(function (x) { return x !== id; }); save("plan"); render(); toastZurueck("Aus dem Wochenplan genommen", pwZ); break;
       case "plan-einkauf":
         var pn = 0, pz = {}; planTermine.l = null;
         planDieseWoche().forEach(function (t) { t.ids.forEach(function (pid) { if (!(S.meta.planOk || {})[t.key + "|" + pid]) pz[pid] = (pz[pid] || 0) + 1; }); }); // zweimal geplant = doppelte Menge
@@ -11914,7 +11949,7 @@ root.RezeptKern = api;
       case "liste-loeschen":
         var lname = (S.listen[el.dataset.k] || {}).name || "";
         if (!el.dataset.ok) { el.dataset.ok = "1"; el.textContent = "Wirklich löschen? Die Rezepte bleiben."; break; }
-        delete S.listen[el.dataset.k]; save("listen"); UI.liste = null; render(); toast("Liste „" + lname + "“ gelöscht"); break;
+        var llZ = standMerken(["listen"]); delete S.listen[el.dataset.k]; save("listen"); UI.liste = null; render(); toastZurueck("Liste „" + lname + "“ gelöscht", llZ); break;
       case "uncook": S.recipes[id].cooked = 0; S.recipes[id].lastCooked = 0; save("recipes"); closeSheet(); render(); break;
       case "back": UI.detail = null; render(); break;
       case "settings": settingsSheet(); break;
@@ -11966,7 +12001,7 @@ root.RezeptKern = api;
         K.berechneNaehrwerte(e.recipe, NW, null, { zuordnungen: Z() }); save("recipes"); render(); toast("Menge übernommen: " + K.fmtQty(q) + " " + i.name);
       })(); break;
       case "foto-nein": if (S.recipes[id]) { S.recipes[id].fotoNein = true; save("recipes"); } closeSheet(); if (S.recipes[id] && S.recipes[id].nochmal == null) setTimeout(function () { nochmalSheet(id); }, 300); break;
-      case "foto-weg": delete S.fotos[id]; save("fotos"); closeSheet(); render(); toast("Foto entfernt"); break;
+      case "foto-weg": var fwF = S.fotos[id]; delete S.fotos[id]; save("fotos"); closeSheet(); render(); toastZurueck("Foto entfernt", function () { S.fotos[id] = fwF; save("fotos"); }); break;
       case "export-anleitung": exportAnleitungSheet(); break;
       case "wasneu-ok": S.meta.wasNeu = WASNEU_VERSION; save("meta"); closeSheet(); break;
       case "wasneu-version": S.prefs.kurzbefehl = el.dataset.v; save("prefs"); closeSheet(); wasNeuPruefen(); break;
@@ -12018,11 +12053,11 @@ root.RezeptKern = api;
       case "ohne-immer-weg": S.prefs.ohne = S.prefs.ohne.filter(function (w) { return w !== el.dataset.w; }); save("prefs"); render(); ohneNeuZeigen(); break;
       case "ob-ohne": if (S.prefs.ohne.indexOf(el.dataset.w) === -1) S.prefs.ohne.push(el.dataset.w); else S.prefs.ohne = S.prefs.ohne.filter(function (w) { return w !== el.dataset.w; }); save("prefs"); onboardSheet(); break;
       case "extra-add": extraAdd(); break;
-      case "diesmal-weg": S.shopping.weg = S.shopping.weg || {}; S.shopping.weg[el.dataset.k] = true; delete S.shopping.done[el.dataset.k]; save("shopping"); render(); toast("Diesmal von der Liste genommen"); break;
-      case "extra-weg": S.shopping.extra = (S.shopping.extra || []).filter(function (x) { return x.t !== el.dataset.t; }); delete S.shopping.done["x:" + el.dataset.t]; save("shopping"); render(); break;
+      case "diesmal-weg": var dwZ = standMerken(["shopping"]); S.shopping.weg = S.shopping.weg || {}; S.shopping.weg[el.dataset.k] = true; delete S.shopping.done[el.dataset.k]; save("shopping"); render(); toastZurueck("Diesmal von der Liste genommen", dwZ); break;
+      case "extra-weg": var exZ = standMerken(["shopping"]); S.shopping.extra = (S.shopping.extra || []).filter(function (x) { return x.t !== el.dataset.t; }); delete S.shopping.done["x:" + el.dataset.t]; save("shopping"); render(); toastZurueck("„" + el.dataset.t + "“ gelöscht", exZ); break;
       case "timer-start": timerStart(+el.dataset.min, el.dataset.t); break;
       case "timer-stop": UI.timers = UI.timers.filter(function (t) { return String(t.id) !== el.dataset.id; }); timerZeigen(); break;
-      case "remove-examples": Object.keys(S.recipes).forEach(function (k) { if (S.recipes[k].example) delete S.recipes[k]; }); S.shopping.list = S.shopping.list.filter(function (x) { return S.recipes[x.id]; }); save("recipes"); save("shopping"); render(); toast("Beispiele entfernt"); break;
+      case "remove-examples": var reR = {}, reZ = standMerken(["shopping"]); Object.keys(S.recipes).forEach(function (k) { if (S.recipes[k].example) reR[k] = S.recipes[k]; }); Object.keys(S.recipes).forEach(function (k) { if (S.recipes[k].example) delete S.recipes[k]; }); S.shopping.list = S.shopping.list.filter(function (x) { return S.recipes[x.id]; }); save("recipes"); save("shopping"); render(); toastZurueck("Beispiele entfernt", function () { Object.assign(S.recipes, reR); save("recipes"); reZ(); }); break;
       case "orig": UI.showOrig[id] = !UI.showOrig[id]; closeSheet(); render(); break;
       case "serv": var e = S.recipes[id], cur = UI.servings[id] || defaultServings(e.recipe); UI.servings[id] = Math.max(1, cur + (+el.dataset.d)); render(); break;
       case "to-list":
@@ -12033,7 +12068,7 @@ root.RezeptKern = api;
         save("shopping"); render();
         toast(missingOf(e2.recipe, sv).missing + " Zutaten auf der Einkaufsliste");
         break;
-      case "unlist": S.shopping.list = S.shopping.list.filter(function (x) { return x.id !== id; }); save("shopping"); render(); break;
+      case "unlist": var ulZ = standMerken(["shopping"]); S.shopping.list = S.shopping.list.filter(function (x) { return x.id !== id; }); save("shopping"); render(); toastZurueck("Von der Liste genommen", ulZ); break;
       case "clear-list":
         var altL = JSON.stringify(S.shopping), gekN = Object.keys(S.shopping.gekauft || {}).length, altP = JSON.stringify(S.pantry);
         var altMa = JSON.stringify(S.meta.mahl || []), mahlN = mahlEinkauf();
@@ -12156,9 +12191,10 @@ root.RezeptKern = api;
       case "rename-save": var nt = ($("#newtitle").value || "").trim(); if (nt) { S.recipes[id].userTitle = nt; S.recipes[id].updatedAt = Date.now(); save("recipes"); titelLernen(id); } closeSheet(); render(); break;
       case "delete":
         if (!el.dataset.ok) { confirmSheet("Rezept löschen?", "delete", id, "Löschen"); break; }
+        var delR = S.recipes[id], delZ = standMerken(["shopping", "plan", "listen"]);
         delete S.recipes[id]; S.shopping.list = S.shopping.list.filter(function (x) { return x.id !== id; }); save("recipes"); save("shopping");
         Object.keys(S.plan).forEach(function (d) { S.plan[d] = S.plan[d].filter(function (x) { return x !== id; }); }); save("plan");
-        Object.keys(S.listen).forEach(function (k) { S.listen[k].ids = S.listen[k].ids.filter(function (x) { return x !== id; }); }); save("listen"); UI.detail = null; closeSheet(); render(); toast("Gelöscht"); break;
+        Object.keys(S.listen).forEach(function (k) { S.listen[k].ids = S.listen[k].ids.filter(function (x) { return x !== id; }); }); save("listen"); UI.detail = null; closeSheet(); render(); toastZurueck("Rezept gelöscht", function () { S.recipes[id] = delR; save("recipes"); delZ(); }); break;
       case "zuordnen": zuordnenSheet(id, el.dataset.name); break;
       case "zuord-pick":
         var s = UI.sug[+el.dataset.n]; S.zuord[el.dataset.key] = s.entry; save("zuord");
@@ -12210,7 +12246,7 @@ root.RezeptKern = api;
   });
   document.addEventListener("keydown", function (ev) {
     if (UI.cook) { if (ev.key === "Escape") endCook(); if (ev.key === "ArrowRight" && UI.cook.step < cookList(S.recipes[UI.cook.id].recipe).length - 1) { UI.cook.step++; renderCook(); } if (ev.key === "ArrowLeft" && UI.cook.step > 0) { UI.cook.step--; renderCook(); } return; }
-    if (ev.key === "Escape" && $("#layer").innerHTML) closeSheet();
+    if (ev.key === "Escape" && $("#layer").innerHTML) closeSheet(); else if (ev.key === "Escape" && UI.fab) { UI.fab = false; renderFab(); }
     if (ev.key === "Enter" && ev.target && ev.target.id === "extra-q") { ev.preventDefault(); extraAdd(); }
     if (ev.key === "Enter" && ev.target && ev.target.id === "reste-q") { ev.preventDefault(); UI.reste = ev.target.value.trim(); resteSheet(); }
     if (ev.key === "Enter" && ev.target && ev.target.id === "liste-neu") { ev.preventDefault(); var lb = $('[data-a="liste-neu"]'); listeNeu(lb ? lb.dataset.id : ""); }
