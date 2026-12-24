@@ -86,4 +86,18 @@ check("Foto: Rand-Buchstaben weg", V.bonLesen(": © BANANEN 6,32 A |\nee ei: a",
   p = {}; V.kaufen(p, "quinoa", { g: 200, pack: 200, jetzt: J }); V.kaufen(p, "quinoa", { jetzt: J }); V.kaufen(p, "quinoa", { g: 400, pack: 400, jetzt: J }); check("Rest von vorher bleibt erhalten", p.quinoa.g === 600, p.quinoa);
   p = {}; V.kaufen(p, "quinoa", { jetzt: J }); V.kochen(p, [{ key: "quinoa", g: 350 }], J); V.kaufen(p, "quinoa", { g: 400, pack: 400, jetzt: J }); check("Dazwischen gekocht: 400 − 350 = 50", p.quinoa.g === 50, p.quinoa);
   p = {}; V.kaufen(p, "quinoa", { jetzt: J }); V.kaufen(p, "quinoa", { g: 400, pack: 400, jetzt: J + 10 * TAG }); check("Zehn Tage später ist es ein neuer Einkauf", p.quinoa.g > 700, p.quinoa); }
+{ // Schwund je Lebensmittel (Destatis), wächst mit der Personenzahl (Jakob, 24.12.)
+  const e = (g, pack) => ({ have: true, g, pack, at: J, kauf: J, stand: J }), nach = (k, x, t) => Math.round(V.rest(x, k, J + t * TAG));
+  V.personen(2); check("Reis fast kein Schwund, Butter viel, Rest 10 %", nach("reis", e(1000, 1000), 7) === 970 && nach("butter", e(250, 250), 7) === 150 && nach("quinoa", e(500, 500), 7) === 450, [nach("reis", e(1000, 1000), 7), nach("butter", e(250, 250), 7), nach("quinoa", e(500, 500), 7)]);
+  V.personen(1); check("Eine Person: halber Schwund", nach("butter", e(250, 250), 7) === 200, nach("butter", e(250, 250), 7));
+  V.personen(6); check("Viele Personen: höchstens 60 %", V.schwund("butter") === 0.6 && Math.abs(V.schwund("reis") - 0.09) < 1e-9, V.schwund("butter"));
+  V.personen(2); let x = e(250, 250), v = 0; for (let n = 0; n < 12; n++) v = V.lernen(Object.assign({}, x, { v }), "butter", "da", J + 21 * TAG); check("Butter: „ist noch da“ senkt den Verbrauch deutlich", V.schwund("butter", v) < 0.3 && V.schwund("butter", v) >= 0.03, v); }
+{ // Produkte (Jakob, 24.12.)
+  const a = V.artikel("Knoppers 200 g", NW), m = V.artikel("MÜHLENFRIKADELLEN", NW);
+  check("Knoppers wird angenommen, allgemein Waffelschnitten", a.name === "Knoppers" && a.key === "waffelschnitte" && a.g === 200, a); check("Mühlenfrikadellen → vegane Frikadellen", m.key === "vegane frikadelle" && m.allgemein === "Vegane Frikadellen", m);
+  check("Milka Vollmilch ist keine Milch", V.artikel("Milka Vollmilch", NW).key !== "milch"); check("Spülmittel bleibt draußen", V.artikel("Spülmittel", NW).drogerie === true);
+  const P = K.neuerLernspeicher(); V.mitProfil(() => [{}, P]); check("Unbekanntes Produkt: erst null", V.artikel("Zwirbelstern", NW) === null); K.lerneProdukt(P, "Zwirbelstern 4er", "Butterkekse", { wo: "Barcode" });
+  const z = V.artikel("ZWIRBELSTERN 4ER 2,49", NW), b = V.bonLesen("REWE\nZWIRBELSTERN 4ER 2,49 B\nSUMME EUR 2,49", NW); check("Nach dem Zuordnen: erkannt, auch auf dem Bon", z && z.key === "butterkekse" && b.artikel.length === 1, [z, b]);
+  K.lerneProdukt(P, "Knoppers", "Haselnussschnitten"); check("Eigenes Profil geht vor", V.artikel("Knoppers", NW).allgemein === "Haselnussschnitten"); V.mitProfil(null);
+  check("Völlig Unbekanntes lässt sich trotzdem anlegen", V.eigenes("blubberkram 300 g").name === "Blubberkram" && V.eigenes("blubberkram 300 g").g === 300, V.eigenes("blubberkram 300 g")); }
 console.log(`Vorrat-Kern: ${ok} bestanden, ${bad} fehlgeschlagen`); process.exit(bad ? 1 : 0);

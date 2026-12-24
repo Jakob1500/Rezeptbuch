@@ -995,7 +995,7 @@ check("Englisches Rezept mit „chopped“ bleibt vegan", K.analyse({ caption: "
   check("Titel: fremde Gerichtsnamen groß, deutsche Eigenschaftswörter klein", a("veganer crunchy sushi burrito\nZutaten:\n200 g Reis\n2 Noriblätter\nZubereitung:\nReis kochen und auf den Noriblättern verteilen.").title === "Veganer Crunchy Sushi Burrito");
   check("Titel: GROSSBUCHSTABEN werden normal geschrieben", a("KICHERERBSEN EINTOPF\nZutaten:\n1 Dose Kichererbsen\n500 ml Gemüsebrühe\nZubereitung:\nAlles aufkochen und 10 Minuten köcheln lassen.").title === "Kichererbsen Eintopf");
   const bun = a("Burger\nZutaten:\n2 Burger Buns\n400 g Like Chicken\nZubereitung:\nChicken braten und in die Buns legen."); K.berechneNaehrwerte(bun, NW, null, {});
-  check("Nährwerte: Burger Buns und Like Chicken werden zugeordnet", bun.nutrition.details.some(d => /Buns/.test(d.name)) && bun.nutrition.details.some(d => /Like Chicken/.test(d.name)), bun.nutrition.details.map(d => d.name));
+  check("Nährwerte: Burger Buns und Like Chicken werden zugeordnet", bun.nutrition.details.some(d => /Buns/.test(d.name)) && bun.nutrition.details.some(d => /Like Chicken|Chickenalternative/.test(d.name)), bun.nutrition.details.map(d => d.name));
   check("Englisch: „Then scramble the eggs“ bleibt ein Schritt", a("Rice\nIngredients:\n2 cups rice\n2 eggs\nHeat oil in a wok. Then scramble the eggs and set aside. Add rice and stir fry for 5 minutes.").steps.some(x => /scramble/i.test(x)));
   // Geräte und Haushalt teilen (12.12.2026)
   const gr2 = a("Pesto\nZutaten:\n50 g Basilikum\n30 g Pinienkerne\nZubereitung:\n1. Alles im Mixer pürieren.\n2. Im Airfryer bei 180 Grad 10 Minuten backen.");
@@ -1064,5 +1064,15 @@ i = L("1 (12-ounce/340 g) package vegan mince"); check("Packung mit Gewicht zäh
 const hz = K.analyse({ caption: "baked stuffed peppers in a smoky tomato sauce 🌶️\n\nyou all asked for this one!\n\nFor the peppers:\n4 large bell peppers\n1 cup rice\n1 onion, diced\n2 tbsp olive oil\n\nFor the sauce:\n2 cups passata\n1 tsp smoked paprika\n\nInstructions:\n1. Mix the rice, onion and oil to make the filling.\n2. Place about 2 tbsp of filling into each pepper.\n3. Pour over the sauce and bake for 40 minutes." }).recipe;
 check("Füllung aus den Schritten ist keine Zutat", !hz.ingredients.some(x => /belag|füllung|filling/i.test(x.name)), hz.ingredients.map(x => x.name));
 check("Gericht steht vor „in a … sauce“", /peppers in/i.test(hz.titleOriginal || hz.title) || /Paprika/i.test(hz.title), [hz.title, hz.titleOriginal]);
+{ // Produktnamen im Rezept allgemein, Lernen aus Korrekturen, Klartext für Claude (Jakob, 24.12.)
+  const T = "Schnelle Pfanne\n\nZutaten:\n180 g Mühlenfrikadellen\n2 EL Nutella\n3 Zwirbelsterne\n200 g Reis\n\nZubereitung:\n1. Die Mühlenfrikadellen anbraten und mit Reis servieren.\n2. Nutella und Zwirbelsterne dazugeben.";
+  let r1 = K.analyse({ caption: T }).recipe; const nm = r => r.ingredients.map(x => x.name).join();
+  check("Rezept: allgemeine Begriffe statt Marken", /Vegane Frikadellen/.test(nm(r1)) && /Nuss-Nougat-Creme/.test(nm(r1)) && r1.ingredients[0].marke === "Mühlenfrikadellen", nm(r1));
+  check("Rezept: auch in den Schritten", /Die veganen Frikadellen/.test(r1.steps[0]) && /^Nuss-Nougat-Creme/.test(r1.steps[1]), r1.steps);
+  const P = K.neuerLernspeicher(); K.lerneProdukt(P, "Zwirbelsterne", "Butterkekse", { wo: "Barcode" }); r1 = K.analyse({ caption: T }, { lernen: [{}, P] }).recipe; check("Gelerntes Produkt gilt im nächsten Rezept", /Butterkekse/.test(nm(r1)), nm(r1));
+  const neu = JSON.parse(JSON.stringify(r1)); neu.ingredients[0] = K.parseIngredientLine("180 g Falafel"); neu.ingredients[3].qty = 250; K.lerneKorrektur(P, r1, neu);
+  check("Korrektur im Rezept ändert die Produktzuordnung", P.produkte["mühlenfrikadellen"].a === "Falafel" && P.korrekturen.some(x => x.art === "Menge" && /200/.test(x.von) && /250/.test(x.zu)), [P.produkte, P.korrekturen]);
+  const ex = K.lernExport(P, { app: "x", verbrauch: { butter: { angenommen: 0.4, gelernt: 0.52 } } }), th = ex.fuerClaude.zeilen.map(x => x.thema); check("Lern-Datei: Klartext mit Produkt, Menge und Verbrauch", ["Produkt", "Rezept: Menge", "Verbrauch"].every(x => th.includes(x)) && Object.keys(ex)[1] === "fuerClaude", ex.fuerClaude);
+  K.lernGesendetMerken(P, K.lernExport(P, { alles: true, verbrauch: { butter: { angenommen: 0.4, gelernt: 0.52 } } })); check("Nach dem Senden nur noch Neues", K.lernExport(P, { verbrauch: { butter: { angenommen: 0.4, gelernt: 0.52 } } }).fuerClaude.zeilen.length === 0, K.lernExport(P, {}).fuerClaude.zeilen); }
 console.log(`\n${pass} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);

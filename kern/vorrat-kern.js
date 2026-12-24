@@ -68,13 +68,18 @@
   }
 
   // ------------------------------------------------------------------ Schätzen
+  // Schwund neben den App-Rezepten, Anteil einer Packung je Woche für 2 Personen, wenn die Hälfte ohne App gekocht wird
+  // (Destatis, EVS 2013, Fachserie 15 Heft 3, Tab. 1.1.2; Ja von Jakob 24.12.2026). Alles andere: SCHWUND. Wächst mit der Personenzahl.
+  var SCHWUND_JE = { reis: 0.03, mehl: 0.10, zucker: 0.10, nudel: 0.20, kartoffel: 0.30, tomate: 0.35, butter: 0.40 }, PERSONEN = 2;
+  function personen(n) { if (n) PERSONEN = Math.max(1, Math.min(12, +n || 2)); return PERSONEN; }
+  function schwund(key, v) { return Math.max(0.03 * Math.min(1, PERSONEN / 2), Math.min(0.6, (SCHWUND_JE[key] || SCHWUND) * PERSONEN / 2 + (v || 0))); }
   function alt(e) { return e && e.g == null && !e.stufe; }
   /** Geschätzter Rest in g (null = keine Mengenrechnung, z. B. Gewürze). */
   function rest(e, key, jetzt) {
     if (!e || e.g == null) return null;
     var kauf = e.kauf || e.at || jetzt, tage = Math.max(0, (jetzt - (e.stand || kauf)) / TAG);
     if ((jetzt - kauf) / TAG > (e.halt || haltbar(key, e.gang))) return 0;
-    return Math.max(0, e.g - (e.v ? Math.max(0.03, Math.min(0.6, SCHWUND + e.v)) : SCHWUND) * (e.pack || packung(key, e.gang)) * tage / 7);
+    return Math.max(0, e.g - schwund(key, e.v) * (e.pack || packung(key, e.gang)) * tage / 7);
   }
   /** Stufe für die Anzeige: "da" | "wenig" | "leer" */
   function stufe(e, key, jetzt) {
@@ -125,7 +130,7 @@
     var v = vor.v || 0, kauf = vor.kauf || vor.at || jetzt; if ((jetzt - kauf) / TAG > (vor.halt || haltbar(key, vor.gang))) return v; // verdorben ist kein Verbrauch
     var a = rest(vor, key, jetzt) / (vor.pack || packung(key, vor.gang)), w = Math.max(1, (jetzt - kauf) / TAG / 7), ziel = st === "leer" ? 0 : st === "wenig" ? 0.25 : null;
     if (ziel != null && a > ziel + 0.05) v += 0.5 * Math.min(1, a - ziel) / w; else if ((st === "da" && a < 0.35) || (st === "wenig" && a < 0.05)) v -= 0.04;
-    return Math.round(Math.max(-0.07, Math.min(0.5, v)) * 1000) / 1000;
+    return Math.round(Math.max(Math.min(-0.07, 0.03 - schwund(key)), Math.min(0.5, v)) * 1000) / 1000;
   }
   // Tippt die Person „Gekocht“? t = getippt, u = erwartete, aber nicht getippte Gerichte; ältere zählen immer weniger (24.12.2026, Simulation s. Konzept)
   function tippQuote(q) { return q ? q.t / (q.t + q.u) : 0.6; }
@@ -187,7 +192,18 @@
       .replace(/süss/gi, "süß").replace(/gem(ue)se/gi, "gemüse").replace(/gew(ue)rz/gi, "gewürz").replace(/weiss/gi, "weiß").replace(/n(ue)sse/gi, "nüsse").replace(/m(ue)sli/gi, "müsli").replace(/gr(ue)n/gi, "grün").replace(/ger(ae)uch/gi, "geräuch").replace(/m(oe)hren/gi, "möhren").replace(/\b(soja|hafer|mandel|kokos|vollkorn|dinkel|weizen|roggen|reis|erdnuss|kräuter|tomaten)\s+(joghurt|milch|drink|nudeln|mehl|flocken|öl|butter|mus|quark|mark)\b/gi, function (_, a, b) { return a + b.toLowerCase(); });
   }
   /** Artikelname (Bon oder Produktname) → { key, name, gang, g } oder null, wenn kein bekanntes Lebensmittel. */
+  var profil = null; function mitProfil(fn) { profil = fn; } // liefert [zentral Gelerntes, eigenes Profil]
   function artikel(text, tabelle) {
+    var a = DROGERIE.test(String(text || "")) || !K.allgemein ? null : K.allgemein(umlaute(String(text || "")), profil ? profil() : []); if (!a) return artikelSuche(text, tabelle);
+    var b = artikelSuche(a.name, tabelle), g = mengeText(text), name = a.name.charAt(0).toUpperCase() + a.name.slice(1); if (b && b.drogerie) b = null; if (!b && a.art === "hersteller") return artikelSuche(text, tabelle);
+    // nur übernehmen, wenn die Suche wirklich diesen Begriff traf („Schokoriegel“ ist nicht „Riegel“)
+    if (!b || (a.art !== "hersteller" && b.key !== schluessel({ name: a.name }))) b = { key: schluessel({ name: a.name }), name: name, gang: a.gang || (K.einkaufsGang ? K.einkaufsGang(a.name) : "Sonstiges") };
+    b.g = g; if (a.gang) b.gang = a.gang; if (a.art !== "hersteller") { b.allgemein = b.name; b.name = produktName(text); } return b;
+  }
+  function produktName(t) { t = String(t || "").replace(/\b\d+(?:[.,]\d+)?\s*(x|kg|g|ml|l|cl|er|stk|stück)?\b\.?/gi, " ").replace(/\s+/g, " ").trim(); return t === t.toUpperCase() || t === t.toLowerCase() ? titel(t) : t; }
+  /** Lebensmittel, das niemand kennt: trotzdem annehmen (Name = Schlüssel) */
+  function eigenes(text, gang) { var n = produktName(text); return { key: schluessel({ name: n }), name: n, gang: gang || (K.einkaufsGang ? K.einkaufsGang(n) : "Sonstiges"), g: mengeText(text), eigen: true }; }
+  function artikelSuche(text, tabelle) {
     var roh = umlaute(String(text || "").replace(/(\d{2,3}0)6(?=\s|$)/g, "$1g").replace(/\b(\d)\s?[kK]6(?=\s|$)/g, "$1kg").replace(/\b[Ii1l][Kk][Gg]\b/g, "1kg").replace(/\bt[o0]+m+\.\s*pass?\.?/i, "Tom.Pass.").replace(/\btofu\s+(ger(ä|ae)uchert|r(ä|ae)ucher)\w*/i, "Räuchertofu")), g = mengeText(roh);
     if (DROGERIE.test(roh)) return { drogerie: true };
     var n = roh.replace(/(\d+\s*[x×]\s*)?\d+(?:[.,]\d+)?\s*(kg|g|gr|ml|cl|l|liter|er|stk|stück|%)(?![a-zäöüß])\.?/gi, " ").replace(/\b\d+(?:[.,]\d+)?\b/g, " ").replace(/[*#_|]+/g, " ");
@@ -209,7 +225,7 @@
         if (!bekannt) continue;
         if (/^(natur|bio|rot|mix)$/i.test(i.name)) continue;
         i.raw = roh; if (/\b(dose|konserve|stückig|gehackt|geschält)/i.test(roh + " " + i.name)) i.unit = "Dose";
-        var key = schluessel(i), gang = i.aisle !== "Sonstiges" ? i.aisle : (K.einkaufsGang ? K.einkaufsGang(i.name) : "Sonstiges");
+        var key = schluessel(i), gang = /(keks|kekse|riegel)$/i.test(i.name) ? "Süßes & Snacks" : i.aisle !== "Sonstiges" ? i.aisle : (K.einkaufsGang ? K.einkaufsGang(i.name) : "Sonstiges");
         if (g && PACK[key] === 240 && g >= 350 && g <= 450) g = 240; // Dose: auf dem Bon steht das Füllgewicht, gerechnet wird abgetropft
         return { key: key, name: anzeige(key, i.name), gang: gang, g: g };
       }
@@ -321,7 +337,7 @@
   }
 
   var api = { VERSION: "0.1.0", mit: mit, schluessel: schluessel, anzeige: anzeige, packung: packung, haltbar: haltbar, istDauer: istDauer, rest: rest, stufe: stufe, reicht: reicht, kaufen: kaufen, setzen: setzen, kochen: kochen, zurueck: zurueck, umstellen: umstellen, monatsfrage: monatsfrage,
-    artikel: artikel, lernen: lernen, tippQuote: tippQuote, tippMerken: tippMerken, vermutlichGekocht: vermutlichGekocht, bonLesen: bonLesen, bonDazu: bonDazu, ladenErkennen: ladenErkennen, mengeText: mengeText, barcodeLesen: barcodeLesen, pruefziffer: pruefziffer, produkt: produkt, PACK: PACK, TAGE: TAGE, RESERVE: RESERVE };
+    artikel: artikel, eigenes: eigenes, mitProfil: mitProfil, personen: personen, schwund: schwund, lernen: lernen, tippQuote: tippQuote, tippMerken: tippMerken, vermutlichGekocht: vermutlichGekocht, bonLesen: bonLesen, bonDazu: bonDazu, ladenErkennen: ladenErkennen, mengeText: mengeText, barcodeLesen: barcodeLesen, pruefziffer: pruefziffer, produkt: produkt, PACK: PACK, TAGE: TAGE, RESERVE: RESERVE };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; try { mit(require("./rezept-kern.js")); } catch (e) { /* im Browser über mit() */ } }
   root.VorratKern = api; if (root.RezeptKern) mit(root.RezeptKern);
 })(typeof globalThis !== "undefined" ? globalThis : this);

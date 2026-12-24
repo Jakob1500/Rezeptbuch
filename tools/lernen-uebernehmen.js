@@ -36,6 +36,7 @@ if (!files.length) { console.error("Aufruf: node tools/lernen-uebernehmen.js <da
 const zentral = JSON.parse(fs.readFileSync(ZPFAD, "utf8"));
 const KEYS = ["ignorieren", "keinSchritt", "istSchritt", "keineZutat", "keineFloskel"];
 const zaehler = { floskeln: {}, zutatAlias: {} }; KEYS.forEach(k => zaehler[k] = {});
+const prodEin = {}, korrEin = [];
 const unbekannt = {}, nwEin = {}, tFehler = [], titelEin = []; let ok = 0;
 const BLS = require("../daten/bls-suche.json");
 
@@ -48,6 +49,9 @@ files.forEach(f => {
   Object.keys(R.zutatAlias || {}).forEach(x => { const id = x + " → " + R.zutatAlias[x]; zaehler.zutatAlias[id] = (zaehler.zutatAlias[id] || 0) + 1; });
   Object.keys(R.floskeln || {}).forEach(a => (R.floskeln[a] || []).forEach(x => { const id = a + "\u0000" + x; zaehler.floskeln[id] = (zaehler.floskeln[id] || 0) + 1; }));
   Object.keys(j.unbekannt || {}).forEach(u => { unbekannt[u] = (unbekannt[u] || 0) + j.unbekannt[u]; });
+  Object.values(j.produkte || {}).forEach(p => { const id = K.produktNorm(p.name) + " → " + p.a; (prodEin[id] = prodEin[id] || { p, n: 0 }).n++; });
+  (j.korrekturen || []).forEach(k => korrEin.push(k));
+  Object.keys(j.verbrauch || {}).forEach(k => korrEin.push({ art: "Verbrauch (" + (j.personen || "?") + " Personen)", von: k + " " + j.verbrauch[k].angenommen, zu: String(j.verbrauch[k].gelernt) }));
   (j.titel || []).forEach(t => titelEin.push(Object.assign({ datei: path.basename(f) }, t)));
   (j.teilenFehler || []).forEach(f => tFehler.push(Object.assign({ datei: path.basename(f.datei || "") || "" }, f)));
   Object.keys(j.naehrwerte || {}).forEach(k => { (nwEin[k] = nwEin[k] || []).push(Object.assign({ datei: path.basename(f) }, j.naehrwerte[k])); });
@@ -58,6 +62,8 @@ const nimm = (art, text, n, fn) => { if (n < min || ohne[K.lernNorm(text)]) retu
 KEYS.forEach(k => Object.keys(zaehler[k]).forEach(x => { if ((zentral[k] || {})[x]) return; nimm(k, x, zaehler[k][x], () => { (zentral[k] = zentral[k] || {})[x] = 1; }); }));
 Object.keys(zaehler.zutatAlias).forEach(id => { const [a, b] = id.split(" → "); if ((zentral.zutatAlias || {})[a]) return; nimm("zutatAlias", id, zaehler.zutatAlias[id], () => { (zentral.zutatAlias = zentral.zutatAlias || {})[a] = b; }); });
 Object.keys(zaehler.floskeln).forEach(id => { const [a, x] = id.split("\u0000"); if (((zentral.floskeln || {})[a] || []).includes(x)) return; nimm("Floskel @" + a, x, zaehler.floskeln[id], () => { zentral.floskeln = zentral.floskeln || {}; (zentral.floskeln[a] = zentral.floskeln[a] || []).push(x); }); });
+
+Object.keys(prodEin).forEach(id => { const { p, n } = prodEin[id], k = K.produktNorm(p.name); if (((zentral.produkte || {})[k] || {}).a === p.a) return; nimm("Produkt", id, n, () => { (zentral.produkte = zentral.produkte || {})[k] = { name: p.name, a: p.a, gang: p.gang }; }); });
 
 // Nährwerte: Zuordnungen zum BLS nach Stimmen, eigene Angaben als Median – jede Angabe wird erneut geprüft
 const median = a => { a = a.filter(x => x != null).sort((x, y) => x - y); return a.length ? (a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2) : null; };
@@ -107,6 +113,7 @@ Object.keys(nwEin).forEach(k => {
 
 console.log(`${ok} von ${files.length} Dateien gelesen · ${neu.length} neue Regeln${min > 1 ? ` (ab ${min} Nutzern)` : ""}`);
 neu.forEach(x => console.log("  + " + x));
+if (korrEin.length) console.log(`\nKorrekturen (${korrEin.length}) – Ursache im Kern prüfen:\n  ` + korrEin.map(k => `${k.art}: ${k.von || "–"} → ${k.zu || "–"}${k.zeile ? `  [${k.zeile}]` : ""}${k.link ? "  " + k.link : ""}`).join("\n  "));
 if (titelEin.length) {
   console.log(`\nGeänderte Titel (${titelEin.length}) – Eingang fürs Titel-Training (automatisch → neu):`);
   const byK = {}; titelEin.forEach(t => (byK[t.konto || "(ohne Konto)"] = byK[t.konto || "(ohne Konto)"] || []).push(t));
