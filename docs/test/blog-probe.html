@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf-8><meta name=robots content=noindex><title>Blog-Probe</title><pre id=o>lädt</pre><script>
+  // Blog-Beitrag aus der WordPress-Schnittstelle → derselbe Rezeptblock (schema.org), den sonst der Kurzbefehl liefert
+  function blogBeitragZuSchema(post) {
+    var d = new DOMParser().parseFromString((post.content && post.content.rendered) || "", "text/html"), k = d.querySelector(".wprm-recipe-container");
+    if (!k) return null;
+    Array.prototype.forEach.call(k.querySelectorAll(".sr-only,.screen-reader-text,.wprm-checkbox-container,sup,script,style,button,input"), function (x) { x.remove(); });
+    var T = function (x) { return x ? x.textContent.replace(/\s+/g, " ").trim() : ""; };
+    var zahl = function (feld, teil) { var x = k.querySelector(".wprm-recipe-" + feld + "-" + teil); return x ? parseInt(T(x), 10) || 0 : 0; };
+    var dauer = function (feld) { var m = zahl(feld, "days") * 1440 + zahl(feld, "hours") * 60 + zahl(feld, "minutes"); return m ? "PT" + m + "M" : undefined; };
+    var z = Array.prototype.map.call(k.querySelectorAll("li.wprm-recipe-ingredient"), function (li) {
+      var t = function (n) { return T(li.querySelector(".wprm-recipe-ingredient-" + n)); }, n = t("notes");
+      return [t("amount"), t("unit"), t("name")].filter(Boolean).join(" ") + (n ? " (" + n.replace(/^\(|\)$/g, "") + ")" : "");
+    }).filter(Boolean);
+    var s = Array.prototype.map.call(k.querySelectorAll(".wprm-recipe-instruction-text"), T).filter(Boolean);
+    if (z.length < 2 || !s.length) return null;
+    var p = parseInt(T(k.querySelector(".wprm-recipe-servings")), 10) || 0;
+    return { "@context": "https://schema.org", "@type": "Recipe", name: T(k.querySelector(".wprm-recipe-name")) || T(new DOMParser().parseFromString(post.title && post.title.rendered || "", "text/html").body), url: post.link,
+      recipeYield: p ? String(p) : undefined, totalTime: dauer("total_time"), prepTime: dauer("prep_time"), cookTime: dauer("cook_time"), recipeIngredient: z,
+      recipeInstructions: s.map(function (x) { return { "@type": "HowToStep", text: x }; }) };
+  }
+(async function(){var q=new URLSearchParams(location.search),h=q.get("h"),out=[];
+for(const c of (q.get("c")||"").split(",")){try{var r=await fetch("https://"+h+"/wp-json/wp/v2/posts?categories="+c+"&per_page="+(q.get("n")||12)+"&page="+(q.get("p")||1)+(q.get("l")?"&lang="+q.get("l"):"")+"&_fields=id,link,slug,title,content");var t=await r.text(),j=JSON.parse(t);
+out.push("## "+c+" "+r.status+" "+Math.round(t.length/1024)+"KB "+j.map(function(p){var s=blogBeitragZuSchema(p);return p.id+"|"+p.slug+"|"+(s?s.recipeIngredient.length+"/"+s.recipeInstructions.length+"/"+(s.recipeYield||"-"):"X")}).join(" ; "))}catch(e){out.push("## "+c+" FEHLER "+e)}}
+document.getElementById("o").textContent="FERTIG "+out.join(" ")})();</script>
