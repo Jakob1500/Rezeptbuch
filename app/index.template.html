@@ -533,7 +533,7 @@ a { color: var(--accent); }
   function A(input) { return K.analyse(input, { lernen: [ZENTRAL, S.lernen] }); }
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.45";
+  var APP_VERSION = "0.20.46";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = false;
@@ -2038,7 +2038,7 @@ a { color: var(--accent); }
       return Promise.all(zutaten.map(function (z) { return z ? uebersetzeZwei(tr, lang, z).then(function (x) { return x.de; }) : Promise.resolve(""); }));
     }).then(function (zDe) {
       if (zDe.length && K.uebersetzeZutaten) { K.uebersetzeZutaten(r, zDe); try { K.berechneNaehrwerte(r, NW, null, { zuordnungen: Z() }); } catch (x) { /* Nährwerte bleiben */ } katAnwenden(e); }
-      if (titel && !e.userTitle) return uebersetzeZwei(tr, lang, titel).then(function (x) { var t = x.de; r.titleOriginal = r.titleOriginal || r.title; r.title = K.polishTitle(t); r.titleTranslated = true; if (lang !== "en") r.titleAus = lang; });
+      if (titel && !e.userTitle) return uebersetzeZwei(tr, lang, titel).then(function (x) { var t = x.de; r.titleOriginal = r.titleOriginal || r.title; r.title = K.polishTitle(t); if (lang === "en") r.title = K.nachUebersetzung(titel, r.title); r.titleTranslated = true; if (lang !== "en") r.titleAus = lang; });
     }).then(function () { e.updatedAt = Date.now(); });
   }
   // Übersetzt alle offenen Rezepte (oder zuerst firstId). still = automatisch nach dem Import, ohne Meldungen
@@ -2904,7 +2904,7 @@ a { color: var(--accent); }
   function barcodeZeigen(code, p) {
     if (!p || !p.key) { sheet('<h2>' + (p ? 'Nicht zugeordnet' : 'Produkt nicht gefunden') + '</h2><p>' + (p ? '„' + esc(p.produkt) + '“ kann die App keiner Zutat zuordnen.' : 'Die Nummer ' + esc(code) + ' steht nicht in der Datenbank.') + '</p><button class="btn accent" data-a="barcode">Nächstes Produkt</button><button class="btn soft" data-a="close-sheet">Fertig</button>'); return; }
     UI.bar = Object.assign({}, p, { anzahl: 1, pack: p.g || undefined, quelle: "barcode" });
-    sheet('<h2>' + esc(p.name) + '</h2><p>' + esc(p.produkt || "") + (p.g ? " · " + esc(mengeKurz(p.g, p.gang)) : "") + '</p><button class="btn accent" data-a="barcode-ok">In den Vorrat</button><button class="btn soft" data-a="close-sheet">Abbrechen</button><p class="small muted">Quelle: Open Food Facts</p>');
+    sheet('<h2>' + esc(p.name) + '</h2><p>' + esc(p.produkt || "") + (p.g ? " · " + esc(mengeKurz(p.g, p.gang)) : "") + '</p>' + (p.g ? '' : '<p class="small muted">Die Packungsgröße steht nicht in der Datenbank. Die App rechnet mit etwa ' + esc(mengeKurz(V.packung(p.key, p.gang), p.gang)) + '.</p>') + '<button class="btn accent" data-a="barcode-ok">In den Vorrat</button><button class="btn soft" data-a="close-sheet">Abbrechen</button><p class="small muted">Quelle: Open Food Facts</p>');
   }
   function barcodeUebernehmen() { var b = UI.bar; if (!b) return; UI.bar = null; var zur = eingekauft([b]); render(); barcodeSheet(); toastZurueck(b.name + " im Vorrat", zur); }
 
@@ -3609,7 +3609,7 @@ a { color: var(--accent); }
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
-    { id: 9, version: "0.20.45", punkte: [
+    { id: 9, version: "0.20.46", punkte: [
       "Der Vorrat denkt mit: Was du beim Einkaufen abhakst, liegt danach im Vorrat. Tippst du auf „Gekocht“, zieht die App die Mengen selbst ab.",
       "Die Einkaufsliste prüft, ob dein Vorrat fürs Rezept reicht. „Wohl leer“ heißt: vermutlich zu wenig – ist noch etwas da, wische nach links.",
       "Neu zum Einschalten unter „Ich & Haushalt“ → Funktionen: Kassenbon fotografieren und Barcode scannen.",
