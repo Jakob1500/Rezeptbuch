@@ -12,11 +12,12 @@ const svg = (rx, innen) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0
 const normal = `<g transform="translate(-4 0)">\n  ${zeichen}\n  </g>`;
 const test = `<g transform="translate(256 200) scale(.8) translate(-260 -256)">${zeichen}</g><rect x="150" y="392" width="212" height="76" rx="38" fill="#E8590C"/><text x="259" y="448" text-anchor="middle" font-family="PJS" font-weight="800" font-size="50" letter-spacing="5" fill="#fff">TEST</text>`;
 (async () => {
-  for (const o of ["app", "docs"]) fs.writeFileSync(path.join(W, o, "icon.svg"), svg(112, normal));
+  for (const o of ["app/icon.svg", "docs/icon.svg", "docs/logo-k.svg"]) fs.writeFileSync(path.join(W, o), svg(112, normal));
   const f = fs.readFileSync(path.join(W, "docs/schriften/jakarta.woff2")).toString("base64"), b = await chromium.launch(), p = await b.newPage();
   const bild = async (innen, g, ziel) => { await p.setViewportSize({ width: g, height: g });
     await p.setContent(`<style>@font-face{font-family:PJS;src:url(data:font/woff2;base64,${f});font-weight:200 800}body{margin:0}svg{display:block;width:${g}px;height:${g}px}</style>` + svg(0, innen));
     await p.evaluate(() => document.fonts.load("800 50px PJS")); await p.screenshot({ path: path.join(W, ziel) }); };
-  for (const g of [512, 192, 180]) await bild(normal, g, `docs/icon-${g}.png`);
+  // Bei jedem neuen Logo auch den Dateinamen ändern (logo-k-…): iPhones behalten Symbole unter dem alten Namen
+  for (const g of [512, 192, 180]) for (const n of ["logo-k", "icon"]) await bild(normal, g, `docs/${n}-${g}.png`);
   await bild(test, 512, "app/icon-test-512.png"); await b.close();
 })();

@@ -80,7 +80,7 @@ zw = zw.replace("<title>Geteilt aus der Kombüse</title>", "<title>Geteilt aus d
 open(os.path.join(ziel, "teilen.html"), "w", encoding="utf-8").write(zw)
 os.makedirs(os.path.join(ziel, "t"), exist_ok=True)
 import re as _re
-open(os.path.join(ziel, "t", "index.html"), "w", encoding="utf-8").write(_re.sub(r'(href|src)="(icon[^"]*)"', r'\1="../\2"', zw))
+open(os.path.join(ziel, "t", "index.html"), "w", encoding="utf-8").write(_re.sub(r'(href|src)="((?:icon|logo-k)[^"]*)"', r'\1="../\2"', zw))
 # Diagnose (15.12.): welche webapp://-Schreibweise öffnet die installierte Kombüse am iPhone?
 open(os.path.join(ziel, "webapp-test.html"), "w", encoding="utf-8").write("""<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Weiterleitung testen</title><body style="font:17px/1.45 -apple-system,system-ui,sans-serif;margin:24px">
@@ -97,12 +97,13 @@ open(os.path.join(ziel, "webapp-test.html"), "w", encoding="utf-8").write("""<!d
 # Symbol mit TEST-Schild (gezeichnet von tools/icon-bauen.js)
 basis = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "icon-test-512.png")).convert("RGBA")
 for groesse in (512, 192, 180):
-    basis.resize((groesse, groesse), Image.LANCZOS).convert("RGB").save(os.path.join(ziel, "icon-%d.png" % groesse))
+    for name in ("logo-k-%d.png", "icon-%d.png"):  # neuer Name, weil iPhones Symbole unter dem alten Namen lange behalten; der alte bleibt für alte Verweise
+        basis.resize((groesse, groesse), Image.LANCZOS).convert("RGB").save(os.path.join(ziel, name % groesse))
 
 json.dump({
     "name": "Kombüse TEST", "short_name": "Kombüse TEST", "lang": "de", "start_url": "./", "scope": "./",
     "display": "standalone", "background_color": "#F5F3EE", "theme_color": "#E8590C",
-    "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}],
+    "icons": [{"src": "logo-k-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "logo-k-512.png", "sizes": "512x512", "type": "image/png"}],
 }, open(os.path.join(ziel, "manifest.webmanifest"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 # Noch nicht veröffentlichte große Dateien liegen nur im Test-Ordner (24.12.2026)
@@ -119,7 +120,7 @@ ver = hashlib.sha1(seite.encode("utf-8")).hexdigest()[:10] + "-" + format(int(ti
 open(os.path.join(ziel, "sw.js"), "w", encoding="utf-8").write("""// Offline-Speicher der TEST-App – löscht nur eigene Speicher, nie die der echten App
 const CACHE = "kombuese-test-%s";
 const DATEN = "kombuese-test-daten-%s";
-const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "schriften/jakarta.woff2"];
+const FILES = ["./", "index.html", "manifest.webmanifest", "logo-k-180.png", "logo-k-192.png", "schriften/jakarta.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("kombuese-test-") && k !== CACHE && k !== DATEN).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener("fetch", e => {

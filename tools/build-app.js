@@ -57,8 +57,8 @@ fs.mkdirSync(path.join(docs, "lesen"), { recursive: true }); fs.copyFileSync(pat
 fs.writeFileSync(path.join(docs, "manifest.webmanifest"), JSON.stringify({
   name: "Kombüse – Rezepte aus Instagram", short_name: "Kombüse", lang: "de", start_url: "./", scope: "./", display: "standalone",
   background_color: "#F5F3EE", theme_color: "#F5F3EE",
-  icons: [{ src: "icon-192.png", sizes: "192x192", type: "image/png" }, { src: "icon-512.png", sizes: "512x512", type: "image/png" },
-          { src: "icon.svg", sizes: "any", type: "image/svg+xml" }]
+  icons: [{ src: "logo-k-192.png", sizes: "192x192", type: "image/png" }, { src: "logo-k-512.png", sizes: "512x512", type: "image/png" },
+          { src: "logo-k.svg", sizes: "any", type: "image/svg+xml" }]
 }, null, 1));
 const ver = require(path.join(root, "kern/rezept-kern.js")).VERSION + "-" + Date.now().toString(36);
 // Große Daten (Übersetzer, BLS-Suche) in einem eigenen Speicher, der nur wechselt, wenn sich diese Dateien ändern (App-Vergleich C4)
@@ -68,7 +68,7 @@ const daten = datenHash.digest("hex").slice(0, 10);
 fs.writeFileSync(path.join(docs, "sw.js"), `// Offline-Speicher der App (nur eigene Dateien, keine fremden Abrufe)
 const CACHE = "rezeptbuch-${ver}";
 const DATEN = "rezeptbuch-daten-${daten}";
-const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png", "schriften/jakarta.woff2"];
+const FILES = ["./", "index.html", "manifest.webmanifest", "logo-k.svg", "logo-k-180.png", "logo-k-192.png", "schriften/jakarta.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== DATEN).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener("fetch", e => {
@@ -98,7 +98,7 @@ fs.writeFileSync(path.join(docs, ".nojekyll"), "");
 // Kurze Teilen-Adresse …/t/#l.… (15.12.2026): dieselbe Zwischenseite wie teilen.html, Bilder eine Ebene höher
 if (fs.existsSync(path.join(docs, "teilen.html"))) {
   fs.mkdirSync(path.join(docs, "t"), { recursive: true });
-  fs.writeFileSync(path.join(docs, "t", "index.html"), fs.readFileSync(path.join(docs, "teilen.html"), "utf8").replace(/(href|src)="(icon[^"]*)"/g, '$1="../$2"'));
+  fs.writeFileSync(path.join(docs, "t", "index.html"), fs.readFileSync(path.join(docs, "teilen.html"), "utf8").replace(/(href|src)="((?:icon|logo-k)[^"]*)"/g, '$1="../$2"'));
 }
 const prev = process.argv[2];
 if (prev) fs.writeFileSync(prev, body);
