@@ -51,7 +51,7 @@ for alt, neu in ersetzen:
 import json as _json
 NEU_IM_TEST = [x["name"] for x in _json.load(open(os.path.join(ROOT, "tools", "unveroeffentlicht.json"), encoding="utf-8"))["punkte"]]
 import html as _html
-leiste = ('<style>body{padding-top:21px}#testleiste{white-space:nowrap;overflow:hidden}</style><div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#E8590C;color:#fff;'
+leiste = ('<style>body{padding-top:21px}#testleiste{white-space:nowrap;overflow:hidden}.cook{padding-top:calc(env(safe-area-inset-top,0px) + 30px)!important}.einf .einfkopf{padding-top:calc(env(safe-area-inset-top,0px) + 26px)!important}</style><div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#E8590C;color:#fff;'
           'font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;cursor:pointer">'
           'TESTVERSION – nicht die echte Kombüse · Was ist neu? ▾</div>'
           '<div id="testneu" style="display:none;position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 24px);z-index:99999;'

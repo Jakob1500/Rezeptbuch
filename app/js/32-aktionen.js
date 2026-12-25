@@ -144,7 +144,7 @@
         break;
       case "translate": startTranslate(el.dataset.id); break;
       case "orig-toggle": S.prefs.showOriginal = !showOrigAllowed(); if (!S.prefs.showOriginal) UI.showOrig = {}; save("prefs"); el.setAttribute("aria-checked", String(S.prefs.showOriginal)); render(); break;
-      case "einwilligung-ok": S.prefs.testEinwilligung = { version: EINWILLIGUNG_VERSION, am: new Date().toISOString() }; if (S.prefs.designGefragt) designMerken(); save("prefs"); if (UI.einfNochmal === false && $("#layer .einf")) { S.meta.guides.start = S.meta.guides.rezepte = true; save("meta"); einfZaehlen(); einfZu(); setTimeout(coachZeigen, 300); break; } closeSheet(); render(); setTimeout(coachZeigen, 300); setTimeout(wasNeuPruefen, 800); break;
+      case "einwilligung-ok": S.prefs.testEinwilligung = { version: EINWILLIGUNG_VERSION, am: new Date().toISOString() }; if (S.prefs.designGefragt) designMerken(); save("prefs"); if (UI.einfNochmal === false && $("#layer .einf")) { S.meta.guides.start = S.meta.guides.rezepte = true; save("meta"); einfEinverstanden(); break; } closeSheet(); render(); setTimeout(coachZeigen, 300); setTimeout(wasNeuPruefen, 800); break;
       case "begriff": begriffSheet(el.dataset.b); break;
       case "kachel-weg": S.prefs.kacheln = kachelAktiv().filter(function (k) { return k !== el.dataset.k; }); save("prefs"); render(); break;
       case "kachel-dazu": S.prefs.kacheln = kachelAktiv().concat([el.dataset.k]); save("prefs"); render(); break;

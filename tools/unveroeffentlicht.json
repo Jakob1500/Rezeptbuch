@@ -218,8 +218,12 @@
    "merkmal": "cuilleres"
   },
   {
-   "name": "Neue Einführung: nachgebauter Clip, Kurzbefehl, ausprobieren, Design wählen, zwei Fragen, Einwilligung zum Schluss",
+   "name": "Neue Einführung: nachgebauter Clip, ausprobieren, Design einzeln wählen, zwei Fragen, Einwilligung, Kurzbefehl zum Schluss",
    "merkmal": "einfuehrungStart"
+  },
+  {
+   "name": "Vorrat: warme Fotos statt Symbole",
+   "merkmal": "ORTFOTO"
   }
  ]
 }

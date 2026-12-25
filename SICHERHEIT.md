@@ -18,6 +18,12 @@ Gilt für jede neue Funktion. `tools/sicherheit-test.js` greift die App an (prä
 - Zugangsschlüssel des Servers nur in den Einstellungen des Anbieters. Standort EU.
 - Empfangenes wie eine fremde Sicherungsdatei behandeln: `sicherungPruefen()`.
 
+## Laden-Melder (Mitteilung in der Nähe eines Ladens) – Vorbereitung
+- `server/laden-melder.js` ist fertig geprüft, aber nirgends eingebaut oder gestartet. Ohne Signal vom iPhone (Kurzbefehle → Ankunft) kann auch ein Server nichts melden.
+- Der Server bekommt keine Koordinaten und keine Artikel, nur „angekommen“ und die Anzahl offener Artikel. Der Ladenname steht nur in der aufgerufenen Adresse: keine Zugriffsprotokolle speichern.
+- Nur hinter HTTPS starten. Die geheime Adresse ist wie ein Passwort: nie teilen, nie protokollieren.
+- Dahinter begrenzt der Vorschaltserver die Anfragen je Adresse, sonst zählen alle Geräte zusammen.
+
 ## Sparen (Angebote) – Pflicht vor dem Start
 - `kern/angebote-kern.js` rechnet und hat kein Netz. Angebote kommen vom Gerät oder über `netzHolen()`.
 - Preise müssen Zahlen in sinnvollem Bereich sein, Ladennamen und Produkte nur mit `esc()`.
