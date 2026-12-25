@@ -9,12 +9,12 @@
  "theme_color": "#E8590C",
  "icons": [
   {
-   "src": "logo-k-192.png",
+   "src": "https://jakob1500.github.io/Rezeptbuch/test/symbol/kombuese-test-192.png",
    "sizes": "192x192",
    "type": "image/png"
   },
   {
-   "src": "logo-k-512.png",
+   "src": "https://jakob1500.github.io/Rezeptbuch/test/symbol/kombuese-test-512.png",
    "sizes": "512x512",
    "type": "image/png"
   }
