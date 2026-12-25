@@ -11,7 +11,7 @@ Ziel: neue Fassungen erst am eigenen iPhone prüfen, die echte App bleibt unver�
 Aufruf: python3 tools/test-app-bauen.py <ziel-ordner>   (z. B. docs/test auf main)
 """
 import json, os, sys, time, hashlib
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
@@ -94,15 +94,8 @@ open(os.path.join(ziel, "webapp-test.html"), "w", encoding="utf-8").write("""<!d
 <li><a href="webapp://jakob1500.github.io/Rezeptbuch/test/">webapp://…/Rezeptbuch/test/ (Kombüse TEST)</a></li>
 </ol></body></html>""")
 
-# Symbol mit TEST-Band
-basis = Image.open(os.path.join(DOCS, "icon-512.png")).convert("RGBA")
-w, h = basis.size
-band = ImageDraw.Draw(basis)
-bh = int(h * 0.26)
-band.rectangle([0, h - bh, w, h], fill=(232, 89, 12, 255))
-schrift = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", int(bh * 0.62))
-tw = band.textlength("TEST", font=schrift)
-band.text(((w - tw) / 2, h - bh + bh * 0.14), "TEST", font=schrift, fill=(255, 255, 255, 255))
+# Symbol mit TEST-Schild (gezeichnet von tools/icon-bauen.js)
+basis = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "icon-test-512.png")).convert("RGBA")
 for groesse in (512, 192, 180):
     basis.resize((groesse, groesse), Image.LANCZOS).convert("RGB").save(os.path.join(ziel, "icon-%d.png" % groesse))
 

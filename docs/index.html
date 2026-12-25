@@ -20,7 +20,7 @@
 <meta property="og:image" content="https://jakob1500.github.io/Rezeptbuch/icon-512.png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
-<meta property="og:image:alt" content="Kombüse-Logo: Sanddorn">
+<meta property="og:image:alt" content="Kombüse-Logo: Sanddorn-Zweig als K">
 <meta property="og:locale" content="de_DE">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -479,7 +479,7 @@ a { color: var(--accent); }
 .ill .m-li i { display: flex; color: #333; }
 .ill .m-li i svg { width: 15px; height: 15px; }
 .ill .m-icon-li { justify-content: flex-start; }
-.ill .m-icon-li img { width: 36px; height: 36px; border-radius: 9px; }
+.ill .m-icon-li img { width: 36px; height: 36px; border-radius: 9px; box-shadow: 0 0 0 1px var(--line); }
 .ill .m-icon-li > span { display: grid; }
 .ill .m-schalter { width: 30px; height: 18px; border-radius: 9px; background: #34C759; position: relative; }
 .ill .m-schalter::after { content: ""; position: absolute; right: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
@@ -8909,7 +8909,7 @@ root.RezeptKern = api;
   V.mitProfil(function () { V.personen(S.prefs.persons); return [ZENTRAL, S.lernen]; });
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.57";
+  var APP_VERSION = "0.20.58";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = false;
