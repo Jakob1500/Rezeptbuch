@@ -11,7 +11,7 @@
     {"name": "Vorrat neu: nach Warengruppen, Stufen „da / wenig / leer“ per Tippen, Eingekauftes kommt von selbst hinein, „Gekocht“ zieht Mengen ab (mit „Rückgängig“)", "merkmal": "vorratKochen"},
     {"name": "Einkaufsliste: rechnet nach, ob der Vorrat fürs Rezept reicht; „wohl leer“ mit Wischen „Ist noch da“; Dosentomaten und frische Tomaten getrennt", "merkmal": "wohlLeer"},
     {"name": "Vorrats-Check einmal im Monat (höchstens 5 Zutaten)", "merkmal": "monatsKarte"},
-    {"name": "Kassenbon fotografieren (ein Tipp, erkennt auch den Laden) und Barcode scannen (Ich & Haushalt → Funktionen, erst einschalten)", "merkmal": "bonAuswerten"},
+    {"name": "Kassenbon fotografieren (ein Tipp, erkennt auch den Laden) und Barcode scannen (Kamera-Knopf im Vorrat; in der Test-App von Anfang an da, abschaltbar unter Ich & Haushalt → Funktionen)", "merkmal": "bonAuswerten"},
     {"name": "Viel mehr Zutaten erkannt, mit Verzeichnis in fünf Sprachen (Open Food Facts, Ciqual)", "merkmal": "plusSuche"},
     {"name": "Wochenplan reserviert Vorrat: Was für andere geplante Gerichte gebraucht wird, zählt nicht als frei und kommt auf die Einkaufsliste", "merkmal": "planTermine"},
     {"name": "Automatisch reserviert nach dem Einkauf; „Vermutlich gekocht“, wenn nie getippt wird; Verbrauch lernt aus Korrekturen", "merkmal": "vermutetKarte"},

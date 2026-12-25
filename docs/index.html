@@ -8890,7 +8890,7 @@ root.RezeptKern = api;
   V.mitProfil(function () { V.personen(S.prefs.persons); return [ZENTRAL, S.lernen]; });
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.55";
+  var APP_VERSION = "0.20.56";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = false;
@@ -11656,8 +11656,8 @@ root.RezeptKern = api;
   // „Ich & Haushalt“ (Jakob, 12.12.): alles, was die Person und ihren Haushalt betrifft – bleibt auf ihren Geräten
   var NIVEAUS = [["einsteiger", "Einsteiger", "einfache Rezepte, mehr Hinweise"], ["geuebt", "Geübt", "koche regelmäßig"], ["profi", "Profi", "darf gern aufwendig sein"]];
   var FUNKTIONEN = [["einkauf", "Einkaufsliste", "bag"], ["vorrat", "Vorrat", "jar"], ["woche", "Wochenplan", "clock"]];
-  var FUNKTIONEN_EXTRA = [["bon", "Kassenbon einlesen", "file", "Foto machen, die App liest es auf dem Gerät. Nichts wird verschickt"], ["barcode", "Barcode scannen", "camera", "Fragt mit der Strichcode-Nummer bei Open Food Facts nach"]]; // erst einschalten (Jakob, 24.12.)
-  function fnAn(k) { var f = S.prefs.funktionen || {}; if (k === "bon" || k === "barcode") return f[k] === true && f.vorrat !== false; return f[k] !== false; }
+  var FUNKTIONEN_EXTRA = [["bon", "Kassenbon einlesen", "file", "Foto machen, die App liest es auf dem Gerät. Nichts wird verschickt"], ["barcode", "Barcode scannen", "camera", "Fragt mit der Strichcode-Nummer bei Open Food Facts nach"]]; // erst einschalten (Jakob, 24.12.); in der Test-App von Anfang an da (Jakob, 25.12.)
+  function fnAn(k) { var f = S.prefs.funktionen || {}; if (k === "bon" || k === "barcode") return (f[k] == null ? TESTPROTOKOLL : f[k] === true) && f.vorrat !== false; return f[k] !== false; }
   // Küchen-Rundgang: eigene 3D-Küche, sechs Bereiche, 54 Geräte. Beim Einrichten und unter „Ich & Haushalt“ → „Deine Küche“ (Jakob, 25.12.2026)
   var KUECHE = [
 ["Arbeitsplatte","Mixen, rühren, zerkleinern",["Pürierstab","Handrührgerät","Küchenmaschine","Standmixer","Zerkleinerer","Thermomix","Mörser","Gewürzmühle","Passiermühle"]],
@@ -12606,7 +12606,7 @@ root.RezeptKern = api;
     Object.keys(S.pantry).forEach(function (k) { var e = S.pantry[k]; if (e.v) verbrauch[k] = { have: false, at: jetzt, g: 0, v: e.v, name: e.name, gang: e.gang }; }); // gelernter Verbrauch hängt an der Zutat
     S.recipes = {}; S.fotos = {}; S.pantry = verbrauch; S.shopping = { list: [], done: {}, extra: [] }; S.follow = {}; S.plan = {}; S.listen = {};
     S.prefs = { name: "", persons: 2, diet: "alles", theme: "system", onboarded: false, nutrition: true, showOriginal: false, ohne: [] };
-    ["orte", "testEinwilligung", "melden"].forEach(function (k) { if (P[k] != null) S.prefs[k] = P[k]; });
+    ["orte", "testEinwilligung", "melden", "funktionen"].forEach(function (k) { if (P[k] != null) S.prefs[k] = P[k]; });
     S.meta = { guides: {}, lastBackup: 0, lastChange: jetzt, setupAsked: false, examples: true, kachelNeu: true, vorratFrage: jetzt, kern: K.VERSION };
     ["tipp", "produkte", "gemeldet", "lernSpaeter", "lernPopupTag", "lernMeme", "fehlerSnooze", "shortcutOk", "uebGeladen", "uebInfo"].forEach(function (k) { if (M[k] != null) S.meta[k] = M[k]; });
     UI.filter = {}; UI.ohne = []; UI.servings = {}; UI.detail = null;
