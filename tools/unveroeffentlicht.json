@@ -1,45 +1,185 @@
 {
-  "hinweis": "Was nur in der Test-App steckt (Zweig kurzbefehl-download, noch nicht in der echten Kombüse). Jede Zeile: Beschreibung für die Leiste „Was ist neu?“ und ein Merkmal im Code, das nur in docs/test/index.html vorkommt. Wird ein Punkt veröffentlicht, Zeile löschen. Prüfung: node tools/unveroeffentlicht-test.js <main-docs>",
-  "punkte": [
-    {"name": "Kurzbefehl: Beschreibung, Blog und Ton in einem; Bio-Link aus der Zwischenablage; Laden direkt in der App", "merkmal": "download=\"In die Kombüse.shortcut\""},
-    {"name": "Blogrezepte: nur die Rezeptkarte (keine Kommentare, Menüs, Werbung); Blogsuche, wenn nur die Adresse genannt ist", "merkmal": "blogKarteAusText"},
-    {"name": "Ampel: „Blog passt nicht zum Beitrag“", "merkmal": "blog-passt-nicht"},
-    {"name": "Ampel: Hinweis ab 1100 kcal pro Portion", "merkmal": "naehrwerte-hoch"},
-    {"name": "Deutsch und Englisch in einer Beschreibung: keine doppelten Zutaten", "merkmal": "zweisprachigeZutaten"},
-    {"name": "Portionen fehlen: Schätzung aus der Hauptzutat nach offiziellen Mengen (Nudeln 110 g, Reis 90 g, Kartoffeln 275 g, Hülsenfrüchte 70 g, Hack 100 g pro Person)", "merkmal": "HAUPT_BASIS"},
-    {"name": "Wischen in der Einkaufsliste zeigt farbig, was passiert: rechts „Habe ich zu Hause“ (Haus-Knopf dafür entfällt), links „Löschen“ bzw. „Diesmal nicht“; Kochmodus zeigt „Nächster Schritt“", "merkmal": "wisch-hinter"},
-    {"name": "Vorrat neu: nach Warengruppen, Stufen „da / wenig / leer“ per Tippen, Eingekauftes kommt von selbst hinein, „Gekocht“ zieht Mengen ab (mit „Rückgängig“)", "merkmal": "vorratKochen"},
-    {"name": "Einkaufsliste: rechnet nach, ob der Vorrat fürs Rezept reicht; „wohl leer“ mit Wischen „Ist noch da“; Dosentomaten und frische Tomaten getrennt", "merkmal": "wohlLeer"},
-    {"name": "Vorrats-Check einmal im Monat (höchstens 5 Zutaten)", "merkmal": "monatsKarte"},
-    {"name": "Kassenbon fotografieren (ein Tipp, erkennt auch den Laden) und Barcode scannen (Kamera-Knopf im Vorrat; in der Test-App von Anfang an da, abschaltbar unter Ich & Haushalt → Funktionen)", "merkmal": "bonAuswerten"},
-    {"name": "Viel mehr Zutaten erkannt, mit Verzeichnis in fünf Sprachen (Open Food Facts, Ciqual)", "merkmal": "plusSuche"},
-    {"name": "Wochenplan reserviert Vorrat: Was für andere geplante Gerichte gebraucht wird, zählt nicht als frei und kommt auf die Einkaufsliste", "merkmal": "planTermine"},
-    {"name": "Automatisch reserviert nach dem Einkauf; „Vermutlich gekocht“, wenn nie getippt wird; Verbrauch lernt aus Korrekturen", "merkmal": "vermutetKarte"},
-    {"name": "Übersetzung auf die Küche eingegrenzt: jede Zutat des Rezepts wird im Schritt geprüft und notfalls neu übersetzt", "merkmal": "waechter"},
-    {"name": "Übersetzung: ein gelerntes Küchen-Modell erkennt unpassende Wörter und wählt unter mehreren Fassungen die beste", "merkmal": "schiedsrichter"},
-    {"name": "Plus-Knopf unten rechts zum Auf- und Zuklappen, Rückgängig nach jedem Löschen, größere Tippflächen", "merkmal": "renderFab"},
-    {"name": "Vorrat: „leer“ wandert sofort zu „Nicht zu Hause“ (nach Warengruppen), „Gerade verschoben“ holt es zurück; echte Menge vom Barcode oder Bon ersetzt die Schätzung", "merkmal": "verschobenListe"},
-    {"name": "Englische Beiträge: „FOR 2“, Abschnitte auf Deutsch, keine Unzen neben Gramm, Kategorie und Saison genauer; Übersetzer startet bei Fehlern neu", "merkmal": "uebersetzungHeilen"},
-    {"name": "Kalorien und Schritte aus dem Lern-Export 24.12. berichtigt: veganes Hack, frische Tomaten, Sirup, Bohnendosen, Portionen aus Reis und Hack; Folgen-Titel; richtige Zutaten je Schritt; Barcode sagt, wenn die Packungsgröße fehlt", "merkmal": "titelAusBeitrag"},
-    {"name": "Barcode: unbekanntes Produkt einmal einer Zutat zuordnen, die App merkt es sich auf dem Gerät", "merkmal": "produktMerken"},
-    {"name": "Lebensmittel werden beim Eintippen vorgeschlagen; Marken wie Knoppers gehen in Einkauf und Vorrat, im Rezept steht der allgemeine Begriff; Korrekturen lernt die App je Person; Verbrauch je Lebensmittel nach Personenzahl", "merkmal": "lebensmittelVorschlaege"},
-    {"name": "Vorrat: Eingabefeld mit Vorschlägen, um Lebensmittel von Hand hinzuzufügen", "merkmal": "vorratAdd"},
-    {"name": "Beispielbilder für Rezepte ohne eigenes Foto, wählbar unter Einstellungen → Darstellung", "merkmal": "beispielBild"},
-    {"name": "Die App zählt nach Einwilligung, welche Bereiche und Funktionen benutzt werden, und schickt es mit „An Jakob schicken“ mit", "merkmal": "nutzungZaehlen"},
-    {"name": "Neues Standard-Aussehen und Baukasten: Startfrage beim Einrichten, 13 wählbare Teile unter „Ich & Haushalt“ → „Dein Design“, gewähltes Aussehen geht nach Einwilligung mit „An Jakob schicken“ mit", "merkmal": "bauSchritt"},
-    {"name": "Vorrat neu geordnet: „Bald aufbrauchen“, „Geht zur Neige“, Fächer nach Ort mit Zeichnungen, Ort änderbar (lange drücken), Putzmittel und Drogerie (auch vom Kassenbon), Kreis statt Balken", "merkmal": "ortSheet"},
-    {"name": "Küchen-Rundgang: 3D-Küche zum Umschauen, 54 Geräte (Einrichten und „Ich & Haushalt“ → „Deine Küche“); Rezepte erkennen die Geräte genauer und schlagen Ersatz vor; Quellen-Seite ergänzt", "merkmal": "kuecheMalen"},
-    {"name": "Zurücksetzen und füllen (Zahnrad → Test): 10 Blog-Rezepte je Kategorie, Gelerntes bleibt", "merkmal": "fuellenSetzen"},
-    {"name": "Bewegung wie auf dem iPhone: Fenster gleiten und folgen dem Finger, kurzer Schwung schließt, Meldungen lassen sich wegwischen, Knöpfe reagieren beim Drücken, lange Wörter brechen um", "merkmal": "fensterZug"},
-    {"name": "Neues Logo: Sanddorn-Zweig als K auf Weiß", "merkmal": "Sanddorn-Zweig als K"},
-    {"name": "Sanddornzweig statt Beerengesicht: wächst mit der Zeit und passt zur gewählten Farbwelt", "merkmal": "sanddornBild"},
-    {"name": "Sicherheit: Daten von außen werden geprüft, fremder Code läuft nicht, Verbindungen nur zu erlaubten Servern", "merkmal": "sicherungPruefen"},
-    {"name": "Hinweis in Ecosia, Chrome und Firefox: für das Logo auf dem Home-Bildschirm Safari nehmen", "merkmal": "fremderBrowser"},
-    {"name": "Rezepterkennung: „z. B.“, „ca.“ und ähnliche Abkürzungen beenden die Zutatenliste nicht mehr; Tipps und Varianten als eigener Abschnitt", "merkmal": "tippliste"},
-    {"name": "Herunterwischen auf der ganzen Fläche: alle Fenster, Kochmodus, Küche, Einführungskarten; Knöpfe geben sichtbar nach; Hinweise drängeln sich nicht mehr direkt nach dem Schließen vor", "merkmal": "ziehbar"},
-    {"name": "Rezept: Zutat antippen = weglassen (Einkaufsliste folgt), Punkt antippen = im Vorrat", "merkmal": "ing-da"},
-    {"name": "Vorrat: Suche zeigt alle passenden Zutaten, neue lassen sich anlegen und kommen als Gelerntes mit", "merkmal": "zutat-neu"},
-    {"name": "Einstellungen neu geordnet: Aussehen, Funktionen, Rezepte holen, Sprache, Sicherung, Hilfe; „Ich & Haushalt“ nur noch Menschen und Küche", "merkmal": "einstellSeite"},
-    {"name": "Testprotokoll (Zahnrad → Test)", "merkmal": "protokollSheet"}
-  ]
+ "hinweis": "Was nur in der Test-App steckt (Zweig kurzbefehl-download, noch nicht in der echten Kombüse). Jede Zeile: Beschreibung für die Leiste „Was ist neu?“ und ein Merkmal im Code, das nur in docs/test/index.html vorkommt. Wird ein Punkt veröffentlicht, Zeile löschen. Prüfung: node tools/unveroeffentlicht-test.js <main-docs>",
+ "punkte": [
+  {
+   "name": "Kurzbefehl: Beschreibung, Blog und Ton in einem; Bio-Link aus der Zwischenablage; Laden direkt in der App",
+   "merkmal": "download=\"In die Kombüse.shortcut\""
+  },
+  {
+   "name": "Blogrezepte: nur die Rezeptkarte (keine Kommentare, Menüs, Werbung); Blogsuche, wenn nur die Adresse genannt ist",
+   "merkmal": "blogKarteAusText"
+  },
+  {
+   "name": "Ampel: „Blog passt nicht zum Beitrag“",
+   "merkmal": "blog-passt-nicht"
+  },
+  {
+   "name": "Ampel: Hinweis ab 1100 kcal pro Portion",
+   "merkmal": "naehrwerte-hoch"
+  },
+  {
+   "name": "Deutsch und Englisch in einer Beschreibung: keine doppelten Zutaten",
+   "merkmal": "zweisprachigeZutaten"
+  },
+  {
+   "name": "Portionen fehlen: Schätzung aus der Hauptzutat nach offiziellen Mengen (Nudeln 110 g, Reis 90 g, Kartoffeln 275 g, Hülsenfrüchte 70 g, Hack 100 g pro Person)",
+   "merkmal": "HAUPT_BASIS"
+  },
+  {
+   "name": "Wischen in der Einkaufsliste zeigt farbig, was passiert: rechts „Habe ich zu Hause“ (Haus-Knopf dafür entfällt), links „Löschen“ bzw. „Diesmal nicht“; Kochmodus zeigt „Nächster Schritt“",
+   "merkmal": "wisch-hinter"
+  },
+  {
+   "name": "Vorrat neu: nach Warengruppen, Stufen „da / wenig / leer“ per Tippen, Eingekauftes kommt von selbst hinein, „Gekocht“ zieht Mengen ab (mit „Rückgängig“)",
+   "merkmal": "vorratKochen"
+  },
+  {
+   "name": "Einkaufsliste: rechnet nach, ob der Vorrat fürs Rezept reicht; „wohl leer“ mit Wischen „Ist noch da“; Dosentomaten und frische Tomaten getrennt",
+   "merkmal": "wohlLeer"
+  },
+  {
+   "name": "Vorrats-Check einmal im Monat (höchstens 5 Zutaten)",
+   "merkmal": "monatsKarte"
+  },
+  {
+   "name": "Kassenbon fotografieren (ein Tipp, erkennt auch den Laden) und Barcode scannen (Kamera-Knopf im Vorrat; in der Test-App von Anfang an da, abschaltbar unter Ich & Haushalt → Funktionen)",
+   "merkmal": "bonAuswerten"
+  },
+  {
+   "name": "Viel mehr Zutaten erkannt, mit Verzeichnis in fünf Sprachen (Open Food Facts, Ciqual)",
+   "merkmal": "plusSuche"
+  },
+  {
+   "name": "Wochenplan reserviert Vorrat: Was für andere geplante Gerichte gebraucht wird, zählt nicht als frei und kommt auf die Einkaufsliste",
+   "merkmal": "planTermine"
+  },
+  {
+   "name": "Automatisch reserviert nach dem Einkauf; „Vermutlich gekocht“, wenn nie getippt wird; Verbrauch lernt aus Korrekturen",
+   "merkmal": "vermutetKarte"
+  },
+  {
+   "name": "Übersetzung auf die Küche eingegrenzt: jede Zutat des Rezepts wird im Schritt geprüft und notfalls neu übersetzt",
+   "merkmal": "waechter"
+  },
+  {
+   "name": "Übersetzung: ein gelerntes Küchen-Modell erkennt unpassende Wörter und wählt unter mehreren Fassungen die beste",
+   "merkmal": "schiedsrichter"
+  },
+  {
+   "name": "Plus-Knopf unten rechts zum Auf- und Zuklappen, Rückgängig nach jedem Löschen, größere Tippflächen",
+   "merkmal": "renderFab"
+  },
+  {
+   "name": "Vorrat: „leer“ wandert sofort zu „Nicht zu Hause“ (nach Warengruppen), „Gerade verschoben“ holt es zurück; echte Menge vom Barcode oder Bon ersetzt die Schätzung",
+   "merkmal": "verschobenListe"
+  },
+  {
+   "name": "Englische Beiträge: „FOR 2“, Abschnitte auf Deutsch, keine Unzen neben Gramm, Kategorie und Saison genauer; Übersetzer startet bei Fehlern neu",
+   "merkmal": "uebersetzungHeilen"
+  },
+  {
+   "name": "Kalorien und Schritte aus dem Lern-Export 24.12. berichtigt: veganes Hack, frische Tomaten, Sirup, Bohnendosen, Portionen aus Reis und Hack; Folgen-Titel; richtige Zutaten je Schritt; Barcode sagt, wenn die Packungsgröße fehlt",
+   "merkmal": "titelAusBeitrag"
+  },
+  {
+   "name": "Barcode: unbekanntes Produkt einmal einer Zutat zuordnen, die App merkt es sich auf dem Gerät",
+   "merkmal": "produktMerken"
+  },
+  {
+   "name": "Lebensmittel werden beim Eintippen vorgeschlagen; Marken wie Knoppers gehen in Einkauf und Vorrat, im Rezept steht der allgemeine Begriff; Korrekturen lernt die App je Person; Verbrauch je Lebensmittel nach Personenzahl",
+   "merkmal": "lebensmittelVorschlaege"
+  },
+  {
+   "name": "Vorrat: Eingabefeld mit Vorschlägen, um Lebensmittel von Hand hinzuzufügen",
+   "merkmal": "vorratAdd"
+  },
+  {
+   "name": "Beispielbilder für Rezepte ohne eigenes Foto, wählbar unter Einstellungen → Darstellung",
+   "merkmal": "beispielBild"
+  },
+  {
+   "name": "Die App zählt nach Einwilligung, welche Bereiche und Funktionen benutzt werden, und schickt es mit „An Jakob schicken“ mit",
+   "merkmal": "nutzungZaehlen"
+  },
+  {
+   "name": "Neues Standard-Aussehen und Baukasten: Startfrage beim Einrichten, 13 wählbare Teile unter „Ich & Haushalt“ → „Dein Design“, gewähltes Aussehen geht nach Einwilligung mit „An Jakob schicken“ mit",
+   "merkmal": "bauSchritt"
+  },
+  {
+   "name": "Vorrat neu geordnet: „Bald aufbrauchen“, „Geht zur Neige“, Fächer nach Ort mit Zeichnungen, Ort änderbar (lange drücken), Putzmittel und Drogerie (auch vom Kassenbon), Kreis statt Balken",
+   "merkmal": "ortSheet"
+  },
+  {
+   "name": "Küchen-Rundgang: 3D-Küche zum Umschauen, 54 Geräte (Einrichten und „Ich & Haushalt“ → „Deine Küche“); Rezepte erkennen die Geräte genauer und schlagen Ersatz vor; Quellen-Seite ergänzt",
+   "merkmal": "kuecheMalen"
+  },
+  {
+   "name": "Zurücksetzen und füllen (Zahnrad → Test): 10 Blog-Rezepte je Kategorie, Gelerntes bleibt",
+   "merkmal": "fuellenSetzen"
+  },
+  {
+   "name": "Bewegung wie auf dem iPhone: Fenster gleiten und folgen dem Finger, kurzer Schwung schließt, Meldungen lassen sich wegwischen, Knöpfe reagieren beim Drücken, lange Wörter brechen um",
+   "merkmal": "fensterZug"
+  },
+  {
+   "name": "Neues Logo: Sanddorn-Zweig als K auf Weiß",
+   "merkmal": "Sanddorn-Zweig als K"
+  },
+  {
+   "name": "Sanddornzweig statt Beerengesicht: wächst mit der Zeit und passt zur gewählten Farbwelt",
+   "merkmal": "sanddornBild"
+  },
+  {
+   "name": "Sicherheit: Daten von außen werden geprüft, fremder Code läuft nicht, Verbindungen nur zu erlaubten Servern",
+   "merkmal": "sicherungPruefen"
+  },
+  {
+   "name": "Hinweis in Ecosia, Chrome und Firefox: für das Logo auf dem Home-Bildschirm Safari nehmen",
+   "merkmal": "fremderBrowser"
+  },
+  {
+   "name": "Rezepterkennung: „z. B.“, „ca.“ und ähnliche Abkürzungen beenden die Zutatenliste nicht mehr; Tipps und Varianten als eigener Abschnitt",
+   "merkmal": "tippliste"
+  },
+  {
+   "name": "Herunterwischen auf der ganzen Fläche: alle Fenster, Kochmodus, Küche, Einführungskarten; Knöpfe geben sichtbar nach; Hinweise drängeln sich nicht mehr direkt nach dem Schließen vor",
+   "merkmal": "ziehbar"
+  },
+  {
+   "name": "Rezept: Zutat antippen = weglassen (Einkaufsliste folgt), Punkt antippen = im Vorrat",
+   "merkmal": "ing-da"
+  },
+  {
+   "name": "Vorrat: Suche zeigt alle passenden Zutaten, neue lassen sich anlegen und kommen als Gelerntes mit",
+   "merkmal": "zutat-neu"
+  },
+  {
+   "name": "Einstellungen neu geordnet: Funktionen, Rezepte holen, Sprache, Sicherung, Hilfe; „Ich & Haushalt“ mit Menschen, Küche, Nährwerten, Aussehen und dem Weg zu den Einstellungen",
+   "merkmal": "einstellSeite"
+  },
+  {
+   "name": "Kochmodus: größere Schrift und Vorschau auf den nächsten Schritt",
+   "merkmal": "kochzutaten"
+  },
+  {
+   "name": "Rezept schlanker: Erklärung nur einmal, Zutaten weiter oben; Einkauf: Zutat lange drücken statt Pfeil-Symbol",
+   "merkmal": "Abteilung im Laden"
+  },
+  {
+   "name": "Hinzufügen mit großen Knöpfen, Fenster im Dunkeln mit mehr Kontrast",
+   "merkmal": "neuwahl"
+  },
+  {
+   "name": "Sicherung bringt Name, Ernährung, Küche, Einkaufsliste und Gelerntes auf ein neues iPhone",
+   "merkmal": "persoenlichesUebernehmen"
+  },
+  {
+   "name": "Nach einem Update sofort bedienbar, Rezepte werden im Hintergrund neu gelesen",
+   "merkmal": "fertig(first"
+  },
+  {
+   "name": "Testprotokoll (Zahnrad → Test)",
+   "merkmal": "protokollSheet"
+  }
+ ]
 }

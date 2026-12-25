@@ -1,13 +1,13 @@
   // ------------------------------------------------------------------ Nährwerte ein-/ausblenden
   function showNutri() { return S.prefs.nutrition !== false; }
   function nutriRow() {
-    return '<div class="group"><div class="row"><span class="main"><span class="title">Nährwerte und Kalorien anzeigen</span><span class="sub">Ausgeschaltet blendet die App kcal, Nährwerte und Labels wie „proteinreich“ überall aus. Gut, wenn du dich beim Kochen lieber nicht mit Zahlen beschäftigen möchtest.</span></span>' +
+    return '<div class="group"><div class="row"><span class="main"><span class="title">Nährwerte und Kalorien anzeigen</span><span class="sub">Aus: keine Zahlen und keine Labels wie „proteinreich“</span></span>' +
       '<button class="toggle" role="switch" aria-checked="' + showNutri() + '" aria-label="Nährwerte und Kalorien anzeigen" data-a="nutri-toggle"></button></div></div>';
   }
   // Prüf-Ampel (Jakob, 11.12.): Hinweise, wenn das Rezept nicht zur Beschreibung passt – abschaltbar
   function pruefAn() { return S.prefs.pruefen !== false; }
   function pruefRow() {
-    return '<div class="group"><div class="row"><span class="main"><span class="title">Rezepte prüfen (Ampel)</span><span class="sub">Die App vergleicht jedes Rezept mit der Beschreibung und sagt Bescheid, wenn etwas fehlt oder nicht passt. Ändern tut sie nichts.</span></span>' +
+    return '<div class="group"><div class="row"><span class="main"><span class="title">Rezepte prüfen (Ampel)</span><span class="sub">Sagt Bescheid, wenn etwas fehlt oder nicht passt</span></span>' +
       '<button class="toggle" role="switch" aria-checked="' + pruefAn() + '" aria-label="Rezepte prüfen" data-a="pruef-toggle"></button></div></div>';
   }
   function pruefung(e) {

@@ -24,9 +24,9 @@
         '<button class="btn soft" data-a="import-drop">Abbrechen</button></section>';
     }
     return '<header class="topbar"><button class="iconbtn" data-a="tab" data-t="rezepte" aria-label="Zurück zu Rezepte">' + ic("back") + '</button><h1 style="flex:1">Hinzufügen</h1></header>' + guide("neu") + shareBanner() +
-      '<div class="group"><button class="row" data-a="setup">' + ic("share") + '<span class="main"><span class="title">Aus Instagram teilen</span><span class="sub">Der schnellste Weg: Kurzbefehl „In die Kombüse“ einrichten</span></span>' + ic("chev", "chev") + '</button></div>' +
-      '<button class="btn accent" data-a="share-paste">' + ic("copy") + 'Geteiltes einfügen</button>' +
-      '<section class="sec"><div class="field"><label for="paste">Caption, Rezepttext oder Instagram-Link</label><textarea class="input" id="paste" placeholder="Zum Beispiel: Linsen-Curry · Zutaten: 250 g rote Linsen …">' + esc(UI.pasteText || "") + '</textarea></div>' +
+      '<div class="neuwahl"><button class="gross" data-a="share-paste">' + ic("copy") + '<span><b>Geteiltes einfügen</b><span>Rezept in Instagram geteilt? Hier antippen.</span></span></button>' +
+      '<button data-a="setup">' + ic("share") + '<span><b>Kurzbefehl</b><span>Einmal einrichten, dann immer teilen</span></span></button><button data-a="export-anleitung">' + ic("file") + '<span><b>Alle holen</b><span>Alles Gespeicherte aus Instagram</span></span></button></div>' +
+      '<section class="sec"><div class="field"><label for="paste">Oder Text und Link einfügen</label><textarea class="input" id="paste" placeholder="Zum Beispiel: Linsen-Curry · Zutaten: 250 g rote Linsen …">' + esc(UI.pasteText || "") + '</textarea></div>' +
       '<button class="btn" data-a="analyse">' + ic("sparkle") + 'Erkennen</button></section>' + preview +
       imp;
   }

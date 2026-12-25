@@ -406,7 +406,7 @@
         if (dIt && dIt.vk) einkaufVorrat(dIt.vk); save("shopping"); render(); break;
       case "have": case "noch-da":
         var hIt = shoppingItems().filter(function (x) { return x.key === el.dataset.k; })[0] || {};
-        delete S.shopping.done[el.dataset.k]; setHave(el.dataset.k, true, { name: hIt.name, gang: hIt.aisle, bedarf: hIt.bedarf }); save("shopping"); render(); toast(a === "noch-da" ? "Gemerkt: ist noch da" : "Im Vorrat gemerkt"); break;
+        delete S.shopping.done[el.dataset.k]; setHave(el.dataset.k, true, { name: hIt.name, gang: hIt.aisle, bedarf: hIt.bedarf }); save("shopping"); if (el.closest && el.closest("#layer")) closeSheet(); render(); toast(a === "noch-da" ? "Gemerkt: ist noch da" : "Im Vorrat gemerkt"); break;
       case "need": setHave(el.dataset.k, false); render(); break;
       case "vorrat-stufe":
         var vsK = el.dataset.k, vsF = { da: "wenig", wenig: "leer", leer: "da" }, vsA = el.dataset.v || "leer", vsN = vsF[vsA];

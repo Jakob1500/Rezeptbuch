@@ -168,12 +168,16 @@
     copy(text, "Gelerntes kopiert – bitte in WhatsApp oder Mail an Jakob einfügen"); done();
   }
   // Neuer Analyse-Kern: alle Rezepte einmal neu auswerten (Favorit, Titel von dir, „gekocht“ bleiben)
-  function reanalyseAll() {
-    if (S.meta.kern === K.VERSION) return 0;
-    var n = 0;
-    Object.keys(S.recipes).forEach(function (id) { var e = S.recipes[id]; if (!e.input) return; try { reanalyse(e); n++; } catch (x) { /* Rezept bleibt wie es war */ } });
-    var first = !S.meta.kern;
-    S.meta.kern = K.VERSION; save("meta"); if (n) save("recipes");
-    return first ? 0 : n;
+  // Nach einem Update liest die App alle Rezepte neu – in kleinen Portionen, damit sie sofort bedienbar ist (300 Rezepte: vorher mehrere Sekunden leerer Bildschirm).
+  // Wird sie dabei geschlossen, beginnt sie beim nächsten Start von vorn; S.meta.kern gilt erst, wenn alle fertig sind.
+  function reanalyseAll(fertig) {
+    if (S.meta.kern === K.VERSION) { fertig(0); return; }
+    var ids = Object.keys(S.recipes).filter(function (id) { return S.recipes[id].input; }), first = !S.meta.kern, i = 0, n = 0;
+    (function weiter() {
+      var t = Date.now();
+      while (i < ids.length && Date.now() - t < 30) { var e = S.recipes[ids[i++]]; if (e && e.input) try { reanalyse(e); n++; } catch (x) { /* Rezept bleibt wie es war */ } }
+      if (i < ids.length) { setTimeout(weiter, 12); return; }
+      S.meta.kern = K.VERSION; save("meta"); if (n) save("recipes"); planTermine.l = null; fertig(first ? 0 : n);
+    })();
   }
 

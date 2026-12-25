@@ -195,7 +195,7 @@
     { id: 9, version: "0.20.55", punkte: [
       "Geh einmal durch die Küche: Unter „Ich & Haushalt“ → „Deine Küche“ tippst du an, was du hast. 54 Geräte stehen zur Wahl, vom Pürierstab bis zum Gusseisentopf.",
       "Der Vorrat ist neu geordnet: oben steht, was bald weg muss, darunter die Orte wie Kühlschrank und Schrank. Putzmittel und Drogerie haben ein eigenes Fach.",
-      "Kombüse sieht neu aus: große Bilder, ruhige Karten. Unter Einstellungen → „Aussehen“ stellst du das Aussehen selbst zusammen.",
+      "Kombüse sieht neu aus: große Bilder, ruhige Karten. Unter „Ich & Haushalt“ → „Aussehen“ stellst du das Aussehen selbst zusammen.",
       "Der Vorrat denkt mit: Was du beim Einkaufen abhakst, liegt danach im Vorrat. Tippst du auf „Gekocht“, zieht die App die Mengen selbst ab.",
       "Die Einkaufsliste prüft, ob dein Vorrat fürs Rezept reicht. „Wohl leer“ heißt: vermutlich zu wenig – ist noch etwas da, wische nach links.",
       "Neu zum Einschalten unter Einstellungen → „Funktionen“: Kassenbon fotografieren und Barcode scannen.",

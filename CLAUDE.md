@@ -8,3 +8,6 @@
 - Unbenutztes gleich löschen, nicht auskommentieren. Git merkt sich alles.
 - Neue Option: betrifft sie Menschen oder Küche → „Ich & Haushalt“ (`profilSheet`); betrifft sie die App → passende Seite in `EINSTELL` (`27-fenster.js`). Jede Option nur einmal, `app-rauchtest` prüft das.
 - `ingredient.weg` = im Rezept durchgestrichen. Jede neue Stelle, die Zutaten zählt oder auflistet, überspringt sie.
+
+## Vor der Übertragung in die echte App
+`tools/umzug-test.js` füllt die heutige echte App, spielt die neue Fassung darüber und prüft Rezepte, Vorrat, Liste, Woche, Profil, Sicherung, Offline-Start und den Rückweg. Muss grün sein. Neue gespeicherte Felder: dort und in `persoenlichesUebernehmen` (28-sicherung.js) ergänzen.

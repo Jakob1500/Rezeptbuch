@@ -217,6 +217,15 @@ body.mitfab .app { padding-bottom: calc(var(--tabbar-h) + 92px + env(safe-area-i
 .sheet { background: var(--bg); border-radius: var(--r-group) var(--r-group) 0 0; max-height: 88vh; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; padding-block: 10px calc(20px + env(safe-area-inset-bottom, 0px));
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 16px; max-width: 640px; width: 100%; margin: 0 auto; }
 .sheet:focus { outline: none; }
+/* Leere Kreise zum Abhaken sind auch im Dunkeln klar zu sehen */
+.check, .dot { border-color: color-mix(in srgb, var(--muted) 62%, var(--surface)); }
+/* Dunkel: Fenster heben sich klar vom Hintergrund ab (Jakob, Rundgang 25.12.2026) */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.sheet, .coach .card) { --bg: #26231F; --surface: #37332E; --surface-2: #48433D; --line: #565048; --muted: #C2BBB0; box-shadow: 0 0 0 1px #5A534A, 0 -12px 40px rgba(0,0,0,.6); } :root:not([data-theme="light"]) .schleier { background: rgba(0,0,0,.66); } }
+:root[data-theme="dark"] :is(.sheet, .coach .card) { --bg: #26231F; --surface: #37332E; --surface-2: #48433D; --line: #565048; --muted: #C2BBB0; box-shadow: 0 0 0 1px #5A534A, 0 -12px 40px rgba(0,0,0,.6); } :root[data-theme="dark"] .schleier { background: rgba(0,0,0,.66); }
+.neuwahl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.neuwahl button { border: 0; border-radius: var(--r-group); background: var(--surface); padding: 18px; min-height: 150px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; text-align: left; overflow-wrap: anywhere; }
+.neuwahl button svg { width: 28px; height: 28px; color: var(--brand-text); } .neuwahl b { display: block; font-size: 1.1rem; font-weight: 650; line-height: 1.2; } .neuwahl b + span { display: block; margin-top: 4px; font-size: .9rem; color: var(--muted); }
+.neuwahl .gross { grid-column: 1 / -1; min-height: 168px; background: var(--brand); color: var(--brand-ink); } .neuwahl .gross svg { width: 36px; height: 36px; color: inherit; } .neuwahl .gross b { font-size: 1.4rem; } .neuwahl .gross b + span { color: inherit; font-size: 1rem; }
 .sheet .grab { position: sticky; top: -10px; z-index: 5; touch-action: none; height: 30px; margin: -10px -16px -12px; background: linear-gradient(var(--bg) 70%, transparent); display: grid; place-items: center; } /* bleibt beim Scrollen oben: immer greifbar */
 .sheet .grab::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--muted) 55%, var(--bg)); }
 .sheet.zieht { overflow-y: hidden; } .sheet { -webkit-overflow-scrolling: auto; }
@@ -278,7 +287,7 @@ a { color: var(--accent); }
 .hk .bildf { position: absolute; inset: 0; z-index: -2; }
 .hk::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(0,0,0,.38), rgba(0,0,0,0) 30%, rgba(0,0,0,0) 40%, rgba(0,0,0,.78)); }
 .hk .auf { position: absolute; inset: 0; border: 0; background: none; padding: 0; }
-.hk .inhalt { position: relative; pointer-events: none; min-height: min(430px, 58vh); padding: 22px 22px 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
+.hk .inhalt { position: relative; pointer-events: none; min-height: min(370px, 50vh); padding: 22px 22px 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
 .hk .inhalt button { pointer-events: auto; }
 .hk .wann, .htext .wann { font-weight: 650; font-size: 0.95rem; }
 .hk .title, .htext .title { display: block; font-family: var(--font-display); font-weight: var(--fw-titel); letter-spacing: var(--ls-titel); font-size: 1.7rem; line-height: 1.14; overflow-wrap: anywhere; text-wrap: balance; }
@@ -362,9 +371,12 @@ a { color: var(--accent); }
 .cook { position: fixed; inset: 0; z-index: 35; background: var(--bg); display: grid; grid-template-rows: auto 1fr auto; padding-top: max(12px, env(safe-area-inset-top, 0px)); padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .cook .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 640px; width: 100%; margin: 0 auto; }
-.cook .body { overflow-y: auto; max-width: 640px; width: 100%; margin: 0 auto; display: grid; align-content: start; gap: 20px; padding-block: 20px; }
+.cook .body { overflow-y: auto; max-width: 640px; width: 100%; margin: 0 auto; display: grid; grid-auto-rows: max-content; align-content: start; gap: 22px; padding-block: 20px; min-height: 0; }
+.cook .steptext.viel { font-size: clamp(1.5rem, 6.4vw, 1.9rem); }
+.cook .kochzutaten .row { min-height: 60px; font-size: 1.2rem; font-weight: 600; }
+.cook .danach { margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 1.05rem; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } .cook .danach b { color: var(--ink); }
 .cook .stepno { font-size: 0.9rem; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
-.cook .steptext { font-size: 1.6rem; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em; text-wrap: pretty; }
+.cook .steptext { font-size: clamp(1.8rem, 8vw, 2.4rem); line-height: 1.28; font-weight: 600; letter-spacing: -0.01em; text-wrap: pretty; }
 .cook .timerrow { display: flex; flex-wrap: wrap; gap: 8px; }
 .cook .timerrow .btn { width: auto; }
 .timers { display: grid; gap: 8px; }
@@ -518,11 +530,11 @@ a { color: var(--accent); }
 .cat .glyph svg { width: 28px; height: 28px; }
 .cat b { font-size: 1rem; font-weight: 650; display: block; }
 .cat span.c { font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.cat[disabled] { opacity: .45; }
+.cat[disabled] .glyph { opacity: .4; } .cat[disabled] b { color: var(--muted); font-weight: 600; }
 .katzeile { display: grid; }
 .katzeile .row { border-bottom: 0; }
 .katzeile > .btn.small { justify-self: start; margin: 0 16px 12px 64px; padding: 8px 14px; min-height: 0; font-size: .88rem; }
-.catfoto { gap: 22px 14px; } .catfoto .cat { background: none; padding: 0; min-height: 0; gap: 8px; } .catfoto .cat:disabled { opacity: .5; }
+.catfoto { gap: 22px 14px; } .catfoto .cat { background: none; padding: 0; min-height: 0; gap: 8px; } .catfoto .cat:disabled .bildf { opacity: .32; filter: grayscale(.75); }
 .catfoto .bildf { height: 150px; border-radius: var(--r-group); }
 /* Rezeptseite: Foto oben, Titel zuerst, kleines Foto */
 .rkopf { display: grid; gap: 14px; }

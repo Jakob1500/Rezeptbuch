@@ -44,7 +44,7 @@
   }
   function gangSheet(key, name) {
     var akt = gangFuer(name);
-    sheet('<h2>In welchen Gang?</h2><p class="small muted">' + esc(name) + ' – die App merkt sich das für das nächste Mal.</p><div class="wrapchips">' +
+    sheet('<h2>' + esc(name) + '</h2>' + (/^x:/.test(key) || !fnAn("vorrat") ? '' : '<button class="btn accent" data-a="have" data-k="' + esc(key) + '">' + ic("jar") + 'Habe ich, in den Vorrat</button>') + '<h3>Abteilung im Laden</h3><p class="small muted">Die App merkt sich das für das nächste Mal.</p><div class="wrapchips">' +
       K.AISLES.map(function (g) { return '<button class="chip' + (g === akt ? " on" : "") + '" aria-pressed="' + (g === akt) + '" data-a="gang-setzen" data-k="' + esc(key) + '" data-n="' + esc(name) + '" data-g="' + esc(g) + '">' + esc(g) + '</button>'; }).join("") +
       '</div><button class="btn soft" data-a="close-sheet">Fertig</button>');
   }
@@ -125,11 +125,11 @@
   }
   function shopRow(i) {
     var done = !!S.shopping.done[i.key];
-    return '<div class="row' + (done ? " done" : "") + '"><button class="check" role="checkbox" aria-checked="' + done + '" data-a="done" data-k="' + esc(i.key) + '" aria-label="' + esc(i.name) + ' in den Wagen">' + ic("check") + '</button>' +
+    return '<div class="row' + (done ? " done" : "") + '"' + (done ? '' : ' data-gang="' + esc(i.key) + '" data-n="' + esc(i.name) + '"') + '><button class="check" role="checkbox" aria-checked="' + done + '" data-a="done" data-k="' + esc(i.key) + '" aria-label="' + esc(i.name) + ' in den Wagen">' + ic("check") + '</button>' +
       '<button class="main" style="background:none;border:0;text-align:left;padding:0" data-a="copy-item" data-t="' + esc(i.text) + '" aria-label="' + esc(i.text) + ' kopieren"><span class="title">' + esc(i.text) + '</span>' +
       '<span class="sub">' + (i.extra ? "eigener Eintrag" : (i.wohlLeer && !done ? '<b class="wohl">wohl leer</b> · ' : '') + esc(i.partsText ? i.partsText + " · " : "") + esc(i.recipes.length > 1 ? i.recipes.length + " Rezepte" : i.recipes[0] || "") + (i.auchFuer && !i.have ? ' · <b class="wohl">+ ' + esc(mengeKurz(Math.round(i.auchFuer.g), i.aisle)) + '</b> eingeplant für ' + esc(i.auchFuer.n.join(", ")) : "")) + '</span></button>' +
       (i.extra ? '<button class="ibtn" data-a="extra-weg" data-t="' + esc(i.text) + '" aria-label="' + esc(i.text) + ' entfernen" title="Entfernen">' + ic("x") + '</button>' : '') +
-      (done ? '' : '<button class="ibtn" data-a="gang" data-k="' + esc(i.key) + '" data-n="' + esc(i.name) + '" aria-label="' + esc(i.name) + ': Gang ändern (jetzt ' + esc(i.aisle) + ')" title="Gang ändern">⇅</button>') +
+      (done ? '' : '<button class="sr" data-a="gang" data-k="' + esc(i.key) + '" data-n="' + esc(i.name) + '" aria-label="' + esc(i.name) + ': Gang ändern (jetzt ' + esc(i.aisle) + ')">Abteilung ändern</button>') +
       (i.extra ? '' : i.wohlLeer && !done ? '<button class="sr" data-a="noch-da" data-k="' + esc(i.key) + '">' + esc(i.name) + ' ist noch da</button>' : '<button class="sr" data-a="diesmal-weg" data-k="' + esc(i.key) + '">' + esc(i.name) + ' diesmal von der Liste nehmen</button>') +
       (done || i.extra ? '' : '<button class="ibtn" hidden data-a="have" data-k="' + esc(i.key) + '" aria-label="' + esc(i.name) + ': habe ich schon zu Hause" title="Habe ich schon">' + ic("home") + '</button>') + '</div>';
   }

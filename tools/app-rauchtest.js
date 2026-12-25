@@ -74,7 +74,7 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   check("Zurück zur Übersicht vorhanden", !!(await page.$('.sheet .zurueckzu')));
   // Jede Option genau einmal: kein Schalter doppelt über Übersicht, Seiten und Profil hinweg (25.12.2026)
   const optionen = {}; const zaehl = async wo => (await page.$$eval("#layer [data-a]", l => [...new Set(l.map(x => x.dataset.a + (x.dataset.f ? ":" + x.dataset.f : "")))])).filter(x => !/^(close-sheet|settings|einstell|coach-start)$/.test(x)).forEach(x => (optionen[x] = optionen[x] || []).push(wo));
-  for (const k of ["aussehen", "funktionen", "holen", "sprache", "daten", "hilfe"]) { await klick('.sheet .zurueckzu'); await page.waitForTimeout(100); if (k === "aussehen") await zaehl("Übersicht"); await klick('[data-a="einstell"][data-k="' + k + '"]'); await page.waitForTimeout(150); await zaehl(k); if (k === "daten") check("Sicherung und Profil-Nummer unter Daten", /K-[0-9A-Z]{4}-[0-9A-Z]{4}/.test(await page.innerText(".sheet")) && /Jetzt sichern/.test(await page.innerText(".sheet"))); }
+  for (const k of ["funktionen", "holen", "sprache", "daten", "hilfe"]) { await klick('.sheet .zurueckzu'); await page.waitForTimeout(100); if (k === "funktionen") await zaehl("Übersicht"); await klick('[data-a="einstell"][data-k="' + k + '"]'); await page.waitForTimeout(150); await zaehl(k); if (k === "daten") check("Sicherung und Profil-Nummer unter Daten", /K-[0-9A-Z]{4}-[0-9A-Z]{4}/.test(await page.innerText(".sheet")) && /Jetzt sichern/.test(await page.innerText(".sheet"))); }
   await klick('.sheet .zurueckzu'); await page.waitForTimeout(200);
   const ver = await page.innerText("body");
   const appV = (require("./vorlage.js")().match(/APP_VERSION\s*=\s*"([^"]+)"/) || [])[1], kernV = require("../kern/rezept-kern.js").VERSION;
@@ -84,7 +84,7 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   await page.keyboard.press("Escape"); await page.waitForTimeout(300);
   await klick('[data-a="profil"]'); await page.waitForTimeout(300);
   const prof = await page.innerText(".sheet");
-  check("Ich & Haushalt: Haushalt, Kochniveau, Geräte; nichts über die App", /Personen im Haushalt/.test(prof) && /Kochniveau/.test(prof) && /Küchengeräte/.test(prof) && !/Funktionen|Sicherung|Baukasten/.test(prof), prof.slice(0, 200)); await zaehl("Profil"); const doppelt = Object.keys(optionen).filter(k => optionen[k].length > 1); check("Keine Option doppelt", !doppelt.length, doppelt.map(k => k + ": " + optionen[k]).join("; "));
+  check("Ich & Haushalt: Haushalt, Kochniveau, Geräte, Nährwerte, Aussehen, Weg zu den Einstellungen", /Personen im Haushalt/.test(prof) && /Kochniveau/.test(prof) && /Küchengeräte/.test(prof) && /Nährwerte/.test(prof) && /Aussehen/.test(prof) && /Einstellungen/.test(prof) && !/Baukasten|Kassenbon|Profil ·/.test(prof), prof.slice(0, 200)); await zaehl("Profil"); await klick('.sheet [data-a="einstell"][data-k="aussehen"]'); await page.waitForTimeout(200); await zaehl("Aussehen"); await klick(".sheet .zurueckzu"); await page.waitForTimeout(200); check("Aussehen führt zurück ins Profil", /Personen im Haushalt/.test(await page.innerText(".sheet"))); const doppelt = Object.keys(optionen).filter(k => optionen[k].length > 1); check("Keine Option doppelt", !doppelt.length, doppelt.map(k => k + ": " + optionen[k]).join("; "));
   check("App-Einstellungen enthalten keine Profil-Felder mehr", !/Personen im Haushalt/.test(ver));
   // ---- Paket 2: Ausschluss dauerhaft (jetzt unter „Ich & Haushalt“)
   await page.fill("#ohne-immer-q", "Mozzarella"); await page.keyboard.press("Enter"); await page.waitForTimeout(300);
@@ -185,7 +185,9 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   let ek2 = await page.innerText("body");
   check("Gang Drogerie & Haushalt", /Drogerie & Haushalt[\s\S]*Klopapier/.test(ek2), ek2.slice(0, 300));
   check("Gang Süßes & Snacks", /Süßes & Snacks[\s\S]*Chips/.test(ek2));
-  await klick('[data-a="gang"][data-n="Chips"]'); await klick('.sheet [data-g="Getränke"]');
+  const chips = await page.$('.row[data-gang][data-n="Chips"] .title'); await chips.evaluate(e => e.scrollIntoView({ block: "center" })); await page.waitForTimeout(200); const cb = await chips.boundingBox(); // lange drücken statt Pfeil-Symbol (Rundgang 25.12.2026)
+  await page.mouse.move(cb.x + 10, cb.y + 8); await page.mouse.down(); await page.waitForTimeout(750); await page.mouse.up(); await page.waitForTimeout(600);
+  check("Einkauf: lange drücken öffnet die Abteilungen, kein Pfeil-Symbol mehr", /Abteilung im Laden/.test(await page.innerText("#layer")) && !/⇅/.test(await page.innerText("#app"))); await klick('.sheet [data-g="Getränke"]');
   check("Gang gelernt", /Getränke[\s\S]*Chips/.test(await page.innerText("body")) && (await page.evaluate(() => JSON.stringify(window.localStorage) + "")).length >= 0);
   await coachWeg(); await page.click('.tabbar [data-t="rezepte"]'); await page.waitForTimeout(300);
   // Kacheln: langes Drücken -> anpassen, „Ich habe …“ hinzufügen

@@ -39,7 +39,7 @@
     fl.addEventListener("touchcancel", function () { el.classList.remove("zieht"); if (z && z.an) zurueck(); z = null; }, { passive: true });
   }
   function fensterZug(sh) { if (sh) ziehbar(sh, { flaeche: sh.closest(".scrim"), schleier: $("#layer .schleier"), zu: function (v) { closeSheet(false, v); } }); }
-  // Einstellungen = alles über die App, „Ich & Haushalt“ = alles über Menschen und Küche. Jede Option gibt es genau einmal (Jakob, 25.12.2026).
+  // „Ich & Haushalt“ = Menschen, Küche, Nährwerte und Design; Einstellungen = wie die App arbeitet, auch vom Profil aus erreichbar. Jede Option gibt es genau einmal (Jakob, Rundgang 25.12.2026).
   // Neue Option? Erst fragen: Ändert sie die Person oder die App? Dann in die passende Seite, nicht in die Übersicht.
   var EINSTELL = {
     aussehen: { t: "Aussehen", i: "bild", s: "Dein Design, hell oder dunkel, Rezepte ohne Foto", h: function () { var p = S.prefs; return designZeilen() +
@@ -47,8 +47,8 @@
         return '<button data-a="pref-theme" data-v="' + x[0] + '" aria-pressed="' + (p.theme === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
       '<div class="field"><label>Rezepte ohne Foto</label><div class="seg" role="group" aria-label="Rezepte ohne Foto">' + [["bild", "Beispielbild"], ["farbe", "Farbfläche"], ["symbol", "Symbol"]].map(function (x) {
         return '<button data-a="pref-ohnefoto" data-v="' + x[0] + '" aria-pressed="' + ((p.ohneFoto || "bild") === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div><p class="small muted">Beispielbilder sind mit KI erstellt und erscheinen, wenn eines zum Gericht passt.</p></div>'; } },
-    funktionen: { t: "Funktionen", i: "sparkle", s: "Einkaufsliste, Vorrat, Nährwerte und mehr an oder aus", h: function () {
-      return '<p class="small muted" style="padding-inline:4px">Was du ausschaltest, verschwindet aus der App.</p>' + funktionsFelder("pref-funktion") + nutriRow() + pruefRow(); } },
+    funktionen: { t: "Funktionen", i: "sparkle", s: "Bereiche und Helfer an oder aus", h: function () {
+      return '<p class="small muted" style="padding-inline:4px">Was du ausschaltest, verschwindet aus der App.</p>' + '<div class="sec-head"><h2>Bereiche</h2></div>' + funktionsFelder("pref-funktion") + (fnAn("vorrat") ? '<div class="sec-head"><h2>Vorrat schneller füllen</h2></div>' + funktionsFelder("pref-funktion", FUNKTIONEN_EXTRA) : '') + '<div class="sec-head"><h2>Im Rezept</h2></div>' + pruefRow(); } },
     holen: { t: "Rezepte holen", i: "share", s: "Kurzbefehl, Instagram-Export, nicht Gespeichertes", h: function () { return (
       '<section class="sec"><div class="sec-head"><h2>Instagram</h2></div>' + '<div class="group"><button class="row" data-a="export-anleitung">' + ic("file") + '<span class="main"><span class="title">Alle aus Instagram holen</span><span class="sub">Instagram-Export (ZIP oder JSON) einlesen – nur neue Rezepte kommen dazu</span></span>' + ic("chev", "chev") + '</button></div>' + '<div class="group"><button class="row" data-a="setup">' + ic("share") + '<span class="main"><span class="title">Kurzbefehl einrichten</span><span class="sub">„In die Kombüse“ im Teilen-Menü' + (scVersion() ? ' · Version ' + (scVersion() === "komplett" ? "Komplett" : "Einfach") : '') + '</span></span>' + ic("chev", "chev") + '</button></div></section>' +
       (verworfene().length ? '<section class="sec"><div class="group"><button class="row" data-a="verworfen-zeigen">' + ic("x") + '<span class="main"><span class="title">Nicht gespeichert</span><span class="sub">' + verworfene().length + ' Rezept' + (verworfene().length === 1 ? '' : 'e') + ', 30 Tage aufgehoben</span></span></button></div></section>' : '') + ''); } },
@@ -61,7 +61,6 @@
       '<p class="small muted" style="padding-inline:4px">Eine einzige Datei mit allen ' + n + ' Rezepten, deinem Vorrat und der Einkaufsliste. Speichere sie in iCloud Drive und ersetze die alte. Auf einem zweiten Gerät lädst du sie mit „Sicherung laden“.</p>' +
       '<div class="btnrow"><button class="btn accent" data-a="backup">' + ic("cloud") + 'Jetzt sichern</button><label class="btn soft" for="restorefile">Sicherung laden</label></div>' +
       '<input type="file" id="restorefile" accept=".json,application/json" class="sr"></section>' +
-      '<div class="group"><div class="row" aria-disabled="true" style="opacity:.6">' + ic("cloud") + '<span class="main"><span class="title">Automatischer Abgleich</span><span class="sub">Kommt später und bleibt freiwillig: verschlüsselt, Server in der EU, nur du kannst die Daten lesen.</span></span></div></div>' +
       '<div class="group"><div class="row">' + ic("person") + '<span class="main"><span class="title">Dein Kombüse-Profil · ' + esc(kontoNummer()) + '</span><span class="sub">Auf ein zweites Gerät kommt es mit „Sicherung laden“ – dann ist es dasselbe Profil.</span></span></div></div>' +
       ''); } },
     hilfe: { t: "Hilfe und Infos", i: "info", s: "Anleitungen, Datenschutz, Quellen", h: function () { return (
@@ -75,12 +74,12 @@
     var x = EINSTELL[k]; return '<button class="row" data-a="einstell" data-k="' + k + '">' + ic(x.i) + '<span class="main"><span class="title">' + x.t + '</span><span class="sub">' + (k === "daten" ? "Zuletzt gesichert: " + esc(dateDe(S.meta.lastBackup)) : x.s) + '</span></span>' + ic("chev", "chev") + '</button>'; }
   function einstellSeite(k) {
     var x = EINSTELL[k]; if (!x) return;
-    sheet('<button class="btn ghost zurueckzu" data-a="settings">' + ic("back") + 'Einstellungen</button><h2>' + x.t + '</h2>' + x.h() + '<button class="btn soft" data-a="close-sheet">Fertig</button>');
+    sheet('<button class="btn ghost zurueckzu" data-a="' + (k === "aussehen" ? 'profil">' + ic("back") + 'Ich & Haushalt' : 'settings">' + ic("back") + 'Einstellungen') + '</button><h2>' + x.t + '</h2>' + x.h() + '<button class="btn soft" data-a="close-sheet">Fertig</button>');
   }
   function settingsSheet() {
     var gruppe = function (l) { return '<div class="group">' + l.map(einstellZeile).join("") + '</div>'; };
-    sheet('<h2>Einstellungen</h2><p class="small muted">Wie die App aussieht und arbeitet. Ernährung, Personen und Küche stehen unter „Ich & Haushalt“.</p>' +
-      gruppe(["aussehen", "funktionen"]) + gruppe(["holen", "sprache"]) +
+    sheet('<h2>Einstellungen</h2><p class="small muted">Wie die App arbeitet. Personen, Küche, Nährwerte und Design stehen unter „Ich & Haushalt“.</p>' +
+      gruppe(["funktionen", "holen", "sprache"]) +
       '<div class="group">' + einstellZeile("daten") + '<button class="row" data-a="lern-show">' + ic("sparkle") + '<span class="main"><span class="title">Was die App gelernt hat</span><span class="sub">' + lernZahl() + ' Regeln · ansehen, löschen, an Jakob schicken</span></span>' + ic("chev", "chev") + '</button></div>' + gruppe(["hilfe"]) +
       (TESTPROTOKOLL ? '<section class="sec"><div class="sec-head"><h2>Test</h2></div><div class="group"><button class="row" data-a="frage-test">' + ic("jar") + '<span class="main"><span class="title">Vorrats-Check jetzt zeigen</span><span class="sub">Kommt sonst einmal im Monat</span></span></button><button class="row" data-a="vermutet-test">' + ic("jar") + '<span class="main"><span class="title">„Vermutlich gekocht“ jetzt zeigen</span><span class="sub">Kommt sonst einige Tage nach dem Einkauf</span></span></button><button class="row" data-a="protokoll-show">' + ic("sparkle") + '<span class="main"><span class="title">Testprotokoll</span><span class="sub">' + (S.protokoll || []).length + ' Importe · exportieren für Claude</span></span>' + ic("chev", "chev") + '</button><button class="row" data-a="fuellen">' + ic("book") + '<span class="main"><span class="title">Zurücksetzen und füllen</span><span class="sub">Von vorn beginnen, mit 100 Blog-Rezepten. Gelerntes bleibt</span></span>' + ic("chev", "chev") + '</button></div></section>' : '') +
       '<p class="foot"><span>' + esc(BLS_HINWEIS) + '</span><span>Kombüse ' + APP_VERSION + ' · Kern ' + esc(K.VERSION) + '</span></p>' +
@@ -88,8 +87,8 @@
   }
   // „Ich & Haushalt“ (Jakob, 12.12.): alles, was die Person und ihren Haushalt betrifft – bleibt auf ihren Geräten
   var NIVEAUS = [["einsteiger", "Einsteiger", "einfache Rezepte, mehr Hinweise"], ["geuebt", "Geübt", "koche regelmäßig"], ["profi", "Profi", "darf gern aufwendig sein"]];
-  var FUNKTIONEN = [["einkauf", "Einkaufsliste", "bag"], ["vorrat", "Vorrat", "jar"], ["woche", "Wochenplan", "clock"]];
-  var FUNKTIONEN_EXTRA = [["bon", "Kassenbon einlesen", "file", "Foto machen, die App liest es auf dem Gerät. Nichts wird verschickt"], ["barcode", "Barcode scannen", "camera", "Fragt mit der Strichcode-Nummer bei Open Food Facts nach"]]; // erst einschalten (Jakob, 24.12.); in der Test-App von Anfang an da (Jakob, 25.12.)
+  var FUNKTIONEN = [["einkauf", "Einkaufsliste", "bag", "Was dir für Rezepte fehlt"], ["vorrat", "Vorrat", "jar", "Was du zu Hause hast"], ["woche", "Wochenplan", "clock", "Was du wann kochst"]];
+  var FUNKTIONEN_EXTRA = [["bon", "Kassenbon einlesen", "file", "Foto genügt. Bleibt auf dem Gerät"], ["barcode", "Barcode scannen", "camera", "Nur die Nummer geht an Open Food Facts"]]; // erst einschalten (Jakob, 24.12.); in der Test-App von Anfang an da (Jakob, 25.12.)
   function fnAn(k) { var f = S.prefs.funktionen || {}; if (k === "bon" || k === "barcode") return (f[k] == null ? TESTPROTOKOLL : f[k] === true) && f.vorrat !== false; return f[k] !== false; }
   // Küchen-Rundgang: eigene 3D-Küche, sechs Bereiche, 54 Geräte. Beim Einrichten und unter „Ich & Haushalt“ → „Deine Küche“ (Jakob, 25.12.2026)
   var KUECHE = [
@@ -185,8 +184,8 @@
     Array.prototype.forEach.call(document.querySelectorAll("#layer .kg[data-g]"), function (b) { b.setAttribute("aria-pressed", String(geraeteHat(b.dataset.g))); });
     if (da) toast(da + " ist ausgewählt");
   }
-  function funktionsFelder(dataA) {
-    return '<div class="group">' + FUNKTIONEN.concat(dataA === "pref-funktion" && fnAn("vorrat") ? FUNKTIONEN_EXTRA : []).map(function (f) {
+  function funktionsFelder(dataA, liste) {
+    return '<div class="group">' + (liste || FUNKTIONEN).map(function (f) {
       return '<div class="row">' + ic(f[2]) + '<span class="main"><span class="title">' + esc(f[1]) + '</span>' + (f[3] ? '<span class="sub">' + esc(f[3]) + '</span>' : '') + '</span><button class="toggle" role="switch" aria-checked="' + fnAn(f[0]) + '" aria-label="' + esc(f[1]) + '" data-a="' + dataA + '" data-f="' + f[0] + '" data-keep="1"></button></div>'; }).join("") + '</div>';
   }
   function ohneNeuZeigen() { if (UI.ob) onboardSheet(); else profilSheet(); }
@@ -210,6 +209,7 @@
       '<div class="field"><label>Kochniveau</label><div class="seg" role="group" aria-label="Kochniveau">' + NIVEAUS.map(function (x) {
         return '<button data-a="pref-niveau" data-v="' + x[0] + '" aria-pressed="' + ((p.niveau || "") === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
       '<p class="small muted" style="margin:10px 4px 6px">Küchengeräte, die du hast – fehlt einem Rezept ein Gerät, sagt die App Bescheid und schlägt Ersatz vor:</p>' + kuecheZeile() + '</section>' +
+      nutriRow() + '<div class="group">' + einstellZeile("aussehen") + '<button class="row" data-a="settings">' + ic("gear") + '<span class="main"><span class="title">Einstellungen</span><span class="sub">Funktionen, Rezepte holen, Sicherung, Hilfe</span></span>' + ic("chev", "chev") + '</button></div>' +
       '<section class="sec"><div class="sec-head"><h2>Mit dem Haushalt teilen</h2></div><div class="group"><div class="row">' + ic("share") + '<span class="main"><span class="title">Rezepte, Einkaufsliste und Wochenplan schicken</span><span class="sub">Über „Teilen“ im Rezept, in der Einkaufsliste und bei „Diese Woche“. Die andere Person öffnet den Link in ihrer Kombüse – alles wird übernommen.</span></span></div></div></section>' +
       '<button class="btn soft" data-a="close-sheet">Fertig</button>');
   }

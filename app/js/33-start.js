@@ -17,8 +17,13 @@
     if (S.prefs.geraete) { var gAlt = JSON.stringify(S.prefs.geraete); S.prefs.geraete = K.geraeteUmstellen(S.prefs.geraete); if (JSON.stringify(S.prefs.geraete) !== gAlt) save("prefs"); } // „Mixer oder Pürierstab“ → beide (25.12.2026)
     applyTheme();
     seedExamples();
-    var upd = reanalyseAll();
-    if (uebersetzungHeilen()) setTimeout(function () { startTranslate(null, true); }, 6000);
+    var neuGelesen = false;
+    reanalyseAll(function (upd) {
+      if (uebersetzungHeilen()) setTimeout(function () { startTranslate(null, true); }, 6000);
+      if (neuGelesen) (function zeigen() { if (/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || "")) setTimeout(zeigen, 1000); else render(); })();
+      if (upd) setTimeout(function () { toast(upd + (upd === 1 ? " Rezept" : " Rezepte") + " mit der verbesserten Erkennung neu ausgewertet"); }, neuGelesen ? 0 : 300);
+    });
+    neuGelesen = true;
     readHashImport();
     render();
     if (imSafari() && !S.meta.guides.installieren) coachMerken("installieren");
@@ -27,7 +32,6 @@
     if (!imSafari()) setTimeout(neuigkeitenPruefen, 2000);
     if (!imSafari()) setTimeout(erstbefragungNachtrag, 2500);
     if (!imSafari()) setTimeout(lernPopupPruefen, 4000);
-    if (upd) toast(upd + (upd === 1 ? " Rezept" : " Rezepte") + " mit der verbesserten Erkennung neu ausgewertet");
   });
     setTimeout(weltLaden, 1200);
   if ("serviceWorker" in navigator && (/^https:/.test(location.protocol) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && !/claude/.test(location.hostname)) {

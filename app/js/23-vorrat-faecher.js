@@ -33,7 +33,7 @@
   // Lange drücken auf eine Zutat im Fach: Ort ändern
   (function () {
     var tm = null, lang = false, x0 = 0, y0 = 0, weg = function () { clearTimeout(tm); tm = null; };
-    document.addEventListener("pointerdown", function (ev) { var z = ev.target.closest && ev.target.closest("[data-ort]"); weg(); lang = false; if (!z) return; x0 = ev.clientX; y0 = ev.clientY; tm = setTimeout(function () { lang = true; try { if (navigator.vibrate) navigator.vibrate(20); } catch (e) { /* egal */ } ortSheet(z.dataset.ort); }, 550); });
+    document.addEventListener("pointerdown", function (ev) { var z = ev.target.closest && ev.target.closest("[data-ort],[data-gang]"); weg(); lang = false; if (!z) return; x0 = ev.clientX; y0 = ev.clientY; tm = setTimeout(function () { lang = true; try { if (navigator.vibrate) navigator.vibrate(20); } catch (e) { /* egal */ } if (z.dataset.gang) gangSheet(z.dataset.gang, z.dataset.n); else ortSheet(z.dataset.ort); }, 550); });
     document.addEventListener("pointermove", function (ev) { if (tm && Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) > 12) weg(); });
     ["pointerup", "pointercancel", "scroll"].forEach(function (t) { document.addEventListener(t, function () { weg(); if (lang) setTimeout(function () { lang = false; }, 450); }, true); });
     document.addEventListener("click", function (ev) { if (lang) { lang = false; ev.stopPropagation(); ev.preventDefault(); } }, true);
