@@ -94,6 +94,7 @@ open(os.path.join(ziel, "webapp-test.html"), "w", encoding="utf-8").write("""<!d
 <li><a href="webapp://jakob1500.github.io/Rezeptbuch/test/">webapp://…/Rezeptbuch/test/ (Kombüse TEST)</a></li>
 </ol></body></html>""")
 
+open(os.path.join(ziel, "icon.svg"), "wb").write(open(os.path.join(DOCS, "icon.svg"), "rb").read())  # Teilen-Seiten verweisen darauf
 # Symbol mit TEST-Schild (gezeichnet von tools/icon-bauen.js)
 basis = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "icon-test-512.png")).convert("RGBA")
 for groesse in (512, 192, 180):

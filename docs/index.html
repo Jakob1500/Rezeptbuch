@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<link rel="apple-touch-icon" sizes="180x180" href="logo-k-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="logo-k-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Kombüse</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#F5F3EE" media="(prefers-color-scheme: light)">
@@ -22,8 +25,6 @@
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="Kombüse-Logo: Sanddorn-Zweig als K">
 <meta property="og:locale" content="de_DE">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="logo-k-180.png">
 <style>
 /* Schriften liegen bei der App (offene Lizenz OFL, app/schriften), kein Abruf bei Google */
 @font-face { font-family: "Plus Jakarta Sans"; src: url(schriften/jakarta.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
@@ -8911,7 +8912,7 @@ root.RezeptKern = api;
   V.mitProfil(function () { V.personen(S.prefs.persons); return [ZENTRAL, S.lernen]; });
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.59";
+  var APP_VERSION = "0.20.60";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = false;
