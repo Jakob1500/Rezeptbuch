@@ -20,7 +20,7 @@ const text = "Pfannkuchen\n\nZutaten\n200 g Mehl\n400 ml Milch\n1 Prise Salz\n2 
   const weg = async () => { for (let i = 0; i < 12; i++) { const x = await p.$('#coach [data-a="coach-skip"], #coach [data-a="coach-next"]'); if (!x) break; await x.click().catch(() => 0); await p.waitForTimeout(150); } };
   const tipp = async s => { await weg(); await p.$eval(s, e => e.click()); await p.waitForTimeout(350); }; const shot = async n => { if (bilder) { await p.waitForTimeout(450); await p.screenshot({ path: path.join(bilder, n + ".png") }); } };
   // Einrichter überspringen, dann ein geteiltes Rezept hereinholen
-  await weg(); if (await p.$('[data-a="einwilligung-ok"]')) await tipp('[data-a="einwilligung-ok"]'); if (!(await p.$(".dstart")) && await p.$('[data-a="onboard"]')) await tipp('[data-a="onboard"]');
+  await weg(); if ((await require("./einfuehrung-weg")(p), await p.$('[data-a="einwilligung-ok"]'))) await tipp('[data-a="einwilligung-ok"]'); if (!(await p.$(".dstart")) && await p.$('[data-a="onboard"]')) await tipp('[data-a="onboard"]');
   if (await p.$(".dstart .vorlage, .dstart")) await shot("start-design");
   if (await p.$('[data-a="design-standard"]')) await tipp('[data-a="design-standard"]');
   for (let i = 0; i < 14; i++) { const x = (await p.$('[data-a="kueche-skip"]')) ? '[data-a="kueche-skip"]' : (await p.$('[data-a="ob-weiter"]')) ? '[data-a="ob-weiter"]' : null; if (!x) break; await tipp(x); }

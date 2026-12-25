@@ -1513,7 +1513,7 @@
   // Alle Zeitangaben eines Textes in Minuten ("5–6 mins", "1 Std.", "20-25 Minuten"); bei Spannen der obere Wert.
   // Sekunden zählen nicht; "über Nacht" ist keine Zahl.
   function zeitangaben(s, oben) {
-    var out = [], re = /(\d+(?:[.,]\d+)?)\s*(?:-|–|bis|to)?\s*(\d+(?:[.,]\d+)?)?\s*(min\.?|minuten|minute|minutes|mins?|std\.?|stunden?|hours?|hrs?|h)(?![a-zäöü])/gi, m;
+    var out = [], re = /(\d+(?:[.,]\d+)?)\s*(?:-|–|bis|to)?\s*(\d+(?:[.,]\d+)?)?\s*(min\.?|minuten|minute|minutes|minutos?|mins?|std\.?|stunden?|heures?|horas?|hours?|hrs?|h)(?![a-zäöü])/gi, m;
     while ((m = re.exec(String(s)))) {
       // Spanne "30–40 Minuten": Mitte nehmen (die obere Grenze machte die Schätzung zu lang)
       var v = m[2] ? (oben ? parseFloat(m[2].replace(",", ".")) : (parseFloat(m[1].replace(",", ".")) + parseFloat(m[2].replace(",", "."))) / 2) : parseFloat(m[1].replace(",", "."));
@@ -1870,6 +1870,7 @@
     fr: / (le|la|les|et|avec|du|des|une|pour|dans|est|qui|que|on|pas|au|aux|c’est|c'est) /g
   };
   function langOfText(t) {
+    var rom = ROM ? ROM.sprache(t) : ""; if (rom) return rom;
     t = " " + lower(String(t || "")).replace(/[^a-zäöüßéèàçâêîôûœ’' ]/g, " ") + " ";
     var best = "?", bestN = 0, total = 0;
     Object.keys(LANG_WORDS).forEach(function (l) { var n = (t.match(LANG_WORDS[l]) || []).length; total += n; if (n > bestN) { bestN = n; best = l; } });
@@ -2120,6 +2121,15 @@
     return null;
   }
 
+  // Französisch und Spanisch (25.12.2026): kern/romanisch-kern.js macht aus Zutaten Deutsch, die Schritte bleiben im Original, bis die App sie übersetzt
+  var ROM = typeof RomanischKern !== "undefined" ? RomanischKern : typeof module !== "undefined" && module.exports ? require("./romanisch-kern.js") : null;
+  function textLesen(text, origin) {
+    var v = ROM && text ? ROM.vorbereiten(text) : null; if (!v) return parseText(text, origin);
+    var r = parseText(v.kopf, origin); r.steps = v.schritte.slice(); r.fremd = v.lang; r.fremdZeilen = v.zeilen; return r;
+  }
+  function fremdeZutaten(r, zeilen) { // merkt sich je Zutat das Original; „fremd“ = Name fehlt im Wörterbuch, ihn übersetzt die App
+    var norm = function (x) { return clean(String(x || "")).toLowerCase(); }; (zeilen || []).forEach(function (z) { r.ingredients.forEach(function (i) { if (norm(i.raw) !== norm(z.text)) return; i.nameOriginal = i.rawOriginal = z.original; if (!z.fund && z.name) i.fremd = { vorn: z.vorn, name: z.name }; }); });
+  }
   function parseText(text, origin) {
     if (origin === "ocr") {
       // Zeilenumbruch im Bild: "Hokkaido" / "Kürbis" -> "Hokkaido Kürbis"
@@ -2669,7 +2679,9 @@
     if (!Array.isArray(ings)) ings = [ings];
     // Mehrere Zutaten in einem Eintrag, getrennt durch Zeilenumbrüche ("200 g Mehl\n2 Eier")
     ings = [].concat.apply([], ings.map(function (s) { return typeof s === "string" && /\n|<br\s*\/?>/i.test(s) ? s.split(/\s*(?:\n|<br\s*\/?>)\s*/i) : [s]; }));
-    r.ingredients = ings.map(function (s) { return parseIngredientLine(textOf(s)); }).filter(Boolean);
+    var romL = ROM ? ROM.sprache(ings.map(textOf).join("\n") + "\n" + flattenInstructions(node.recipeInstructions).join("\n")) : "", romZ = [];
+    r.ingredients = ings.map(function (s) { var t = textOf(s); if (romL) { var z = ROM.zeile(t, romL); romZ.push({ text: z.text, original: t, fund: z.fund, vorn: z.vorn, name: z.name }); t = z.text; } return parseIngredientLine(t); }).filter(Boolean);
+    if (romL) { r.fremd = romL; r.fremdZeilen = romZ; }
     // Grußformeln und Werbung am Ende ("Guten Appetit!", "Eure Lieblingsgerichte von Chefkoch jetzt einfach gekocht …") sind keine Schritte
     r.steps = flattenInstructions(node.recipeInstructions).filter(function (x) { var t = clean(String(x || "").replace(/^##\s*/, "")); return t && !FILLER.test(t) && !/^(eure|unsere|deine|meine) lieblings\w*\b.*\b(jetzt|von)\b/i.test(t) && !/^(mehr|weitere|noch mehr) rezepte\b|^(folge|follow) (mir|me|us|uns)\b|^(hast du|did you make)\b.*\?$/i.test(t); });
     r.timePrep = parseDuration(textOf(node.prepTime));
@@ -3576,6 +3588,7 @@
     var r = emptyRecipe();
     r.source.url = input.url || "";
     r.source.account = (input.account || "").replace(/^@/, "");
+    var fremd = null, fremdZeilen = []; function fremdMerken(x) { if (x && x.fremd) { fremd = fremd || x.fremd; fremdZeilen = fremdZeilen.concat(x.fremdZeilen || []); delete x.fremdZeilen; } return x; }
 
     function step(name, available, fn) {
       var before = completeness(r);
@@ -3613,15 +3626,15 @@
       if (!blogKarte) input = Object.assign({}, input, { commentText: ohneKommentare(input.commentText) });
     }
     step("blog", !!(input.blogHtml || input.blogJson || blogKarte), function () {
-      if (blogKarte) { var pk = parseText(blogKarte.text, "comment"); if (blogKarte.title) pk.title = blogKarte.title; pk.source = pk.source || {}; pk.source.blogUrl = input.blogUrl; return pk; }
-      return input.blogJson ? parseSchemaOrg(input.blogJson, input.blogUrl) : parseRecipeHtml(input.blogHtml, input.blogUrl);
+      if (blogKarte) { var pk = fremdMerken(textLesen(blogKarte.text, "comment")); if (blogKarte.title) pk.title = blogKarte.title; pk.source = pk.source || {}; pk.source.blogUrl = input.blogUrl; return pk; }
+      return fremdMerken(input.blogJson ? parseSchemaOrg(input.blogJson, input.blogUrl) : parseRecipeHtml(input.blogHtml, input.blogUrl));
     });
     // 2. Caption: läuft immer, liefert auch Links, Creator-Angaben und Bio-Hinweis
-    step("caption", !!input.caption, function () { return parseText(input.caption, "caption"); });
+    step("caption", !!input.caption, function () { return fremdMerken(textLesen(input.caption, "caption")); });
     // 3. Texterkennung
-    step("ocr", !!input.ocrText, function () { return parseText(mergeFrameText(input.ocrText), "ocr"); });
+    step("ocr", !!input.ocrText, function () { return fremdMerken(textLesen(mergeFrameText(input.ocrText), "ocr")); });
     // Angepinnter Kommentar mit dem Rezept (vom Nutzer kopiert)
-    step("comment", !!input.commentText && !blogKarte, function () { return parseText(input.commentText, "comment"); });
+    step("comment", !!input.commentText && !blogKarte, function () { return fremdMerken(textLesen(input.commentText, "comment")); });
     // 4. Spracherkennung
     step("speech", !!input.transcript, function () { return parseTranscript(input.transcript); });
     // Deutsche Übersetzung der Caption (z. B. Apples Übersetzer im Kurzbefehl): Schritte und Titel daraus,
@@ -3639,9 +3652,10 @@
     // Teil eines Beitrags mit mehreren Rezepten: eigener Titel und eigene Kennung
     if (input.teil) { r.teil = input.teil; r.teilVon = input.teilVon || null; if (input.teilTitel) { r.title = input.teilTitel; r.titleOriginal = null; r.titleGuessed = false; r.titelSignal = ""; } }
     else if (input.caption) { var mr = mehrereRezepte(input.caption); if (mr) r.mehrere = { anzahl: mr.anzahl, titel: mr.teile.map(function (x) { return x.titel; }) }; }
+    if (fremd) { r.fremd = fremd; r.lang = fremd; fremdeZutaten(r, fremdZeilen); }
     zweisprachigeZutaten(r);
     doppelteZutaten(r);
-    zutatenAusSchritten(r);
+    if (!fremd) zutatenAusSchritten(r);
     if (LERN) {
       r.ingredients = r.ingredients.filter(function (i) { return !LERN.keineZutat[i.key]; });
       r.ingredients.forEach(function (i) { var a = LERN.zutatAlias[i.key]; if (a) { i.nameOriginal = i.nameOriginal || i.name; i.name = a; i.key = normName(a); i.aisle = guessAisle(a); i.gelernt = true; } });
@@ -4085,6 +4099,7 @@
   );
   // Vor der Übersetzung: Brüche ausschreiben ("3½" würde sonst "31⁄2"), Kürzel ausschreiben
   function vorUebersetzung(text, lang) {
+    if (ROM) text = ROM.redewendungen(text, lang);
     var und = lang === "nl" ? " en " : " and ";
     var BR = { "½": "1/2", "¼": "1/4", "¾": "3/4", "⅓": "1/3", "⅔": "2/3", "⅛": "1/8" };
     if (lang === "en") KUECHE_EN.forEach(function (x) { text = String(text || "").replace(x[0], function () { var a = arguments, neu = typeof x[1] === "function" ? x[1].apply(null, a) : x[1].replace(/\$(\d)/g, function (_, n) { return a[+n] || ""; }); return /^[A-Z]/.test(a[0]) ? neu.charAt(0).toUpperCase() + neu.slice(1) : neu; }); });
@@ -4093,7 +4108,7 @@
   }
   // Nach der Übersetzung: bekannte Fehlübersetzungen des Übersetzers (Bergamot) anhand des englischen Originals korrigieren
   var GLOSSAR = [
-    [/\bfluffy\b/i, /\bflauschig/g, "luftig"], [/\bcrisp/i, /\bknuspriger(?= (?:sind|ist))/g, "knusprig"], [/\bprick\b/i, /\b(durch|ein)stechen\b/g, "einstechen"], [/\bbreadcrumbs\b/i, /\b([Mm])it Semmelbrösel\b/g, "$1it Semmelbröseln"], [/\bshock\b/i, /\bschockieren\b/g, "abschrecken"], [/\bshock\b/i, /\bin (?:das )?Eiswasser (?:geben|legen|setzen|stellen)\b/g, "in Eiswasser abschrecken"], [/\bagainst the grain\b/i, /\b([Gg])egen (?:das Korn|den Strich|die Maserung)\b/g, function (_, g) { return g === "G" ? "Quer zur Faser" : "quer zur Faser"; }],
+    [/\bfluffy\b/i, /\bflauschig/g, "luftig"], [/\bsieve\b/i, /\bzum Sieben (?:durch)?gießen\b/g, "durch ein Sieb gießen"], [/\bcrisp/i, /\bknuspriger(?= (?:sind|ist))/g, "knusprig"], [/\bprick\b/i, /\b(durch|ein)stechen\b/g, "einstechen"], [/\bbreadcrumbs\b/i, /\b([Mm])it Semmelbrösel\b/g, "$1it Semmelbröseln"], [/\bshock\b/i, /\bschockieren\b/g, "abschrecken"], [/\bshock\b/i, /\bin (?:das )?Eiswasser (?:geben|legen|setzen|stellen)\b/g, "in Eiswasser abschrecken"], [/\bagainst the grain\b/i, /\b([Gg])egen (?:das Korn|den Strich|die Maserung)\b/g, function (_, g) { return g === "G" ? "Quer zur Faser" : "quer zur Faser"; }],
     [/\b(?:coat|dredge|roll)\b.*\b(?:breadcrumbs|flour|panko)\b/i, /\bin (Mehl|Semmelbrösel|Paniermehl|Panko)n? (?:beschichten|rollen|geben|wälzen|einrollen)\b/gi, function (_, w) { return "in " + w.replace(/brösel$/, "bröseln") + " wenden"; }], [/\bcoat in breadcrumbs\b/i, /\bIn Semmelbrösel(n?) /g, "In Semmelbröseln "],
     [/\b(?:icing|powdered|confectioners['’]?) sugar\b/i, /\bPur-?\s?[Zz]ucker\b/g, "Puderzucker"], [/\bstrain\b/i, /\bSieb (?:senken|sieben|belasten|spannen|abseihen)\b/g, "Sieb gießen"], [/\bskewers?\b/i, /\bAuf Spieße(?=[.,]|$)/g, "Auf Spieße stecken"], [/\bfilling\b/i, /\b(der|die) Fülle\b/g, "$1 Füllung"], [/\bfilling\b/i, /\b([Mm])it der Füllung füllen\b/g, "$1it der Mischung füllen"],
     [/\begg ?wash\b|\bbeaten egg\b/i, /\b([Mm])it (?:dem |der |den )?(?:geschlagene[nsm]?|Ei-?\s?[Ww]asch\w*|Eierwasch\w*) ?(?:Ei(?:er)?)?(?= )/g, "$1it verquirltem Ei"], [/\bturn off the heat\b/i, /\b([Dd])ie Hitze (?=aus|ab)/g, "$1en Herd "], [/\broughly\b/i, /\bungefähr (?=hacken|schneiden|zerkleinern)/g, "grob "], [/\bhole|\bprick\b/i, /\bLöcher mit einer Gabel (?:machen|bohren)\b/g, "Mit einer Gabel mehrmals einstechen"],
@@ -4232,7 +4247,7 @@
     [/\b(?:mash(?:ed)? (?:the )?(?:\w+ )?potatoes)\b/i, /(?:\b(?:[Dd]en|[Dd]ie|[Dd]as|[Dd]em|[Dd]er|[Ee]inen|[Ee]inem|[Ee]ine)\s+)?(?:fein stempeln)(?![a-zäöüß])/g, "fein stampfen"]
   ];
   function nachUebersetzung(en, de) {
-    var t = String(de || "").replace(/(\d)⁄(\d)/g, "$1/$2");
+    var t = String(de || "").replace(/(\d)⁄(\d)/g, "$1/$2").replace(/\bge?ficke?t?n?\b|\bficke?[nt]?\b/gi, "hacken");
     var src = String(en || "");
     ZUTAT_GLOSSAR.forEach(function (g) {
       if (!g[0].test(src)) return; var anfang = /^[A-ZÄÖÜ]/.test(t);
@@ -4547,6 +4562,7 @@
   // Sprache der Zubereitung grob bestimmen ("de" | "en" | "?")
   function detectLang(r) {
     if (r.stepsTranslated) return "de";
+    if (r.fremd) return r.fremd;
     // Mehrheit der Schritte entscheidet (zweisprachige Captions)
     var votes = {};
     r.steps.forEach(function (st) { if (/^## /.test(st)) return; var l = langOfText(st); if (l !== "?") votes[l] = (votes[l] || 0) + 1; });
@@ -5983,7 +5999,8 @@
     if (RECIPE_TAGS.test(raw)) dish += 2;
     if (r.ingredients.length >= 3) dish += 2;
     if (/\b(rezept|recipe|recette)\b/.test(t)) dish += 1;
-    if (NOT_RECIPE.test(t)) { dish -= 4; score -= 2; reasons.push("eher Restaurant-/Reisetipp"); }
+    var romR = r.fremd && r.ingredients.length >= 3 && r.steps.length; if (romR) { score += 3; reasons.push("Zutaten und Schritte"); }
+    if (!romR && NOT_RECIPE.test(t)) { dish -= 4; score -= 2; reasons.push("eher Restaurant-/Reisetipp"); }
     var where = r.elsewhere || null;
     var isReel = /\/(reel|reels|tv)\//.test(url || r.source.url || "");
     var c = res.completeness;

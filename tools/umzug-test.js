@@ -19,7 +19,7 @@ const TEXTE = [["AAA1", "Kichererbsen Curry\nFür 2 Portionen\nZutaten\n200 g Re
   const akt = async (a, d) => { await p.evaluate(([a, d]) => { const x = document.createElement("button"); x.dataset.a = a; Object.assign(x.dataset, d || {}); document.body.appendChild(x); x.click(); x.remove(); }, [a, d]); await w(350); };
   const zu = () => p.evaluate(() => { document.getElementById("layer").innerHTML = ""; const c = document.getElementById("coach"); if (c) c.innerHTML = ""; });
   const alles = () => p.evaluate(() => new Promise(r => { const o = indexedDB.open("rezeptbuch", 1); o.onsuccess = () => { const d = o.result, st = d.transaction("kv").objectStore("kv"), out = {}; const k = st.openCursor(); k.onsuccess = () => { const c = k.result; if (c) { out[c.key] = typeof c.value === "string" ? JSON.parse(c.value) : c.value; c.continue(); } else { d.close(); r(out); } }; }; }));
-  await p.goto(SEITE); await w(2500); if (await p.$('#layer [data-a="einwilligung-ok"]')) await akt("einwilligung-ok"); await w(1000); await zu();
+  await p.goto(SEITE); await w(2500); if ((await require("./einfuehrung-weg")(p), await p.$('#layer [data-a="einwilligung-ok"]'))) await akt("einwilligung-ok"); await w(1000); await zu();
   for (const [id, t] of TEXTE) { await p.evaluate(([id, t]) => { location.hash = "u=" + encodeURIComponent("https://www.instagram.com/p/" + id + "/") + "&t=" + encodeURIComponent(t); }, [id, t]); await w(900); await zu(); }
   let A = await alles(); const ids = Object.keys(A.recipes).filter(k => !A.recipes[k].example); check("Vorbereitung: 3 eigene Rezepte in der heutigen App", ids.length === 3, Object.keys(A.recipes));
   await akt("fav", { id: ids[0] }); await akt("plan-tag", { id: ids[0], d: new Date(Date.now() + 864e5).toISOString().slice(0, 10) }); await zu();
@@ -35,7 +35,7 @@ const TEXTE = [["AAA1", "Kichererbsen Curry\nFür 2 Portionen\nZutaten\n200 g Re
   stand = "neu"; await p.goto("about:blank"); await p.goto(SEITE); await w(4500);
   const v1 = await p.evaluate(() => (document.documentElement.innerHTML.match(/APP_VERSION = "([^"]+)/) || [])[1]); check("Neue Fassung ist beim nächsten Öffnen da (" + v0 + " → " + v1 + ")", v1 && v1 !== v0);
   if (bilder) await p.screenshot({ path: path.join(bilder, "umzug-1.png") }); console.log("  Erstes Fenster nach dem Umzug:", JSON.stringify((await p.innerText("#layer").catch(() => "")).slice(0, 160)));
-  if (await p.$('#layer [data-a="einwilligung-ok"]')) { await akt("einwilligung-ok"); await w(2500); if (bilder) await p.screenshot({ path: path.join(bilder, "umzug-2.png") }); console.log("  Danach:", JSON.stringify((await p.innerText("#layer").catch(() => "")).slice(0, 160))); }
+  if ((await require("./einfuehrung-weg")(p), await p.$('#layer [data-a="einwilligung-ok"]'))) { await akt("einwilligung-ok"); await w(2500); if (bilder) await p.screenshot({ path: path.join(bilder, "umzug-2.png") }); console.log("  Danach:", JSON.stringify((await p.innerText("#layer").catch(() => "")).slice(0, 160))); }
   const N = await alles();
   check("Alle Rezepte noch da", Object.keys(A.recipes).every(k => N.recipes[k]), Object.keys(A.recipes).filter(k => !N.recipes[k]));
   check("Favorit, eigener Titel und Datum bleiben", N.recipes[ids[0]].fav === true && N.recipes[ids[2]].userTitle === A.recipes[ids[2]].userTitle && ids.every(k => N.recipes[k].addedAt === A.recipes[k].addedAt), [N.recipes[ids[0]].fav, N.recipes[ids[2]].userTitle]);

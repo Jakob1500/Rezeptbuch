@@ -25,8 +25,8 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   const gesehen = []; // Einführungsfenster, die der Test weggeklickt hat
   const coachWeg = async () => { await page.waitForTimeout(400); for (let k = 0; k < 12; k++) { const c = await page.$('#coach [data-a="coach-skip"], #coach [data-a="coach-next"]'); if (!c) break; gesehen.push(await page.innerText("#coach")); await c.click(); await page.waitForTimeout(150); } };
   const klick = async (sel) => { await coachWeg(); const el = await page.$(sel); if (el) { await el.click(); await page.waitForTimeout(300); await coachWeg(); return true; } return false; };
-  await klick('[data-a="einwilligung-ok"]');
-  check("Einführung beim ersten Start", /Willkommen in der Kombüse/.test(gesehen.join("\n")), gesehen[0]);
+  await page.waitForTimeout(300); check("Einführung beim ersten Start", /Willkommen in der Kombüse/.test(await page.innerText("#layer").catch(() => "")));
+  await require("./einfuehrung-weg")(page); await klick('[data-a="einwilligung-ok"]');
   if (!(await page.$('[data-a="ob-wahl"]'))) await klick('[data-a="onboard"]');
   check("Einrichter beginnt mit dem Aussehen", !!(await page.$('.dstart [data-a="design-standard"]')) && !!(await page.$('.dstart [data-a="design-selbst"]'))); await page.$eval('[data-a="design-standard"]', e => e.click()); await page.waitForTimeout(300);
   const obSeiten = []; // Erstbefragung: eine Frage pro Seite

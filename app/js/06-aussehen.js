@@ -26,7 +26,7 @@
       return '<button class="vorlage" data-a="design-vorlage" data-k="' + v[0] + '" aria-pressed="' + (akt === v[0]) + '"><span class="vmini" data-schrift="' + (d.schrift || "weich") + '" aria-hidden="true" style="background:' + bg + ';color:' + ink + ';font-family:' + (sch[d.schrift || "weich"]) + '"><b>Hallo</b><i style="background-image:url(bilder/curry.jpg);border-radius:' + r + 'px"></i><em style="background:' + fl + ';border-radius:' + r + 'px"><u style="background:' + a + '"></u></em><s style="background:' + a + ';border-radius:' + (r ? 99 : 0) + 'px"></s></span><b>' + v[1] + '</b><span class="small muted">' + v[2] + '</span></button>'; }).join("") + '</div>';
   }
   function designVorlage(k) {
-    var v = VORLAGEN.filter(function (x) { return x[0] === k; })[0]; if (!v) return; S.prefs.design = Object.assign({}, v[3]); S.prefs.designGefragt = true; save("prefs"); applyTheme(); designMerken(); render();
+    var v = VORLAGEN.filter(function (x) { return x[0] === k; })[0]; if (!v) return; UI.vorlageNeu = true; S.prefs.design = Object.assign({}, v[3]); save("prefs"); applyTheme(); designMerken(); render();
     Array.prototype.forEach.call(document.querySelectorAll(".vorlage"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.k === k)); });
   }
   var TEILE_KURZ = 5; // so viele beim Einrichten, der Rest im Profil
@@ -68,16 +68,17 @@
   if (dunkelMedium.addEventListener) dunkelMedium.addEventListener("change", function () { applyTheme(); });
   // Startfrage „Wie soll deine Kombüse aussehen?“ – beim Einrichten und einmal für alle, die schon dabei sind
   function designStart() {
+    UI.vorlageNeu = false;
     ebeneMerken();
-    $("#layer").innerHTML = '<div class="dstart" role="dialog" aria-modal="true" aria-label="Aussehen wählen" tabindex="-1"><span class="bildf" aria-hidden="true" style="background-image:url(bilder/curry.jpg)"></span><div><h2>Wie soll deine Kombüse aussehen?</h2><p class="muted" style="margin-block:0">Du kannst sofort loslegen oder das Aussehen selbst zusammenstellen. Ändern geht später jederzeit unter „Ich & Haushalt“ → „Aussehen“.</p>' +
-      '<button class="btn accent" data-a="design-standard">Standard nehmen</button><button class="btn soft" data-a="design-selbst">Selbst zusammenstellen</button></div></div>';
+    $("#layer").innerHTML = '<div class="dstart" role="dialog" aria-modal="true" aria-label="Aussehen wählen" tabindex="-1"><span class="bildf" aria-hidden="true" style="background-image:url(bilder/curry.jpg)"></span><div><h2>Wie soll deine Kombüse aussehen?</h2><p class="muted" style="margin-block:0">Such dir eins aus. Ändern geht später jederzeit unter „Ich & Haushalt“ → „Aussehen“.</p>' + vorlagenWahl() +
+      '<button class="btn accent" data-a="design-standard">So übernehmen</button><button class="btn soft" data-a="design-selbst">Selbst zusammenstellen</button></div></div>';
     ebeneRein("dstart"); try { $("#layer .dstart").focus({ preventScroll: true }); } catch (e) { /* egal */ }
   }
   function designFertig(text) {
     UI.bau = null; UI.ort = null; S.prefs.designGefragt = true; designMerken(); save("prefs"); bauZeigen(); UI.tab = "rezepte"; UI.detail = null; render(); window.scrollTo(0, 0);
     if (UI.nachDesign) { UI.nachDesign = false; onboardSheet(false); } else toast(text);
   }
-  function designStandard() { S.prefs.design = {}; S.prefs.ohneFoto = "bild"; S.prefs.theme = "system"; applyTheme(); closeSheet(); designFertig("Standard ist eingestellt"); }
+  function designStandard() { if (!UI.vorlageNeu) { S.prefs.design = {}; S.prefs.ohneFoto = "bild"; S.prefs.theme = "system"; } applyTheme(); closeSheet(); designFertig(UI.vorlageNeu ? "Dein Design ist gespeichert" : "Standard ist eingestellt"); UI.vorlageNeu = false; }
   // Welche Wahl gefällt: ein Eintrag je Teil, nur nach Einwilligung, geht mit der gezählten Nutzung mit
   function designMerken() {
     var N = nutzungSpeicher(); if (!N) return;

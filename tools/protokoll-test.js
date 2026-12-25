@@ -30,7 +30,7 @@ const NUTZLAST = "REZEPTBUCH\nhttps://www.instagram.com/reel/TEST123/\n###TEXT##
       check("Test-App: Protokoll-Eintrag mit Rohdaten und Ergebnis", Array.isArray(daten) && daten.length === 2 && daten[1].nr === 2 && /Linsen/.test(daten[1].angekommen.t) && /Spaghetti/.test(daten[0].angekommen.t) && daten[0].ergebnis[0] && daten[0].ergebnis[0].rezept.ingredients.length === 4 && !!daten[0].ergebnis[0].ampel && daten[0].kern, daten && daten[0] && { e: daten[0].ergebnis, ok: daten[0].ok });
       await p.evaluate(() => { const l = document.getElementById("layer"); if (l) l.innerHTML = ""; });
       await p.goto(url); await p.waitForTimeout(1500);
-      const ew = await p.waitForSelector('#layer [data-a="einwilligung-ok"]', { timeout: 5000 }).catch(() => null); if (ew) await ew.click();
+      await p.waitForTimeout(700); await require("./einfuehrung-weg")(p); const ew = await p.waitForSelector('#layer [data-a="einwilligung-ok"]', { timeout: 5000 }).catch(() => null); if (ew) await ew.click();
       await p.waitForTimeout(1500); await p.evaluate(() => { document.getElementById("layer").innerHTML = ""; const c = document.getElementById("coach"); if (c) c.innerHTML = ""; });
       await p.click('[data-a="settings"]').catch(() => {}); await p.waitForTimeout(600);
       // Blatt direkt öffnen (Knopf liegt im App-Blatt)

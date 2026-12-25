@@ -27,10 +27,10 @@ function kernSchlank(src) {
 }
 if (/<\/script/i.test(kern)) throw new Error("Kern enthält </script>");
 const kleinerKern = (datei) => { const t = fs.readFileSync(path.join(root, "kern", datei), "utf8").replace(/^\s*\/\/.*$/gm, "").replace(/^\/\*\*[\s\S]*?\*\//, "").replace(/\n\s*\n/g, "\n"); if (/<\/script/i.test(t)) throw new Error(datei + " enthält </script>"); return t; };
-const vorrat = kleinerKern("vorrat-kern.js"), stimme = kleinerKern("stimme-kern.js");
+const vorrat = kleinerKern("vorrat-kern.js"), stimme = kleinerKern("stimme-kern.js"), romanisch = kleinerKern("romanisch-kern.js");
 const nw = fs.readFileSync(path.join(root, "daten/naehrwerte.json"), "utf8");
 const zentral = fs.readFileSync(path.join(root, "daten/gelernt-zentral.json"), "utf8");
-const body = tpl.replace("/*KERN*/", () => kern).replace("/*VORRAT*/", () => vorrat).replace("/*STIMME*/", () => stimme).replace("/*NAEHRWERTE*/", () => nw).replace("/*ZENTRAL*/", () => zentral);
+const body = tpl.replace("/*KERN*/", () => kern).replace("/*VORRAT*/", () => vorrat).replace("/*STIMME*/", () => stimme).replace("/*ROMANISCH*/", () => romanisch).replace("/*NAEHRWERTE*/", () => nw).replace("/*ZENTRAL*/", () => zentral);
 
 const docs = path.join(root, "docs");
 fs.mkdirSync(docs, { recursive: true });

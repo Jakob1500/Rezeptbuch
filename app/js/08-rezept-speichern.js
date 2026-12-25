@@ -44,7 +44,7 @@
     }
     if (old && old.source && old.source.blogUrl && !r.source.blogUrl) r.source.blogUrl = old.source.blogUrl;
     // vom Apple-Übersetzer übersetzter Titel bleibt, solange der Originaltitel gleich ist
-    if (old && old.titleTranslated && old.titleOriginal && old.titleOriginal === (r.titleOriginal || r.title) && (K.isEnglishTitle(r.title) || old.titleAus === "nl")) { r.titleOriginal = old.titleOriginal; r.title = old.title; r.titleTranslated = true; }
+    if (old && old.titleTranslated && old.titleOriginal && old.titleOriginal === (r.titleOriginal || r.title) && (K.isEnglishTitle(r.title) || /^(nl|fr|es)$/.test(old.titleAus || ""))) { r.titleOriginal = old.titleOriginal; r.title = old.title; r.titleTranslated = true; }
     K.berechneNaehrwerte(r, NW, null, { zuordnungen: Z() });
     if (!e.example && S.lernen && K.merkeNaehrwertAbweichung) K.merkeNaehrwertAbweichung(S.lernen, r);
     if (e.input.caption) { try { e.typ = K.recipeLikelihood(res, e.input.caption, e.input.url).typ || e.typ; } catch (x) { /* egal */ } }

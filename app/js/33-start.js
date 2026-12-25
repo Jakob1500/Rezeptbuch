@@ -27,7 +27,7 @@
     readHashImport();
     render();
     if (imSafari() && !S.meta.guides.installieren) coachMerken("installieren");
-    else if (einwilligungFehlt()) setTimeout(function () { if ($("#layer").innerHTML) UI.einwilligungSpaeter = true; else einwilligungSheet(); }, 300); // geteilter Inhalt zuerst, Einwilligung danach
+    else if (einwilligungFehlt()) setTimeout(function () { if ($("#layer").innerHTML) UI.einwilligungSpaeter = true; else ersterStart(); }, 300); // geteilter Inhalt zuerst, Einwilligung danach
     setTimeout(ladenPruefen, 1000);
     if (!imSafari()) setTimeout(wasNeuPruefen, 1500);
     if (!imSafari()) setTimeout(neuigkeitenPruefen, 2000);

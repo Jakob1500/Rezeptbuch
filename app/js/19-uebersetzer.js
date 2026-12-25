@@ -1,8 +1,8 @@
   // ------------------------------------------------------------------ Zubereitung auf Deutsch: Bergamot (Mozilla, Open Source)
   // Übersetzt komplett auf dem iPhone. Übersetzer und Sprachmodell liegen unter bergamot/ auf derselben Adresse
   // wie die App und werden beim ersten fremdsprachigen Rezept einmalig geladen, danach offline aus dem Speicher.
-  var LANG_NAME = { en: "Englisch", nl: "Niederländisch", fr: "Französisch" };
-  var UEB_SPRACHEN = { en: 1, nl: 1 }; // Englisch → Deutsch direkt; Niederländisch über Englisch (nl→en→de, Modell wird erst beim ersten niederländischen Rezept geladen)
+  var LANG_NAME = { en: "Englisch", nl: "Niederländisch", fr: "Französisch", es: "Spanisch" };
+  var UEB_SPRACHEN = { en: 1, nl: 1, fr: 1, es: 1 }; // Englisch → Deutsch direkt; die anderen über Englisch (z. B. nl→en→de, das Modell wird erst beim ersten Rezept dieser Sprache geladen)
   var UEB = { laden: null, laeuft: false, fertig: 0, gesamt: 0, versucht: {} };
   function titleForeign(r, e) { return !!(r && !r.titleTranslated && !(e && e.userTitle) && K.isEnglishTitle(r.title)); }
   function foreignLang(r, e) {
@@ -30,12 +30,13 @@
   // Niederländisch: selbst über Englisch gehen (nl→en, dann der englische Weg mit Vorbereitung und Glossar), damit alle
   // Korrekturen für englische Rezepte greifen. Ergebnis { de, en } – en dient dem Glossar im Kern als „Original“.
   function uebersetzeZwei(tr, lang, text) {
-    if (lang !== "nl") return uebersetze(tr, lang, text).then(function (de) { return { de: de, en: "" }; });
-    var vor = K.vorUebersetzung ? K.vorUebersetzung(text, "nl") : String(text);
-    return tr.translate({ from: "nl", to: "en", text: vor, html: false, qualityScores: false }).then(function (res) {
+    if (lang === "en") return uebersetze(tr, lang, text).then(function (de) { return { de: de, en: "" }; });
+    var vor = K.vorUebersetzung ? K.vorUebersetzung(text, lang) : String(text);
+    var fertig = lang !== "nl" && window.RomanischKern ? RomanischKern.schonEnglisch(vor, lang) : "";
+    return (fertig ? Promise.resolve({ target: { text: fertig } }) : tr.translate({ from: lang, to: "en", text: vor, html: false, qualityScores: false })).then(function (res) {
       var en = res && res.target && res.target.text ? res.target.text : "";
       if (!en) return { de: text, en: "" };
-      if (K.nlEnKorrektur) en = K.nlEnKorrektur(text, en);
+      if (lang === "nl") en = K.nlEnKorrektur(text, en);
       return uebersetze(tr, "en", en).then(function (de) { return { de: de, en: en }; });
     });
   }
@@ -68,21 +69,22 @@
   function uebersetzeRezept(tr, e) {
     var r = e.recipe, lang = foreignLang(r, e) || "en";
     var titel = titleForeign(r, e) ? r.title : (!r.titleTranslated && r.titleOriginal && !/[äöüß]/i.test(titleOf(e)) && K.isEnglishTitle(r.titleOriginal) ? r.titleOriginal : "");
-    if (lang === "nl" && !titel && !r.titleTranslated && !e.userTitle && r.title && !/[äöüß]/i.test(r.title) && !r.titleFromIngredients && /\s/.test(r.title.trim())) titel = r.title; // ein Wort („Zuurkoolsoep“) bleibt: das kleine Modell lässt dort Teile weg // niederländischer Titel (aus Zutaten gebaute Titel sind schon deutsch)
-    var steps = r.stepsTranslated ? [] : r.steps.slice();
+    if (lang !== "en" && !titel && !r.titleTranslated && !e.userTitle && r.title && !/[äöüß]/i.test(r.title) && !r.titleFromIngredients && /\s/.test(r.title.trim())) titel = r.title; // ein Wort („Zuurkoolsoep“) bleibt: das kleine Modell lässt dort Teile weg // niederländischer Titel (aus Zutaten gebaute Titel sind schon deutsch)
+    var steps = r.stepsTranslated ? [] : r.steps.slice(), rom = lang === "fr" || lang === "es"; // Französisch, Spanisch: nur die Zutaten, die das Wörterbuch nicht kennt
     // Niederländisch: auch die Zutatenzeilen übersetzen (für Englisch gibt es dafür das Wörterbuch im Kern)
     // (Zeilen, die das Wörterbuch im Kern schon übersetzt hat, bleiben wie sie sind – das ist verlässlicher als das kleine Modell)
     var zutaten = lang === "nl" && !r.ingredientsTranslated ? r.ingredients.map(function (i) { return i.nameOriginal ? "" : (i.raw || i.name || ""); }) : [];
     if (!zutaten.some(Boolean)) zutaten = [];
+    if (rom) zutaten = r.ingredients.map(function (i) { return i.fremd ? i.fremd.name : ""; });
     return Promise.all(steps.map(function (st) {
       var kopf = /^## /.test(st);
-      return uebersetzeZwei(tr, lang, kopf ? st.slice(3) : st).then(function (x) { return kopf ? x : schiedsrichter(tr, lang, r, st, x).then(function (y) { return waechter(tr, lang, r, st, y); }); }).then(function (x) { return { de: kopf ? "## " + x.de : x.de, en: x.en, zweifel: x.zweifel }; });
+      return uebersetzeZwei(tr, lang, kopf ? st.slice(3) : st).then(function (x) { return kopf ? x : schiedsrichter(tr, lang, r, st, x).then(function (y) { return rom && y.en ? Promise.resolve(waechter(tr, "en", r, y.en, y)).then(function (w) { w.en = w.en || y.en; return w; }) : waechter(tr, lang, r, st, y); }); }).then(function (x) { return { de: kopf ? "## " + x.de : x.de, en: x.en, zweifel: x.zweifel }; });
     })).then(function (neu) {
       // Kommt alles unverändert englisch zurück, hat der Übersetzer versagt: nicht als „übersetzt“ speichern (Test Jakob, 24.12.)
       if (neu.length && nochFremd(neu.map(function (x) { return x.de; }), lang)) throw new Error("Übersetzer lieferte keinen deutschen Text");
       var zw = steps.filter(function (st, k) { return neu[k].zweifel; }); if (zw.length) r.uebZweifel = zw; else delete r.uebZweifel;
-      if (neu.length) K.uebersetzeSchritte(r, neu.map(function (x) { return x.de; }), lang === "nl" ? neu.map(function (x) { return x.en; }) : null);
-      return Promise.all(zutaten.map(function (z) { return z ? uebersetzeZwei(tr, lang, z).then(function (x) { return x.de; }) : Promise.resolve(""); }));
+      if (neu.length) K.uebersetzeSchritte(r, neu.map(function (x) { return x.de; }), lang !== "en" ? neu.map(function (x) { return x.en; }) : null);
+      return Promise.all(zutaten.map(function (z, k) { return z ? uebersetzeZwei(tr, lang, z).then(function (x) { return rom ? r.ingredients[k].fremd.vorn + " " + x.de.replace(/[.]$/, "") : x.de; }) : Promise.resolve(""); }));
     }).then(function (zDe) {
       if (zDe.length && K.uebersetzeZutaten) { K.uebersetzeZutaten(r, zDe); try { K.berechneNaehrwerte(r, NW, null, { zuordnungen: Z() }); } catch (x) { /* Nährwerte bleiben */ } katAnwenden(e); }
       if (titel && !e.userTitle) return uebersetzeZwei(tr, lang, titel).then(function (x) { var t = x.de; r.titleOriginal = r.titleOriginal || r.title; r.title = K.polishTitle(t); if (lang === "en") r.title = K.nachUebersetzung(titel, r.title); r.titleTranslated = true; if (lang !== "en") r.titleAus = lang; });
@@ -127,7 +129,7 @@
       '<ul class="small"><li><b>Privat:</b> Die Rezepte verlassen dein iPhone nicht. Es gibt keinen Übersetzungsdienst im Internet.</li>' +
       '<li><b>Technik:</b> Bergamot von Mozilla (Firefox), Open Source, ein reines Übersetzungsmodell – keine KI zum Chatten.</li>' +
       '<li><b>Qualität:</b> gut für Kochschritte; einzelne Sätze können holprig sein. Das Original bleibt gespeichert („Original zeigen“).</li>' +
-      '<li><b>Speicher:</b> ca. ' + UEB_MB + ' MB im Speicher der App, für niederländische Rezepte einmalig ca. ' + UEB_MB + ' MB mehr. Wird er von iOS geleert, lädt die App ihn beim nächsten Mal neu.</li></ul>' +
+      '<li><b>Speicher:</b> ca. ' + UEB_MB + ' MB im Speicher der App, für Rezepte auf Niederländisch, Französisch und Spanisch je Sprache einmalig ca. ' + UEB_MB + ' MB mehr. Wird er von iOS geleert, lädt die App ihn beim nächsten Mal neu.</li></ul>' +
       '<button class="btn soft" data-a="close-sheet">Verstanden</button>');
   }
 

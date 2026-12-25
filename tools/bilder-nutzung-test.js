@@ -11,9 +11,9 @@ let ok = 0, bad = 0; const check = (n, c, i) => { if (c) ok++; else { bad++; con
   await p.goto("http://127.0.0.1:8791/index.html"); await p.waitForTimeout(1000);
   const zu = () => p.evaluate(() => { document.getElementById("layer").innerHTML = ""; const k = document.getElementById("coach"); if (k) k.innerHTML = ""; });
   check("Einwilligung nennt die Nutzung", /antippst \(nur die Anzahl/.test(fs.readFileSync(path.join(root, "index.html"), "utf8")));
-  const ew = await p.$('#layer [data-a="einwilligung-ok"]'); if (ew) await ew.click(); else { await zu(); }
+  const ew = (await require("./einfuehrung-weg")(p), await p.$('#layer [data-a="einwilligung-ok"]')); if (ew) await ew.click(); else { await zu(); }
   await p.waitForTimeout(700); await zu();
-  const rz = async (id, t) => { await p.evaluate(([id, t]) => { location.hash = "u=" + encodeURIComponent("https://www.instagram.com/p/" + id + "/") + "&t=" + encodeURIComponent(t); }, [id, t]); await p.waitForTimeout(1300); const e = await p.$('#layer [data-a="einwilligung-ok"]'); if (e) { await e.click(); await p.waitForTimeout(500); } await zu(); };
+  const rz = async (id, t) => { await p.evaluate(([id, t]) => { location.hash = "u=" + encodeURIComponent("https://www.instagram.com/p/" + id + "/") + "&t=" + encodeURIComponent(t); }, [id, t]); await p.waitForTimeout(1300); const e = (await require("./einfuehrung-weg")(p), await p.$('#layer [data-a="einwilligung-ok"]')); if (e) { await e.click(); await p.waitForTimeout(500); } await zu(); };
   const r = (titel, zutat) => titel + "\n\nZutaten\n200 g " + zutat + "\n1 Zwiebel\n1 EL Öl\n\nZubereitung\n1. Zwiebel anbraten.\n2. Alles 20 Minuten kochen.";
   await rz("CUR1", r("Kichererbsen Curry", "Kichererbsen")); check("Rezeptseite zeigt Beispielbild mit Hinweis", !!(await p.$(".titelbild.beispiel")) && /Beispielbild \(KI\)/.test(await p.innerText("#app")), await p.innerText("#app").then(t => t.slice(0, 200)));
   if (aus) await p.screenshot({ path: path.join(aus, "app-detail.png") });

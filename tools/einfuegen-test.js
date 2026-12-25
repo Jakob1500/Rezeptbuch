@@ -28,7 +28,7 @@ let ok = 0, bad = 0; const check = (n, c, i) => { if (c) { ok++; console.log("âœ
     await ctx.addInitScript((w) => { Object.defineProperty(navigator, "standalone", { get: () => true }); if (w !== "clip") { const c = navigator.clipboard; c.readText = () => Promise.reject(new Error("NotAllowedError")); } }, weg);
     const p = await ctx.newPage(); const fehler = []; p.on("pageerror", e => fehler.push(String(e)));
     await p.goto("http://127.0.0.1:8773/Rezeptbuch/"); await p.waitForTimeout(1500);
-    const ew = await p.$('#layer [data-a="einwilligung-ok"]'); if (ew) { await ew.click(); await p.waitForTimeout(800); }
+    const ew = (await require("./einfuehrung-weg")(p, true), await p.$('#layer [data-a="einwilligung-ok"]')); if (ew) { await ew.click(); await p.waitForTimeout(800); }
     await p.evaluate(() => { document.getElementById("layer").innerHTML = ""; const c = document.getElementById("coach"); if (c) c.innerHTML = ""; });
     if (weg === "neu") {
       await p.evaluate(() => { const b = document.createElement("button"); b.setAttribute("data-a", "tab"); b.setAttribute("data-t", "neu"); document.body.appendChild(b); b.click(); b.remove(); });

@@ -13,7 +13,7 @@ let ok = 0, bad = 0; const check = (n, c, i) => { if (c) { ok++; console.log("âœ
     const fehlt = []; p.on("response", r => { if (r.status() === 404) fehlt.push(r.url().replace("http://127.0.0.1:8775", "")); });
     const fehler = []; p.on("pageerror", e => fehler.push(String(e)));
     await p.goto("http://127.0.0.1:8775" + basis); await p.waitForTimeout(1500);
-    const ew = await p.$('#layer [data-a="einwilligung-ok"]'); if (ew) { await ew.click(); await p.waitForTimeout(500); }
+    const ew = (await require("./einfuehrung-weg")(p), await p.$('#layer [data-a="einwilligung-ok"]')); if (ew) { await ew.click(); await p.waitForTimeout(500); }
     await p.evaluate(t => { location.hash = "u=" + encodeURIComponent("https://www.instagram.com/p/EN1/") + "&t=" + encodeURIComponent(t); }, EN);
     let schritte = "";
     for (let i = 0; i < 45; i++) {

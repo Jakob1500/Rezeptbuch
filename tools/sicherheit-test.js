@@ -12,7 +12,7 @@ let ZAHL = false; const gift = (x, k) => typeof x === "string" ? (/url|link/i.te
   await new Promise(r => srv.listen(PORT, r)); const b = await chromium.launch();
   const seite = async hash => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" }), p = await c.newPage(), w = n => p.waitForTimeout(n), fehler = [], csp = [];
     p.on("pageerror", e => fehler.push(String(e.stack || e).split("\n").slice(0, 3).join(" "))); p.on("console", m => { if (/Content Security Policy/i.test(m.text())) csp.push(m.text()); }); p.on("dialog", d => d.dismiss());
-    await p.goto(B + (hash || "")); await w(1300); await p.evaluate(() => { const x = document.querySelector('#layer [data-a="einwilligung-ok"]'); if (x) x.click(); }); await w(500);
+    await p.goto(B + (hash || "")); await w(1300); await require("./einfuehrung-weg")(p); await p.evaluate(() => { const x = document.querySelector('#layer [data-a="einwilligung-ok"]'); if (x) x.click(); }); await w(500);
     const akt = (a, d) => p.evaluate(([a, d]) => { const x = document.createElement("button"); x.dataset.a = a; Object.assign(x.dataset, d || {}); document.body.append(x); x.click(); x.remove(); }, [a, d]);
     const lage = () => p.evaluate(() => ({ xss: window.XSS || 0, links: [...document.querySelectorAll("a[href],img[src],iframe[src]")].map(x => x.getAttribute("href") || x.getAttribute("src")).filter(u => /^\s*(javascript|data:text|vbscript):/i.test(u)), einschleusen: document.querySelectorAll("[onerror],img[src='x']").length }));
     return { c, p, w, akt, lage, fehler, csp }; };

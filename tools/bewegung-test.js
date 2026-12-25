@@ -9,7 +9,7 @@ const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split
   await new Promise(r => srv.listen(8802, r)); const b = await chromium.launch(), fehler = [];
   const seite = async (o) => {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block", ...o }), p = await c.newPage(); p.on("pageerror", e => fehler.push(String(e)));
-    await p.goto("http://127.0.0.1:8802/index.html"); await p.waitForTimeout(1300); const e = await p.$('#layer [data-a="einwilligung-ok"]'); if (e) await e.click(); await p.waitForTimeout(900);
+    await p.goto("http://127.0.0.1:8802/index.html"); await p.waitForTimeout(1300); const e = (await require("./einfuehrung-weg")(p, true), await p.$('#layer [data-a="einwilligung-ok"]')); if (e) await e.click(); await p.waitForTimeout(900);
     await p.evaluate(() => { layer.innerHTML = ""; coach.innerHTML = ""; }); const cdp = await c.newCDPSession(p);
     return { c, p, w: n => p.waitForTimeout(n), t: (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] }),
       akt: (a, d) => p.evaluate(([a, d]) => { const x = document.createElement("button"); x.dataset.a = a; Object.assign(x.dataset, d || {}); document.body.appendChild(x); x.click(); x.remove(); }, [a, d]),

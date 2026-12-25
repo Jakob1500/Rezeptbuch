@@ -77,7 +77,11 @@ else:
 seite = seite.replace("__KB__", kb)
 open(os.path.join(ziel, "index.html"), "w", encoding="utf-8").write(seite)
 reg = open(os.path.join(DOCS, "bergamot", "registry.json"), encoding="utf-8").read()
-open(os.path.join(ziel, "bergamot-registry.json"), "w", encoding="utf-8").write(reg.replace('"name": "bergamot/', '"name": "../bergamot/'))
+open(os.path.join(ziel, "bergamot-registry.json"), "w", encoding="utf-8").write(__import__("re").sub(r'"name": "bergamot/(?!v2/(?:fren|esen)/)', '"name": "../bergamot/', reg))
+# Französisch und Spanisch liegen bis zur Übertragung nur bei der Test-App
+import shutil
+for l in ("fren", "esen"):
+    shutil.copytree(os.path.join(ROOT, "docs", "bergamot", "v2", l), os.path.join(ziel, "bergamot", "v2", l), dirs_exist_ok=True)
 # Zwischenseite fürs Teilen (15.12.): gleiche Seite, als Test gekennzeichnet
 zw = open(os.path.join(DOCS, "teilen.html"), encoding="utf-8").read()
 zw = zw.replace("<title>Geteilt aus der Kombüse</title>", "<title>Geteilt aus der Kombüse TEST</title>").replace('<b>Kombüse</b>', '<b>Kombüse TEST</b>').replace('src="icon-180.png"', 'src="icon-180.png"').replace("<body>", "<body>" + leiste, 1)

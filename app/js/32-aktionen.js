@@ -107,6 +107,7 @@
     if (el.dataset.a === "close-sheet" && ev.target.closest("[data-stop]") && el.classList.contains("scrim")) return;
     var a = el.dataset.a, id = el.dataset.id;
     nutzungZaehlen(a, el);
+    if (/^einf-/.test(a)) { einfKlick(a, el); return; }
     if (/^stimme-/.test(a)) { stimmeKlick(a, el); return; }
     if (/^(laden-|gang-(reihe|hoch|runter)|oft-)/.test(a)) { ladenKlick(a, el); return; }
     switch (a) {
@@ -143,7 +144,7 @@
         break;
       case "translate": startTranslate(el.dataset.id); break;
       case "orig-toggle": S.prefs.showOriginal = !showOrigAllowed(); if (!S.prefs.showOriginal) UI.showOrig = {}; save("prefs"); el.setAttribute("aria-checked", String(S.prefs.showOriginal)); render(); break;
-      case "einwilligung-ok": S.prefs.testEinwilligung = { version: EINWILLIGUNG_VERSION, am: new Date().toISOString() }; if (S.prefs.designGefragt) designMerken(); save("prefs"); closeSheet(); render(); setTimeout(coachZeigen, 300); setTimeout(wasNeuPruefen, 800); break;
+      case "einwilligung-ok": S.prefs.testEinwilligung = { version: EINWILLIGUNG_VERSION, am: new Date().toISOString() }; if (S.prefs.designGefragt) designMerken(); save("prefs"); if (UI.einfNochmal === false && $("#layer .einf")) { S.meta.guides.start = S.meta.guides.rezepte = true; save("meta"); einfZaehlen(); einfZu(); setTimeout(coachZeigen, 300); break; } closeSheet(); render(); setTimeout(coachZeigen, 300); setTimeout(wasNeuPruefen, 800); break;
       case "begriff": begriffSheet(el.dataset.b); break;
       case "kachel-weg": S.prefs.kacheln = kachelAktiv().filter(function (k) { return k !== el.dataset.k; }); save("prefs"); render(); break;
       case "kachel-dazu": S.prefs.kacheln = kachelAktiv().concat([el.dataset.k]); save("prefs"); render(); break;
@@ -341,7 +342,7 @@
       case "fuellen-trotzdem": fuellenSetzen(); break;
       case "protokoll-export": protokollExport(); break;
       case "protokoll-leeren": if (confirm("Testprotokoll leeren?")) { S.protokoll = []; save("protokoll"); protokollSheet(); } break;
-      case "close-sheet": closeSheet(); if (einwilligungFehlt()) setTimeout(einwilligungSheet, 50); break;
+      case "close-sheet": closeSheet(); if (einwilligungFehlt()) setTimeout(ersterStart, 50); break;
       case "titel-sprache":
         S.recipes[id].titelSprache = el.dataset.s; save("recipes");
         if ($("#ts-immer") && $("#ts-immer").checked) { S.prefs.titelSprache = el.dataset.s; save("prefs"); }

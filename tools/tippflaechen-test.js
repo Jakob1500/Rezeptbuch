@@ -5,7 +5,7 @@ const typ = f => /\.html$/.test(f) ? "text/html" : /\.js$/.test(f) ? "text/javas
 const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split("?")[0]); if (p.endsWith("/")) p += "index.html"; fs.readFile(path.join(root, p), (e, d) => { if (e) { s.statusCode = 404; return s.end(); } s.setHeader("Content-Type", typ(p)); s.end(d); }); }).listen(8795);
 (async () => {
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: "block", locale: "de-DE" })).newPage();
-  await p.goto("http://127.0.0.1:8795/index.html"); await p.waitForTimeout(2000); const ew = await p.$('#layer [data-a="einwilligung-ok"]'); if (ew) { await ew.click(); await p.waitForTimeout(500); }
+  await p.goto("http://127.0.0.1:8795/index.html"); await p.waitForTimeout(2000); const ew = (await require("./einfuehrung-weg")(p), await p.$('#layer [data-a="einwilligung-ok"]')); if (ew) { await ew.click(); await p.waitForTimeout(500); }
   const zu = () => p.evaluate(() => { document.getElementById("layer").innerHTML = ""; const c = document.getElementById("coach"); if (c) c.innerHTML = ""; });
   const klick = async s => { await zu(); await p.evaluate(s => document.querySelector(s).click(), s); await p.waitForTimeout(400); await zu(); };
   let n = 0, klein = 0;

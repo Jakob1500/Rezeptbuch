@@ -11,7 +11,7 @@ let ok = 0, bad = 0; const check = (n, c, i) => { if (c) { ok++; console.log("‚ú
   const cdp = await ctx.newCDPSession(p);
   const touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
   await p.goto("http://127.0.0.1:8776/index.html"); await p.waitForTimeout(1500);
-  const ew = await p.$('#layer [data-a="einwilligung-ok"]'); if (ew) { await ew.click(); await p.waitForTimeout(500); }
+  const ew = (await require("./einfuehrung-weg")(p), await p.$('#layer [data-a="einwilligung-ok"]')); if (ew) { await ew.click(); await p.waitForTimeout(500); }
   await p.evaluate(() => { document.getElementById("layer").innerHTML = ""; const c = document.getElementById("coach"); if (c) c.innerHTML = ""; });
   // Rezept mit Zutaten auf die Liste
   await p.evaluate(() => { location.hash = "u=" + encodeURIComponent("https://www.instagram.com/p/WISCH1/") + "&t=" + encodeURIComponent("Linsensuppe\n\nZutaten\n200 g rote Linsen\n1 Zwiebel\n2 Karotten\n\nZubereitung\nZwiebel anbraten.\nLinsen 15 Minuten k√∂cheln lassen."); });
