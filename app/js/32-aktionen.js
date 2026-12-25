@@ -339,6 +339,7 @@
       case "protokoll-show": protokollSheet(); break;
       case "fuellen": fuellenSheet(); break;
       case "fuellen-los": fuellenLaden(); break;
+      case "fuellen-leer": el.disabled = true; UI.fuellen = { da: {}, reihe: [], fehler: [] }; fuellenSetzen(); break;
       case "fuellen-trotzdem": fuellenSetzen(); break;
       case "protokoll-export": protokollExport(); break;
       case "protokoll-leeren": if (confirm("Testprotokoll leeren?")) { S.protokoll = []; save("protokoll"); protokollSheet(); } break;

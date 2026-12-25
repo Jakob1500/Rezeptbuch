@@ -47,7 +47,7 @@ const TEXTE = [["AAA1", "Kichererbsen Curry\nFür 2 Portionen\nZutaten\n200 g Re
   check("Geräte umgestellt", (N.prefs.geraete || []).includes("Backofen") && !(N.prefs.geraete || []).includes("Mixer oder Pürierstab"), N.prefs.geraete);
   check("Profilnummer und Gelerntes bleiben", A.konto.id === N.konto.id && (N.lernen.titel || []).length >= (A.lernen.titel || []).length, [A.konto, N.konto]);
   const bon = await p.evaluate(() => document.body.innerText.includes("TESTVERSION")); check("Kein Test-Hinweis in der echten App", !bon);
-  await zu(); await akt("settings"); const set = await p.innerText("#layer"); check("Keine Test-Werkzeuge in den Einstellungen", !/Testprotokoll|Zurücksetzen und füllen|Vorrats-Check jetzt/.test(set), set.slice(0, 300)); await zu();
+  await zu(); await akt("settings"); const set = await p.innerText("#layer"); check("Keine Test-Werkzeuge in den Einstellungen", !/Testprotokoll|Von vorn beginnen|Vorrats-Check jetzt/.test(set), set.slice(0, 300)); await zu();
   for (const t of ["rezepte", "kategorien", "einkauf", "vorrat"]) { await p.evaluate(t => document.querySelector('.tabbar [data-t="' + t + '"]').click(), t); await w(300); if (bilder) { await zu(); await p.screenshot({ path: path.join(bilder, "umzug-" + t + ".png") }); } }
   // ohne Internet
   await w(1500); await ctx.setOffline(true); await p.reload().catch(() => {}); await w(2000); check("Startet danach ohne Internet", /Rezepte/.test(await p.innerText("body").catch(() => ""))); await ctx.setOffline(false);

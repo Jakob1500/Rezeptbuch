@@ -20,11 +20,11 @@
       recipeInstructions: s.map(function (x) { return { "@type": "HowToStep", text: x }; }) };
   }
   function fuellenSheet() {
-    sheet('<h2>Zurücksetzen und füllen</h2><p class="small">Die Test-App beginnt von vorn: Die Einrichtung startet neu, und in jeder der 10 Kategorien liegen 10 Rezepte von Eat This, Bianca Zapatka, Dr. Vegan, Nora Cooks und ElaVegan.</p>' +
+    sheet('<h2>Von vorn beginnen</h2><p class="small">Die Test-App startet wie beim ersten Mal, mit der Einführung. Leer oder mit 100 Rezepten von Eat This, Bianca Zapatka, Dr. Vegan, Nora Cooks und ElaVegan.</p>' +
       '<div class="note warn"><b>Wird gelöscht</b><span>Alle Rezepte, Fotos, Vorrat, Einkaufsliste, Wochenplan, Listen und Einstellungen der Test-App.</span></div>' +
       '<div class="note info"><b>Bleibt</b><span>Alles Gelernte, auch Produkte, Verbrauch, Nährwerte und Vorratsorte, sowie das Testprotokoll. Deine echte Kombüse ist nicht betroffen.</span></div>' +
-      '<p class="small muted">Braucht Internet, dauert etwa eine Minute. Gelöscht wird erst, wenn die Rezepte da sind.</p>' +
-      '<div class="btnrow"><button class="btn soft" data-a="close-sheet">Abbrechen</button><button class="btn accent" data-a="fuellen-los">Starten</button></div>');
+      '<p class="small muted">Mit Rezepten braucht es Internet und etwa eine Minute. Gelöscht wird dann erst, wenn sie da sind.</p>' +
+      '<button class="btn accent" data-a="fuellen-leer">Löschen und leer starten</button><button class="btn soft" data-a="fuellen-los">Löschen und mit 100 Rezepten starten</button><button class="btn ghost" data-a="close-sheet">Abbrechen</button>');
   }
   function fuellenStand(t, n, von) { sheet('<h2>' + esc(t) + '</h2><p class="small muted" role="status">' + n + ' von ' + von + '</p><progress max="' + von + '" value="' + n + '" style="width:100%;accent-color:var(--brand)"></progress><p class="small muted">Bitte die App offen lassen.</p>'); $("#layer .scrim").removeAttribute("data-a"); }
   function fuellenLaden() {
@@ -56,8 +56,9 @@
     var F = UI.fuellen, P = S.prefs, M = S.meta, jetzt = Date.now(), verbrauch = {};
     Object.keys(S.pantry).forEach(function (k) { var e = S.pantry[k]; if (e.v) verbrauch[k] = { have: false, at: jetzt, g: 0, v: e.v, name: e.name, gang: e.gang }; }); // gelernter Verbrauch hängt an der Zutat
     S.recipes = {}; S.fotos = {}; S.pantry = verbrauch; S.shopping = { list: [], done: {}, extra: [] }; S.follow = {}; S.plan = {}; S.listen = {};
+    // Ohne testEinwilligung: Einführung und Einwilligung kommen wieder wie bei einem neuen Gerät
     S.prefs = { name: "", persons: 2, diet: "alles", theme: "system", onboarded: false, nutrition: true, showOriginal: false, ohne: [] };
-    ["orte", "testEinwilligung", "melden", "funktionen"].forEach(function (k) { if (P[k] != null) S.prefs[k] = P[k]; });
+    ["orte", "melden", "funktionen"].forEach(function (k) { if (P[k] != null) S.prefs[k] = P[k]; });
     S.meta = { guides: {}, lastBackup: 0, lastChange: jetzt, setupAsked: false, examples: true, kachelNeu: true, vorratFrage: jetzt, kern: K.VERSION };
     ["tipp", "produkte", "gemeldet", "lernSpaeter", "lernPopupTag", "lernMeme", "dornSeit", "dornStufe", "fehlerSnooze", "shortcutOk", "uebGeladen", "uebInfo"].forEach(function (k) { if (M[k] != null) S.meta[k] = M[k]; });
     UI.filter = {}; UI.ohne = []; UI.servings = {}; UI.detail = null;
