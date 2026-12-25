@@ -71,7 +71,7 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   check("Einstellungen: Schalter für die Prüf-Ampel", !!(await page.$('.sheet [data-a="pruef-toggle"][aria-checked="true"]')));
   check("Prüf-Ampel im Kern erreichbar", await page.evaluate(() => { const c = "Burger\n\n2 Burger Buns\n400 g Tofu\n\nZubereitung:\n1. Den Tofu goldbraun braten."; const r = RezeptKern.analyse({ caption: c }).recipe; r.ingredients = r.ingredients.slice(1); return RezeptKern.pruefeRezept(r, c).ampel === "gelb"; }));
   const ver = await page.innerText("body");
-  const appV = (fs.readFileSync(path.join(__dirname, "../app/index.template.html"), "utf8").match(/APP_VERSION\s*=\s*"([^"]+)"/) || [])[1], kernV = require("../kern/rezept-kern.js").VERSION;
+  const appV = (require("./vorlage.js")().match(/APP_VERSION\s*=\s*"([^"]+)"/) || [])[1], kernV = require("../kern/rezept-kern.js").VERSION;
   check("Version " + appV + " · Kern " + kernV, ver.includes(appV) && ver.includes(kernV), (ver.match(/.{0,20}Kern.{0,10}/) || [""])[0]);
 
   // ---- Ich & Haushalt (Profil, 12.12.2026)

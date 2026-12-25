@@ -19,10 +19,14 @@ ziel = sys.argv[1]
 os.makedirs(ziel, exist_ok=True)
 
 seite = open(os.path.join(DOCS, "index.html"), encoding="utf-8").read()
+SYMBOL = "https://jakob1500.github.io/Rezeptbuch/test/symbol/kombuese-test-"  # bei jedem neuen Logo den Namen ändern
 ersetzen = [
     ('indexedDB.open("rezeptbuch", 1)', 'indexedDB.open("rezeptbuch-test", 1)'),
     ("<title>Kombüse</title>", "<title>Kombüse TEST</title>"),
     ('<link rel="manifest" href="manifest.webmanifest">', '<meta name="robots" content="noindex, nofollow">\n<link rel="manifest" href="manifest.webmanifest">'),
+    # Symbol für den Home-Bildschirm (25.12.2026): iOS malte nur ein „K“. Deshalb volle, neue Adresse und am Offline-Speicher vorbei (siehe sw.js unten).
+    ('<link rel="apple-touch-icon" sizes="180x180" href="logo-k-180.png">\n<link rel="icon" type="image/png" sizes="192x192" href="logo-k-192.png">',
+     '<link rel="apple-touch-icon" sizes="180x180" href="' + SYMBOL + '180.png">\n<link rel="icon" type="image/png" sizes="192x192" href="' + SYMBOL + '192.png">'),
     ('fetch("bls-suche.json")', 'fetch("../bls-suche.json")'),
     # Test-App testet immer den vollständigen Kurzbefehl (Beschreibung, Blog, Ton) – auch wenn früher „einfach“ gespeichert wurde
     ('function scVersion() { var v = S.prefs.kurzbefehl; if (!v) return ""; return v === "komplett" && !komplettBereit() ? "einfach" : v; }', 'function scVersion() { return "komplett"; }'),
@@ -101,10 +105,22 @@ for groesse in (512, 192, 180):
     for name in ("logo-k-%d.png", "icon-%d.png"):  # neuer Name, weil iPhones Symbole unter dem alten Namen lange behalten; der alte bleibt für alte Verweise
         basis.resize((groesse, groesse), Image.LANCZOS).convert("RGB").save(os.path.join(ziel, name % groesse))
 
+os.makedirs(os.path.join(ziel, "symbol"), exist_ok=True)
+for groesse in (512, 192, 180):
+    basis.resize((groesse, groesse), Image.LANCZOS).convert("RGB").save(os.path.join(ziel, "symbol", "kombuese-test-%d.png" % groesse))
+# Prüfseite ohne App: Erscheint das Logo hier im Fenster „Zum Home-Bildschirm“, aber nicht bei der App, liegt es an der App.
+os.makedirs(os.path.join(ziel, "logo-test"), exist_ok=True)
+basis.resize((180, 180), Image.LANCZOS).convert("RGB").save(os.path.join(ziel, "logo-test", "apple-touch-icon.png"))
+open(os.path.join(ziel, "logo-test", "index.html"), "w", encoding="utf-8").write("""<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Logo-Test</title><link rel="apple-touch-icon" href="https://jakob1500.github.io/Rezeptbuch/test/logo-test/apple-touch-icon.png"></head>
+<body style="font:17px/1.45 -apple-system,system-ui,sans-serif;margin:24px;color:#222;background:#fff"><h1 style="font-size:22px">Logo-Test</h1>
+<img src="apple-touch-icon.png" width="120" height="120" alt="Logo" style="border-radius:27px;box-shadow:0 1px 8px rgba(0,0,0,.2)">
+<p>Teilen → „Zum Home-Bildschirm“. Siehst du dort dasselbe Logo oder ein „L“? Danach abbrechen, nichts hinzufügen.</p></body></html>""")
+
 json.dump({
     "name": "Kombüse TEST", "short_name": "Kombüse TEST", "lang": "de", "start_url": "./", "scope": "./",
     "display": "standalone", "background_color": "#F5F3EE", "theme_color": "#E8590C",
-    "icons": [{"src": "logo-k-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "logo-k-512.png", "sizes": "512x512", "type": "image/png"}],
+    "icons": [{"src": SYMBOL + "192.png", "sizes": "192x192", "type": "image/png"}, {"src": SYMBOL + "512.png", "sizes": "512x512", "type": "image/png"}],
 }, open(os.path.join(ziel, "manifest.webmanifest"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 # Noch nicht veröffentlichte große Dateien liegen nur im Test-Ordner (24.12.2026)
@@ -128,6 +144,7 @@ self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (u.origin !== location.origin || e.request.method !== "GET") return;
   if (/\\/(teilen\\.html|t\\/(index\\.html)?)$/.test(u.pathname)) return; // Zwischenseite fürs Teilen: nie als App-Seite speichern
+  if (/\\/(symbol|logo-test)\\/|\\/webapp-test\\.html$|\\/kurzbefehl(\\.html$|\\/)/.test(u.pathname)) return; // Symbol holt iOS direkt aus dem Netz; Nebenseiten nie als App-Seite speichern
   if (e.request.mode === "navigate" || /\\/test\\/(index\\.html)?$/.test(u.pathname)) {
     e.respondWith(fetch(e.request, { cache: "no-cache" }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("index.html", copy)); }

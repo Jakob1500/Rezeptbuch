@@ -1,0 +1,66 @@
+  // ------------------------------------------------------------------ Sicherung (eine Datei, wird ersetzt)
+  // ------------------------------------------------------------------ Lokales Profil („Konto“, Jakob 11.12.)
+  // Das Profil lebt nur auf den Geräten des Nutzers. Eine zufällige Profil-Nummer verbindet Geräte über die Sicherungsdatei.
+  // Später kann ein Server-Abgleich dazukommen: gleiche Schnittstelle (senden/laden), Inhalt Ende-zu-Ende verschlüsselt, Server in der EU.
+  function neueId() { try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (e) { /* weiter */ } return "k" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+  function kontoSicherstellen() {
+    if (S.konto && S.konto.id) return;
+    S.konto = { id: neueId(), erstellt: Date.now(), abgleich: "datei", server: null, geraete: 1 };
+    save("konto");
+  }
+  function kontoNummer() { var id = String((S.konto && S.konto.id) || "").replace(/[^a-z0-9]/gi, "").toUpperCase(); return id ? "K-" + id.slice(0, 4) + "-" + id.slice(4, 8) : "–"; }
+  var ABGLEICH = { datei: { name: "Sicherungsdatei (iCloud Drive)", senden: function () { doBackup(); }, laden: function () { var f = $("#restorefile"); if (f) f.click(); } } };
+  function backupData() {
+    return JSON.stringify({ app: "rezeptbuch", version: 1, erstellt: new Date().toISOString(), konto: S.konto ? { id: S.konto.id, erstellt: S.konto.erstellt } : null, recipes: S.recipes, pantry: S.pantry, shopping: S.shopping, follow: S.follow, zuord: S.zuord, lernen: S.lernen, prefs: S.prefs, plan: S.plan, listen: S.listen, fotos: S.fotos }, null, 0);
+  }
+  function doBackup() {
+    if (/claude|claudeusercontent/.test(location.hostname)) { toast("Sichern funktioniert in der installierten App, nicht in dieser Vorschau"); return; }
+    var text = backupData(), name = "Kombuese-Sicherung.json";
+    var done = function () { S.meta.lastBackup = Date.now(); save("meta"); render(); toast("Gesichert"); };
+    try {
+      var file = new File([text], name, { type: "application/json" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: name }).then(done, function () { /* abgebrochen */ });
+        return;
+      }
+    } catch (e) { /* weiter mit Download */ }
+    try {
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove(); done();
+    } catch (e) { toast("Sichern ist hier nicht möglich"); }
+  }
+  function restore(text) {
+    var j; try { j = JSON.parse(text); } catch (e) { toast("Die Datei ist keine Kombüse-Sicherung"); return; }
+    if (!j || j.app !== "rezeptbuch") { toast("Die Datei ist keine Kombüse-Sicherung"); return; }
+    // Profil übernehmen: neues Gerät ohne eigene Rezepte wird Teil desselben Profils
+    if (j.konto && j.konto.id && S.konto && j.konto.id !== S.konto.id) {
+      var eigene = Object.keys(S.recipes).some(function (k) { return !S.recipes[k].example; });
+      if (!eigene) { S.konto.id = j.konto.id; S.konto.erstellt = j.konto.erstellt || S.konto.erstellt; S.konto.geraete = (S.konto.geraete || 1) + 1; }
+      else { S.konto.verknuepft = (S.konto.verknuepft || []).filter(function (x) { return x !== j.konto.id; }).concat([j.konto.id]); }
+      save("konto");
+    }
+    var added = 0, newer = 0;
+    Object.keys(j.recipes || {}).forEach(function (id) {
+      var a = S.recipes[id], b = j.recipes[id];
+      if (!a) { S.recipes[id] = b; added++; } else if ((b.updatedAt || 0) > (a.updatedAt || 0)) { S.recipes[id] = b; newer++; }
+    });
+    Object.keys(j.pantry || {}).forEach(function (k) { var a = S.pantry[k], b = j.pantry[k]; if (!a || (b.at || 0) > (a.at || 0)) S.pantry[k] = b; });
+    V.umstellen(S.pantry, function (k) { return gangFuer(V.anzeige(k)); });
+    Object.keys(j.zuord || {}).forEach(function (k) { if (!S.zuord[k]) S.zuord[k] = j.zuord[k]; });
+    Object.keys(j.fotos || {}).forEach(function (k) { if (!S.fotos[k]) S.fotos[k] = j.fotos[k]; }); // Fotos vom Essen (eigene)
+    Object.keys(j.follow || {}).forEach(function (k) { if (!S.follow[k]) S.follow[k] = j.follow[k]; });
+    if (j.lernen && j.lernen.app === "rezeptbuch-lernen") {
+      ["ignorieren", "keinSchritt", "istSchritt", "keineZutat", "keineFloskel"].forEach(function (k) { Object.keys(j.lernen[k] || {}).forEach(function (x) { (S.lernen[k] = S.lernen[k] || {})[x] = 1; }); });
+      Object.keys(j.lernen.zutatAlias || {}).forEach(function (x) { if (!S.lernen.zutatAlias[x]) S.lernen.zutatAlias[x] = j.lernen.zutatAlias[x]; });
+      Object.keys(j.lernen.produkte || {}).forEach(function (x) { S.lernen.produkte = S.lernen.produkte || {}; if (!S.lernen.produkte[x]) S.lernen.produkte[x] = j.lernen.produkte[x]; });
+      Object.keys(j.lernen.creator || {}).forEach(function (a) { if (!S.lernen.creator[a] || S.lernen.creator[a].n < j.lernen.creator[a].n) S.lernen.creator[a] = j.lernen.creator[a]; });
+      save("lernen");
+    }
+    if (j.prefs && Array.isArray(j.prefs.ohne)) { j.prefs.ohne.forEach(function (w) { if (!S.prefs.ohne.some(function (x) { return x.toLowerCase() === String(w).toLowerCase(); })) S.prefs.ohne.push(String(w)); }); save("prefs"); }
+    if (j.shopping && Array.isArray(j.shopping.extra)) { S.shopping.extra = S.shopping.extra || []; j.shopping.extra.forEach(function (x) { if (x && x.t && !S.shopping.extra.some(function (y) { return y.t === x.t; })) S.shopping.extra.push(x); }); save("shopping"); }
+    Object.keys(j.plan || {}).forEach(function (d) { var a = S.plan[d] = S.plan[d] || []; (j.plan[d] || []).forEach(function (id) { if (a.indexOf(id) === -1) a.push(id); }); });
+    Object.keys(j.listen || {}).forEach(function (k) { var a = S.listen[k], b = j.listen[k]; if (!a) S.listen[k] = b; else (b.ids || []).forEach(function (id) { if (a.ids.indexOf(id) === -1) a.ids.push(id); }); });
+    ["recipes", "pantry", "zuord", "follow", "plan", "listen", "fotos"].forEach(save);
+    closeSheet(); render(); toast(added + " neu, " + newer + " aktualisiert");
+  }
+

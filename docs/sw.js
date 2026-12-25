@@ -1,5 +1,5 @@
 // Offline-Speicher der App (nur eigene Dateien, keine fremden Abrufe)
-const CACHE = "rezeptbuch-0.9.3-my2sx0pn";
+const CACHE = "rezeptbuch-0.9.3-my2x50hc";
 const DATEN = "rezeptbuch-daten-3ec2e368e6";
 const FILES = ["./", "index.html", "manifest.webmanifest", "logo-k.svg", "logo-k-180.png", "logo-k-192.png", "schriften/jakarta.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });

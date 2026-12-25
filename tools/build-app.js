@@ -4,7 +4,7 @@
 // Aufruf: node tools/build-app.js [vorschau.html]
 const fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..");
-const tpl = fs.readFileSync(path.join(root, "app/index.template.html"), "utf8");
+const tpl = require("./vorlage.js")();
 const kernQuelle = fs.readFileSync(path.join(root, "kern/rezept-kern.js"), "utf8");
 const kern = kernSchlank(kernQuelle);
 // Schlanker Kern für die App: Kommentare und Einrückung weg (Quelle bleibt lesbar). Danach Gegenprobe:

@@ -1,0 +1,129 @@
+  // ------------------------------------------------------------------ Ansicht: Einkauf
+  // Gang je Eintrag (C7): Gelerntes > Regeln > BLS-Warengruppe (sobald die BLS-Suche geladen ist)
+  function gangFuer(name, vorschlag) {
+    var gl = S.shopping.gaenge || {}, k = K.normName(name);
+    if (gl[k]) return gl[k];
+    if (vorschlag && vorschlag !== "Sonstiges") return vorschlag;
+    var g = K.einkaufsGang ? K.einkaufsGang(name, { gelernt: gl, bls: BLS_SUCHE && BLS_SUCHE.eintraege }) : "Sonstiges";
+    if (g === "Sonstiges" && !BLS_SUCHE && !UI.blsLaedt) { UI.blsLaedt = true; fetch("bls-suche.json").then(function (r) { return r.json(); }).then(function (j) { BLS_SUCHE = j; if ((UI.tab === "einkauf" || UI.tab === "vorrat") && !UI.detail && !/^INPUT$/.test((document.activeElement || {}).tagName || "")) render(); }, function () { /* offline: bleibt Sonstiges */ }); }
+    return g;
+  }
+  function shoppingItems() {
+    var list = S.shopping.list.filter(function (x) { return S.recipes[x.id]; }).map(function (x) { return { recipe: S.recipes[x.id].recipe, servings: x.servings }; });
+    if (!list.length) return [];
+    var weg = S.shopping.weg || {};
+    var items = K.shoppingList(list, S.pantry, NW).filter(function (it) { return !weg[it.key]; }), summe = {};
+    // Spaghetti und Penne kommen aus demselben Vorrat: Bedarf zusammenzählen
+    items.forEach(function (it) { it.vk = V.schluessel(it.key); if (!(it.vk in summe)) summe[it.vk] = 0; if (it.gramm == null || summe[it.vk] == null) summe[it.vk] = null; else summe[it.vk] += it.gramm; });
+    // Geplante Gerichte, die (noch) nicht auf der Liste stehen, brauchen auch etwas davon
+    var liste = {}, res = {}; S.shopping.list.forEach(function (x) { var e = S.recipes[x.id]; if (!e) return; var f = e.recipe.servings ? x.servings / e.recipe.servings : 1, g = liste[x.id] = {}; e.recipe.ingredients.forEach(function (i) { if (i.optional || i.teilrezept) return; var k = V.schluessel(i), m = K.zutatGramm(i, NW); if (m) g[k] = (g[k] || 0) + m * f; }); });
+    planTermine().forEach(function (t) { Object.keys(t.g).forEach(function (k) { var m = t.g[k], l = liste[t.id]; if (l && l[k]) { var ab = Math.min(l[k], m); l[k] -= ab; m -= ab; } if (m > 1) { var x = res[k] = res[k] || { g: 0, n: [] }; x.g += m; var n = titleOf(S.recipes[t.id]); if (x.n.indexOf(n) === -1) x.n.push(n); } }); });
+    vorratStand.einkauf = true; var resDrin = {};
+    items.forEach(function (it) { var rs = res[it.vk], st = vorratStand(it.key, summe[it.vk], rs ? rs.g : 0); if (rs) { it.auchFuer = rs; if (!resDrin[it.vk]) { resDrin[it.vk] = 1; it.resG = rs.g; } } it.verplant = !!st.verplant; it.have = st.da && !S.shopping.done[it.key]; it.wohlLeer = st.wohlLeer && fnAn("vorrat"); it.bedarf = summe[it.vk] == null && !rs ? null : (summe[it.vk] || 0) + (rs ? rs.g : 0); it.aisle = gangFuer(it.name, it.aisle); });
+    vorratStand.einkauf = false;
+    return items;
+  }
+  function extraItems() {
+    return (S.shopping.extra || []).map(function (x) { var it = { key: "x:" + x.t, text: x.t, name: x.t, aisle: gangFuer(x.t), recipes: [], extra: true, have: false };
+      var a = extraItems.merk[x.t]; if (a === undefined) a = extraItems.merk[x.t] = V.artikel(x.t, NW.zutaten || NW) || null; if (it.aisle === "Drogerie & Haushalt") a = haushaltArtikel(x.t); if (a && a.key) { it.vk = a.key; it.kaufG = a.g; it.kaufName = a.name; } return it; });
+  }
+  extraItems.merk = {};
+  // Abhaken = eingekauft: kommt sofort in den Vorrat; Haken weg = wie vorher
+  function einkaufVorrat(vk) {
+    if (!fnAn("vorrat")) return; var gk = S.shopping.gekauft = S.shopping.gekauft || {};
+    if (!(vk in gk)) gk[vk] = S.pantry[vk] ? JSON.parse(JSON.stringify(S.pantry[vk])) : null;
+    if (gk[vk]) S.pantry[vk] = JSON.parse(JSON.stringify(gk[vk])); else delete S.pantry[vk];
+    var da = false; shoppingItems().concat(extraItems()).forEach(function (it) { if (it.vk === vk && S.shopping.done[it.key]) { da = true; V.kaufen(S.pantry, vk, { bedarf: (it.gramm || 0) + (it.resG || 0), g: it.kaufG, name: V.anzeige(vk, it.kaufName || it.name), gang: it.aisle }); } });
+    if (!da) delete gk[vk]; save("pantry");
+  }
+  // Kommt ein Rezept dazu, wird für seine Zutaten neu gerechnet (alte Haken und „Diesmal nicht“ gelten nicht mehr)
+  function listeNeuRechnen(r) {
+    var vks = {}; r.ingredients.forEach(function (i) { vks[V.schluessel(i)] = 1; });
+    ["done", "weg"].forEach(function (f) { Object.keys(S.shopping[f] || {}).forEach(function (k) { if (!/^x:/.test(k) && vks[V.schluessel(k)]) delete S.shopping[f][k]; }); });
+    Object.keys(S.shopping.gekauft || {}).forEach(function (k) { if (vks[k]) delete S.shopping.gekauft[k]; });
+  }
+  function gangSheet(key, name) {
+    var akt = gangFuer(name);
+    sheet('<h2>In welchen Gang?</h2><p class="small muted">' + esc(name) + ' – die App merkt sich das für das nächste Mal.</p><div class="wrapchips">' +
+      K.AISLES.map(function (g) { return '<button class="chip' + (g === akt ? " on" : "") + '" aria-pressed="' + (g === akt) + '" data-a="gang-setzen" data-k="' + esc(key) + '" data-n="' + esc(name) + '" data-g="' + esc(g) + '">' + esc(g) + '</button>'; }).join("") +
+      '</div><button class="btn soft" data-a="close-sheet">Fertig</button>');
+  }
+  function gangSetzen(key, name, gang) {
+    S.shopping.gaenge = S.shopping.gaenge || {};
+    S.shopping.gaenge[K.normName(name)] = gang; save("shopping");
+    if (S.lernen) { S.lernen.gaenge = S.lernen.gaenge || {}; S.lernen.gaenge[K.normName(name)] = gang; save("lernen"); } // geht wie alles Gelernte an Jakob
+    closeSheet(); render(); toast(name + " → " + gang);
+  }
+  // Von Hand in den Vorrat (Jakob, 24.12.): mit Menge genau, ohne Menge eine übliche Packung
+  function vorratAdd() {
+    var el = $("#vorrat-q"), t = el ? el.value.replace(/\s+/g, " ").trim().slice(0, 60) : ""; if (!t) { if (el) el.focus(); return; }
+    var a = V.artikel(t, NW.zutaten || NW); if (a ? a.drogerie : gangFuer(t) === "Drogerie & Haushalt") a = haushaltArtikel(t);
+    if (!a) { allgemeinSheet("hand:", t, "", ""); return; } vorratHand(a);
+  }
+  // Putzmittel und Drogerie (Jakob, 24.12.2026): ohne Menge, eigenes Fach, kommt nie in Rezepte
+  function haushaltArtikel(t) { var a = V.eigenes(t, "Drogerie & Haushalt"); a.g = null; var h = V.haushalt(t); if (h) a.key = h.key; return a; } // „Klopapier“ auf der Liste = Toilettenpapier auf dem Bon
+  function vorratHand(a) {
+    var alt = S.pantry[a.key] ? JSON.parse(JSON.stringify(S.pantry[a.key])) : null, o = { name: a.name, gang: gangFuer(a.name, a.gang) };
+    if (a.g) V.kaufen(S.pantry, a.key, Object.assign({ g: a.g, quelle: "hand" }, o)); else V.setzen(S.pantry, a.key, "da", o);
+    save("pantry"); closeSheet(); render(); var n = $("#vorrat-q"); if (n) try { n.focus({ preventScroll: true }); } catch (e) { /* egal */ }
+    toastZurueck(a.name + " im Vorrat", function () { if (alt) S.pantry[a.key] = alt; else delete S.pantry[a.key]; save("pantry"); render(); });
+  }
+  function extraAdd() {
+    var el = $("#extra-q"), t = el ? el.value.replace(/\s+/g, " ").trim().slice(0, 60) : "";
+    if (!t) { if (el) el.focus(); return; }
+    S.shopping.extra = S.shopping.extra || [];
+    if (!S.shopping.extra.some(function (x) { return x.t.toLowerCase() === t.toLowerCase(); })) S.shopping.extra.push({ t: t, at: Date.now() });
+    save("shopping"); render();
+    var n = $("#extra-q"); if (n) try { n.focus({ preventScroll: true }); } catch (e) { /* egal */ }
+  }
+  function ohneAdd(liste, sel) {
+    var el = $(sel), w = el ? el.value.replace(/\s+/g, " ").trim().slice(0, 40) : "";
+    if (w.length < 3) { if (w) toast("Mindestens drei Buchstaben"); return; }
+    if (!liste.some(function (x) { return x.toLowerCase() === w.toLowerCase(); })) liste.push(w);
+  }
+  var extraZeile = function () {
+    return '<div class="addrow"><div class="feld"><button class="plus" data-a="extra-add" aria-label="Auf die Liste setzen">' + ic("plus") + '</button><input id="extra-q" placeholder="Was brauchst du noch?" autocomplete="off" enterkeyhint="done" aria-label="Eigener Eintrag"></div></div>' +
+      (S.meta.guides.einkauf ? guide("extra") : '');
+  };
+  function viewEinkauf() {
+    var items = shoppingItems().concat(extraItems());
+    var need = items.filter(function (i) { return !i.have; }), have = items.filter(function (i) { return i.have; });
+    var open = need.filter(function (i) { return !S.shopping.done[i.key]; }), cart = need.filter(function (i) { return S.shopping.done[i.key]; });
+    var aisles = {};
+    open.forEach(function (i) { (aisles[i.aisle] = aisles[i.aisle] || []).push(i); });
+    var gangReihe = function (a, b) { var ia = K.AISLES.indexOf(a), ib = K.AISLES.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); };
+    var recs = S.shopping.list.filter(function (x) { return S.recipes[x.id]; });
+    var hatListe = recs.length || (S.shopping.extra || []).length;
+    var head = '<header class="topbar"><h1>Einkauf</h1>' + (hatListe ? '<button class="iconbtn" data-a="share-list" aria-label="Liste teilen">' + ic("share") + '</button>' : '') + '</header>' +
+      (hatListe ? '<p class="hello">' + (open.length ? open.length + " offen" : "Alles erledigt") + (cart.length ? " · " + cart.length + " im Wagen" : "") + '</p>' : '');
+    if (!hatListe && UI.bau) { // Vorschau im Baukasten mit ausgedachten Einträgen
+      var bsp = [["Obst & Gemüse", ["500 g Tomaten", "2 Möhren"]], ["Kühlregal", ["200 g Feta"]], ["Trockenware", ["250 g rote Linsen"]]], zeile = function (x) { return '<div class="row"><span class="check"></span><span class="main"><span class="title">' + x + '</span></span></div>'; };
+      return head + '<p class="hello">Beispiel</p>' + (dz("eink") === "eine" ? '<div class="group">' + bsp.map(function (g) { return g[1].map(zeile).join(""); }).join("") + '</div>' : bsp.map(function (g) { return '<section class="sec"><div class="sec-head"><h2>' + esc(g[0]) + '</h2></div><div class="group">' + g[1].map(zeile).join("") + '</div></section>'; }).join(""));
+    }
+    if (!hatListe) return head + guide("einkauf") + extraZeile() + '<div class="group empty">' + ic("bag") + '<p><b>Die Einkaufsliste ist leer.</b></p><p class="muted small">Öffne ein Rezept und lege die fehlenden Zutaten auf die Liste.</p><button class="btn soft" style="width:auto" data-a="tab" data-t="rezepte">Zu den Rezepten</button></div>';
+    var progress = need.length ? '<div class="progress" aria-hidden="true"><i style="width:' + Math.round(cart.length / need.length * 100) + '%"></i></div>' : '';
+    return head + progress + guide("einkauf") + monatsKarte() + extraZeile() +
+      '<div class="wrapchips">' + recs.map(function (x) {
+        return '<span class="rchip"><span>' + esc(titleOf(S.recipes[x.id])) + ' · ' + x.servings + '</span><button data-a="unlist" data-id="' + esc(x.id) + '" aria-label="' + esc(titleOf(S.recipes[x.id])) + ' von der Liste nehmen">' + ic("x") + '</button></span>';
+      }).join("") + '</div>' +
+      (dz("eink") === "eine" ? (open.length ? '<div class="group">' + Object.keys(aisles).sort(gangReihe).map(function (a2) { return aisles[a2].map(shopRow).join(""); }).join("") + '</div>' : '') : Object.keys(aisles).sort(gangReihe).map(function (a2) {
+        return '<section class="sec"><div class="sec-head"><h2>' + esc(a2) + '</h2><span class="small muted num">' + aisles[a2].length + '</span></div><div class="group">' + aisles[a2].map(shopRow).join("") + '</div></section>';
+      }).join("")) +
+      (cart.length ? '<section class="sec"><div class="sec-head"><h2>Im Wagen</h2><span class="small muted num">' + cart.length + '</span></div><div class="group">' + cart.map(shopRow).join("") + '</div></section>' : '') +
+      '<div class="btnrow"><button class="btn" data-a="copy-all">' + ic("copy") + 'Kopieren</button><button class="btn soft" data-a="clear-list">' + (open.length ? "Liste leeren" : "Einkauf abschließen") + '</button></div>' +
+      (have.length ? '<section class="sec"><div class="sec-head"><h2>Schon zu Hause</h2><button class="link" data-a="toggle-have">' + (UI.showHave ? "Ausblenden" : have.length + " anzeigen") + '</button></div>' +
+        (UI.showHave ? '<div class="group">' + have.map(function (i) {
+          return '<div class="row"><span class="main"><span>' + esc(i.text) + '</span><span class="sub">reicht laut Vorrat</span></span><button class="btn ghost" style="width:auto" data-a="need" data-k="' + esc(i.key) + '">Doch kaufen</button></div>';
+        }).join("") + '</div>' : '') + '</section>' : '');
+  }
+  function shopRow(i) {
+    var done = !!S.shopping.done[i.key];
+    return '<div class="row' + (done ? " done" : "") + '"><button class="check" role="checkbox" aria-checked="' + done + '" data-a="done" data-k="' + esc(i.key) + '" aria-label="' + esc(i.name) + ' in den Wagen">' + ic("check") + '</button>' +
+      '<button class="main" style="background:none;border:0;text-align:left;padding:0" data-a="copy-item" data-t="' + esc(i.text) + '" aria-label="' + esc(i.text) + ' kopieren"><span class="title">' + esc(i.text) + '</span>' +
+      '<span class="sub">' + (i.extra ? "eigener Eintrag" : (i.wohlLeer && !done ? '<b class="wohl">wohl leer</b> · ' : '') + esc(i.partsText ? i.partsText + " · " : "") + esc(i.recipes.length > 1 ? i.recipes.length + " Rezepte" : i.recipes[0] || "") + (i.auchFuer && !i.have ? ' · <b class="wohl">+ ' + esc(mengeKurz(Math.round(i.auchFuer.g), i.aisle)) + '</b> eingeplant für ' + esc(i.auchFuer.n.join(", ")) : "")) + '</span></button>' +
+      (i.extra ? '<button class="ibtn" data-a="extra-weg" data-t="' + esc(i.text) + '" aria-label="' + esc(i.text) + ' entfernen" title="Entfernen">' + ic("x") + '</button>' : '') +
+      (done ? '' : '<button class="ibtn" data-a="gang" data-k="' + esc(i.key) + '" data-n="' + esc(i.name) + '" aria-label="' + esc(i.name) + ': Gang ändern (jetzt ' + esc(i.aisle) + ')" title="Gang ändern">⇅</button>') +
+      (i.extra ? '' : i.wohlLeer && !done ? '<button class="sr" data-a="noch-da" data-k="' + esc(i.key) + '">' + esc(i.name) + ' ist noch da</button>' : '<button class="sr" data-a="diesmal-weg" data-k="' + esc(i.key) + '">' + esc(i.name) + ' diesmal von der Liste nehmen</button>') +
+      (done || i.extra ? '' : '<button class="ibtn" hidden data-a="have" data-k="' + esc(i.key) + '" aria-label="' + esc(i.name) + ': habe ich schon zu Hause" title="Habe ich schon">' + ic("home") + '</button>') + '</div>';
+  }
+

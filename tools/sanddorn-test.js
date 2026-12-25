@@ -1,5 +1,5 @@
 // Der Sanddorn wächst mit der Zeit (Jakob 25.12.2026): am Anfang eine Beere, nie kleiner, am Ende voll. node tools/sanddorn-test.js
-const fs = require("fs"), path = require("path"), t = fs.readFileSync(path.join(__dirname, "../app/index.template.html"), "utf8");
+const fs = require("fs"), path = require("path"), t = require("./vorlage.js")();
 const code = t.slice(t.indexOf("  var DORN = ["), t.indexOf("  function memeHtml(m, st) {")); let ok = 0, bad = 0;
 const check = (n, c, i) => { if (c) ok++; else { bad++; console.log("✗ " + n, i === undefined ? "" : i); } };
 const bild = meta => { const S = { meta }; const h = new Function("S", "save", code + ";return sanddornBild()")(S, () => {}); return { h, beeren: (h.match(/<circle/g) || []).length, blaetter: (h.match(/class="b[12]"/g) || []).length, meta }; };

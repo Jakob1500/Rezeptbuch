@@ -1,0 +1,108 @@
+  // ------------------------------------------------------------------ Barcode: Foto wird nur im Speicher gelesen; an Open Food Facts geht allein die Nummer
+  function barcodeSheet() {
+    sheet('<h2>Barcode scannen</h2><p>Fotografiere den Strichcode möglichst gerade und formatfüllend.</p><label class="btn accent" for="barfoto">' + ic("camera") + 'Strichcode fotografieren</label><input type="file" id="barfoto" accept="image/*" capture="environment" class="sr">' +
+      '<div class="addrow" style="margin-top:12px"><input class="input" id="ean" inputmode="numeric" autocomplete="off" placeholder="Oder Ziffern eintippen" aria-label="Ziffern unter dem Strichcode"><button class="btn soft" data-a="barcode-nr">Suchen</button></div>' +
+      '<p class="small muted">Das Foto bleibt im Speicher der App und wird sofort verworfen. An Open Food Facts (gemeinnütziger Verein, Daten unter ODbL) geht nur die Nummer.</p><button class="btn soft" data-a="close-sheet">Abbrechen</button>');
+    $("#barfoto").addEventListener("change", function (ev) { var f = ev.target.files && ev.target.files[0]; if (f) barcodeFoto(f); });
+  }
+  function barcodeFoto(f) {
+    toast("Strichcode wird gelesen …"); var url = URL.createObjectURL(f), img = new Image();
+    img.onerror = function () { URL.revokeObjectURL(url); toast("Das Bild lässt sich nicht öffnen"); };
+    img.onload = function () {
+      URL.revokeObjectURL(url); var code = null, c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true });
+      // erst ganzes Bild, dann die Mitte vergrößert (Strichcode klein im Bild)
+      [[1, 1000], [1, 1700], [0.6, 1000], [0.35, 1000]].some(function (v) {
+        var bw = img.naturalWidth * v[0], bh = img.naturalHeight * v[0], m = Math.min(1, v[1] / Math.max(bw, bh)); c.width = Math.max(1, Math.round(bw * m)); c.height = Math.max(1, Math.round(bh * m));
+        x.drawImage(img, (img.naturalWidth - bw) / 2, (img.naturalHeight - bh) / 2, bw, bh, 0, 0, c.width, c.height);
+        var d = x.getImageData(0, 0, c.width, c.height).data, g = new Uint8Array(c.width * c.height); for (var i = 0; i < g.length; i++) g[i] = (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8;
+        code = V.barcodeLesen(g, c.width, c.height); return !!code; });
+      c.width = c.height = 1; if (code) barcodeSuchen(code); else toast("Nicht lesbar – näher ran oder Ziffern eintippen");
+    };
+    img.src = url;
+  }
+  function barcodeSuchen(code) {
+    var m = S.meta.produkte = S.meta.produkte || {}; if (m[code]) { barcodeZeigen(code, m[code]); return; }
+    if (!navigator.onLine) { toast("Für ein neues Produkt braucht die App kurz Internet"); return; }
+    toast("Suche Produkt …"); var ab = typeof AbortController === "function" ? new AbortController() : null, uhr = setTimeout(function () { if (ab) ab.abort(); }, 9000);
+    fetch("https://world.openfoodfacts.org/api/v2/product/" + code + ".json?fields=product_name,product_name_de,generic_name,generic_name_de,quantity,product_quantity,product_quantity_unit", { signal: ab ? ab.signal : undefined, credentials: "omit", referrerPolicy: "no-referrer" }).then(function (r) { if (r.status === 404) return {}; if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+      clearTimeout(uhr); var p = V.produkt(j, NW.zutaten || NW); if (p && p.key) { m[code] = p; save("meta"); } barcodeZeigen(code, p);
+    }).catch(function () { clearTimeout(uhr); toast("Open Food Facts antwortet gerade nicht"); });
+  }
+  function barcodeZeigen(code, p) {
+    if (!p || !p.key) { sheet('<h2>' + (p ? 'Nicht zugeordnet' : 'Produkt nicht gefunden') + '</h2><p>' + (p ? '„' + esc(p.produkt) + '“ kennt die App noch nicht.' : 'Die Nummer ' + esc(code) + ' steht nicht in der Datenbank.') + '</p>' + zuordnenFeld(code, p) + '<button class="btn soft" data-a="barcode">Anderes Produkt scannen</button>'); return; }
+    UI.bar = Object.assign({}, p, { anzahl: 1, pack: p.g || undefined, quelle: "barcode" });
+    sheet('<h2>' + esc(p.name) + '</h2>' + (p.allgemein && p.allgemein !== p.name ? '<p>In Rezepten: ' + esc(p.allgemein) + '</p>' : '') + '<p>' + esc(p.produkt || "") + (p.g ? (p.produkt ? " · " : "") + esc(mengeKurz(p.g, p.gang)) : "") + '</p>' + (p.g ? '' : '<p class="small muted">Die Packungsgröße steht nicht in der Datenbank. Die App rechnet mit etwa ' + esc(mengeKurz(V.packung(p.key, p.gang), p.gang)) + '.</p>') + '<button class="btn accent" data-a="barcode-ok">In den Vorrat</button><button class="btn soft" data-a="close-sheet">Abbrechen</button><button class="btn soft" data-a="produkt-falsch" data-code="' + esc(code) + '">Falsche Zutat – ändern</button><p class="small muted">' + (p.selbst ? 'Von dir zugeordnet' : 'Quelle: Open Food Facts') + '</p>');
+  }
+  // Unbekanntes Produkt: einmal zuordnen, die App merkt sich Nummer → Zutat auf dem Gerät (Jakob, 24.12.)
+  function lebensmittelNamen() { // alle Namen, die beim Eintippen vorgeschlagen werden: Datenbank, Produkte, Gelerntes
+    if (lebensmittelNamen.l) return lebensmittelNamen.l; var ein = {}, l = [], dazu = function (n, art) { var k = n.toLowerCase(); if (!ein[k]) { ein[k] = 1; l.push({ n: n, k: k, art: art }); } };
+    Object.keys(NW.zutaten || NW).concat(Object.keys(V.PACK)).forEach(function (k) { if (/@/.test(k)) return; var i = K.parseIngredientLine("100 g " + k); if (!i || i.key !== k) return; var n = V.anzeige(k, i.name).split(" "); n[n.length - 1] = n[n.length - 1].charAt(0).toUpperCase() + n[n.length - 1].slice(1); dazu(n.join(" "), "z"); });
+    K.PRODUKTE.forEach(function (p) { dazu(p.a.charAt(0).toUpperCase() + p.a.slice(1), "z"); p.namen.slice(0, 2).forEach(function (n) { dazu(n.replace("*", "").replace(/(^|[\s-])([a-zäöü])/g, function (_, a, b) { return a + b.toUpperCase(); }), "p"); }); });
+    return (lebensmittelNamen.l = l);
+  }
+  // Vorschläge beim Eintippen (Jakob, 24.12.): Vorrat und Gelerntes zuerst, dann alles andere; art "z" = nur allgemeine Begriffe
+  function lebensmittelVorschlaege(t, nurZutat, grund) {
+    var w = String(t || "").replace(/\d+([.,]\d+)?\s*(kg|g|ml|l|x)?\b/gi, "").trim().toLowerCase(), ein = {}, aus = []; if (w.length < 2) return [];
+    var L = S.lernen || {}, eigene = grund ? [] : Object.keys(S.pantry).map(function (k) { return { n: V.anzeige(k, S.pantry[k].name), art: "z", nah: 1 }; }).concat(nurZutat ? [] : Object.keys(L.produkte || {}).map(function (k) { return { n: L.produkte[k].name, art: "p", nah: 1 }; }));
+    eigene.concat(grund || lebensmittelNamen()).forEach(function (x) { var k = x.n.toLowerCase(), pos = k.indexOf(w); if (pos < 0 || k === w || ein[k] || (nurZutat && x.art === "p")) return; ein[k] = 1; aus.push({ n: x.n, r: (pos === 0 ? 0 : /[\s-]/.test(k[pos - 1]) ? 20 : 40) + k.length - (x.nah ? 12 : 0) }); });
+    return aus.sort(function (a, b) { return a.r - b.r || (a.n < b.n ? -1 : 1); }).slice(0, 5).map(function (x) { return x.n; });
+  }
+  var VORSCHLAG_FELDER = { "extra-q": 0, "vorrat-q": 0, prodname: 0, allgname: 1, "reste-q": 1, "ohne-q": 1, "ohne-immer-q": 1 };
+  function vorschlagZeigen(el) {
+    var box = el.id === "prodname" || el.id === "allgname" ? el.parentNode : el.closest(".addrow"), z = box && box.nextElementSibling; if (!box) return;
+    if (!z || !z.classList.contains("lmvor")) { z = document.createElement("div"); z.className = "lmvor"; z.setAttribute("role", "group"); z.setAttribute("aria-label", "Vorschläge"); box.parentNode.insertBefore(z, box.nextSibling); }
+    var teil = el.id === "reste-q" ? el.value.split(",").pop() : el.value;
+    z.innerHTML = lebensmittelVorschlaege(teil, VORSCHLAG_FELDER[el.id]).map(function (n) { return '<button class="chip" data-a="lm-vorschlag" data-f="' + el.id + '" data-n="' + esc(n) + '">' + esc(n) + '</button>'; }).join("");
+  }
+  function vorschlagNehmen(id, n) {
+    var el = $("#" + id); if (!el) return;
+    if (id === "extra-q") { var mg = el.value.match(/^\s*\d+(?:[.,]\d+)?\s*(?:kg|g|ml|l|x)?\s/i); el.value = (mg ? mg[0].trim() + " " : "") + n; extraAdd(); return; }
+    if (id === "vorrat-q") { var mv = el.value.match(/\d+(?:[.,]\d+)?\s*(?:kg|g|ml|l)\b/i); el.value = n + (mv ? " " + mv[0] : ""); vorratAdd(); return; }
+    if (id === "ohne-q") { el.value = n; ohneAdd(UI.ohne, "#ohne-q"); render(); filterSheet(); return; }
+    if (id === "ohne-immer-q") { el.value = n; ohneAdd(S.prefs.ohne, "#ohne-immer-q"); save("prefs"); render(); ohneNeuZeigen(); return; }
+    if (id === "reste-q") { var v = el.value.split(","); v.pop(); el.value = v.map(function (x) { return x.trim(); }).concat([n]).join(", ") + ", "; }
+    else { var me = el.value.match(/\d.*$/); el.value = n + (me ? " " + me[0] : ""); }
+    var zb = el.closest(".addrow, .field"), z = zb && zb.nextElementSibling; if (z && z.classList.contains("lmvor")) z.innerHTML = ""; el.focus();
+  }
+  // Suche auf „Rezepte“: nur Zutaten vorschlagen, die in den gespeicherten Rezepten vorkommen
+  function suchVorschlaege() {
+    if (UI.q.trim().length < 2) return ""; var ein = {}, l = [];
+    entries().forEach(function (e) { e.recipe.ingredients.forEach(function (i) { if (i.name && !ein[i.name.toLowerCase()]) { ein[i.name.toLowerCase()] = 1; l.push({ n: i.name, art: "z" }); } }); });
+    var v = lebensmittelVorschlaege(UI.q, 1, l); return v.length ? '<div class="lmvor" role="group" aria-label="Vorschläge">' + v.map(function (n) { return '<button class="chip" data-a="such-vorschlag" data-n="' + esc(n) + '">' + esc(n) + '</button>'; }).join("") + '</div>' : "";
+  }
+  function zuordnenFeld(code, p) {
+    return '<div class="field"><label for="prodname">Was ist es?</label><input class="input" id="prodname" data-code="' + esc(code) + '" data-g="' + esc((p && p.g) || "") + '" data-p="' + esc((p && p.produkt) || "") + '" autocomplete="off" placeholder="z. B. ' + (p && p.g ? 'Knoppers' : 'Knoppers 200 g') + '"></div>' +
+      '<p class="small muted">Einmal zuordnen, beim nächsten Mal weiß die App Bescheid.' + (p && p.g ? '' : ' Ohne Menge rechnet sie mit einer üblichen Packung.') + '</p><button class="btn accent" data-a="produkt-merken">Zuordnen</button>';
+  }
+  function produktMerken() {
+    var f = $("#prodname"); if (!f) return; var t = f.value.trim(), a = t ? V.artikel(f.dataset.g ? t.replace(/\d.*$/, "") + " " + f.dataset.g + " g" : t, NW.zutaten || NW) : null;
+    if (!t) { toast("Bitte eintragen, was es ist"); return; }
+    if (a ? a.drogerie : gangFuer(t) === "Drogerie & Haushalt") a = haushaltArtikel(t);
+    if (!a) { allgemeinSheet(f.dataset.code, t, f.dataset.g, f.dataset.p); return; }
+    produktFertig(f.dataset.code, a, f.dataset.g, f.dataset.p);
+  }
+  // Kennt die App ein Produkt gar nicht, fragt sie einmal nach dem allgemeinen Begriff; ohne Antwort nimmt sie es trotzdem
+  function allgemeinSheet(code, t, g, p) {
+    UI.neuProdukt = { code: code, t: t, g: g, p: p }; var n = V.eigenes(t).name;
+    sheet('<h2>' + esc(n) + '</h2><p>Das kennt die App noch nicht. Wie würde es in einem Rezept heißen?</p><div class="field"><label for="allgname">Allgemeiner Begriff</label><input class="input" id="allgname" autocomplete="off" placeholder="z. B. Schokoriegel"></div>' +
+      '<p class="small muted">Im Vorrat bleibt „' + esc(n) + '“ stehen. Die App merkt sich beides.</p><button class="btn accent" data-a="allgemein-ok">Merken</button><button class="btn soft" data-a="allgemein-ohne">Ohne Begriff übernehmen</button>');
+  }
+  function allgemeinFertig(ohne) {
+    var d = UI.neuProdukt, b = ohne ? "" : (($("#allgname") || {}).value || "").trim(); if (!d) return; if (!ohne && b.length < 2) { toast("Bitte einen Begriff eintragen"); return; }
+    var a = V.eigenes(d.t + (d.g ? " " + d.g + " g" : "")), z = b ? V.artikel(b, NW.zutaten || NW) || V.eigenes(b) : null;
+    if (z && z.drogerie) { a = haushaltArtikel(d.t); z = null; }
+    if (z) { var zn = z.allgemein || z.name; K.lerneProdukt(S.lernen, a.name, zn, { gang: z.gang, wo: wo(d.code) }); a = { key: z.key, name: a.name, allgemein: zn, gang: z.gang, g: a.g }; }
+    UI.neuProdukt = null; produktFertig(d.code, a, d.g, d.p);
+  }
+  function wo(code) { return /^bon:/.test(code) ? "Kassenbon" : /^hand:/.test(code) ? "Vorrat" : "Barcode"; }
+  function produktFertig(code, a, g, roh) {
+    var begriff = a.allgemein || a.name, vor = (S.meta.produkte || {})[code];
+    if (roh && K.produktNorm(roh) !== K.produktNorm(a.name)) K.lerneProdukt(S.lernen, roh, begriff, { gang: a.gang, wo: wo(code), vorher: vor && !vor.selbst ? vor.allgemein || vor.name : "" });
+    save("lernen"); extraItems.merk = {}; reanalyseAlle();
+    if (/^hand:/.test(code)) { vorratHand(a); return; }
+    if (/^bon:/.test(code)) { var b = UI.bon; if (!b) { closeSheet(); return; } b.unbekannt = b.unbekannt.filter(function (x) { return x !== roh; }); if (!b.artikel.some(function (x) { return x.key === a.key && x.name === a.name; })) b.artikel.push({ key: a.key, name: a.name, gang: a.gang, g: a.g || V.mengeText(roh), anzahl: 1, zeile: roh }); bonErgebnis(); return; }
+    var p = { key: a.key, name: a.name, allgemein: a.allgemein, gang: a.gang, g: a.g || +g || null, produkt: roh || "", selbst: true };
+    S.meta.produkte = S.meta.produkte || {}; S.meta.produkte[code] = p; save("meta"); barcodeZeigen(code, p);
+  }
+  function barcodeUebernehmen() { var b = UI.bar; if (!b) return; UI.bar = null; var zur = eingekauft([b]); render(); barcodeSheet(); toastZurueck(b.name + " im Vorrat", zur); }
+

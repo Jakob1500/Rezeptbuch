@@ -1,0 +1,108 @@
+  // ------------------------------------------------------------------ Aussehen: Standard oder Baukasten (Jakob, 24.12.2026)
+  // je Teil: Schlüssel, Name, Bereich der App als Vorschau, Auswahl (erste = Standard)
+  var TEILE = [
+    ["farbe", "Farbwelt", "rezepte", [["sanddorn", "Sanddorn"], ["nordsee", "Nordsee"], ["salbei", "Salbei"], ["bete", "Rote Bete"], ["lavendel", "Lavendel"], ["safran", "Safran"]]],
+    ["grund", "Hintergrund", "rezepte", [["getoent", "Getönt"], ["weiss", "Weiß"], ["dunkel", "Dunkel"]]],
+    ["schrift", "Schrift", "rezepte", [["weich", "Weich"], ["zeitung", "Zeitung"], ["serif", "Mit Serifen"], ["iphone", "iPhone"]]],
+    ["heute", "Gericht von heute", "rezepte", [["karte", "Fotokarte"], ["titel", "Foto und Titel"], ["voll", "Foto ganz oben"], ["wischen", "Zum Wischen"]], ".hbild, .hk, .htext"],
+    ["ohne", "Rezepte ohne Foto", "rezepte", [["bild", "Beispielbild"], ["farbe", "Farbfläche"], ["symbol", "Symbol"]], ".hbild, .hk, .htext"],
+    ["ecke", "Ecken", "rezepte", [["rund", "Rund"], ["leicht", "Leicht rund"], ["kantig", "Kantig"]]],
+    ["kurz", "Einkauf und Vorrat", "rezepte", [["karte", "Eine Karte"], ["zeilen", "Zwei Zeilen"], ["aus", "Ohne"]], ".kurzplatz"],
+    ["liste", "Diese Woche", "rezepte", [["liste", "Liste"], ["spalten", "Zwei Spalten"], ["karten", "Fotokarten"]], ".woche"],
+    ["menu", "Menüleiste", "rezepte", [["schwebend", "Schwebend"], ["fest", "Fest unten"], ["text", "Nur Text"]]],
+    ["kat", "Kategorien", "kategorien", [["fotos", "Fotos"], ["liste", "Liste"], ["symbole", "Symbole"]], ".katplatz"],
+    ["eink", "Einkaufsliste", "einkauf", [["gang", "Nach Abteilung"], ["eine", "Eine Liste"]]],
+    ["vor", "Vorrat", "vorrat", [["zeilen", "Zeilen"], ["schilder", "Schildchen"]]],
+    ["det", "Rezeptseite", "detail", [["oben", "Foto oben"], ["titel", "Titel zuerst"], ["klein", "Kleines Foto"]]]
+  ];
+  var TEILE_KURZ = 5; // so viele beim Einrichten, der Rest im Profil
+  // Farbwelt: Hintergrund, Schrift, Nebentext, Akzent, helle Fläche, Schrift darauf, Akzent im Dunkeln
+  var FARBWELT = { sanddorn: ["#F5F3EE", "#1D1916", "#645C54", "#A9531B", "#F3D3B4", "#4A250C", "#EDA06B"], nordsee: ["#F0F4F6", "#0F2030", "#506171", "#1D5C86", "#BEDCEA", "#0D2B40", "#8CC4E3"], salbei: ["#F2F5EF", "#16211A", "#526156", "#2C5F46", "#C3DEC9", "#12291D", "#9FD0AF"],
+    bete: ["#F8F3F5", "#2A1019", "#6F5560", "#8E2450", "#F0C8D6", "#3D0A20", "#EBA3BD"], lavendel: ["#F4F3F9", "#1C1830", "#5E5974", "#57469B", "#D6CFF0", "#1F1545", "#BBAEF0"], safran: ["#F8F6EE", "#221C08", "#665D42", "#7A5700", "#F5DF9C", "#332400", "#EBC45C"] };
+  var dunkelMedium = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : { matches: false };
+  function istDunkel() { return S.prefs.theme === "dunkel" || (S.prefs.theme !== "hell" && dunkelMedium.matches); }
+  function dz(k) { // gewählter Wert eines Teils
+    if (k === "ohne") return S.prefs.ohneFoto || "bild"; if (k === "grund" && istDunkel()) return "dunkel";
+    var t = TEILE.filter(function (x) { return x[0] === k; })[0], w = (S.prefs.design || {})[k];
+    return t[3].some(function (x) { return x[0] === w; }) ? w : t[3][0][0];
+  }
+  function dzSetzen(k, w) {
+    if (k === "ohne") S.prefs.ohneFoto = w;
+    else if (k === "grund" && w === "dunkel") S.prefs.theme = "dunkel";
+    else { (S.prefs.design = S.prefs.design || {})[k] = w; if (k === "grund") S.prefs.theme = dunkelMedium.matches ? "hell" : S.prefs.theme === "dunkel" ? "system" : S.prefs.theme; }
+    save("prefs"); applyTheme();
+  }
+  function applyTheme() {
+    var t = S.prefs.theme, R = document.documentElement, dk = istDunkel(), F = FARBWELT[dz("farbe")], weiss = !dk && dz("grund") === "weiss", misch = function (a, p, b) { return "color-mix(in srgb, " + a + " " + p + "%, " + b + ")"; };
+    if (t === "hell") R.setAttribute("data-theme", "light");
+    else if (t === "dunkel") R.setAttribute("data-theme", "dark");
+    else R.removeAttribute("data-theme");
+    var a = dk ? F[6] : F[3], ai = dk ? "#151412" : "#FFFFFF", soft = dk ? misch(F[6], 24, "#201F1D") : F[4], auf = dk ? misch(F[6], 55, "#FFFFFF") : F[5];
+    var v = { "accent": a, "brand": a, "brand-text": a, "accent-ink": ai, "brand-ink": ai, "accent-soft": soft, "brand-soft": soft, "auf-soft": auf,
+      "bg": dk ? "#131211" : weiss ? "#FFFFFF" : F[0], "surface": dk ? "#201F1D" : weiss ? "#F5F4F2" : "#FFFFFF", "surface-2": dk ? "#2E2C29" : misch(weiss ? "#F5F4F2" : F[0], 94, F[1]), "ink": dk ? "#F4F1EB" : F[1], "muted": dk ? "#ABA59B" : F[2] };
+    Object.keys(v).forEach(function (k) { R.style.setProperty("--" + k, v[k]); });
+    ["ecke", "schrift", "menu"].forEach(function (k) { R.setAttribute("data-" + k, dz(k)); });
+    Array.prototype.forEach.call(document.querySelectorAll('meta[name="theme-color"]'), function (m) { m.setAttribute("content", v.bg); });
+  }
+  if (dunkelMedium.addEventListener) dunkelMedium.addEventListener("change", function () { applyTheme(); });
+  // Startfrage „Wie soll deine Kombüse aussehen?“ – beim Einrichten und einmal für alle, die schon dabei sind
+  function designStart() {
+    ebeneMerken();
+    $("#layer").innerHTML = '<div class="dstart" role="dialog" aria-modal="true" aria-label="Aussehen wählen" tabindex="-1"><span class="bildf" aria-hidden="true" style="background-image:url(bilder/curry.jpg)"></span><div><h2>Wie soll deine Kombüse aussehen?</h2><p class="muted" style="margin-block:0">Du kannst sofort loslegen oder das Aussehen selbst zusammenstellen. Ändern geht später jederzeit unter „Ich & Haushalt“.</p>' +
+      '<button class="btn accent" data-a="design-standard">Standard nehmen</button><button class="btn soft" data-a="design-selbst">Selbst zusammenstellen</button></div></div>';
+    ebeneRein("dstart"); try { $("#layer .dstart").focus({ preventScroll: true }); } catch (e) { /* egal */ }
+  }
+  function designFertig(text) {
+    UI.bau = null; UI.ort = null; S.prefs.designGefragt = true; designMerken(); save("prefs"); bauZeigen(); UI.tab = "rezepte"; UI.detail = null; render(); window.scrollTo(0, 0);
+    if (UI.nachDesign) { UI.nachDesign = false; onboardSheet(false); } else toast(text);
+  }
+  function designStandard() { S.prefs.design = {}; S.prefs.ohneFoto = "bild"; S.prefs.theme = "system"; applyTheme(); closeSheet(); designFertig("Standard ist eingestellt"); }
+  // Welche Wahl gefällt: ein Eintrag je Teil, nur nach Einwilligung, geht mit der gezählten Nutzung mit
+  function designMerken() {
+    var N = nutzungSpeicher(); if (!N) return;
+    Object.keys(N.an).forEach(function (k) { if (k.indexOf("Aussehen") === 0) delete N.an[k]; });
+    var anders = TEILE.filter(function (t) { return dz(t[0]) !== t[3][0][0]; });
+    if (!anders.length) N.an["Aussehen: Standard"] = 1;
+    anders.forEach(function (t) { N.an["Aussehen: " + t[1] + " " + t[3].filter(function (w) { return w[0] === dz(t[0]); })[0][1]] = 1; });
+    pending.lernen = 1;
+  }
+  function bauStart(kurz) { closeSheet(); UI.homeSuche = false; UI.kachelEdit = false; UI.bau = { i: 0, teile: TEILE.filter(function (t, n) { return (!kurz || n < TEILE_KURZ) && (t[0] !== "eink" || fnAn("einkauf")) && (t[0] !== "vor" || fnAn("vorrat")) && (t[0] !== "liste" || fnAn("woche")) && (t[0] !== "kurz" || fnAn("einkauf") || fnAn("vorrat")); }) }; bauSchritt(0); }
+  function bauSchritt(n) {
+    UI.bau.i = n; var t = UI.bau.teile[n], d = t[2] === "detail" ? sichtbare(entries()).filter(bildUrl)[0] || entries()[0] : null;
+    UI.detail = d ? d.id : null; UI.tab = d || t[2] === "detail" ? "rezepte" : t[2]; UI.cat = null; UI.liste = null; UI.ort = t[0] === "vor" ? "gewuerz" : null; render(); bauZeigen(true); bauBlick();
+  }
+  function bauBlick() { var t = UI.bau.teile[UI.bau.i], z = t[4] && document.querySelector("#app " + t[4].split(", ").join(", #app ")); window.scrollTo(0, z ? Math.max(0, z.getBoundingClientRect().top + window.scrollY - 70) : 0); }
+  function bauZeigen(fokus) {
+    var B = $("#bau"), b = UI.bau; var bauNeu = b && B.hidden; document.body.classList.toggle("bau", !!b); B.hidden = !b; if (bauNeu) rein(B, "translateY(100%)", 300, KURVE.fenster); if (!b) { B.innerHTML = ""; return; }
+    var t = b.teile[b.i], letzter = b.i === b.teile.length - 1, akt = dz(t[0]), dk = istDunkel(), alt = B.querySelector(".bwahl"), x = !fokus && alt ? alt.scrollLeft : 0;
+    B.innerHTML = '<div class="bkopf"><button class="rund" data-a="bau-zurueck" aria-label="Voriger Teil"' + (b.i ? '' : ' disabled') + '>' + ic("back") + '</button><div><h2 tabindex="-1">' + esc(t[1]) + '</h2><p>Teil ' + (b.i + 1) + ' von ' + b.teile.length + '</p></div><button class="rund hell' + (letzter ? '' : ' vor') + '" data-a="bau-weiter" aria-label="' + (letzter ? 'Fertig' : 'Nächster Teil') + '">' + ic(letzter ? "check" : "back") + '</button></div>' +
+      '<div class="bwahl" role="group" aria-label="' + esc(t[1]) + '">' + t[3].map(function (w) { return '<button data-a="bau-wahl" data-v="' + w[0] + '" aria-pressed="' + (akt === w[0]) + '">' + (t[0] === "farbe" ? '<i aria-hidden="true" style="background:' + FARBWELT[w[0]][dk ? 6 : 3] + '"></i>' : '') + esc(w[1]) + '</button>'; }).join("") + '</div>' +
+      '<button class="bende" data-a="bau-fertig">' + (letzter ? 'Fertig' : 'Rest überspringen') + '</button>';
+    B.querySelector(".bwahl").scrollLeft = x; if (fokus) try { B.querySelector("h2").focus({ preventScroll: true }); } catch (e) { /* egal */ }
+  }
+  function designZeilen() {
+    return '<section class="sec"><div class="sec-head"><h2>Dein Design</h2></div><div class="group"><button class="row" data-a="design-bau">' + ic("bild") + '<span class="main"><span class="title">Baukasten öffnen</span><span class="sub">Farben, Schrift, Startseite und mehr</span></span>' + ic("chev", "chev") + '</button>' +
+      '<button class="row" data-a="design-standard">' + ic("check") + '<span class="main"><span class="title">Standard wiederherstellen</span><span class="sub">Das Aussehen ist wieder wie am Anfang</span></span></button></div></section>';
+  }
+  function designBanner() {
+    if (S.prefs.designGefragt || !S.prefs.onboarded) return "";
+    return '<div class="banner">' + ic("bild") + '<div class="main"><b>Kombüse sieht neu aus.</b> Behalte den Standard oder stell dir das Aussehen selbst zusammen.</div><button class="btn accent" data-a="design-start">Wählen</button></div>';
+  }
+  function setHave(key, have, o) { o = o || {}; var k = V.schluessel(key); if (S.shopping.gekauft) delete S.shopping.gekauft[k]; V.setzen(S.pantry, k, have ? "da" : "leer", { name: o.name && V.anzeige(k, o.name), gang: o.gang || gangFuer(V.anzeige(k)), bedarf: o.bedarf }); save("pantry"); save("shopping"); }
+  function toastZurueck(msg, fn) {
+    var ersetzt = document.querySelector(".toast"); Array.prototype.forEach.call(document.querySelectorAll(".toast"), function (x) { x.remove(); });
+    var t = document.createElement("div"); t.className = "toast mitknopf" + ($("#layer").innerHTML ? " oben" : ""); t.setAttribute("role", "status"); t.innerHTML = "<span>" + esc(msg) + "</span>"; var b = document.createElement("button"); b.type = "button"; b.textContent = "Rückgängig"; t.appendChild(b);
+    b.addEventListener("click", function () { t.remove(); fn(); render(); toast("Rückgängig gemacht"); }); toastDa(t, ersetzt); setTimeout(function () { toastWeg(t); }, 7000);
+  }
+  // Vor dem Löschen Stand merken → Funktion, die ihn zurückholt
+  function standMerken(keys) { var alt = {}; keys.forEach(function (k) { alt[k] = JSON.stringify(S[k]); }); return function () { keys.forEach(function (k) { S[k] = JSON.parse(alt[k]); save(k); }); }; }
+  // Nach „Gekocht“: Rezeptmenge still vom Vorrat abziehen (nur Zutaten mit Menge, nie Gewürze und Öle)
+  function vorratKochen(id) {
+    if (!fnAn("vorrat")) return; var e = S.recipes[id]; if (!e) return; var planZur = planGekocht(id); if (!planZur && vermutetWeg(id, "getippt")) return; // war schon vermutet und abgezogen
+    var r = e.recipe, f = r.servings ? (UI.servings[id] || defaultServings(r)) / r.servings : 1;
+    var z = r.ingredients.filter(function (i) { return !i.teilrezept && !i.optional; }).map(function (i) { var g = K.zutatGramm(i, NW); return { key: V.schluessel(i), g: g == null ? null : g * f, gang: i.aisle }; });
+    var erg = V.kochen(S.pantry, z); if (!erg.namen.length) return; save("pantry");
+    Object.keys(erg.vorher).forEach(function (k) { if (V.stufe(S.pantry[k], k, Date.now()) === "leer") verschobenMerken(k, erg.vorher[k], "koch"); });
+    setTimeout(function () { toastZurueck("Vorrat angepasst: " + erg.namen.slice(0, 2).join(", ") + (erg.namen.length > 2 ? " +" + (erg.namen.length - 2) : ""), function () { V.zurueck(S.pantry, erg.vorher); if (planZur) planZur(); save("pantry"); }); }, 400);
+  }
+
