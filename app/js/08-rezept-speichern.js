@@ -49,6 +49,7 @@
     if (!e.example && S.lernen && K.merkeNaehrwertAbweichung) K.merkeNaehrwertAbweichung(S.lernen, r);
     if (e.input.caption) { try { e.typ = K.recipeLikelihood(res, e.input.caption, e.input.url).typ || e.typ; } catch (x) { /* egal */ } }
     if (e.edit) applyEdit(r, e.edit);
+    if (wegMitnehmen(old, r)) K.berechneNaehrwerte(r, NW, null, { zuordnungen: Z() });
     if (e.ernaehrungBewusst) r.ernaehrungBewusst = true;
     e.recipe = r; e.updatedAt = Date.now();
     katAnwenden(e);

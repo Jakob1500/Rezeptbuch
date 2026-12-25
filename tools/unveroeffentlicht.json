@@ -35,6 +35,11 @@
     {"name": "Sanddornzweig statt Beerengesicht: wächst mit der Zeit und passt zur gewählten Farbwelt", "merkmal": "sanddornBild"},
     {"name": "Sicherheit: Daten von außen werden geprüft, fremder Code läuft nicht, Verbindungen nur zu erlaubten Servern", "merkmal": "sicherungPruefen"},
     {"name": "Hinweis in Ecosia, Chrome und Firefox: für das Logo auf dem Home-Bildschirm Safari nehmen", "merkmal": "fremderBrowser"},
+    {"name": "Rezepterkennung: „z. B.“, „ca.“ und ähnliche Abkürzungen beenden die Zutatenliste nicht mehr; Tipps und Varianten als eigener Abschnitt", "merkmal": "tippliste"},
+    {"name": "Herunterwischen auf der ganzen Fläche: alle Fenster, Kochmodus, Küche, Einführungskarten; Knöpfe geben sichtbar nach; Hinweise drängeln sich nicht mehr direkt nach dem Schließen vor", "merkmal": "ziehbar"},
+    {"name": "Rezept: Zutat antippen = weglassen (Einkaufsliste folgt), Punkt antippen = im Vorrat", "merkmal": "ing-da"},
+    {"name": "Vorrat: Suche zeigt alle passenden Zutaten, neue lassen sich anlegen und kommen als Gelerntes mit", "merkmal": "zutat-neu"},
+    {"name": "Einstellungen neu geordnet: Aussehen, Funktionen, Rezepte holen, Sprache, Sicherung, Hilfe; „Ich & Haushalt“ nur noch Menschen und Küche", "merkmal": "einstellSeite"},
     {"name": "Testprotokoll (Zahnrad → Test)", "merkmal": "protokollSheet"}
   ]
 }

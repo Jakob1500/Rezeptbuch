@@ -17,9 +17,8 @@
   function titelSpracheFragen(id) {
     var e = S.recipes[id], r = e && e.recipe;
     if (!r || e.userTitle || e.titelSprache || S.prefs.titelSprache || !r.titleOriginal || !r.titleTranslated || lower2(r.titleOriginal) === lower2(r.title)) return;
-    var versuche = 0;
     (function zeigen() {
-      if (($("#layer").innerHTML || $("#coach").innerHTML) && versuche++ < 40) { setTimeout(zeigen, 1200); return; }
+      if (!ebeneFrei()) { setTimeout(zeigen, 1200); return; }
       sheet('<h2>Titel auf Deutsch oder Englisch?</h2><p class="small muted">Das Rezept ist auf Englisch. Welcher Titel soll in deiner Kombüse stehen?</p>' +
         '<div class="group"><button class="row" data-a="titel-sprache" data-s="de" data-id="' + esc(id) + '"><span class="main"><span class="sub">Deutsch</span><span class="title">' + esc(r.title) + '</span></span>' + ic("chev", "chev") + '</button>' +
         '<button class="row" data-a="titel-sprache" data-s="en" data-id="' + esc(id) + '"><span class="main"><span class="sub">Englisch (Original)</span><span class="title">' + esc(r.titleOriginal) + '</span></span>' + ic("chev", "chev") + '</button></div>' +

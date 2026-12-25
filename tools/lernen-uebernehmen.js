@@ -36,7 +36,7 @@ if (!files.length) { console.error("Aufruf: node tools/lernen-uebernehmen.js <da
 const zentral = JSON.parse(fs.readFileSync(ZPFAD, "utf8"));
 const KEYS = ["ignorieren", "keinSchritt", "istSchritt", "keineZutat", "keineFloskel"];
 const zaehler = { floskeln: {}, zutatAlias: {} }; KEYS.forEach(k => zaehler[k] = {});
-const prodEin = {}, korrEin = [], nutzEin = {};
+const prodEin = {}, neueEin = {}, korrEin = [], nutzEin = {};
 const unbekannt = {}, nwEin = {}, tFehler = [], titelEin = []; let ok = 0;
 const BLS = require("../daten/bls-suche.json");
 
@@ -49,6 +49,7 @@ files.forEach(f => {
   Object.keys(R.zutatAlias || {}).forEach(x => { const id = x + " → " + R.zutatAlias[x]; zaehler.zutatAlias[id] = (zaehler.zutatAlias[id] || 0) + 1; });
   Object.keys(R.floskeln || {}).forEach(a => (R.floskeln[a] || []).forEach(x => { const id = a + "\u0000" + x; zaehler.floskeln[id] = (zaehler.floskeln[id] || 0) + 1; }));
   Object.keys(j.unbekannt || {}).forEach(u => { unbekannt[u] = (unbekannt[u] || 0) + j.unbekannt[u]; });
+  Object.keys(j.neueZutaten || {}).forEach(k => { const p = j.neueZutaten[k]; if (p && p.name) (neueEin[k] = neueEin[k] || { name: String(p.name).slice(0, 60), gang: String(p.gang || "").slice(0, 40), n: 0 }).n++; });
   Object.values(j.produkte || {}).forEach(p => { const id = K.produktNorm(p.name) + " → " + p.a; (prodEin[id] = prodEin[id] || { p, n: 0 }).n++; });
   (j.korrekturen || []).forEach(k => korrEin.push(k));
   if (j.nutzung) Object.keys(j.nutzung.an || {}).forEach(k => { const t = nutzEin[k] = nutzEin[k] || { n: 0, tage: 0, personen: 0 }; t.n += j.nutzung.an[k]; t.tage += j.nutzung.tage || 1; t.personen++; });
@@ -69,6 +70,8 @@ Object.keys(zaehler.floskeln).forEach(id => { const [a, x] = id.split("\u0000");
 
 Object.keys(prodEin).forEach(id => { const { p, n } = prodEin[id], k = K.produktNorm(p.name); if (((zentral.produkte || {})[k] || {}).a === p.a) return; nimm("Produkt", id, n, () => { (zentral.produkte = zentral.produkte || {})[k] = { name: p.name, a: p.a, gang: p.gang }; }); });
 
+// Von Hand angelegte Zutaten, die beim Suchen fehlten: nur anzeigen, Nährwerte ergänzt ein Mensch
+if (Object.keys(neueEin).length) { console.log("\nNeue Zutaten (fehlen in den Vorschlägen):"); Object.keys(neueEin).sort((a, b) => neueEin[b].n - neueEin[a].n).forEach(k => console.log("  " + neueEin[k].n + "×  " + neueEin[k].name + "  [" + neueEin[k].gang + "]")); }
 // Nährwerte: Zuordnungen zum BLS nach Stimmen, eigene Angaben als Median – jede Angabe wird erneut geprüft
 const median = a => { a = a.filter(x => x != null).sort((x, y) => x - y); return a.length ? (a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2) : null; };
 const nwBericht = [];

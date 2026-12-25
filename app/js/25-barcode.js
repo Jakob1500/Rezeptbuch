@@ -38,19 +38,33 @@
     if (lebensmittelNamen.l) return lebensmittelNamen.l; var ein = {}, l = [], dazu = function (n, art) { var k = n.toLowerCase(); if (!ein[k]) { ein[k] = 1; l.push({ n: n, k: k, art: art }); } };
     Object.keys(NW.zutaten || NW).concat(Object.keys(V.PACK)).forEach(function (k) { if (/@/.test(k)) return; var i = K.parseIngredientLine("100 g " + k); if (!i || i.key !== k) return; var n = V.anzeige(k, i.name).split(" "); n[n.length - 1] = n[n.length - 1].charAt(0).toUpperCase() + n[n.length - 1].slice(1); dazu(n.join(" "), "z"); });
     K.PRODUKTE.forEach(function (p) { dazu(p.a.charAt(0).toUpperCase() + p.a.slice(1), "z"); p.namen.slice(0, 2).forEach(function (n) { dazu(n.replace("*", "").replace(/(^|[\s-])([a-zäöü])/g, function (_, a, b) { return a + b.toUpperCase(); }), "p"); }); });
+    if (K.weltNamen) K.weltNamen().forEach(function (n) { dazu(n, "w"); }); // großes Verzeichnis, steht in den Vorschlägen hinten
     return (lebensmittelNamen.l = l);
   }
   // Vorschläge beim Eintippen (Jakob, 24.12.): Vorrat und Gelerntes zuerst, dann alles andere; art "z" = nur allgemeine Begriffe
-  function lebensmittelVorschlaege(t, nurZutat, grund) {
-    var w = String(t || "").replace(/\d+([.,]\d+)?\s*(kg|g|ml|l|x)?\b/gi, "").trim().toLowerCase(), ein = {}, aus = []; if (w.length < 2) return [];
-    var L = S.lernen || {}, eigene = grund ? [] : Object.keys(S.pantry).map(function (k) { return { n: V.anzeige(k, S.pantry[k].name), art: "z", nah: 1 }; }).concat(nurZutat ? [] : Object.keys(L.produkte || {}).map(function (k) { return { n: L.produkte[k].name, art: "p", nah: 1 }; }));
-    eigene.concat(grund || lebensmittelNamen()).forEach(function (x) { var k = x.n.toLowerCase(), pos = k.indexOf(w); if (pos < 0 || k === w || ein[k] || (nurZutat && x.art === "p")) return; ein[k] = 1; aus.push({ n: x.n, r: (pos === 0 ? 0 : /[\s-]/.test(k[pos - 1]) ? 20 : 40) + k.length - (x.nah ? 12 : 0) }); });
-    return aus.sort(function (a, b) { return a.r - b.r || (a.n < b.n ? -1 : 1); }).slice(0, 5).map(function (x) { return x.n; });
+  function suchForm(t) { return String(t || "").toLowerCase().replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function lebensmittelVorschlaege(t, nurZutat, grund, hoechstens) {
+    var w = suchForm(String(t || "").replace(/\d+([.,]\d+)?\s*(kg|g|ml|l|x)?\b/gi, "").trim()), worte = w.split(/\s+/), ein = {}, aus = []; if (w.length < 2) return [];
+    var L = S.lernen || {}, eigene = grund ? [] : Object.keys(S.pantry).map(function (k) { return { n: V.anzeige(k, S.pantry[k].name), art: "z", nah: 1 }; }).concat(Object.keys(L.neueZutaten || {}).map(function (k) { return { n: L.neueZutaten[k].name, art: "z", nah: 1 }; })).concat(nurZutat ? [] : Object.keys(L.produkte || {}).map(function (k) { return { n: L.produkte[k].name, art: "p", nah: 1 }; }));
+    eigene.concat(grund || lebensmittelNamen()).forEach(function (x) { var k = x.k2 || (x.k2 = suchForm(x.n)), pos = k.indexOf(w); if (pos < 0 && worte.length > 1 && worte.every(function (y) { return k.indexOf(y) !== -1; })) pos = 1; if (pos < 0 || k === w && !hoechstens || ein[k] || (nurZutat && x.art === "p")) return; ein[k] = 1; aus.push({ n: x.n, r: (pos === 0 ? 0 : /[\s-]/.test(k[pos - 1]) ? 20 : 40) + k.length - (x.nah ? 12 : 0) + (x.art === "w" ? 15 : 0) + (x.n.toLowerCase().indexOf(String(t).trim().toLowerCase()) < 0 ? 30 : 0) - (k === w ? 99 : 0) }); });
+    return aus.sort(function (a, b) { return a.r - b.r || (a.n < b.n ? -1 : 1); }).slice(0, hoechstens || 5).map(function (x) { return x.n; });
+  }
+  // Vorrat: alle Treffer als Liste zum Antippen; ganz unten anlegen, was es noch nicht gibt (Jakob, 25.12.2026)
+  function vorratTreffer(t) {
+    var roh = String(t || "").replace(/\s+/g, " ").trim(), rein = roh.replace(/\d+([.,]\d+)?\s*(kg|g|ml|l|x)?\b/gi, "").trim(); if (suchForm(rein).length < 2) return "";
+    var l = lebensmittelVorschlaege(roh, 0, null, 60), genau = l.some(function (n) { return suchForm(n) === suchForm(rein); }), alle = UI.trefferAlle === suchForm(rein), zeig = alle ? l : l.slice(0, 12);
+    var zeile = function (n) {
+      var a = V.artikel(n, NW.zutaten || NW) || V.eigenes(n), e = a.key && S.pantry[a.key], st = e ? V.stufe(e, a.key, Date.now()) : "";
+      return '<button class="row" data-a="lm-vorschlag" data-f="vorrat-q" data-n="' + esc(n) + '"><span class="main"><span>' + esc(n) + '</span>' + (st && st !== "leer" ? '<span class="sub">steht schon im Vorrat: ' + STUFE_TEXT[st] + '</span>' : '') + '</span>' + ic(st && st !== "leer" ? "check" : "plus") + '</button>'; };
+    return '<div class="group treffer">' + zeig.map(zeile).join("") + (l.length > zeig.length ? '<button class="row" data-a="treffer-alle"><span class="main"><span class="title">' + (l.length - zeig.length) + ' weitere zeigen</span></span></button>' : '') +
+      (genau ? '' : '<button class="row neu" data-a="zutat-neu"><span class="main"><span class="title">„' + esc(rein) + '“ neu anlegen</span><span class="sub">Kommt in den Vorrat und wird ab jetzt vorgeschlagen</span></span>' + ic("plus") + '</button>' +
+        (l.length ? '' : '<button class="row" data-a="zutat-produkt"><span class="main"><span class="title">Ist ein Markenprodukt</span><span class="sub">Einmal zuordnen, z. B. Knoppers → Schokoriegel</span></span>' + ic("chev", "chev") + '</button>')) + '</div>';
   }
   var VORSCHLAG_FELDER = { "extra-q": 0, "vorrat-q": 0, prodname: 0, allgname: 1, "reste-q": 1, "ohne-q": 1, "ohne-immer-q": 1 };
   function vorschlagZeigen(el) {
     var box = el.id === "prodname" || el.id === "allgname" ? el.parentNode : el.closest(".addrow"), z = box && box.nextElementSibling; if (!box) return;
     if (!z || !z.classList.contains("lmvor")) { z = document.createElement("div"); z.className = "lmvor"; z.setAttribute("role", "group"); z.setAttribute("aria-label", "Vorschläge"); box.parentNode.insertBefore(z, box.nextSibling); }
+    if (el.id === "vorrat-q") { z.innerHTML = vorratTreffer(el.value); return; }
     var teil = el.id === "reste-q" ? el.value.split(",").pop() : el.value;
     z.innerHTML = lebensmittelVorschlaege(teil, VORSCHLAG_FELDER[el.id]).map(function (n) { return '<button class="chip" data-a="lm-vorschlag" data-f="' + el.id + '" data-n="' + esc(n) + '">' + esc(n) + '</button>'; }).join("");
   }

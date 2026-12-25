@@ -25,6 +25,7 @@
     Object.keys(L.istSchritt || {}).forEach(function (x) { out.push({ k: "istSchritt", v: x, t: "Ist ein Schritt", d: x }); });
     Object.keys(L.zutatAlias || {}).forEach(function (x) { out.push({ k: "zutatAlias", v: x, t: "Zutat", d: x + " → " + L.zutatAlias[x] }); });
     Object.keys(L.produkte || {}).forEach(function (x) { var p = L.produkte[x]; out.push({ k: "produkte", v: x, t: "Produkt", d: p.name + " → " + p.a }); });
+    Object.keys(L.neueZutaten || {}).forEach(function (x) { var p = L.neueZutaten[x]; out.push({ k: "neueZutaten", v: x, t: "Neue Zutat", d: p.name + (p.gang && p.gang !== "Sonstiges" ? " · " + p.gang : "") + " – wird ab jetzt vorgeschlagen" }); });
     var vb = verbrauchGelernt(); Object.keys(vb).forEach(function (k) { out.push({ k: "verbrauch", v: k, t: "Verbrauch", d: V.anzeige(k, S.pantry[k].name) + ": " + (vb[k].gelernt > vb[k].angenommen ? "schneller" : "langsamer") + " leer als gedacht" }); });
     Object.keys(L.keineZutat || {}).forEach(function (x) { out.push({ k: "keineZutat", v: x, t: "Keine Zutat", d: x }); });
     Object.keys(L.kategorien || {}).forEach(function (x) { var k = L.kategorien[x], c = Object.keys(k).sort(function (a, b) { return k[b] - k[a]; })[0]; if (c) out.push({ k: "kategorien", v: x, t: "Kategorie", d: "Titel mit „" + x + "…“ → " + c + (k[c] > 1 ? " (" + k[c] + "×)" : "") }); });
@@ -150,7 +151,7 @@
     var heute = new Date().toISOString().slice(0, 10), versuche = 0;
     if (S.meta.lernPopupTag === heute || !lernStand().faellig) return;
     (function zeigen() {
-      var frei = !$("#layer").innerHTML && !$("#coach").innerHTML && !UI.detail && !UI.cook && !UEB.laeuft && UI.tab === "rezepte";
+      var frei = ebeneFrei() && !UI.detail && !UI.cook && !UEB.laeuft && UI.tab === "rezepte";
       if (!frei) { if (versuche++ < 20) setTimeout(zeigen, 3000); return; }
       if (!lernStand().faellig) return;
       S.meta.lernPopupTag = heute; save("meta"); memeOrdnerLaden().then(function () { lernPopup(); });

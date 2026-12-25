@@ -7,40 +7,82 @@
     ebeneRein(); fensterZug(dlg);
   }
   function closeSheet(sofort, schwung) { ebeneWeg(sofort === true, schwung); if (UI.einwilligungSpaeter && einwilligungFehlt()) { UI.einwilligungSpaeter = false; setTimeout(einwilligungSheet, 400); } }
-  // Am oberen Rand ziehen: folgt dem Finger 1:1, auch mitten im Gleiten greifbar. Zu ab einem Viertel der Höhe (höchstens 140 px) oder bei Schwung
-  function fensterZug(sh) {
-    if (!sh) return; var z = null, sl = $("#layer .schleier");
-    var setzen = function (y) { sh.style.transform = "translateY(" + y + "px)"; if (sl) { stopp(sl); sl.style.opacity = Math.max(0, 1 - y / z.h); } };
-    var zurueck = function () { var y = hoeheJetzt(sh), o = sl ? getComputedStyle(sl).opacity : 1; sh.style.transform = ""; if (sl) sl.style.opacity = ""; if (y > 0 && !ruhig.matches) { lauf(sh, { transform: "translateY(" + y + "px)" }, { transform: "translateY(0)" }, 300, KURVE.fenster); lauf(sl, { opacity: o }, { opacity: 1 }, 300, KURVE.fenster); } };
-    sh.addEventListener("touchstart", function (ev) {
-      if (z) return; var t = ev.touches[0], jetzt = hoeheJetzt(sh); if (ev.touches.length !== 1 || t.clientX <= 28 || sh.scrollTop > 0 || ev.target.closest("input, textarea, select")) return;
-      if (t.clientY - sh.getBoundingClientRect().top >= 56 && jetzt < 1) return; // nur am oberen Rand (Griff), sonst scrollt man; ein noch gleitendes Fenster lässt sich überall greifen
-      z = { id: t.identifier, x: t.clientX, y: t.clientY, von: jetzt, h: sh.offsetHeight, l: tempoNeu(t.clientX, t.clientY), an: jetzt >= 1 }; if (z.an) { stopp(sh); setzen(jetzt); }
+  // Herunterziehen geht überall: im Fenster (sobald der Inhalt oben steht), am Griff immer, auf dem Abgedunkelten darüber,
+  // im Kochmodus, in der Küche und bei den Einführungskarten (Jakob, 25.12.2026). Folgt dem Finger 1:1, auch mitten im Gleiten greifbar.
+  // Zu ab einem Fünftel der Höhe (höchstens o.weg px) oder bei Schwung. o: flaeche = wo der Finger ansetzen darf, zu(v) = schließen
+  function ziehbar(el, o) {
+    if (!el) return; var z = null, sl = o.schleier, fl = o.flaeche || el, GRIFF = 44;
+    var setzen = function (y) { el.style.transform = "translateY(" + y + "px)"; if (sl) { stopp(sl); sl.style.opacity = Math.max(0, 1 - y / z.h); } };
+    var zurueck = function () { var y = hoeheJetzt(el), a = sl ? getComputedStyle(sl).opacity : 1; el.style.transform = ""; if (sl) sl.style.opacity = ""; if (y > 0 && !ruhig.matches) { lauf(el, { transform: "translateY(" + y + "px)" }, { transform: "translateY(0)" }, 300, KURVE.fenster); if (sl) lauf(sl, { opacity: a }, { opacity: 1 }, 300, KURVE.fenster); } };
+    fl.addEventListener("touchstart", function (ev) {
+      if (z) return; var t = ev.touches[0], jetzt = hoeheJetzt(el); if (ev.touches.length !== 1 || o.darf && !o.darf()) return;
+      var griff = !el.contains(ev.target) || t.clientY - el.getBoundingClientRect().top < GRIFF, feld = ev.target.closest("input, textarea, select");
+      if (!griff && jetzt < 1) { // Inhalt steht nicht oben, eigener Rollbereich oder Regler: dort gehört der Finger dem Inhalt
+        if (feld && (feld.type === "range" || feld.tagName === "TEXTAREA" && feld.scrollTop > 0)) return;
+        for (var p = ev.target; p; p = p.parentElement) { if (p.scrollTop > 1 || p.dataset && p.dataset.ziehen === "nein") return; if (p === el) break; }
+      }
+      z = { id: t.identifier, x: t.clientX, y: t.clientY, von: jetzt, h: el.offsetHeight, l: tempoNeu(t.clientX, t.clientY), an: jetzt >= 1 }; if (z.an) { stopp(el); setzen(jetzt); }
     }, { passive: true });
-    sh.addEventListener("touchmove", function (ev) {
+    fl.addEventListener("touchmove", function (ev) {
       if (!z) return; var t = Array.prototype.filter.call(ev.touches, function (x) { return x.identifier === z.id; })[0]; if (!t) return; var dx = t.clientX - z.x, dy = t.clientY - z.y;
-      if (!z.an) { if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return; if (dy <= 0 || Math.abs(dx) > dy) { z = null; return; } z.an = true; }
+      if (!z.an) { if (dy <= 0 || Math.abs(dx) > dy) { if (Math.abs(dx) >= 4 || Math.abs(dy) >= 4) z = null; return; }
+        if (ev.cancelable) ev.preventDefault(); // sofort, sonst übernimmt iOS das Scrollen und gibt den Finger nicht mehr her
+        if (dy < 4) return; z.an = true; el.classList.add("zieht"); if (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) document.activeElement.blur(); }
       if (ev.cancelable) ev.preventDefault(); tempoDazu(z.l, t.clientX, t.clientY); setzen(Math.max(0, z.von + dy));
     }, { passive: false });
-    sh.addEventListener("touchend", function (ev) {
-      if (!z || !Array.prototype.some.call(ev.changedTouches, function (x) { return x.identifier === z.id; })) return; var a = z; if (!a.an) { z = null; return; }
-      var y = hoeheJetzt(sh), v = tempo(a.l, "y"); z = null;
-      if (y > 8 && (v > .4 || (v > -.1 && y - a.von > 8 && y > Math.min(a.h * .25, 140)))) closeSheet(false, v > .4 ? v : 0); else zurueck();
-    }, { passive: true });
-    sh.addEventListener("touchcancel", function () { if (z && z.an) zurueck(); z = null; }, { passive: true });
+    fl.addEventListener("touchend", function (ev) {
+      if (!z || !Array.prototype.some.call(ev.changedTouches, function (x) { return x.identifier === z.id; })) return; var a = z; el.classList.remove("zieht"); if (!a.an) { z = null; return; }
+      if (ev.cancelable) ev.preventDefault(); // kein Klick auf das, was unter dem Finger lag
+      var y = hoeheJetzt(el), v = tempo(a.l, "y"); z = null;
+      if (y > 8 && (v > .3 || (v > -.1 && y - a.von > 8 && y > Math.min(a.h * .2, o.weg || 110)))) { o.zu(v > .3 ? v : 0); if (el.isConnected && !el.closest("#layer-aus") && !o.selbst) zurueck(); } else zurueck();
+    }, { passive: false });
+    fl.addEventListener("touchcancel", function () { el.classList.remove("zieht"); if (z && z.an) zurueck(); z = null; }, { passive: true });
   }
-  function settingsSheet() {
-    var n = Object.keys(S.recipes).length;
-    sheet('<h2>App</h2><p class="small muted">Wie die App aussieht und arbeitet. Alles über dich und deinen Haushalt steht unter „Ich & Haushalt“.</p>' + appFields() +
+  function fensterZug(sh) { if (sh) ziehbar(sh, { flaeche: sh.closest(".scrim"), schleier: $("#layer .schleier"), zu: function (v) { closeSheet(false, v); } }); }
+  // Einstellungen = alles über die App, „Ich & Haushalt“ = alles über Menschen und Küche. Jede Option gibt es genau einmal (Jakob, 25.12.2026).
+  // Neue Option? Erst fragen: Ändert sie die Person oder die App? Dann in die passende Seite, nicht in die Übersicht.
+  var EINSTELL = {
+    aussehen: { t: "Aussehen", i: "bild", s: "Dein Design, hell oder dunkel, Rezepte ohne Foto", h: function () { var p = S.prefs; return designZeilen() +
+      '<div class="field"><label>Darstellung</label><div class="seg" role="group" aria-label="Darstellung">' + [["system", "Wie iPhone"], ["hell", "Hell"], ["dunkel", "Dunkel"]].map(function (x) {
+        return '<button data-a="pref-theme" data-v="' + x[0] + '" aria-pressed="' + (p.theme === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
+      '<div class="field"><label>Rezepte ohne Foto</label><div class="seg" role="group" aria-label="Rezepte ohne Foto">' + [["bild", "Beispielbild"], ["farbe", "Farbfläche"], ["symbol", "Symbol"]].map(function (x) {
+        return '<button data-a="pref-ohnefoto" data-v="' + x[0] + '" aria-pressed="' + ((p.ohneFoto || "bild") === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div><p class="small muted">Beispielbilder sind mit KI erstellt und erscheinen, wenn eines zum Gericht passt.</p></div>'; } },
+    funktionen: { t: "Funktionen", i: "sparkle", s: "Einkaufsliste, Vorrat, Nährwerte und mehr an oder aus", h: function () {
+      return '<p class="small muted" style="padding-inline:4px">Was du ausschaltest, verschwindet aus der App.</p>' + funktionsFelder("pref-funktion") + nutriRow() + pruefRow(); } },
+    holen: { t: "Rezepte holen", i: "share", s: "Kurzbefehl, Instagram-Export, nicht Gespeichertes", h: function () { return (
       '<section class="sec"><div class="sec-head"><h2>Instagram</h2></div>' + '<div class="group"><button class="row" data-a="export-anleitung">' + ic("file") + '<span class="main"><span class="title">Alle aus Instagram holen</span><span class="sub">Instagram-Export (ZIP oder JSON) einlesen – nur neue Rezepte kommen dazu</span></span>' + ic("chev", "chev") + '</button></div>' + '<div class="group"><button class="row" data-a="setup">' + ic("share") + '<span class="main"><span class="title">Kurzbefehl einrichten</span><span class="sub">„In die Kombüse“ im Teilen-Menü' + (scVersion() ? ' · Version ' + (scVersion() === "komplett" ? "Komplett" : "Einfach") : '') + '</span></span>' + ic("chev", "chev") + '</button></div></section>' +
-      '<section class="sec"><div class="sec-head"><h2>Sprache</h2></div><div class="group"><button class="row" data-a="translate">' + ic("lang") + '<span class="main"><span class="title">Zubereitung auf Deutsch übersetzen</span><span class="sub">' + englishEntries().length + ' Rezepte noch nicht auf Deutsch · Übersetzung auf dem iPhone (Bergamot)</span></span>' + ic("chev", "chev") + '</button></div></section>' +
-      (verworfene().length ? '<section class="sec"><div class="group"><button class="row" data-a="verworfen-zeigen">' + ic("x") + '<span class="main"><span class="title">Nicht gespeichert</span><span class="sub">' + verworfene().length + ' Rezept' + (verworfene().length === 1 ? '' : 'e') + ', 30 Tage aufgehoben</span></span></button></div></section>' : '') +
-      (TESTPROTOKOLL ? '<section class="sec"><div class="sec-head"><h2>Test</h2></div><div class="group"><button class="row" data-a="frage-test">' + ic("jar") + '<span class="main"><span class="title">Vorrats-Check jetzt zeigen</span><span class="sub">Kommt sonst einmal im Monat</span></span></button><button class="row" data-a="vermutet-test">' + ic("jar") + '<span class="main"><span class="title">„Vermutlich gekocht“ jetzt zeigen</span><span class="sub">Kommt sonst einige Tage nach dem Einkauf</span></span></button><button class="row" data-a="protokoll-show">' + ic("sparkle") + '<span class="main"><span class="title">Testprotokoll</span><span class="sub">' + (S.protokoll || []).length + ' Importe · exportieren für Claude</span></span>' + ic("chev", "chev") + '</button><button class="row" data-a="fuellen">' + ic("book") + '<span class="main"><span class="title">Zurücksetzen und füllen</span><span class="sub">Von vorn beginnen, mit 100 Blog-Rezepten. Gelerntes bleibt</span></span>' + ic("chev", "chev") + '</button></div></section>' : '') +
-      '<section class="sec"><div class="sec-head"><h2>Lernen</h2></div><div class="group"><button class="row" data-a="lern-show">' + ic("sparkle") + '<span class="main"><span class="title">Was die App gelernt hat</span><span class="sub">' + lernZahl() + ' Regeln · ansehen, löschen, an Jakob schicken</span></span>' + ic("chev", "chev") + '</button></div></section>' +
-      '<section class="sec"><div class="sec-head"><h2>Hilfe</h2></div><div class="group"><button class="row" data-a="coach-start" data-k="teilen">' + ic("share") + '<span class="main"><span class="title">So holst du ein Rezept aus Instagram</span><span class="sub">Schritt für Schritt mit Bildern</span></span>' + ic("chev", "chev") + '</button>' +
+      (verworfene().length ? '<section class="sec"><div class="group"><button class="row" data-a="verworfen-zeigen">' + ic("x") + '<span class="main"><span class="title">Nicht gespeichert</span><span class="sub">' + verworfene().length + ' Rezept' + (verworfene().length === 1 ? '' : 'e') + ', 30 Tage aufgehoben</span></span></button></div></section>' : '') + ''); } },
+    sprache: { t: "Sprache", i: "lang", s: "Englische Rezepte übersetzen, Titel, Originaltext", h: function () { var p = S.prefs; return (
+      '<section class="sec"><div class="group"><button class="row" data-a="translate">' + ic("lang") + '<span class="main"><span class="title">Zubereitung auf Deutsch übersetzen</span><span class="sub">' + englishEntries().length + (englishEntries().length === 1 ? ' Rezept' : ' Rezepte') + ' noch nicht auf Deutsch · Übersetzung auf dem iPhone (Bergamot)</span></span>' + ic("chev", "chev") + '</button></div></section>' +
+      '<div class="field"><label>Titel englischer Rezepte</label><div class="seg" role="group" aria-label="Titel englischer Rezepte">' + [["fragen", "Fragen"], ["de", "Deutsch"], ["en", "Englisch"]].map(function (x) {
+        return '<button data-a="pref-titelsprache" data-v="' + x[0] + '" aria-pressed="' + ((p.titelSprache || "fragen") === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' + origRow()); } },
+    daten: { t: "Sicherung und Daten", i: "cloud", s: "", h: function () { var n = Object.keys(S.recipes).length; return (
+      '<section class="sec"><div class="sec-head"><h2>Sicherung</h2><span class="small muted">zuletzt ' + esc(dateDe(S.meta.lastBackup)) + '</span></div>' +
+      '<p class="small muted" style="padding-inline:4px">Eine einzige Datei mit allen ' + n + ' Rezepten, deinem Vorrat und der Einkaufsliste. Speichere sie in iCloud Drive und ersetze die alte. Auf einem zweiten Gerät lädst du sie mit „Sicherung laden“.</p>' +
+      '<div class="btnrow"><button class="btn accent" data-a="backup">' + ic("cloud") + 'Jetzt sichern</button><label class="btn soft" for="restorefile">Sicherung laden</label></div>' +
+      '<input type="file" id="restorefile" accept=".json,application/json" class="sr"></section>' +
+      '<div class="group"><div class="row" aria-disabled="true" style="opacity:.6">' + ic("cloud") + '<span class="main"><span class="title">Automatischer Abgleich</span><span class="sub">Kommt später und bleibt freiwillig: verschlüsselt, Server in der EU, nur du kannst die Daten lesen.</span></span></div></div>' +
+      '<div class="group"><div class="row">' + ic("person") + '<span class="main"><span class="title">Dein Kombüse-Profil · ' + esc(kontoNummer()) + '</span><span class="sub">Auf ein zweites Gerät kommt es mit „Sicherung laden“ – dann ist es dasselbe Profil.</span></span></div></div>' +
+      ''); } },
+    hilfe: { t: "Hilfe und Infos", i: "info", s: "Anleitungen, Datenschutz, Quellen", h: function () { return (
+      '<section class="sec"><div class="sec-head"><h2>Anleitungen</h2></div><div class="group"><button class="row" data-a="coach-start" data-k="teilen">' + ic("share") + '<span class="main"><span class="title">So holst du ein Rezept aus Instagram</span><span class="sub">Schritt für Schritt mit Bildern</span></span>' + ic("chev", "chev") + '</button>' +
         (imSafari() ? '<button class="row" data-a="coach-start" data-k="installieren">' + ic("home") + '<span class="main"><span class="title">Als App auf den Home-Bildschirm</span></span>' + ic("chev", "chev") + '</button>' : '') +
         '<button class="row" data-a="guides-reset"><span class="main"><span class="title">Anleitungen wieder zeigen</span></span></button></div></section>' +
       '<section class="sec"><div class="sec-head"><h2>Datenschutz und Infos</h2></div><div class="group"><button class="row" data-a="info">' + ic("info") + '<span class="main"><span class="title">So funktioniert die App</span><span class="sub">Datenschutz, Quellen, Regeln von Instagram, Grenzen der Erkennung</span></span>' + ic("chev", "chev") + '</button></div></section>' +
+      ''); } }
+  };
+  function einstellZeile(k) {
+    var x = EINSTELL[k]; return '<button class="row" data-a="einstell" data-k="' + k + '">' + ic(x.i) + '<span class="main"><span class="title">' + x.t + '</span><span class="sub">' + (k === "daten" ? "Zuletzt gesichert: " + esc(dateDe(S.meta.lastBackup)) : x.s) + '</span></span>' + ic("chev", "chev") + '</button>'; }
+  function einstellSeite(k) {
+    var x = EINSTELL[k]; if (!x) return;
+    sheet('<button class="btn ghost zurueckzu" data-a="settings">' + ic("back") + 'Einstellungen</button><h2>' + x.t + '</h2>' + x.h() + '<button class="btn soft" data-a="close-sheet">Fertig</button>');
+  }
+  function settingsSheet() {
+    var gruppe = function (l) { return '<div class="group">' + l.map(einstellZeile).join("") + '</div>'; };
+    sheet('<h2>Einstellungen</h2><p class="small muted">Wie die App aussieht und arbeitet. Ernährung, Personen und Küche stehen unter „Ich & Haushalt“.</p>' +
+      gruppe(["aussehen", "funktionen"]) + gruppe(["holen", "sprache"]) +
+      '<div class="group">' + einstellZeile("daten") + '<button class="row" data-a="lern-show">' + ic("sparkle") + '<span class="main"><span class="title">Was die App gelernt hat</span><span class="sub">' + lernZahl() + ' Regeln · ansehen, löschen, an Jakob schicken</span></span>' + ic("chev", "chev") + '</button></div>' + gruppe(["hilfe"]) +
+      (TESTPROTOKOLL ? '<section class="sec"><div class="sec-head"><h2>Test</h2></div><div class="group"><button class="row" data-a="frage-test">' + ic("jar") + '<span class="main"><span class="title">Vorrats-Check jetzt zeigen</span><span class="sub">Kommt sonst einmal im Monat</span></span></button><button class="row" data-a="vermutet-test">' + ic("jar") + '<span class="main"><span class="title">„Vermutlich gekocht“ jetzt zeigen</span><span class="sub">Kommt sonst einige Tage nach dem Einkauf</span></span></button><button class="row" data-a="protokoll-show">' + ic("sparkle") + '<span class="main"><span class="title">Testprotokoll</span><span class="sub">' + (S.protokoll || []).length + ' Importe · exportieren für Claude</span></span>' + ic("chev", "chev") + '</button><button class="row" data-a="fuellen">' + ic("book") + '<span class="main"><span class="title">Zurücksetzen und füllen</span><span class="sub">Von vorn beginnen, mit 100 Blog-Rezepten. Gelerntes bleibt</span></span>' + ic("chev", "chev") + '</button></div></section>' : '') +
       '<p class="foot"><span>' + esc(BLS_HINWEIS) + '</span><span>Kombüse ' + APP_VERSION + ' · Kern ' + esc(K.VERSION) + '</span></p>' +
       '<button class="btn soft" data-a="close-sheet">Fertig</button>');
   }
@@ -89,6 +131,7 @@
     $("#layer").innerHTML = '<div class="kueche" role="dialog" aria-modal="true" aria-label="Deine Küche" tabindex="-1">' + html + '<div class="kleiste"><div></div></div></div>';
     ebeneRein("kueche"); var d = $("#layer .kueche"); try { d.focus({ preventScroll: true }); } catch (e) { /* egal */ }
     Q.frage = ob ? "Frage " + (UI.ob.i + 1) + " von " + (st.length - (UI.ob.nachtrag ? 0 : 1)) : "";
+    ziehbar(d, { weg: 140, darf: function () { return UI.kueche && (UI.kueche.st >= 0 || UI.kueche.ort !== "ob"); }, zu: function () { if (UI.kueche.ende || UI.kueche.st < 0) kuecheZu(false); else kuecheGehe(-1); } });
     if (!Q.ende) { kuecheBlatt(); kuecheBlick(true); kuecheZiehen(); } else kuecheLeiste();
   }
   function kuecheLeiste() {
@@ -148,9 +191,8 @@
   }
   function ohneNeuZeigen() { if (UI.ob) onboardSheet(); else profilSheet(); }
   function profilSheet() {
-    var p = S.prefs, n = Object.keys(S.recipes).length;
-    sheet('<h2>Ich & Haushalt</h2><p class="small muted">Kein Konto bei uns, keine E-Mail, kein Passwort – alles bleibt auf deinen Geräten.</p>' + designZeilen() +
-      '<div class="group"><div class="row">' + ic("person") + '<span class="main"><span class="title">Dein Kombüse-Profil · ' + esc(kontoNummer()) + '</span><span class="sub">Auf ein zweites Gerät kommt es mit „Sicherung laden“ – dann ist es dasselbe Profil.</span></span></div></div>' +
+    var p = S.prefs;
+    sheet('<h2>Ich & Haushalt</h2><p class="small muted">Kein Konto bei uns, keine E-Mail, kein Passwort – alles bleibt auf deinen Geräten.</p>' +
       '<div class="field"><label for="pname">Vorname (für die Begrüßung, freiwillig)</label><input class="input" id="pname" value="' + esc(p.name) + '" autocomplete="given-name"></div>' +
       '<section class="sec"><div class="sec-head"><h2>Haushalt und Ernährung</h2></div>' +
       '<div class="group"><div class="row"><span class="main"><span class="title">Personen im Haushalt</span><span class="sub">Rezepte werden darauf umgerechnet</span></span>' +
@@ -168,24 +210,8 @@
       '<div class="field"><label>Kochniveau</label><div class="seg" role="group" aria-label="Kochniveau">' + NIVEAUS.map(function (x) {
         return '<button data-a="pref-niveau" data-v="' + x[0] + '" aria-pressed="' + ((p.niveau || "") === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
       '<p class="small muted" style="margin:10px 4px 6px">Küchengeräte, die du hast – fehlt einem Rezept ein Gerät, sagt die App Bescheid und schlägt Ersatz vor:</p>' + kuecheZeile() + '</section>' +
-      '<section class="sec"><div class="sec-head"><h2>Funktionen</h2></div><p class="small muted" style="padding-inline:4px">Was du ausschaltest, verschwindet aus der App.</p>' + funktionsFelder("pref-funktion") + nutriRow() + '</section>' +
       '<section class="sec"><div class="sec-head"><h2>Mit dem Haushalt teilen</h2></div><div class="group"><div class="row">' + ic("share") + '<span class="main"><span class="title">Rezepte, Einkaufsliste und Wochenplan schicken</span><span class="sub">Über „Teilen“ im Rezept, in der Einkaufsliste und bei „Diese Woche“. Die andere Person öffnet den Link in ihrer Kombüse – alles wird übernommen.</span></span></div></div></section>' +
-      '<section class="sec"><div class="sec-head"><h2>Sicherung</h2><span class="small muted">zuletzt ' + esc(dateDe(S.meta.lastBackup)) + '</span></div>' +
-      '<p class="small muted" style="padding-inline:4px">Eine einzige Datei mit allen ' + n + ' Rezepten, deinem Vorrat und der Einkaufsliste. Speichere sie in iCloud Drive und ersetze die alte. Auf einem zweiten Gerät lädst du sie mit „Sicherung laden“.</p>' +
-      '<div class="btnrow"><button class="btn accent" data-a="backup">' + ic("cloud") + 'Jetzt sichern</button><label class="btn soft" for="restorefile">Sicherung laden</label></div>' +
-      '<input type="file" id="restorefile" accept=".json,application/json" class="sr"></section>' +
-      '<div class="group"><div class="row" aria-disabled="true" style="opacity:.6">' + ic("cloud") + '<span class="main"><span class="title">Automatischer Abgleich</span><span class="sub">Kommt später und bleibt freiwillig: verschlüsselt, Server in der EU, nur du kannst die Daten lesen.</span></span></div></div>' +
       '<button class="btn soft" data-a="close-sheet">Fertig</button>');
-  }
-  function appFields() {
-    var p = S.prefs;
-    return '<div class="field"><label>Darstellung</label><div class="seg" role="group" aria-label="Darstellung">' + [["system", "Wie iPhone"], ["hell", "Hell"], ["dunkel", "Dunkel"]].map(function (x) {
-        return '<button data-a="pref-theme" data-v="' + x[0] + '" aria-pressed="' + (p.theme === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
-      '<div class="field"><label>Rezepte ohne Foto</label><div class="seg" role="group" aria-label="Rezepte ohne Foto">' + [["bild", "Beispielbild"], ["farbe", "Farbfläche"], ["symbol", "Symbol"]].map(function (x) {
-        return '<button data-a="pref-ohnefoto" data-v="' + x[0] + '" aria-pressed="' + ((p.ohneFoto || "bild") === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div><p class="small muted">Beispielbilder sind mit KI erstellt und erscheinen, wenn eines zum Gericht passt.</p></div>' +
-      '<div class="field"><label>Titel englischer Rezepte</label><div class="seg" role="group" aria-label="Titel englischer Rezepte">' + [["fragen", "Fragen"], ["de", "Deutsch"], ["en", "Englisch"]].map(function (x) {
-        return '<button data-a="pref-titelsprache" data-v="' + x[0] + '" aria-pressed="' + ((p.titelSprache || "fragen") === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
-      origRow() + pruefRow();
   }
   // Fragen beim ersten Start. Allergien (E2) kommen als eigene Seite mit dem Allergie-Update dazu.
   var OB_FRAGEN = {
@@ -218,7 +244,7 @@
       var fm = OB_FRAGEN[k];
       sheet(punkte + kopf + '<h2>' + esc(fm.titel) + '</h2><p class="small muted">' + esc(fm.text) + '</p>' + obMulti(k) +
         '<div class="btnrow">' + (UI.ob.i ? '<button class="btn soft" data-a="ob-zurueck" data-keep="1">Zurück</button>' : '') + '<button class="btn accent" data-a="ob-weiter" data-keep="1">Weiter</button></div>' +
-        '<p class="small muted">Alles lässt sich später unter „Ich & Haushalt“ ändern und bleibt auf diesem iPhone.</p>');
+        '<p class="small muted">Alles lässt sich später ändern und bleibt auf diesem iPhone.</p>');
       return;
     }
     if (k !== "ende") {
@@ -431,8 +457,7 @@
     var anzahl = entries().filter(function (e) { return !e.example && String((e.recipe.source && e.recipe.source.account) || (e.input && e.input.account) || "").replace(/^@/, "").toLowerCase() === a.toLowerCase(); }).length;
     var fv = K.folgenVorschlag(S.follow, a, anzahl); save("follow");
     if (!fv.fragen) return;
-    var versuche = 0;
-    (function zeigen() { if ($("#layer").innerHTML && versuche++ < 40) { setTimeout(zeigen, 1500); return; } followSheet(a, fv); })();
+    (function zeigen() { if (!ebeneFrei()) { setTimeout(zeigen, 1500); return; } followSheet(a, fv); })();
   }
   function followSheet(account, fv) {
     fv = fv || {};

@@ -52,6 +52,7 @@
       ["ignorieren", "keinSchritt", "istSchritt", "keineZutat", "keineFloskel"].forEach(function (k) { Object.keys(j.lernen[k] || {}).forEach(function (x) { (S.lernen[k] = S.lernen[k] || {})[x] = 1; }); });
       Object.keys(j.lernen.zutatAlias || {}).forEach(function (x) { if (!S.lernen.zutatAlias[x]) S.lernen.zutatAlias[x] = j.lernen.zutatAlias[x]; });
       Object.keys(j.lernen.produkte || {}).forEach(function (x) { S.lernen.produkte = S.lernen.produkte || {}; if (!S.lernen.produkte[x]) S.lernen.produkte[x] = j.lernen.produkte[x]; });
+      Object.keys(j.lernen.neueZutaten || {}).forEach(function (x) { S.lernen.neueZutaten = S.lernen.neueZutaten || {}; if (istObjekt(j.lernen.neueZutaten[x]) && !S.lernen.neueZutaten[x]) S.lernen.neueZutaten[x] = j.lernen.neueZutaten[x]; });
       Object.keys(j.lernen.creator || {}).forEach(function (a) { if (!S.lernen.creator[a] || S.lernen.creator[a].n < j.lernen.creator[a].n) S.lernen.creator[a] = j.lernen.creator[a]; });
       save("lernen");
     }

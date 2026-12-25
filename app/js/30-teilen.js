@@ -188,18 +188,17 @@
   function obNachtragFertig() { S.prefs.erstbefragung = ERSTBEFRAGUNG_VERSION; save("prefs"); UI.ob = null; closeSheet(); render(); toast("Danke – gespeichert"); }
   function erstbefragungNachtrag() {
     if (!S.prefs.onboarded || (S.prefs.erstbefragung || 1) >= ERSTBEFRAGUNG_VERSION || einwilligungFehlt()) return;
-    var versuche = 0;
-    (function zeigen() { if (($("#layer").innerHTML || $("#coach").innerHTML) && versuche++ < 40) { setTimeout(zeigen, 1500); return; } if ((S.prefs.erstbefragung || 1) < ERSTBEFRAGUNG_VERSION) { S.prefs.erstbefragung = ERSTBEFRAGUNG_VERSION; save("prefs"); onboardSheet(true); } })(); // nur einmal fragen, auch wenn das Fenster weggewischt wird
+    (function zeigen() { if (!ebeneFrei()) { setTimeout(zeigen, 1500); return; } if ((S.prefs.erstbefragung || 1) < ERSTBEFRAGUNG_VERSION) { S.prefs.erstbefragung = ERSTBEFRAGUNG_VERSION; save("prefs"); onboardSheet(true); } })(); // nur einmal fragen, auch wenn das Fenster weggewischt wird
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
     { id: 9, version: "0.20.55", punkte: [
       "Geh einmal durch die Küche: Unter „Ich & Haushalt“ → „Deine Küche“ tippst du an, was du hast. 54 Geräte stehen zur Wahl, vom Pürierstab bis zum Gusseisentopf.",
       "Der Vorrat ist neu geordnet: oben steht, was bald weg muss, darunter die Orte wie Kühlschrank und Schrank. Putzmittel und Drogerie haben ein eigenes Fach.",
-      "Kombüse sieht neu aus: große Bilder, ruhige Karten. Unter „Ich & Haushalt“ → „Dein Design“ stellst du das Aussehen selbst zusammen.",
+      "Kombüse sieht neu aus: große Bilder, ruhige Karten. Unter Einstellungen → „Aussehen“ stellst du das Aussehen selbst zusammen.",
       "Der Vorrat denkt mit: Was du beim Einkaufen abhakst, liegt danach im Vorrat. Tippst du auf „Gekocht“, zieht die App die Mengen selbst ab.",
       "Die Einkaufsliste prüft, ob dein Vorrat fürs Rezept reicht. „Wohl leer“ heißt: vermutlich zu wenig – ist noch etwas da, wische nach links.",
-      "Neu zum Einschalten unter „Ich & Haushalt“ → Funktionen: Kassenbon fotografieren und Barcode scannen.",
+      "Neu zum Einschalten unter Einstellungen → „Funktionen“: Kassenbon fotografieren und Barcode scannen.",
       "Der Wochenplan reserviert Zutaten: Reicht der Vorrat nicht für alle geplanten Gerichte, steht der Rest auf der Einkaufsliste.",
       "Nach dem Einkauf sind die Zutaten für deine Gerichte von selbst reserviert. Vergisst du „Gekocht“, merkt die App das meist und zieht sie trotzdem ab – du kannst widersprechen.",
       "Übersetzungen kennen jetzt die Küche: „stock“ ist Brühe, nicht Vorrat, und jede Zutat des Rezepts steht richtig im Schritt.",
@@ -230,7 +229,7 @@
       "„Alles pürieren“ zählt jetzt auch Kräuter wie Basilikum mit, „Step 1:“ ohne Überschrift wird erkannt, Rabattcodes landen nicht mehr bei den Zutaten." ] },
     { id: 3, version: "0.20.34", punkte: [
       "„Neu“ ist jetzt das + oben bei „Rezepte“ – unten ist Platz für Neues.",
-      "Alle auf Instagram gespeicherten Rezepte holst du unter Einstellungen → „Alle aus Instagram holen“ auf einen Schlag.",
+      "Alle auf Instagram gespeicherten Rezepte holst du unter Einstellungen → „Rezepte holen“ auf einen Schlag.",
       "Rezepte mit Tippfehlern und Abschnitten ohne „Zutaten:“ (z. B. „Soße:“, „Panade:“) werden jetzt richtig sortiert.",
       "Blog- und Kochbuch-Hinweise („Rezept auf … unter „…““, „Seite 222“) werden erkannt, samt Rezeptname." ] },
     { id: 2, version: "0.20.33", punkte: [
@@ -250,9 +249,8 @@
     var neu = NEUIGKEITEN[0]; if (!neu) return;
     if (!S.prefs.onboarded) { S.meta.neuigkeiten = neu.id; save("meta"); return; } // Neue Nutzer kennen schon alles
     if ((S.meta.neuigkeiten || 0) >= neu.id || einwilligungFehlt()) return;
-    var versuche = 0;
     (function zeigen() {
-      if (($("#layer").innerHTML || $("#coach").innerHTML) && versuche++ < 40) { setTimeout(zeigen, 1500); return; }
+      if (!ebeneFrei()) { setTimeout(zeigen, 1500); return; }
       if ((S.meta.neuigkeiten || 0) >= neu.id) return;
       S.meta.neuigkeiten = neu.id; save("meta");
       sheet('<p class="small" style="margin:0;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--brand-text)">Neu in der Kombüse</p><h2>Das hat sich verbessert</h2>' +
@@ -264,9 +262,8 @@
     if (!S.prefs.onboarded || (S.meta.wasNeu || 0) >= WASNEU_VERSION || einwilligungFehlt()) return;
     var v = scVersion() || "einfach", link = (window.KURZBEFEHL_LINKS || {})[v];
     if (!link) return; // ohne fertigen Kurzbefehl nichts verlangen
-    var versuche = 0;
     (function zeigen() {
-      if (($("#layer").innerHTML || $("#coach").innerHTML) && versuche++ < 40) { setTimeout(zeigen, 1500); return; }
+      if (!ebeneFrei()) { setTimeout(zeigen, 1500); return; }
       var andere = v === "komplett" ? "einfach" : "komplett", linkAndere = (window.KURZBEFEHL_LINKS || {})[andere];
       sheet('<p class="small" style="margin:0;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--brand-text)">Neue Version</p><h2>Neuer Kurzbefehl: holt Beschreibung, Blog und Ton</h2><p class="small muted">Der alte Kurzbefehl funktioniert nicht mehr zuverlässig. Bitte einmal austauschen – dauert eine Minute.</p>' +
         '<div class="group" style="padding:16px;display:grid;gap:10px"><b>1 · Alten Kurzbefehl löschen</b><span class="small muted">In der Kurzbefehle-App lange auf den alten Kurzbefehl drücken („Ins Rezeptbuch“ oder deinen selbst gebauten „' + SC_NAME + '“) → Löschen. Das geht nur von Hand – Apple lässt Apps keine Kurzbefehle löschen.</span>' +
@@ -275,7 +272,7 @@
         '<a class="btn accent" href="' + esc(link) + '" download="In die Kombüse.shortcut">Kurzbefehl laden</a>' +
         (linkAndere && linkAndere !== link ? '<button class="btn ghost" data-a="wasneu-version" data-v="' + andere + '">Lieber „' + (andere === "komplett" ? "Komplett" : "Einfach") + '“</button>' : '') + '</div>' +
         '<button class="btn soft" data-a="coach-start" data-k="teilen" data-wn="1">' + ic("play") + 'So geht das Teilen – mit Bildern</button>' +
-        '<p class="small muted">Die Anleitung mit Bildern findest du jederzeit unter Einstellungen → Hilfe.</p>' +
+        '<p class="small muted">Die Anleitung mit Bildern findest du jederzeit unter Einstellungen → „Hilfe und Infos“.</p>' +
         '<button class="btn" data-a="wasneu-ok">Erledigt</button><button class="btn ghost" data-a="close-sheet">Später erinnern</button>');
     })();
   }
@@ -295,7 +292,7 @@
       schritt(4, 'Hier auf <b>„Datei auswählen“</b> tippen – fertig') + '</ol>' +
       '<label class="btn accent" for="expfile" style="cursor:pointer">' + ic("file") + 'Datei auswählen</label>' +
       '<button class="btn soft" data-a="export-spaeter" data-weiter="' + esc(weiter || "") + '">Später' + (weiter ? ' – erst den Kurzbefehl einrichten' : '') + '</button>' +
-      '<p class="small muted">Später findest du das unter Einstellungen → „Alle aus Instagram holen“.</p>');
+      '<p class="small muted">Später findest du das unter Einstellungen → „Rezepte holen“.</p>');
   }
   function shareBanner() {
     if (!UI.shareBanner || UEB.laeuft) return "";

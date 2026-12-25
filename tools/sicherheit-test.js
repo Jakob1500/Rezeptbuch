@@ -31,7 +31,7 @@ let ZAHL = false; const gift = (x, k) => typeof x === "string" ? (/url|link/i.te
   ["Milch", "tomate" + GIFT].forEach(k => { datei.pantry[k] = { at: Date.now(), name: k + GIFT, gang: GIFT, ort: GIFT, menge: GIFT, stufe: "voll" }; });
   const tag = new Date().toISOString().slice(0, 10); datei.plan[tag] = Object.keys(datei.recipes); datei.plan[GIFT] = ["g0"];
   const text = JSON.stringify(datei).replace('"recipes":{', '"recipes":{"__proto__":{"vergiftet":1},"kaputt":null,"leer":{},');
-  await s.akt("settings"); await s.w(500); let inp = await s.p.$("#restorefile"); if (!inp) { await s.akt("profil"); await s.w(500); inp = await s.p.$("#restorefile"); } check("Feld zum Wiederherstellen gefunden", !!inp);
+  await s.akt("settings"); await s.w(500); let inp = await s.p.$("#restorefile"); if (!inp) { await s.akt("einstell", { k: "daten" }); await s.w(500); inp = await s.p.$("#restorefile"); } check("Feld zum Wiederherstellen gefunden", !!inp);
   if (inp) { await inp.setInputFiles({ name: "x.json", mimeType: "application/json", buffer: Buffer.from(text) }); await s.w(900); }
   check("Design kommt aus der Sicherung mit", await s.p.evaluate(() => /1D5C86/i.test(getComputedStyle(document.documentElement).getPropertyValue("--brand"))));
   sauber("Sicherung eingelesen", await s.lage()); const n = await s.p.evaluate(() => document.body.innerText.includes("onerror")); check("Vergiftete Texte sind sichtbar angekommen (Test greift)", n);

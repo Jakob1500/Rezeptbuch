@@ -49,7 +49,11 @@
     EBENE.vorher = sh ? "sheet" : a ? (a.classList.contains("cook") ? "cook" : a.classList.contains("kueche") ? "kueche" : a.classList.contains("dstart") ? "dstart" : "") : null; EBENE.y = sh ? hoeheJetzt(sh) : 0;
     if (!sh && EBENE.frisch === 1) { EBENE.vorher = "sheet"; $("#layer-aus").innerHTML = ""; }
   }
+  // Hinweise, die von selbst kommen, warten: nichts offen und seit dem letzten Schließen 2,5 s Ruhe –
+  // und ohne Frist, sonst ersetzt ein Hinweis nach einer Minute ein offenes Fenster; sonst sieht es aus, als ließe sich ein Fenster nicht wegwischen (Jakob, 25.12.2026)
+  function ebeneFrei() { return !$("#layer").innerHTML && !$("#coach").innerHTML && Date.now() - (EBENE.zu || 0) > 2500; }
   function ebeneWeg(sofort, schwung) {
+    EBENE.zu = Date.now();
     var L = $("#layer"), G = $("#layer-aus"), alt = L.firstElementChild; G.innerHTML = "";
     if (!alt || sofort || !alt.animate || document.hidden) { L.innerHTML = ""; return; }
     var sh = alt.querySelector(".sheet"), ziel = sh || alt, sl = alt.querySelector(".schleier"), y = hoeheJetzt(ziel), h = ziel.offsetHeight, slo = sl ? getComputedStyle(sl).opacity : 1, op = getComputedStyle(ziel).opacity;
@@ -84,7 +88,7 @@
   function dateDe(ts) { if (!ts) return "noch nie"; var d = new Date(ts); return d.toLocaleDateString("de-DE", { day: "numeric", month: "long" }) + ", " + d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); }
   function mahlMengen(r, portionen) {
     var f = r.servings ? (portionen || defaultServings(r)) / r.servings : 1, g = {};
-    r.ingredients.forEach(function (i) { if (i.optional || i.teilrezept) return; var k = V.schluessel(i), m = K.zutatGramm(i, NW); if (m && !V.istDauer(k, i.aisle)) g[k] = (g[k] || 0) + m * f; });
+    r.ingredients.forEach(function (i) { if (i.optional || i.teilrezept || i.weg) return; var k = V.schluessel(i), m = K.zutatGramm(i, NW); if (m && !V.istDauer(k, i.aisle)) g[k] = (g[k] || 0) + m * f; });
     return g;
   }
   // Wochenplan reserviert Vorrat (Jakob, 24.12.): alle geplanten, noch nicht gekochten Gerichte ab heute, der Reihe nach
@@ -109,7 +113,7 @@
   function mahlEinkauf() {
     if (!fnAn("vorrat")) return 0; var items = shoppingItems(), n = 0; if (!items.some(function (it) { return S.shopping.done[it.key]; })) return 0;
     S.shopping.list.forEach(function (x) {
-      var e = S.recipes[x.id]; if (!e) return; var vks = {}, alle = 0, offen = 0, tage = 10; e.recipe.ingredients.forEach(function (i) { if (!i.optional && !i.teilrezept) vks[V.schluessel(i)] = i.aisle || ""; });
+      var e = S.recipes[x.id]; if (!e) return; var vks = {}, alle = 0, offen = 0, tage = 10; e.recipe.ingredients.forEach(function (i) { if (!i.optional && !i.teilrezept && !i.weg) vks[V.schluessel(i)] = i.aisle || ""; });
       items.forEach(function (it) { if (!(it.vk in vks) || it.have) return; alle++; if (!S.shopping.done[it.key]) offen++; }); if (offen > alle * 0.3) return;
       Object.keys(vks).forEach(function (k) { tage = Math.min(tage, V.haltbar(k, vks[k])); }); // das Frischeste gibt das Tempo vor: 4 bis 10 Tage
       S.meta.mahl = (S.meta.mahl || []).filter(function (m) { return m.id !== x.id; }); S.meta.mahl.push({ id: x.id, s: x.servings, at: Date.now(), bis: Date.now() + Math.max(4, tage) * 864e5 }); n++;
@@ -161,12 +165,12 @@
   function haveKey(x, faktor, r) { return vorratStand(x, typeof x === "object" ? function () { var g = K.zutatGramm(x, NW); return g == null ? null : g * (faktor || 1); } : null, r ? reserviert(V.schluessel(x), r) : 0).da; }
   // Wie viele Zutaten fehlen dir für ein Rezept? (Grundvorrat und eigener Vorrat zählen als vorhanden, wenn die Menge wohl reicht)
   function missingOf(r, portionen) {
-    var need = r.ingredients.filter(function (i) { return !i.optional && !i.teilrezept; }), f = r.servings ? (portionen || defaultServings(r)) / r.servings : 1;
+    var need = r.ingredients.filter(function (i) { return !i.optional && !i.teilrezept && !i.weg; }), f = r.servings ? (portionen || defaultServings(r)) / r.servings : 1;
     var miss = need.filter(function (i) { return !haveKey(i, f, r); });
     return { missing: miss.length, total: need.length, names: miss.map(function (i) { return i.name; }) };
   }
   // Großes Zutaten-Verzeichnis (24.12.): eigene Datei, wird nach dem Start im Hintergrund geladen; ohne sie läuft alles wie bisher
-  function weltLaden() { fetch("zutaten-welt.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { if (K.weltSetzen(j, NW) && UI.detail && !$("#layer").innerHTML) render(); }).catch(function () { /* offline beim ersten Mal: nächster Start */ }); }
+  function weltLaden() { fetch("zutaten-welt.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { lebensmittelNamen.l = null; if (K.weltSetzen(j, NW) && UI.detail && !$("#layer").innerHTML) render(); }).catch(function () { /* offline beim ersten Mal: nächster Start */ }); }
   function greeting() {
     var h = new Date().getHours(), n = S.prefs.name ? ", " + S.prefs.name : "";
     return (h < 11 ? "Guten Morgen" : h < 17 ? "Hallo" : "Guten Abend") + n;
@@ -200,7 +204,7 @@
     if (!n && !UI.alleZeigen) return "";
     var grund = [S.prefs.diet !== "alles" ? S.prefs.diet : "", S.prefs.ohne.length ? "ohne " + S.prefs.ohne.join(", ") : ""].filter(Boolean).join(" · ");
     return '<p class="foot">' + (UI.alleZeigen ? 'Alle Rezepte werden gezeigt, auch die ' + n + ' ausgeblendeten (' + esc(grund) + '). <button class="btn ghost" style="width:auto;display:inline;padding:0;min-height:0" data-a="ausgeblendet-zeigen">Wieder ausblenden</button>'
-      : n + (n === 1 ? ' Rezept ist' : ' Rezepte sind') + ' ausgeblendet (' + esc(grund) + '). <button class="btn ghost" style="width:auto;display:inline;padding:0;min-height:0" data-a="ausgeblendet-zeigen">Trotzdem zeigen</button> · Ändern in den Einstellungen.') + '</p>';
+      : n + (n === 1 ? ' Rezept ist' : ' Rezepte sind') + ' ausgeblendet (' + esc(grund) + '). <button class="btn ghost" style="width:auto;display:inline;padding:0;min-height:0" data-a="ausgeblendet-zeigen">Trotzdem zeigen</button> · Ändern unter „Ich & Haushalt“.') + '</p>';
   }
   // Neues Rezept passt nicht zur Ernährung: nachfragen, ob es trotzdem in die Kombüse soll (Jakob, 06.11.)
   function ernaehrungFragen(id) {

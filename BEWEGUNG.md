@@ -11,10 +11,10 @@ Prüfen: `node tools/bewegung-test.js docs`
 ## Werte (nichts Eigenes erfinden)
 | Was | Fachwort | Werte | Im Code |
 | --- | --- | --- | --- |
-| Knopf drücken | Press feedback | `scale: .97` (Kacheln .98), 160 ms, `--raus` | gilt von selbst für jeden `button` |
+| Knopf drücken | Press feedback | `scale` .86 (runde Symbole) · .93–.97 (je nach Breite) · .985 (Zeilen); 90 ms hinein, mind. 90 ms sichtbar, 240 ms zurück | gilt von selbst für jeden `button` und alles mit `data-a` (`31a-beruehrung.js`) |
 | Zeile drücken | Highlight | Hintergrund 6 % dunkler | gilt von selbst für `.row` |
 | Fenster herein / hinaus | Slide in / out | 400 / 260 ms, `--fenster` | `sheet()`, `closeSheet()` |
-| Fenster ziehen | Drag to dismiss | 1:1; zu ab 25 % (max. 140 px) oder 0,4 px/ms | `fensterZug()` |
+| Herunterwischen | Drag to dismiss | 1:1 auf der ganzen Fläche, sobald der Inhalt oben steht; am Griff und auf dem Abgedunkelten immer; zu ab 20 % (max. 110 px, Vollbild 140 px) oder 0,3 px/ms | `ziehbar()`; `sheet()` ruft es selbst auf |
 | Meldung | Slide in, Swipe to dismiss | 400 / 200 ms `ease`; weg ab 45 px oder 0,11 px/ms | `toast()`, `toastZurueck()` |
 | Plus-Menü | Origin-aware pop in | aus dem Knopf, `scale(.95)`, 180 / 120 ms | `renderFab()` |
 | Eingeblendetes | Pop in | `rein(el, "scale(.97)", 160)` | `rein()` |
@@ -30,3 +30,5 @@ Prüfen: `node tools/bewegung-test.js docs`
 5. Lange Wörter brechen um. Neue Ansichten bei 320 px Breite mit langem Wort ansehen.
 6. Platz für Nachladendes vorher freihalten, damit nichts springt.
 7. Beim Drücken schrumpft der Knopf. Langes Drücken deshalb nie über `pointerleave` eines inneren Elements abbrechen.
+8. Jede neue Ebene (Fenster, Vollbild, Karte) lässt sich herunterwischen: `sheet()` benutzen oder `ziehbar(el, { zu })` aufrufen und in `tools/ziehen-test.js` eintragen. Der Test schlägt sonst fehl.
+9. Hinweise, die von selbst kommen, warten auf `ebeneFrei()` (2,5 s nach dem letzten Schließen). Sonst wirkt es, als ginge ein Fenster nicht zu.

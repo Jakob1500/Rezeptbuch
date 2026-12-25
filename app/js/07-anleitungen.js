@@ -11,10 +11,10 @@
     rezepte: { t: "So funktioniert dein Rezeptbuch", s: [["share", "Auf Instagram bei einem Rezept auf Teilen tippen und „In die Kombüse“ wählen."], ["sparkle", "Die App erkennt Zutaten, Schritte, Zeit und Labels von selbst."], ["search", "Hier findest du alles wieder: suchen oder nach Labels filtern."]] },
     einkauf: { t: "Einkaufsliste", s: [["tap", "Auf eine Zutat tippen kopiert sie, zum Beispiel für eine Liefer-App."], ["check", "Kreis antippen = eingekauft. Die Zutat liegt dann in deinem Vorrat."], ["home", "„Wohl leer“ heißt: Der Vorrat reicht vermutlich nicht. Ist noch etwas da, wische nach links."], ["scale", "Gleiche Zutaten aus mehreren Rezepten werden zusammengerechnet."]] },
     vorrat: { t: "Vorrat", s: [["jar", "Was du beim Einkaufen abhakst, landet hier. Nach dem Kochen zieht die App die Mengen selbst ab."], ["tap", "Alles liegt in Fächern. Stimmt etwas nicht? Fach öffnen und auf da, wenig oder leer tippen."]] },
-    neu: { t: "Rezept hinzufügen", s: [["share", "Am schnellsten: in Instagram teilen und „In die Kombüse“ wählen."], ["copy", "Oder hier Text einfügen, etwa eine Caption oder ein Rezept von einer Webseite."], ["file", "Alle gespeicherten Instagram-Rezepte auf einmal holst du unter Einstellungen → „Alle aus Instagram holen“."]] },
+    neu: { t: "Rezept hinzufügen", s: [["share", "Am schnellsten: in Instagram teilen und „In die Kombüse“ wählen."], ["copy", "Oder hier Text einfügen, etwa eine Caption oder ein Rezept von einer Webseite."], ["file", "Alle gespeicherten Instagram-Rezepte auf einmal holst du unter Einstellungen → „Rezepte holen“."]] },
     kochen: { t: "Kochmodus", s: [["clock", "Zeiten im Schritt werden zum Timer: antippen startet ihn."], ["flame", "Braucht ein späterer Schritt den Ofen, erinnert dich die App rechtzeitig ans Vorheizen."], ["info", "Der Bildschirm bleibt an. Den Ton am Ende hörst du, solange die App offen ist."]] },
     extra: { t: "Eigene Einträge", s: [["plus", "Unter „Was noch?“ trägst du ein, was nicht aus einem Rezept kommt, zum Beispiel Spülmittel."], ["check", "Abhaken, Kopieren und Teilen funktionieren wie bei den anderen Zutaten."]] },
-    ohne: { t: "Zutat ausschließen", s: [["search", "Zutat eintippen und „Ausschließen“ antippen: Rezepte damit verschwinden aus der Liste."], ["gear", "Dauerhaft geht das in den Einstellungen unter „Zutaten, die du nie willst“."]] },
+    ohne: { t: "Zutat ausschließen", s: [["search", "Zutat eintippen und „Ausschließen“ antippen: Rezepte damit verschwinden aus der Liste."], ["gear", "Dauerhaft geht das unter „Ich & Haushalt“ bei „Zutaten, die du nie willst“."]] },
     woche: { t: "Wochenplan", s: [["clock", "Tage antippen, an denen du das Rezept kochen willst."], ["home", "Auf der Startseite steht dann „Diese Woche“."], ["bag", "Ein Tipp legt alle geplanten Rezepte auf die Einkaufsliste, ohne was du schon hast."]] },
     listen: { t: "Eigene Listen", s: [["plus", "Lege Listen an, zum Beispiel „Weihnachten“ oder „Meal-Prep“."], ["grid", "Du findest sie unter „Kategorien“ ganz oben."]] },
     detail: { t: "Ein Rezept", s: [["scale", "Mit + und − rechnest du die Mengen auf deine Portionen um."], ["dot", "Ein grüner Punkt heißt: hast du schon zu Hause."], ["bag", "„Auf die Einkaufsliste“ legt nur das an, was dir noch fehlt."]] },
@@ -150,10 +150,11 @@
       '<div class="act">' + (last ? '<span></span>' : '<button class="btn ghost" data-a="coach-skip">Überspringen</button>') +
       '<button class="btn ' + (knopf ? 'soft' : 'accent') + '" data-a="coach-next">' + ende + '</button></div></div></div>';
     coachPos();
-    var c = $("#coach .card"); if (coachNeu) rein(c, "translateY(12px)", 250); if (c) try { c.focus({ preventScroll: true }); } catch (e) { /* egal */ }
+    var c = $("#coach .card"); ziehbar(c, { flaeche: $("#coach .coach"), selbst: true, zu: function () { var y = hoeheJetzt(c); if (ruhig.matches) { coachFertig(true); return; } lauf(c, { transform: "translateY(" + y + "px)", opacity: 1 }, { transform: "translateY(" + (c.offsetHeight + 40) + "px)", opacity: 0 }, 200, KURVE.fenster, true); setTimeout(function () { if (c.isConnected) coachFertig(true); }, 190); } });
+    if (coachNeu) rein(c, "translateY(12px)", 250); if (c) try { c.focus({ preventScroll: true }); } catch (e) { /* egal */ }
   }
   function coachFertig(uebersprungen) {
-    var key = COACH.key; if (!key) return;
+    var key = COACH.key; if (!key) return; EBENE.zu = Date.now();
     S.meta.guides[key] = true; if (key === "start") S.meta.guides.rezepte = true; if (key === "teilen") { S.meta.setupAsked = true; S.meta.guides.neu = true; COACH.q = COACH.q.filter(function (k) { return k !== "neu"; }); } save("meta");
     COACH.key = null; $("#coach").innerHTML = "";
     if (key === "installieren" && einwilligungFehlt()) { setTimeout(einwilligungSheet, 250); return; }

@@ -55,7 +55,7 @@
   // Startfrage „Wie soll deine Kombüse aussehen?“ – beim Einrichten und einmal für alle, die schon dabei sind
   function designStart() {
     ebeneMerken();
-    $("#layer").innerHTML = '<div class="dstart" role="dialog" aria-modal="true" aria-label="Aussehen wählen" tabindex="-1"><span class="bildf" aria-hidden="true" style="background-image:url(bilder/curry.jpg)"></span><div><h2>Wie soll deine Kombüse aussehen?</h2><p class="muted" style="margin-block:0">Du kannst sofort loslegen oder das Aussehen selbst zusammenstellen. Ändern geht später jederzeit unter „Ich & Haushalt“.</p>' +
+    $("#layer").innerHTML = '<div class="dstart" role="dialog" aria-modal="true" aria-label="Aussehen wählen" tabindex="-1"><span class="bildf" aria-hidden="true" style="background-image:url(bilder/curry.jpg)"></span><div><h2>Wie soll deine Kombüse aussehen?</h2><p class="muted" style="margin-block:0">Du kannst sofort loslegen oder das Aussehen selbst zusammenstellen. Ändern geht später jederzeit unter Einstellungen → „Aussehen“.</p>' +
       '<button class="btn accent" data-a="design-standard">Standard nehmen</button><button class="btn soft" data-a="design-selbst">Selbst zusammenstellen</button></div></div>';
     ebeneRein("dstart"); try { $("#layer .dstart").focus({ preventScroll: true }); } catch (e) { /* egal */ }
   }
@@ -107,7 +107,7 @@
   function vorratKochen(id) {
     if (!fnAn("vorrat")) return; var e = S.recipes[id]; if (!e) return; var planZur = planGekocht(id); if (!planZur && vermutetWeg(id, "getippt")) return; // war schon vermutet und abgezogen
     var r = e.recipe, f = r.servings ? (UI.servings[id] || defaultServings(r)) / r.servings : 1;
-    var z = r.ingredients.filter(function (i) { return !i.teilrezept && !i.optional; }).map(function (i) { var g = K.zutatGramm(i, NW); return { key: V.schluessel(i), g: g == null ? null : g * f, gang: i.aisle }; });
+    var z = r.ingredients.filter(function (i) { return !i.teilrezept && !i.optional && !i.weg; }).map(function (i) { var g = K.zutatGramm(i, NW); return { key: V.schluessel(i), g: g == null ? null : g * f, gang: i.aisle }; });
     var erg = V.kochen(S.pantry, z); if (!erg.namen.length) return; save("pantry");
     Object.keys(erg.vorher).forEach(function (k) { if (V.stufe(S.pantry[k], k, Date.now()) === "leer") verschobenMerken(k, erg.vorher[k], "koch"); });
     setTimeout(function () { toastZurueck("Vorrat angepasst: " + erg.namen.slice(0, 2).join(", ") + (erg.namen.length > 2 ? " +" + (erg.namen.length - 2) : ""), function () { V.zurueck(S.pantry, erg.vorher); if (planZur) planZur(); save("pantry"); }); }, 400);

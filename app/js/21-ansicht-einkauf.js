@@ -16,7 +16,7 @@
     // Spaghetti und Penne kommen aus demselben Vorrat: Bedarf zusammenzählen
     items.forEach(function (it) { it.vk = V.schluessel(it.key); if (!(it.vk in summe)) summe[it.vk] = 0; if (it.gramm == null || summe[it.vk] == null) summe[it.vk] = null; else summe[it.vk] += it.gramm; });
     // Geplante Gerichte, die (noch) nicht auf der Liste stehen, brauchen auch etwas davon
-    var liste = {}, res = {}; S.shopping.list.forEach(function (x) { var e = S.recipes[x.id]; if (!e) return; var f = e.recipe.servings ? x.servings / e.recipe.servings : 1, g = liste[x.id] = {}; e.recipe.ingredients.forEach(function (i) { if (i.optional || i.teilrezept) return; var k = V.schluessel(i), m = K.zutatGramm(i, NW); if (m) g[k] = (g[k] || 0) + m * f; }); });
+    var liste = {}, res = {}; S.shopping.list.forEach(function (x) { var e = S.recipes[x.id]; if (!e) return; var f = e.recipe.servings ? x.servings / e.recipe.servings : 1, g = liste[x.id] = {}; e.recipe.ingredients.forEach(function (i) { if (i.optional || i.teilrezept || i.weg) return; var k = V.schluessel(i), m = K.zutatGramm(i, NW); if (m) g[k] = (g[k] || 0) + m * f; }); });
     planTermine().forEach(function (t) { Object.keys(t.g).forEach(function (k) { var m = t.g[k], l = liste[t.id]; if (l && l[k]) { var ab = Math.min(l[k], m); l[k] -= ab; m -= ab; } if (m > 1) { var x = res[k] = res[k] || { g: 0, n: [] }; x.g += m; var n = titleOf(S.recipes[t.id]); if (x.n.indexOf(n) === -1) x.n.push(n); } }); });
     vorratStand.einkauf = true; var resDrin = {};
     items.forEach(function (it) { var rs = res[it.vk], st = vorratStand(it.key, summe[it.vk], rs ? rs.g : 0); if (rs) { it.auchFuer = rs; if (!resDrin[it.vk]) { resDrin[it.vk] = 1; it.resG = rs.g; } } it.verplant = !!st.verplant; it.have = st.da && !S.shopping.done[it.key]; it.wohlLeer = st.wohlLeer && fnAn("vorrat"); it.bedarf = summe[it.vk] == null && !rs ? null : (summe[it.vk] || 0) + (rs ? rs.g : 0); it.aisle = gangFuer(it.name, it.aisle); });
@@ -58,15 +58,22 @@
   function vorratAdd() {
     var el = $("#vorrat-q"), t = el ? el.value.replace(/\s+/g, " ").trim().slice(0, 60) : ""; if (!t) { if (el) el.focus(); return; }
     var a = V.artikel(t, NW.zutaten || NW); if (a ? a.drogerie : gangFuer(t) === "Drogerie & Haushalt") a = haushaltArtikel(t);
-    if (!a) { allgemeinSheet("hand:", t, "", ""); return; } vorratHand(a);
+    if (!a) { zutatNeu(t); return; } vorratHand(a);
+  }
+  // Steht nirgends: trotzdem in den Vorrat, ab jetzt vorschlagen und als Gelerntes mitschicken (Jakob, 25.12.2026)
+  function zutatNeu(t) {
+    t = String(t || "").replace(/\s+/g, " ").trim().slice(0, 60); if (t.replace(/[^a-zäöüß]/gi, "").length < 2) { toast("Bitte einen Namen eintippen"); return; }
+    if (gangFuer(t) === "Drogerie & Haushalt") { vorratHand(haushaltArtikel(t)); return; }
+    var a = V.eigenes(t), neu = K.lerneNeueZutat(S.lernen, a.name, { gang: gangFuer(a.name, a.gang) }); save("lernen");
+    vorratHand(a, neu && neu.n === 1 ? " im Vorrat und neu gelernt" : "", neu && neu.n === 1 ? function () { delete S.lernen.neueZutaten[K.produktNorm(a.name)]; save("lernen"); } : null);
   }
   // Putzmittel und Drogerie (Jakob, 24.12.2026): ohne Menge, eigenes Fach, kommt nie in Rezepte
   function haushaltArtikel(t) { var a = V.eigenes(t, "Drogerie & Haushalt"); a.g = null; var h = V.haushalt(t); if (h) a.key = h.key; return a; } // „Klopapier“ auf der Liste = Toilettenpapier auf dem Bon
-  function vorratHand(a) {
+  function vorratHand(a, text, auch) {
     var alt = S.pantry[a.key] ? JSON.parse(JSON.stringify(S.pantry[a.key])) : null, o = { name: a.name, gang: gangFuer(a.name, a.gang) };
     if (a.g) V.kaufen(S.pantry, a.key, Object.assign({ g: a.g, quelle: "hand" }, o)); else V.setzen(S.pantry, a.key, "da", o);
     save("pantry"); closeSheet(); render(); var n = $("#vorrat-q"); if (n) try { n.focus({ preventScroll: true }); } catch (e) { /* egal */ }
-    toastZurueck(a.name + " im Vorrat", function () { if (alt) S.pantry[a.key] = alt; else delete S.pantry[a.key]; save("pantry"); render(); });
+    toastZurueck(a.name + (text || " im Vorrat"), function () { if (auch) auch(); if (alt) S.pantry[a.key] = alt; else delete S.pantry[a.key]; save("pantry"); render(); });
   }
   function extraAdd() {
     var el = $("#extra-q"), t = el ? el.value.replace(/\s+/g, " ").trim().slice(0, 60) : "";

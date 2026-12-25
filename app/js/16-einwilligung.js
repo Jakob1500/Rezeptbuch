@@ -45,7 +45,7 @@
     var ohne = '<div class="filtergroup"><span class="lbl">Ohne Zutat</span>' + guide("ohne") +
       '<div class="addrow"><input class="input" id="ohne-q" placeholder="z. B. Koriander" autocomplete="off" enterkeyhint="done"><button class="btn soft" data-a="ohne-add" data-keep="1">Ausschließen</button></div>' +
       (UI.ohne.length ? '<div class="wrapchips">' + UI.ohne.map(function (w) { return '<button class="chip on" data-a="ohne-weg" data-w="' + esc(w) + '" data-keep="1" aria-label="Ohne ' + esc(w) + ' entfernen">ohne ' + esc(w) + ic("x") + '</button>'; }).join("") + '</div>' : '') +
-      (S.prefs.ohne.length ? '<p class="small muted">Immer ausgeschlossen: ' + esc(S.prefs.ohne.join(", ")) + ' (Einstellungen)</p>' : '') + '</div>';
+      (S.prefs.ohne.length ? '<p class="small muted">Immer ausgeschlossen: ' + esc(S.prefs.ohne.join(", ")) + ' (unter „Ich & Haushalt“)</p>' : '') + '</div>';
     sheet('<h2>Filter</h2>' + ohne + html + '<div class="btnrow"><button class="btn soft" data-a="filter-reset" data-keep="1">Zurücksetzen</button><button class="btn" data-a="close-sheet">' + n + ' Rezepte zeigen</button></div>');
   }
 

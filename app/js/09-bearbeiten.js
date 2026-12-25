@@ -1,8 +1,15 @@
   // ------------------------------------------------------------------ Bearbeiten (die App lernt aus Korrekturen)
   function ingLine(i) { return clean2((i.qty != null ? K.fmtQty(i.qty) + (i.qtyMax != null ? "-" + K.fmtQty(i.qtyMax) : "") + " " : "") + unitText(i.unit, i.qty) + " " + i.name + (i.note ? ", " + i.note : "")); }
+  // Durchgestrichene Zutaten („lasse ich weg“) bleiben es, auch wenn das Rezept neu gelesen oder bearbeitet wird
+  function wegMitnehmen(alt, neu) {
+    var w = {}, n = 0; ((alt && alt.ingredients) || []).forEach(function (i) { if (i.weg) w[(i.group || "") + "|" + i.key] = 1; });
+    neu.ingredients.forEach(function (i) { if (w[(i.group || "") + "|" + i.key] || w["|" + i.key]) { i.weg = true; n++; } }); return n;
+  }
   function applyEdit(r, ed) {
+    var vorher = { ingredients: r.ingredients };
     if (ed.ingredients) r.ingredients = ed.ingredients.map(function (l) { return K.parseIngredientLine(l); }).filter(Boolean);
     if (ed.ingredients) K.produkteAllgemein(r, [ZENTRAL, S.lernen]);
+    if (ed.ingredients) wegMitnehmen(vorher, r);
     if (ed.steps) { r.steps = ed.steps.slice(); r.stepsTranslated = r.stepsTranslated || false; }
     K.berechneNaehrwerte(r, NW, null, { zuordnungen: Z() });
   }

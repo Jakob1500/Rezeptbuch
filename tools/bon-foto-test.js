@@ -7,7 +7,7 @@ const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split
   p.on("request", r => { if (!/127\.0\.0\.1|^blob:|^data:/.test(r.url())) extern.push(r.url()); }); p.on("pageerror", e => fehler.push(String(e)));
   await p.goto("http://127.0.0.1:8787/index.html"); await p.waitForTimeout(2500); const ew = await p.$('#layer [data-a="einwilligung-ok"]'); if (ew) { await ew.click(); await p.waitForTimeout(500); }
   const zu = () => p.evaluate(() => { document.getElementById("layer").innerHTML = ""; const c = document.getElementById("coach"); if (c) c.innerHTML = ""; }); await zu();
-  await p.click('[data-a="profil"]'); await p.waitForTimeout(300); await p.click('#layer [data-f="bon"]'); await zu(); await p.click('.tabbar [data-t="vorrat"]'); await p.waitForTimeout(300); await zu();
+  await p.click('[data-a="settings"]'); await p.waitForTimeout(300); await p.click('[data-a="einstell"][data-k="funktionen"]'); await p.waitForTimeout(300); await p.click('#layer [data-f="bon"]'); await zu(); await p.click('.tabbar [data-t="vorrat"]'); await p.waitForTimeout(300); await zu();
   let ok = 0, n = 0, falsch = 0, laden = 0, zeit = []; const soll = JSON.parse(fs.readFileSync(path.join(ord, "fotos.json"), "utf8")), m = [];
   for (let i = 0; i < soll.length; i++) {
     const [wahl] = await Promise.all([p.waitForEvent("filechooser"), p.click('#app [data-a="bon"]')]), t = Date.now(); await wahl.setFiles(path.join(ord, "f" + i + ".jpg"));

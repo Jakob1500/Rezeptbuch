@@ -68,8 +68,14 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   await page.waitForTimeout(400);
   const fokus = await page.evaluate(() => { const a = document.activeElement; return a ? a.tagName + (a.className ? "." + a.className : "") : ""; });
   check("Einstellungen: kein Eingabefeld im Fokus", !/^(INPUT|TEXTAREA|SELECT)/.test(fokus), fokus);
+  await klick('[data-a="einstell"][data-k="funktionen"]'); await page.waitForTimeout(200);
   check("Einstellungen: Schalter für die Prüf-Ampel", !!(await page.$('.sheet [data-a="pruef-toggle"][aria-checked="true"]')));
   check("Prüf-Ampel im Kern erreichbar", await page.evaluate(() => { const c = "Burger\n\n2 Burger Buns\n400 g Tofu\n\nZubereitung:\n1. Den Tofu goldbraun braten."; const r = RezeptKern.analyse({ caption: c }).recipe; r.ingredients = r.ingredients.slice(1); return RezeptKern.pruefeRezept(r, c).ampel === "gelb"; }));
+  check("Zurück zur Übersicht vorhanden", !!(await page.$('.sheet .zurueckzu')));
+  // Jede Option genau einmal: kein Schalter doppelt über Übersicht, Seiten und Profil hinweg (25.12.2026)
+  const optionen = {}; const zaehl = async wo => (await page.$$eval("#layer [data-a]", l => [...new Set(l.map(x => x.dataset.a + (x.dataset.f ? ":" + x.dataset.f : "")))])).filter(x => !/^(close-sheet|settings|einstell|coach-start)$/.test(x)).forEach(x => (optionen[x] = optionen[x] || []).push(wo));
+  for (const k of ["aussehen", "funktionen", "holen", "sprache", "daten", "hilfe"]) { await klick('.sheet .zurueckzu'); await page.waitForTimeout(100); if (k === "aussehen") await zaehl("Übersicht"); await klick('[data-a="einstell"][data-k="' + k + '"]'); await page.waitForTimeout(150); await zaehl(k); if (k === "daten") check("Sicherung und Profil-Nummer unter Daten", /K-[0-9A-Z]{4}-[0-9A-Z]{4}/.test(await page.innerText(".sheet")) && /Jetzt sichern/.test(await page.innerText(".sheet"))); }
+  await klick('.sheet .zurueckzu'); await page.waitForTimeout(200);
   const ver = await page.innerText("body");
   const appV = (require("./vorlage.js")().match(/APP_VERSION\s*=\s*"([^"]+)"/) || [])[1], kernV = require("../kern/rezept-kern.js").VERSION;
   check("Version " + appV + " · Kern " + kernV, ver.includes(appV) && ver.includes(kernV), (ver.match(/.{0,20}Kern.{0,10}/) || [""])[0]);
@@ -78,7 +84,7 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   await page.keyboard.press("Escape"); await page.waitForTimeout(300);
   await klick('[data-a="profil"]'); await page.waitForTimeout(300);
   const prof = await page.innerText(".sheet");
-  check("Ich & Haushalt: Profil-Nummer, Haushalt, Kochniveau, Geräte, Funktionen, Sicherung", /K-[0-9A-Z]{4}-[0-9A-Z]{4}/.test(prof) && /Personen im Haushalt/.test(prof) && /Kochniveau/.test(prof) && /Küchengeräte/.test(prof) && /Funktionen/.test(prof) && /Sicherung/.test(prof), prof.slice(0, 200));
+  check("Ich & Haushalt: Haushalt, Kochniveau, Geräte; nichts über die App", /Personen im Haushalt/.test(prof) && /Kochniveau/.test(prof) && /Küchengeräte/.test(prof) && !/Funktionen|Sicherung|Baukasten/.test(prof), prof.slice(0, 200)); await zaehl("Profil"); const doppelt = Object.keys(optionen).filter(k => optionen[k].length > 1); check("Keine Option doppelt", !doppelt.length, doppelt.map(k => k + ": " + optionen[k]).join("; "));
   check("App-Einstellungen enthalten keine Profil-Felder mehr", !/Personen im Haushalt/.test(ver));
   // ---- Paket 2: Ausschluss dauerhaft (jetzt unter „Ich & Haushalt“)
   await page.fill("#ohne-immer-q", "Mozzarella"); await page.keyboard.press("Enter"); await page.waitForTimeout(300);

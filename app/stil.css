@@ -217,7 +217,9 @@ body.mitfab .app { padding-bottom: calc(var(--tabbar-h) + 92px + env(safe-area-i
 .sheet { background: var(--bg); border-radius: var(--r-group) var(--r-group) 0 0; max-height: 88vh; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; padding-block: 10px calc(20px + env(safe-area-inset-bottom, 0px));
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 16px; max-width: 640px; width: 100%; margin: 0 auto; }
 .sheet:focus { outline: none; }
-.sheet .grab { touch-action: none; width: 38px; height: 5px; border-radius: 3px; background: var(--line); justify-self: center; }
+.sheet .grab { position: sticky; top: -10px; z-index: 5; touch-action: none; height: 30px; margin: -10px -16px -12px; background: linear-gradient(var(--bg) 70%, transparent); display: grid; place-items: center; } /* bleibt beim Scrollen oben: immer greifbar */
+.sheet .grab::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--muted) 55%, var(--bg)); }
+.sheet.zieht { overflow-y: hidden; } .sheet { -webkit-overflow-scrolling: auto; }
 .sheet h2 { font-size: 1.4rem; } .sheet .sec-head h2 { font-size: 1.1rem; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom, 0px)); z-index: 40;
   background: var(--ink); color: var(--bg); border-radius: 999px; padding: 10px 18px; font-size: 0.92rem; font-weight: 600; width: max-content; max-width: calc(100% - 32px); }
@@ -252,6 +254,13 @@ a { color: var(--accent); }
 .glyph svg { width: 22px; height: 22px; }
 .glyph { position: relative; }
 .row.ing[data-a="abhaken"] { cursor: pointer; }
+/* Punkt im Rezept: großer Kreis zum Antippen, grün mit Haken = hast du */
+.dabtn { width: 44px; height: 44px; margin: -12px -8px -12px -12px; border: 0; background: none; padding: 0; display: grid; place-items: center; flex: none; }
+.dabtn .dot { width: 22px; height: 22px; display: grid; place-items: center; border-color: color-mix(in srgb, var(--muted) 55%, transparent); }
+.dabtn .dot.have { border-color: var(--da); } .dabtn .dot svg { width: 14px; height: 14px; color: #fff; stroke-width: 3; opacity: 0; } .dabtn .dot.have svg { opacity: 1; }
+.steps .ing-chips .weg { text-decoration: line-through; opacity: .5; }
+.tippliste { margin: 0; padding: 12px 16px 14px 32px; display: grid; gap: 8px; font-size: .95rem; line-height: 1.45; }
+.fact b.lang { font-size: 1.05rem; align-self: center; line-height: 1.3; overflow-wrap: normal; hyphens: none; }
 .row.ing.erledigt .qty, .row.ing.erledigt .main { text-decoration: line-through; opacity: .45; }
 .glyph.foto { background-size: cover; background-position: center; }
 /* Foto in Listen: großes Vorschaubild (Jakob, Runde 4: B) */
@@ -368,6 +377,7 @@ a { color: var(--accent); }
 .addrow { display: flex; gap: 8px; align-items: center; }
 .lmvor { display: flex; flex-wrap: wrap; gap: 8px; }
 .lmvor:empty { display: none; }
+.lmvor > .treffer { width: 100%; } .treffer .row svg { width: 20px; height: 20px; color: var(--accent); flex: none; }
 .lmvor .chip { min-height: 44px; }
 /* Einführung: Fenster in Schritten beim ersten Öffnen */
 .coach { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .45); display: grid; align-items: end; justify-items: center; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
@@ -597,10 +607,9 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 button, summary, a, [data-a] { touch-action: manipulation; }
 button, summary { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-button:not(.toggle):not(.punkt):not(.row):not(.auf) { transition: scale .16s var(--raus); }
-button:not(.toggle):not(.punkt):not(.row):not(.auf):not(:disabled):active { scale: .97; }
-button.kachel:not(:disabled):active, button.fach:not(:disabled):active, button.cat:not(:disabled):active { scale: .98; }
-button.row:active, .row[data-a]:active { background: color-mix(in srgb, var(--ink) 6%, var(--surface)); }
+/* Druck: Größe kommt aus 31a-beruehrung.js, hier nur die Tönung */
+.row.drueckt { background: color-mix(in srgb, var(--ink) 8%, var(--surface)); }
+.btn.drueckt, .chip.drueckt, .iconbtn.drueckt, .ibtn.drueckt, .tab.drueckt, .kachel.drueckt, .cat.drueckt, .fach.drueckt, .tile.drueckt { filter: brightness(.93); }
 .cook .body, .bonliste { overscroll-behavior: contain; }
 .toast { touch-action: none; }
 .info details[open] > .body { animation: einblenden .2s ease; }
@@ -610,5 +619,6 @@ button.row:active, .row[data-a]:active { background: color-mix(in srgb, var(--in
 .row .main > *, .sheet > *, .cook .body > *, .banner .main { min-width: 0; }
 .app p, .app b, .hk .wann, .hk .sub, .sheet b, .cat span { overflow-wrap: anywhere; }
 .hk, .group.empty { grid-template-columns: minmax(0, 1fr); } .hk .inhalt, .hk .inhalt > * { min-width: 0; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-property: opacity, background-color !important; } button:active { scale: 1 !important; opacity: .7; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-property: opacity, background-color !important; } .drueckt { opacity: .6; } }
 @media (min-width: 700px) { .topbar h1 { font-size: 2.25rem; } }
+.sheet .btn.zurueckzu { justify-self: start; width: auto; min-height: 44px; padding: 0 12px 0 0; margin-bottom: -8px; justify-content: flex-start; } .zurueckzu svg { width: 20px; height: 20px; }

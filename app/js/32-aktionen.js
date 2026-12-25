@@ -129,7 +129,7 @@
       case "cat-back": UI.cat = null; render(); break;
       case "ausgeblendet-zeigen": UI.alleZeigen = !UI.alleZeigen; render(); break;
       case "ernaehrung-ja": var ej = S.recipes[el.dataset.id]; if (ej) { ej.ernaehrungBewusst = true; ej.recipe.ernaehrungBewusst = true; save("recipes"); } closeSheet(); render(); toast("In der Kombüse gespeichert"); break;
-      case "ernaehrung-nein": var en = el.dataset.id; if (S.recipes[en]) { S.recipes[en].verworfen = Date.now(); save("recipes"); } UI.detail = null; closeSheet(); render(); toast("Nicht gespeichert – 30 Tage unter Einstellungen › Nicht gespeichert"); break;
+      case "ernaehrung-nein": var en = el.dataset.id; if (S.recipes[en]) { S.recipes[en].verworfen = Date.now(); save("recipes"); } UI.detail = null; closeSheet(); render(); toast("Nicht gespeichert – 30 Tage unter Einstellungen → „Rezepte holen“"); break;
       case "verworfen-zeigen": verworfenSheet(); break;
       case "alle-naehrwerte": alleNaehrwerteSheet(el.dataset.id); break;
       case "verworfen-doch": var vd = S.recipes[el.dataset.id]; if (vd) { delete vd.verworfen; vd.ernaehrungBewusst = true; vd.recipe.ernaehrungBewusst = true; vd.addedAt = Date.now(); save("recipes"); } render(); verworfenSheet(); toast("In der Kombüse gespeichert"); break;
@@ -162,7 +162,7 @@
       case "woche-vorschlag": wocheSheet(); break;
       case "woche-neu": UI.wocheSeed = (UI.wocheSeed || 0) + 1; wocheSheet(); break;
       case "woche-nehmen": wocheNehmen(); break;
-      case "open": closeSheet(); UI.detail = id; UI.abgehakt = {}; if (S.recipes[id]) { S.recipes[id].viewedAt = Date.now(); save("recipes"); } render(); window.scrollTo(0, 0); break;
+      case "open": closeSheet(); UI.detail = id; if (S.recipes[id]) { S.recipes[id].viewedAt = Date.now(); save("recipes"); } render(); window.scrollTo(0, 0); break;
       case "filters": filterSheet(); break;
       case "sort": UI.sort = el.dataset.v; render(); break;
       case "onboard": onboardStart(); break;
@@ -254,6 +254,7 @@
       case "uncook": S.recipes[id].cooked = 0; S.recipes[id].lastCooked = 0; save("recipes"); closeSheet(); render(); break;
       case "back": UI.detail = null; render(); break;
       case "settings": settingsSheet(); break;
+      case "einstell": einstellSeite(el.dataset.k); break;
       case "profil": profilSheet(); break;
       case "pref-zeit": S.prefs.zeitWoche = +el.dataset.v; save("prefs"); Array.prototype.forEach.call(el.parentNode.children, function (b) { b.setAttribute("aria-pressed", String(b === el)); }); render(); break;
       case "pref-niveau": S.prefs.niveau = el.dataset.v; save("prefs"); Array.prototype.forEach.call(el.parentNode.children, function (b) { b.setAttribute("aria-pressed", String(b === el)); }); render(); break;
@@ -299,8 +300,17 @@
         var mc = S.recipes[id];
         if (mc.lastCooked && relDay(mc.lastCooked) === "heute") { toast("Für heute schon eingetragen"); break; }
         mc.cooked = (mc.cooked || 0) + 1; mc.lastCooked = Date.now(); save("recipes"); vorratKochen(id); render(); setTimeout(function () { if (!fotoFrage(id) && !document.querySelector(".toast.mitknopf")) toast("Als gekocht eingetragen"); }, 300); break;
-      case "abhaken": // Zutaten abhaken beim Kochen (Runde 4 Nr. 9) – gilt nur, bis das Rezept geschlossen wird
-        UI.abgehakt = UI.abgehakt || {}; UI.abgehakt[id] = UI.abgehakt[id] || {}; UI.abgehakt[id][el.dataset.n] = !UI.abgehakt[id][el.dataset.n]; render(); break;
+      case "abhaken": // Zutat durchstreichen = „lasse ich weg“: bleibt gespeichert, gilt für Einkaufsliste, Vorrat und Nährwerte (Jakob, 25.12.2026)
+        var abE = S.recipes[id], abI = abE && abE.recipe.ingredients[+el.dataset.n]; if (!abI) break;
+        if (abI.weg) delete abI.weg; else abI.weg = true;
+        K.berechneNaehrwerte(abE.recipe, NW, null, { zuordnungen: Z() }); planTermine.l = null; save("recipes"); render();
+        if (S.shopping.list.some(function (x) { return x.id === id; })) toast(abI.weg ? abI.name + " von der Einkaufsliste genommen" : abI.name + " steht wieder auf der Einkaufsliste");
+        break;
+      case "ing-da": // Punkt im Rezept: hast du / fehlt – direkt im Vorrat
+        var idE = S.recipes[id], idI = idE && idE.recipe.ingredients[+el.dataset.n]; if (!idI) break;
+        var idF = idE.recipe.servings ? (UI.servings[id] || defaultServings(idE.recipe)) / idE.recipe.servings : 1, idHat = haveKey(idI, idF, idE.recipe), idZ = standMerken(["pantry", "shopping"]), idG = K.zutatGramm(idI, NW), idR = reserviert(V.schluessel(idI), idE.recipe) || 0;
+        setHave(V.schluessel(idI), !idHat, { name: idI.name, gang: idI.aisle, bedarf: idG == null ? null : idG * idF + idR }); render();
+        toastZurueck(idI.name + (idHat ? " → Nicht zu Hause" : " ist jetzt im Vorrat"), idZ); break;
       case "schritte-zusammen":
         var sz = S.recipes[id]; if (!sz) break; sz.schritteZusammen = true; K.schritteZusammenfuehren(sz.recipe); sz.updatedAt = Date.now(); save("recipes");
         merkeFehler("schritte-zusammengefuehrt", null, { link: (sz.recipe.source && sz.recipe.source.url) || "", notiz: "Automatisch geteilte Schritte wieder zusammengeführt" });
@@ -429,6 +439,9 @@
       case "barcode-nr": var bn = (($("#ean") || {}).value || "").replace(/\D/g, ""); if (/^(\d{8}|\d{12,13})$/.test(bn) && V.pruefziffer(bn.length === 12 ? "0" + bn : bn)) barcodeSuchen(bn.length === 12 ? "0" + bn : bn); else toast("Bitte alle Ziffern unter dem Strichcode eingeben"); break;
       case "barcode-ok": barcodeUebernehmen(); break;
       case "produkt-merken": produktMerken(); break;
+      case "zutat-neu": zutatNeu(($("#vorrat-q") || {}).value || ""); break;
+      case "zutat-produkt": allgemeinSheet("hand:", (($("#vorrat-q") || {}).value || "").trim(), "", ""); break;
+      case "treffer-alle": var trE = $("#vorrat-q"); UI.trefferAlle = suchForm(trE.value.replace(/\d+([.,]\d+)?\s*(kg|g|ml|l|x)?\b/gi, "").trim()); vorschlagZeigen(trE); break;
       case "lm-vorschlag": vorschlagNehmen(el.dataset.f, el.dataset.n); break;
       case "such-vorschlag": UI.q = el.dataset.n; render(); break;
       case "allgemein-ok": allgemeinFertig(false); break;
