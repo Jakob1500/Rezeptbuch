@@ -1619,6 +1619,14 @@
     return { total: rundeZeit(t), roh: t, passiv: Math.round(passiv), explizit: Math.round(explizit), ueberNacht: ueberNacht, teile: teile };
   }
   // Timer für den Kochmodus: jede Zeitangabe im Schritt ("20–25 Minuten backen" → 25 Min.), höchstens drei
+  // „1/4 Tasse Teig“ → „60 ml Teig“, „1 Tasse Mehl“ → „125 g Mehl“ (gleiche Umrechnung wie in der Zutatenliste)
+  function tassenText(text) {
+    return String(text || "").replace(/(^|[\s(])((?:\d+\s+\d\/\d|\d\/\d|\d+(?:[.,]\d+)?\s*[½¼¾⅓⅔]?|[½¼¾⅓⅔]|einer?|eine halbe|einen halben|halbe)\s+(?:Tassen?|cups?))(\s+(?:der |des |vom |von der )?)([A-ZÄÖÜa-zäöü][\wäöüß-]*)?/g, function (m, vor, menge, zw, wort) {
+      if (/^einer?\b/i.test(menge) && !(wort && /^[A-ZÄÖÜ]/.test(wort) && !/^(Tee|Kaffee|Espresso)/.test(wort))) return m; // „in eine Tasse geben“ ist das Gefäß
+      var q = menge.replace(/^(?:eine halbe|einen halben|halbe)\b/i, "1/2").replace(/^einer?\b/i, "1"), i = parseIngredientLine(q + " " + (wort && /^[A-ZÄÖÜ]/.test(wort) ? wort : "Wasser")); if (!i || i.qty == null || !/^(g|ml)$/.test(i.unit)) return m;
+      return vor + fmtQty(i.qty < 20 ? i.qty : Math.round((i.qty - 1) / 5) * 5) + " " + i.unit + (zw || "") + (wort || "");
+    });
+  }
   function schrittTimer(text) {
     if (/über nacht|overnight/i.test(text)) return [];
     var seen = {};
@@ -3982,7 +3990,8 @@
       var treffer = [], m; SIE_VERB.lastIndex = 0;
       while ((m = SIE_VERB.exec(satz))) { if (!SIE_NICHT.test(m[2])) treffer.push({ at: m.index + m[1].length, verb: m[2] }); }
       var gross = /^[A-ZÄÖÜ]/.test(satz);
-      if (!treffer.length) { var o0 = fuegenStil(ohneIhr(satz)); return gross ? capFirst(o0) : o0; }
+      if (!treffer.length) { var du = /^(Reibe?|Bringe?|Gib|Schneide|Rühre?|Hacke|Koche|Lege?|Stelle?|Mische|Gieße|Backe|Brate|Schäle|Wasche|Püriere|Verteile) ([^,;]+?)([.!]?)$/.exec(satz); if (du && !/\bund\b/.test(du[2])) return capFirst(du[2] + " ").replace(/ (zurück|ein|aus|um|hinzu|auf|ab|dazu|klein|unter) $/, " $1") + (du[1] === "Gib" ? "geben" : du[1] === "Rühre" || du[1] === "Rühr" ? "rühren" : lower(du[1]).replace(/e$/, "") + "en") + du[3];
+        var o0 = fuegenStil(ohneIhr(satz)); return gross ? capFirst(o0) : o0; }
       var out = satz.slice(0, treffer[0].at);
       treffer.forEach(function (t, k) {
         var ende = k + 1 < treffer.length ? treffer[k + 1].at : satz.length;
@@ -4063,6 +4072,17 @@
     [/\bleave in a warm place until doubled(?: in size)?\b/gi, "let it rise in a warm place until it has doubled in size"], [/\bpuffed up and blistered\b/gi, "puffed up and browned"], [/\b(lowest|middle|top) shelf\b/gi, "$1 oven rack"], [/\bnestle\b/gi, "place"],
     [/\bbring (?:it )?to a (?:gentle|low) simmer\b/gi, "let it simmer gently"], [/\bdice (the [\w ]+? and (?:the )?(?!fry|cook|add|saut|set|put|mix|sweat|place|toss|season|chop|slice|mince|grate|crush)\w+)(?=[.,;]|$)/gi, "cut $1 into cubes"], [/\bstretch out\b/gi, "stretch"]
   );
+  // Typische Kochverben (Probe mit 74 Sätzen, 25.12.2026)
+  KUECHE_EN.unshift(
+    [/\bsimmer until thickened\b/gi, "simmer until the liquid is thick"], [/\btoss (?:well |everything )?to coat\b/gi, "mix everything well"], [/\b(?:and )?shock (?:them |it )?in ice[- ]water\b/gi, function (m) { return (/^and/i.test(m) ? "and " : "") + "put them in ice water"; }], [/\breserve (?=half|a |some|about|\d|the pasta)/gi, "set aside "],
+    [/\bstir in ([\w ]+?) off the heat\b/gi, "remove the pan from the heat and stir in $1"], [/\bbaste (the [\w ]+?) with (?:the |its |their )?(?:pan |cooking )?juices\b/gi, "pour the cooking juices over $1 several times"], [/\brest (the [\w ]+?) for (?=\d)/gi, "let $1 rest for "], [/\bbefore (?:slicing|carving)\b/gi, "before cutting"],
+    [/\bdredge (the [\w ]+?|it|them) in\b/gi, "roll $1 in"], [/\bcoat in (?=(?:the )?(?:breadcrumbs|panko|flour))/gi, "cover with "], [/\bdeep[- ]fry in batches until crisp\b/gi, "fry in several portions in hot oil until they are crispy"], [/\bcore and (slice|dice|chop) (the [\w ]+?)(?=[.,;]| and\b|$)/gi, function (_, v, x) { return "remove the core from " + x + " and " + (/slice/i.test(v) ? "cut them into slices" : /dice/i.test(v) ? "cut them into cubes" : "chop them"); }],
+    [/\bjulienne (the [\w ]+?)(?=[.,;]| and\b|$)/gi, "cut $1 into thin strips"], [/\bshred (the (?:cheese|cheddar|mozzarella|carrots?|courgettes?|zucchini))\b/gi, "grate $1"], [/\bpulse (?:it |them |everything )?until\b/gi, "chop in the blender until"], [/\bblend until (smooth|creamy)\b/gi, "puree until everything is $1"], [/\buntil bubbly\b/gi, "until it bubbles"],
+    [/\bchill in the fridge\b/gi, "leave in the fridge"], [/\bin (\d+)[- ]second (?:bursts|intervals)\b/gi, "in steps of $1 seconds"], [/\bmake a well in the (?:centre|center|middle)\b/gi, "press a hollow into the middle"], [/\brub the butter into the flour\b/gi, "knead the butter and the flour with your fingers until crumbly"], [/\blet (it|them) sit\b/gi, "let $1 rest"],
+    [/\btent (?:loosely )?with (?:aluminium |aluminum )?foil\b/gi, "cover loosely with aluminium foil"], [/\bprick (?:all over )?with a fork\b/gi, "pierce several times with a fork"], [/\bair[- ]fry at (.+?) for (\d+(?:\s*[-–]\s*\d+)? min(?:ute)?s?)\b/gi, "cook in the air fryer at $1 for $2"], [/,? (?:shaking|flipping|turning)(?: (?:it|them|the basket))? half ?way(?: through)?\b/gi, ", turn after half of the time"],
+    [/\bscrap(e|ing) (?:up )?(?:the |any )?brown(?:ed)? bits(?: up)?(?: (?:from|off) the (?:bottom|base)(?: of the pan)?)?\b/gi, function (_, e) { return (e === "e" ? "loosen" : "loosening") + " the roasting residue from the bottom of the pan"; }],
+    [/\breturn (the [\w ]+?|it|them) to the (pan|pot|oven|skillet)\b/gi, "put $1 back into the $2"]
+  );
   // Vor der Übersetzung: Brüche ausschreiben ("3½" würde sonst "31⁄2"), Kürzel ausschreiben
   function vorUebersetzung(text, lang) {
     var und = lang === "nl" ? " en " : " and ";
@@ -4073,6 +4093,13 @@
   }
   // Nach der Übersetzung: bekannte Fehlübersetzungen des Übersetzers (Bergamot) anhand des englischen Originals korrigieren
   var GLOSSAR = [
+    [/\bfluffy\b/i, /\bflauschig/g, "luftig"], [/\bcrisp/i, /\bknuspriger(?= (?:sind|ist))/g, "knusprig"], [/\bprick\b/i, /\b(durch|ein)stechen\b/g, "einstechen"], [/\bbreadcrumbs\b/i, /\b([Mm])it Semmelbrösel\b/g, "$1it Semmelbröseln"], [/\bshock\b/i, /\bschockieren\b/g, "abschrecken"], [/\bshock\b/i, /\bin (?:das )?Eiswasser (?:geben|legen|setzen|stellen)\b/g, "in Eiswasser abschrecken"], [/\bagainst the grain\b/i, /\b([Gg])egen (?:das Korn|den Strich|die Maserung)\b/g, function (_, g) { return g === "G" ? "Quer zur Faser" : "quer zur Faser"; }],
+    [/\b(?:coat|dredge|roll)\b.*\b(?:breadcrumbs|flour|panko)\b/i, /\bin (Mehl|Semmelbrösel|Paniermehl|Panko)n? (?:beschichten|rollen|geben|wälzen|einrollen)\b/gi, function (_, w) { return "in " + w.replace(/brösel$/, "bröseln") + " wenden"; }], [/\bcoat in breadcrumbs\b/i, /\bIn Semmelbrösel(n?) /g, "In Semmelbröseln "],
+    [/\b(?:icing|powdered|confectioners['’]?) sugar\b/i, /\bPur-?\s?[Zz]ucker\b/g, "Puderzucker"], [/\bstrain\b/i, /\bSieb (?:senken|sieben|belasten|spannen|abseihen)\b/g, "Sieb gießen"], [/\bskewers?\b/i, /\bAuf Spieße(?=[.,]|$)/g, "Auf Spieße stecken"], [/\bfilling\b/i, /\b(der|die) Fülle\b/g, "$1 Füllung"], [/\bfilling\b/i, /\b([Mm])it der Füllung füllen\b/g, "$1it der Mischung füllen"],
+    [/\begg ?wash\b|\bbeaten egg\b/i, /\b([Mm])it (?:dem |der |den )?(?:geschlagene[nsm]?|Ei-?\s?[Ww]asch\w*|Eierwasch\w*) ?(?:Ei(?:er)?)?(?= )/g, "$1it verquirltem Ei"], [/\bturn off the heat\b/i, /\b([Dd])ie Hitze (?=aus|ab)/g, "$1en Herd "], [/\broughly\b/i, /\bungefähr (?=hacken|schneiden|zerkleinern)/g, "grob "], [/\bhole|\bprick\b/i, /\bLöcher mit einer Gabel (?:machen|bohren)\b/g, "Mit einer Gabel mehrmals einstechen"],
+    [/\bbefore (?:slicing|carving)\b/i, /, bevor (?:es|sie|er|Sie (?:es|sie|ihn))? ?(?:ge|auf|an)?(?:schnitten|schneiden)(?: (?:ist|wird|sind|werden))?/g, ", dann aufschneiden"], [/\b(?:the|heavy|double|single|whipping|thickened) cream\b(?! (?:cheese|mixture))/i, /\b([Dd])ie Creme\b/g, "$1ie Sahne"], [/\bbrown(?:ed)? bits\b/i, /\b(?:die |den )?(?:Bratreste?|Röstreste?|Röstrückstände?|Bratrückstände?|Rückstände?|Röstrückstand) (?:vom|von dem) (?:Boden|Pfannenboden)(?: der Pfanne)?/g, "den Bratensatz vom Pfannenboden"],
+    [/\bair[- ]fry/i, /(?<![a-zäöüß])Fritteuse\b/g, "Heißluftfritteuse"], [/\bair[- ]fry/i, /\bkochen\b/g, "garen"], [/\bair[- ]fry/i, /\bKochen\b/g, "Garen"],
+    [/\bwell in the\b/i, /\b([Ee])ine (?:Mulde|Höhle|Vertiefung|Aushöhlung) in (?:die|der) Mitte (?:machen|drücken|pressen)\b/g, "$1ine Mulde in die Mitte drücken"], [/\bair[- ]fry/i, /\b(?:in der|im) (?:Luftfritteuse|Luft-?\s?[Ff]ritteuse|Luftfryer|Airfryer|Air Fryer)\b/g, "in der Heißluftfritteuse"],
     [/\bfold\b/i, /\bunter ((?:die|den|das) [A-ZÄÖÜ][a-zäöüß]+) falten\b/g, "unter $1 heben"], [/\bbrown\b/i, /\bim Öl um braun\b/g, "im Öl rundum braun"], [/\bdiced? .*\bcubes\b/i, /in die Würfel/g, "in Würfel"],
     [/\bmashed potato|\bmash\b/i, /\b([Dd])ie Kartoffelpüree\b/g, "$1as Kartoffelpüree"], [/\b(?:lump|clump|knob|klontje)\b/i, /\b([Ee])inen? (?:Klumpen|Knauf|Knopf|Stück) Butter\b/g, "$1in Stück Butter"],
     [/\bfold\b/i, /(?<![a-zäöüß])([Ff])alten(?= Sie (?:sie|es|ihn|die|den|das)\b.*(?:Masse|Mischung|Teig|unter))/g, function (_, f) { return f === "F" ? "Heben" : "heben"; }], [/\bdraai er\b.*\bballetjes\b/i, /(?:sie |Sie )?in Kugeln verwandeln/g, "zu Kugeln formen"],
@@ -6561,7 +6588,52 @@
     ["kneten", "Teig mit den Händen (oder der Küchenmaschine) kräftig drücken, falten und wieder drücken, bis er glatt und elastisch ist – meist 5–10 Minuten."],
     ["verkneten", "Zutaten mit den Händen (oder der Küchenmaschine) zu einem glatten Teig verarbeiten – meist 5–10 Minuten."],
     ["ruhen lassen", "Abgedeckt stehen lassen, ohne etwas zu tun. Teig wird dabei geschmeidiger, Fleisch saftiger."],
-    ["temperieren", "Langsam auf eine bestimmte Temperatur bringen, z. B. Schokolade, damit sie glänzt und knackt."]
+    ["temperieren", "Langsam auf eine bestimmte Temperatur bringen, z. B. Schokolade, damit sie glänzt und knackt."],
+    ["scharf anbraten", "Pfanne richtig heiß werden lassen und nicht ständig wenden, damit eine braune Kruste entsteht."],
+    ["steif schlagen", "So lange schlagen, bis Spitzen stehen bleiben. Schüssel und Rührer müssen fettfrei sein."],
+    ["schaumig schlagen", "Kräftig rühren, bis die Masse heller und luftig ist – meist 3–5 Minuten."],
+    ["cremig rühren", "Rühren, bis keine Stückchen mehr da sind und die Masse weich und glatt ist."],
+    ["abtropfen lassen", "In einem Sieb stehen lassen, bis kaum noch Flüssigkeit heraustropft."],
+    ["stocken lassen", "Bei kleiner Hitze stehen lassen, bis Ei oder Creme fest wird. Nicht rühren."],
+    ["gehen lassen", "Hefeteig abgedeckt an einem warmen Ort stehen lassen, bis er etwa doppelt so groß ist."],
+    ["sous vide", "In einem luftdichten Beutel im Wasserbad bei niedriger, genauer Temperatur garen."],
+    ["anbraten", "In heißem Fett bei hoher Hitze kurz braten, bis die Seiten braun sind. Das gibt Röstgeschmack."],
+    ["ausbacken", "In reichlich heißem Fett schwimmend goldbraun backen."],
+    ["frittieren", "In reichlich heißem Fett (etwa 170 °C) schwimmend knusprig garen."],
+    ["dämpfen", "Über kochendem Wasser im Dampf garen, ohne dass das Essen im Wasser liegt."],
+    ["dünsten", "Mit wenig Fett oder Flüssigkeit bei kleiner bis mittlerer Hitze zugedeckt garen, ohne zu bräunen."],
+    ["garziehen", "In heißer, nicht mehr kochender Flüssigkeit langsam fertig garen."],
+    ["gratinieren", "Mit starker Oberhitze überbacken, bis die Oberfläche goldbraun ist."],
+    ["überbacken", "Mit starker Oberhitze backen, bis die Oberfläche goldbraun ist."],
+    ["aufschlagen", "Mit dem Schneebesen oder Mixer kräftig rühren, bis viel Luft darin ist."],
+    ["steifschlagen", "So lange schlagen, bis Spitzen stehen bleiben. Schüssel und Rührer müssen fettfrei sein."],
+    ["pürieren", "Mit Pürierstab oder Mixer fein zerkleinern, bis keine Stücke mehr da sind."],
+    ["mörsern", "Im Mörser mit dem Stößel zerreiben. Ersatz: mit dem Messerrücken oder in einem Beutel zerdrücken."],
+    ["würfeln", "In gleich große Würfel schneiden. Fein: etwa 3 mm, normal: etwa 1 cm."],
+    ["hobeln", "Mit dem Hobel in sehr dünne Scheiben schneiden."],
+    ["entkernen", "Kerne oder Kerngehäuse herausschneiden oder mit einem Löffel herauskratzen."],
+    ["abseihen", "Durch ein Sieb gießen und die Flüssigkeit auffangen."],
+    ["panieren", "Erst in Mehl, dann in Ei (oder Pflanzendrink), dann in Bröseln wenden."],
+    ["bestäuben", "Mit einem feinen Sieb dünn überstreuen, z. B. mit Mehl oder Puderzucker."],
+    ["einfetten", "Die Form dünn mit Butter oder Öl ausstreichen, damit nichts klebt."],
+    ["blindbacken", "Teigboden ohne Füllung vorbacken: Backpapier darauf, mit getrockneten Hülsenfrüchten beschweren."],
+    ["stockgare", "Erste Ruhezeit des ganzen Teigs, bevor er geformt wird."],
+    ["stückgare", "Letzte Ruhezeit des geformten Teigs vor dem Backen."],
+    ["stäbchenprobe", "Holzstäbchen in die Mitte stechen. Kommt es ohne klebrigen Teig heraus, ist der Kuchen fertig."],
+    ["bissfest", "Gar, aber mit etwas Widerstand beim Hineinbeißen."],
+    ["goldbraun", "Hellbraun wie ein frisches Brötchen. Wird es dunkler, schmeckt es bitter."],
+    ["bratensatz", "Die braunen Reste am Pfannenboden. Sie geben Geschmack und lassen sich mit Flüssigkeit lösen."],
+    ["roux", "Mehl in heißem Fett angeschwitzt. Grundlage für gebundene Soßen."],
+    ["fond", "Kräftige, eingekochte Brühe als Grundlage für Soßen."],
+    ["chiffonade", "Kräuter oder Blätter aufrollen und quer in feine Streifen schneiden."],
+    ["brunoise", "Sehr feine, gleichmäßige Würfel von etwa 2–3 mm."],
+    ["handvoll", "So viel, wie in eine Hand passt – bei Blattgemüse etwa 30 g."],
+    ["schuss", "Ein kleiner Guss aus der Flasche – etwa 1–2 Esslöffel."],
+    ["spritzer", "Ein paar Tropfen – weniger als ein Teelöffel."],
+    ["mehlieren", "Dünn in Mehl wenden und überschüssiges Mehl abklopfen."],
+    ["tranchieren", "Gebratenes in Scheiben schneiden, am besten quer zur Faser."],
+    ["parieren", "Sehnen, Haut und überschüssiges Fett vom Fleisch schneiden."],
+    ["aufkochen", "Erhitzen, bis große Blasen aufsteigen."]
   ];
   // Fundstellen in einem Schritt: [{wort (wie im Text), start, ende, erklaerung}] – je Begriff nur das erste Vorkommen
   function kochbegriffeIn(text) {
@@ -6594,7 +6666,7 @@
     classify: classify, completeness: completeness, pruefeRezept: pruefeRezept, focusFromNutrition: focusFromNutrition,
     teilenDiagnose: teilenDiagnose, lerneTeilenFehler: lerneTeilenFehler, lerneTitel: lerneTitel, mehrereRezepte: mehrereRezepte, titelSignal: titelSignal, zeitAnalyse: zeitAnalyse, schrittArbeiten: schrittArbeiten, pruefeSchrittLogik: pruefeSchrittLogik,
     modellSetzen: modellSetzen, uebVerdacht: uebVerdacht, uebVarianten: uebVarianten, uebVarianteZurueck: uebVarianteZurueck, uebWaehlen: uebWaehlen, uebPruefen: uebPruefen, uebFremd: uebFremd, uebPlatzhalter: uebPlatzhalter, uebEinsetzen: uebEinsetzen, berechneNaehrwerte: berechneNaehrwerte, weltSetzen: weltSetzen, pruefeNaehrwerte: pruefeNaehrwerte, eigenerNaehrwert: eigenerNaehrwert, kcalAusNaehrstoffen: kcalAusNaehrstoffen, NW_FELDER: NW_FELDER, findNutrientEntry: findNutrientEntry, NUTRIENT_KEYS: NUTRIENT_KEYS,
-    teilPaketLesen: teilPaketLesen, teilPaketPruefen: teilPaketPruefen, paketPruefen: paketPruefen, geraeteCheck: geraeteCheck, GERAETE_LISTE: GERAETE.map(function (g) { return g[0]; }), GERAET_KENNUNG: GERAET_KENNUNG, geraeteUmstellen: geraeteUmstellen, normName: normName, fmtQty: fmtQty, rundeMenge: rundeMenge, skalierHinweis: skalierHinweis, schrittTimer: schrittTimer, enthaeltZutat: enthaeltZutat, guessAisle: guessAisle, geraete: geraete, vorheizHinweis: vorheizHinweis, fmtIngredient: fmtIngredient,
+    teilPaketLesen: teilPaketLesen, teilPaketPruefen: teilPaketPruefen, paketPruefen: paketPruefen, geraeteCheck: geraeteCheck, GERAETE_LISTE: GERAETE.map(function (g) { return g[0]; }), GERAET_KENNUNG: GERAET_KENNUNG, geraeteUmstellen: geraeteUmstellen, normName: normName, fmtQty: fmtQty, rundeMenge: rundeMenge, skalierHinweis: skalierHinweis, schrittTimer: schrittTimer, tassenText: tassenText, enthaeltZutat: enthaeltZutat, guessAisle: guessAisle, geraete: geraete, vorheizHinweis: vorheizHinweis, fmtIngredient: fmtIngredient,
     shoppingList: shoppingList, shoppingText: shoppingText,
     toCookidoo: toCookidoo,
     parseInstagramExport: parseInstagramExport, shortcodeOf: shortcodeOf, extractUrls: extractUrls,

@@ -39,6 +39,7 @@
     if (/^(de|en)$/.test(p.titelSprache)) P.titelSprache = p.titelSprache;
     if (/^(system|hell|dunkel)$/.test(p.theme)) P.theme = p.theme;
     ["nutrition", "pruefen", "showOriginal", "onboarded"].forEach(function (k) { if (typeof p[k] === "boolean") P[k] = p[k]; });
+    ["tassenOriginal", "vorlesen"].forEach(function (k) { if (typeof p[k] === "boolean") P[k] = p[k]; }); if ([0, 1, 2, 3].indexOf(p.stimmeTempo) !== -1) P.stimmeTempo = p.stimmeTempo;
     if (typeof p.erstbefragung === "number") P.erstbefragung = p.erstbefragung;
     var g = texte(p.geraete, 80), e = texte(p.geraeteEigen, 30); if (g) P.geraete = K.geraeteUmstellen(g); if (e) P.geraeteEigen = e;
     if (istObjekt(p.funktionen)) { P.funktionen = {}; FUNKTIONEN.concat(FUNKTIONEN_EXTRA).forEach(function (f) { if (typeof p.funktionen[f[0]] === "boolean") P.funktionen[f[0]] = p.funktionen[f[0]]; }); }

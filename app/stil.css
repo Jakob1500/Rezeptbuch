@@ -634,3 +634,23 @@ button, summary { -webkit-user-select: none; user-select: none; -webkit-touch-ca
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-property: opacity, background-color !important; } .drueckt { opacity: .6; } }
 @media (min-width: 700px) { .topbar h1 { font-size: 2.25rem; } }
 .sheet .btn.zurueckzu { justify-self: start; width: auto; min-height: 44px; padding: 0 12px 0 0; margin-bottom: -8px; justify-content: flex-start; } .zurueckzu svg { width: 20px; height: 20px; }
+
+/* Kochmodus mit Stimme */
+.cook { grid-template-rows: auto minmax(0, 1fr) auto auto; } .cook.laden { grid-template-rows: auto minmax(0, 1fr) auto; }
+.stimme { max-width: 640px; width: 100%; min-width: 0; margin: 0 auto; display: grid; gap: 8px; padding-bottom: 10px; max-height: 46vh; overflow-y: auto; overscroll-behavior: contain; }
+.stimmeleiste { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-block: 4px; } .stimmeleiste::-webkit-scrollbar { display: none; }
+.stimmeleiste .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; } .stimmeleiste .chip svg { width: 18px; height: 18px; }
+.stimmestatus { margin: 0; color: var(--muted); } .stimmehilfe { display: grid; gap: 4px; } .stimmehilfe p { margin: 0; font-size: .95rem; }
+/* Laden-Modus */
+.laden .body { gap: 26px; } .laden section { display: grid; } .laden .stephead { margin: 0 0 4px; }
+.ladenzeile { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 68px; padding: 10px 4px; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: left; color: var(--ink); font: inherit; }
+.ladenzeile .check { width: 34px; height: 34px; } .ladenzeile .check svg { width: 18px; height: 18px; opacity: 0; } .ladenzeile .main { display: grid; gap: 2px; min-width: 0; } .ladenzeile b { font-size: 1.45rem; line-height: 1.25; font-weight: 600; overflow-wrap: anywhere; }
+.ladenzeile.done .check { background: var(--accent); border-color: var(--accent); } .ladenzeile.done .check svg { opacity: 1; } .ladenzeile.done b { font-size: 1.1rem; color: var(--muted); text-decoration: line-through; } .ladenzeile.done { min-height: 52px; }
+.ladenmehr { display: flex; flex-wrap: wrap; gap: 10px; } .ladenmehr .btn { width: auto; } .ladenfertig { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 40px 10px; } .ladenfertig svg { width: 48px; height: 48px; color: var(--accent); } .ladenfertig h2, .ladenfertig p { margin: 0; }
+.sortliste .griff { flex: none; width: 44px; height: 44px; margin: -6px 0 -6px -10px; display: grid; place-items: center; color: var(--muted); touch-action: none; cursor: grab; } .sortliste .griff svg { width: 22px; height: 22px; } .sortliste .row.zieht { position: relative; z-index: 2; background: var(--surface-2); }
+.oft { display: grid; gap: 8px; } .oft p { margin: 0; } .oft .chip { display: inline-flex; align-items: center; gap: 6px; } .oft .chip svg { width: 14px; height: 14px; }
+/* Fertige Designs */
+.vorlagen { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .vorlage { display: grid; gap: 2px; justify-items: start; padding: 0; background: none; border: 0; text-align: left; color: var(--ink); font: inherit; min-width: 0; }
+.vmini { display: grid; gap: 8px; width: 100%; padding: 12px; margin-bottom: 6px; border-radius: var(--r-karte, 14px); box-shadow: 0 0 0 1px var(--line); overflow: hidden; } .vorlage[aria-pressed="true"] .vmini { box-shadow: 0 0 0 3px var(--accent); }
+.vmini b { font-size: 1rem; } .vmini i { height: 62px; background-size: cover; background-position: center; } .vmini em { display: block; padding: 10px; } .vmini u { display: block; width: 55%; height: 6px; border-radius: 3px; } .vmini s { justify-self: center; width: 60%; height: 10px; }
+#einst-alle, #einst-treffer { display: grid; gap: inherit; } #einst-alle[hidden], #einst-treffer:empty { display: none; }

@@ -188,6 +188,30 @@
   {
    "name": "Bessere Übersetzung, englische Kochschritte gehen nicht mehr verloren",
    "merkmal": "EN_SATZFORM"
+  },
+  {
+   "name": "Kochmodus liest vor und versteht Sprachbefehle: Weiter, Wie viel Salz, Timer 10 Minuten und mehr",
+   "merkmal": "stimmeBefehl"
+  },
+  {
+   "name": "Laden-Modus: große Liste, Bildschirm bleibt an, dein Laden wird am Standort erkannt (bleibt auf dem Gerät)",
+   "merkmal": "ladenPruefen"
+  },
+  {
+   "name": "Einkauf: Abteilungen sortieren und häufig Gekauftes mit einem Tipp",
+   "merkmal": "oftZaehlen"
+  },
+  {
+   "name": "Vier fertige Designs: Sanddorn, Klar, Kräutergarten, Zeitung",
+   "merkmal": "vorlagenWahl"
+  },
+  {
+   "name": "Einstellungen: Suche, Speicherplatz, Tassen in Gramm auch in den Schritten",
+   "merkmal": "einstellSuche"
+  },
+  {
+   "name": "45 weitere Kochbegriffe mit Erklärung zum Antippen",
+   "merkmal": "stäbchenprobe"
   }
  ]
 }

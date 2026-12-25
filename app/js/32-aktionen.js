@@ -107,6 +107,8 @@
     if (el.dataset.a === "close-sheet" && ev.target.closest("[data-stop]") && el.classList.contains("scrim")) return;
     var a = el.dataset.a, id = el.dataset.id;
     nutzungZaehlen(a, el);
+    if (/^stimme-/.test(a)) { stimmeKlick(a, el); return; }
+    if (/^(laden-|gang-(reihe|hoch|runter)|oft-)/.test(a)) { ladenKlick(a, el); return; }
     switch (a) {
       case "tab": UI.tab = el.dataset.t; UI.detail = null; UI.ort = null; UI.vkam = false; UI.neigeMehr = false; if (UI.tab === "kategorien" && el.closest(".tabbar")) { UI.cat = null; UI.liste = null; }
         if (el.closest(".tabbar")) { UI.homeSuche = false; UI.q = ""; UI.chip = null; }
@@ -170,6 +172,8 @@
       case "design-standard": designStandard(); break;
       case "design-selbst": bauStart(!!UI.nachDesign || !S.prefs.designGefragt); break;
       case "design-bau": bauStart(false); break;
+      case "design-vorlage": designVorlage(el.dataset.k); break;
+      case "pref-tassen": S.prefs.tassenOriginal = el.dataset.v === "original"; save("prefs"); Array.prototype.forEach.call(el.parentNode.children, function (b) { b.setAttribute("aria-pressed", String(b === el)); }); render(); break;
       case "bau-wahl": dzSetzen(UI.bau.teile[UI.bau.i][0], el.dataset.v); render(); bauZeigen(); bauBlick(); break;
       case "bau-zurueck": bauSchritt(Math.max(0, UI.bau.i - 1)); break;
       case "bau-weiter": if (UI.bau.i < UI.bau.teile.length - 1) bauSchritt(UI.bau.i + 1); else designFertig("Dein Design ist gespeichert"); break;
@@ -398,12 +402,13 @@
       case "clear-list":
         var altL = JSON.stringify(S.shopping), gekN = Object.keys(S.shopping.gekauft || {}).length, altP = JSON.stringify(S.pantry);
         var altMa = JSON.stringify(S.meta.mahl || []), mahlN = mahlEinkauf();
-        S.shopping = { list: [], done: {}, extra: [], gaenge: S.shopping.gaenge || {} }; save("shopping"); render();
+        oftZaehlen(shoppingItems().concat(extraItems()).filter(function (i) { return S.shopping.done[i.key]; }));
+        S.shopping = { list: [], done: {}, extra: [], gaenge: S.shopping.gaenge || {}, oft: S.shopping.oft, reihe: S.shopping.reihe }; save("shopping"); render();
         toastZurueck(gekN ? gekN + (gekN === 1 ? " Zutat" : " Zutaten") + " im Vorrat" + (mahlN ? ", reserviert für " + mahlN + (mahlN === 1 ? " Gericht" : " Gerichte") : "") : "Liste geleert", function () { S.meta.mahl = JSON.parse(altMa); save("meta"); S.shopping = JSON.parse(altL); S.pantry = JSON.parse(altP); save("shopping"); save("pantry"); }); break;
       case "done":
         var dIt = shoppingItems().concat(extraItems()).filter(function (x) { return x.key === el.dataset.k; })[0];
         if (S.shopping.done[el.dataset.k]) delete S.shopping.done[el.dataset.k]; else S.shopping.done[el.dataset.k] = true;
-        if (dIt && dIt.vk) einkaufVorrat(dIt.vk); save("shopping"); render(); break;
+        if (dIt && dIt.vk) einkaufVorrat(dIt.vk); save("shopping"); render(); if (UI.laden) ladenMalen(); break;
       case "have": case "noch-da":
         var hIt = shoppingItems().filter(function (x) { return x.key === el.dataset.k; })[0] || {};
         delete S.shopping.done[el.dataset.k]; setHave(el.dataset.k, true, { name: hIt.name, gang: hIt.aisle, bedarf: hIt.bedarf }); save("shopping"); if (el.closest && el.closest("#layer")) closeSheet(); render(); toast(a === "noch-da" ? "Gemerkt: ist noch da" : "Im Vorrat gemerkt"); break;
@@ -586,6 +591,7 @@
     if (ev.target.id in VORSCHLAG_FELDER) vorschlagZeigen(ev.target);
     if (ev.target.id === "q") { UI.q = ev.target.value; var pos = ev.target.selectionStart; render(); var q = $("#q"); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (e) { /* egal */ } } }
     if (ev.target.id === "paste") UI.pasteText = ev.target.value;
+    if (ev.target.id === "einst-q") einstellSuche(ev.target.value);
     if (ev.target.id === "nw-such" && UI.nw) { clearTimeout(UI.nwT); UI.nwT = setTimeout(function () { nwLesen(); nwSheet(); var q = $("#nw-such"); if (q) { q.focus(); var L2 = q.value.length; try { q.setSelectionRange(L2, L2); } catch (e) { /* egal */ } } }, 250); }
     if (ev.target.id === "pname") { S.prefs.name = ev.target.value.trim().slice(0, 30); save("prefs"); }
   });
@@ -595,6 +601,7 @@
   });
   document.addEventListener("keydown", function (ev) {
     if (UI.cook) { if (ev.key === "Escape") endCook(); if (ev.key === "ArrowRight" && UI.cook.step < cookList(S.recipes[UI.cook.id].recipe).length - 1) { UI.cook.step++; renderCook(); } if (ev.key === "ArrowLeft" && UI.cook.step > 0) { UI.cook.step--; renderCook(); } return; }
+    if (ev.key === "Escape" && UI.laden) { if ($("#layer .laden")) ladenZu(); else ladenMalen(true); return; }
     if (ev.key === "Escape" && $("#layer").innerHTML) closeSheet(true); // Taste: ohne Bewegung
     else if (ev.key === "Escape" && UI.fab) { UI.fab = false; renderFab(); }
     if (ev.key === "Enter" && ev.target && ev.target.id === "vorrat-q") { ev.preventDefault(); vorratAdd(); }

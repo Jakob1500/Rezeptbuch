@@ -15,6 +15,20 @@
     ["vor", "Vorrat", "vorrat", [["zeilen", "Zeilen"], ["schilder", "Schildchen"]]],
     ["det", "Rezeptseite", "detail", [["oben", "Foto oben"], ["titel", "Titel zuerst"], ["klein", "Kleines Foto"]]]
   ];
+  // Fertige Designs (Jakob, 25.12.2026): ein Tipp stellt alles um, danach im Baukasten änderbar. Nicht genannte Teile = Standard
+  var VORLAGEN = [["sanddorn", "Sanddorn", "Warm und weich", {}], ["klar", "Klar", "Blau auf Weiß", { farbe: "nordsee", grund: "weiss", schrift: "iphone", ecke: "leicht", menu: "fest" }],
+    ["garten", "Kräutergarten", "Grün, zum Wischen", { farbe: "salbei", heute: "wischen", liste: "karten" }], ["zeitung", "Zeitung", "Safran, gerade Kanten", { farbe: "safran", schrift: "zeitung", ecke: "kantig", menu: "text", heute: "titel" }]];
+  function vorlageJetzt() { var d = S.prefs.design || {}; return (VORLAGEN.filter(function (v) { return TEILE.every(function (t) { return t[0] === "ohne" || (d[t[0]] || t[3][0][0]) === (v[3][t[0]] || t[3][0][0]); }); })[0] || [])[0]; }
+  function vorlagenWahl() {
+    var akt = vorlageJetzt(), dk = istDunkel(), rund = { rund: 14, leicht: 8, kantig: 0 }, sch = { weich: "inherit", iphone: "-apple-system, system-ui, sans-serif", zeitung: "inherit" };
+    return '<div class="vorlagen" role="group" aria-label="Fertige Designs">' + VORLAGEN.map(function (v) {
+      var d = v[3], F = FARBWELT[d.farbe || "sanddorn"], weiss = d.grund === "weiss", bg = dk ? "#131211" : weiss ? "#FFFFFF" : F[0], fl = dk ? "#201F1D" : weiss ? "#F5F4F2" : "#FFFFFF", ink = dk ? "#F4F1EB" : F[1], a = F[dk ? 6 : 3], r = rund[d.ecke || "rund"];
+      return '<button class="vorlage" data-a="design-vorlage" data-k="' + v[0] + '" aria-pressed="' + (akt === v[0]) + '"><span class="vmini" data-schrift="' + (d.schrift || "weich") + '" aria-hidden="true" style="background:' + bg + ';color:' + ink + ';font-family:' + (sch[d.schrift || "weich"]) + '"><b>Hallo</b><i style="background-image:url(bilder/curry.jpg);border-radius:' + r + 'px"></i><em style="background:' + fl + ';border-radius:' + r + 'px"><u style="background:' + a + '"></u></em><s style="background:' + a + ';border-radius:' + (r ? 99 : 0) + 'px"></s></span><b>' + v[1] + '</b><span class="small muted">' + v[2] + '</span></button>'; }).join("") + '</div>';
+  }
+  function designVorlage(k) {
+    var v = VORLAGEN.filter(function (x) { return x[0] === k; })[0]; if (!v) return; S.prefs.design = Object.assign({}, v[3]); S.prefs.designGefragt = true; save("prefs"); applyTheme(); designMerken(); render();
+    Array.prototype.forEach.call(document.querySelectorAll(".vorlage"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.k === k)); });
+  }
   var TEILE_KURZ = 5; // so viele beim Einrichten, der Rest im Profil
   // Farbwelt: Hintergrund, Schrift, Nebentext, Akzent, helle Fläche, Schrift darauf, Akzent im Dunkeln
   var FARBWELT = { sanddorn: ["#F5F3EE", "#1D1916", "#645C54", "#A9531B", "#F3D3B4", "#4A250C", "#EDA06B"], nordsee: ["#F0F4F6", "#0F2030", "#506171", "#1D5C86", "#BEDCEA", "#0D2B40", "#8CC4E3"], salbei: ["#F2F5EF", "#16211A", "#526156", "#2C5F46", "#C3DEC9", "#12291D", "#9FD0AF"],
@@ -88,7 +102,7 @@
     B.querySelector(".bwahl").scrollLeft = x; if (fokus) try { B.querySelector("h2").focus({ preventScroll: true }); } catch (e) { /* egal */ }
   }
   function designZeilen() {
-    return '<section class="sec"><div class="sec-head"><h2>Dein Design</h2></div><div class="group"><button class="row" data-a="design-bau">' + ic("bild") + '<span class="main"><span class="title">Baukasten öffnen</span><span class="sub">Farben, Schrift, Startseite und mehr</span></span>' + ic("chev", "chev") + '</button>' +
+    return '<section class="sec"><div class="sec-head"><h2>Dein Design</h2></div>' + vorlagenWahl() + '<div class="group"><button class="row" data-a="design-bau">' + ic("bild") + '<span class="main"><span class="title">Baukasten öffnen</span><span class="sub">Farben, Schrift, Startseite und mehr</span></span>' + ic("chev", "chev") + '</button>' +
       '<button class="row" data-a="design-standard">' + ic("check") + '<span class="main"><span class="title">Standard wiederherstellen</span><span class="sub">Das Aussehen ist wieder wie am Anfang</span></span></button></div></section>';
   }
   function designBanner() {

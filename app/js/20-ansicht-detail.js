@@ -14,6 +14,7 @@
     return "https://www.qwant.com/?q=" + encodeURIComponent(q);
   }
   // Schritt mit antippbaren Kochbegriffen (C11)
+  function schrittText(t) { return S.prefs.tassenOriginal ? t : K.tassenText(t); } // „1/4 Tasse Teig“ → „60 ml Teig“ (Jakob, 25.12.2026)
   function schrittHtml(text) {
     var hits = K.kochbegriffeIn ? K.kochbegriffeIn(text) : [], out = "", pos = 0;
     hits.forEach(function (h) { out += esc(text.slice(pos, h.start)) + '<button class="begriff" data-a="begriff" data-b="' + esc(h.begriff) + '" aria-label="' + esc(h.wort) + ' – Erklärung">' + esc(h.wort) + '</button>'; pos = h.ende; });
@@ -280,7 +281,7 @@
       if (/^## /.test(s2)) return '<li class="head">' + esc(s2.slice(3)) + '</li>';
       num++;
       var seen = {}, chips = (sMap[k] || []).map(function (n) { var i = r.ingredients[n]; if (!i || seen[i.name]) return ""; seen[i.name] = 1; return '<span' + (i.weg ? ' class="weg"' : '') + '>' + esc(clean2((i.qty != null ? (i.qtyEstimated ? "≈" : "") + sq(i, i.qty, f) + " " : "") + unitText(i.unit, i.qty) + " " + i.name)) + '</span>'; }).join("");
-      return '<li><span class="n">' + num + '</span><span>' + schrittHtml(s2) + '</span>' + (chips ? '<span class="ing-chips">' + chips + '</span>' : '') + '</li>';
+      return '<li><span class="n">' + num + '</span><span>' + schrittHtml(orig ? s2 : schrittText(s2)) + '</span>' + (chips ? '<span class="ing-chips">' + chips + '</span>' : '') + '</li>';
     }).join("");
     var labelGroups = {};
     visibleLabels(r).forEach(function (l) { if (l.gruppe === "Gang") return; (labelGroups[l.gruppe] = labelGroups[l.gruppe] || []).push(l); });
@@ -423,14 +424,14 @@
       '<div class="body"><div class="timers" id="timers" aria-live="polite"></div><div class="dots" aria-hidden="true">' + cl.map(function (_, j) { return '<i class="' + (j <= k ? "on" : "") + '"></i>'; }).join("") + '</div>' +
       guide("kochen") +
       (function () { var vh = K.vorheizHinweis(r); return vh && (vh.schritt === cl[k].k || cl[k].bereitlegen && cl[1] && vh.schritt === cl[1].k) ? '<div class="note info"><b>' + ic("flame") + ' ' + esc(vh.text) + '</b><span>Ein späterer Schritt braucht den Ofen.</span></div>' : ''; })() +
-      (cl[k].h ? '<p class="stephead">' + esc(cl[k].h) + '</p>' : '') + '<p class="steptext' + (cl[k].t.length > 220 ? ' viel' : '') + '">' + esc(cl[k].t) + '</p>' + (cl[k].bereitlegen ? '<p class="small muted">Alle Zutaten für ' + serv + ' ' + (serv === 1 ? 'Portion' : 'Portionen') + '. In den nächsten Schritten steht jeweils, was du gerade brauchst.</p>' : '') +
+      (cl[k].h ? '<p class="stephead">' + esc(cl[k].h) + '</p>' : '') + '<p class="steptext' + (cl[k].t.length > 220 ? ' viel' : '') + '">' + esc(schrittText(cl[k].t)) + '</p>' + (cl[k].bereitlegen ? '<p class="small muted">Alle Zutaten für ' + serv + ' ' + (serv === 1 ? 'Portion' : 'Portionen') + '. In den nächsten Schritten steht jeweils, was du gerade brauchst.</p>' : '') +
       (function () { var tm = K.schrittTimer(cl[k].t); return tm.length ? '<div class="timerrow">' + tm.map(function (t) { return '<button class="btn soft" data-a="timer-start" data-min="' + t.min + '" data-t="' + esc(t.text + " · Schritt " + (k + 1)) + '">' + ic("clock") + t.text + ' starten</button>'; }).join("") + '</div>' : ''; })() +
       (ings.length ? '<div class="group kochzutaten">' + ings.map(function (t) { return '<div class="row"><span class="main"><span>' + esc(t) + '</span></span></div>'; }).join("") + '</div>' : '') +
-      (last ? '' : '<p class="danach"><b>Danach</b> ' + esc(cl[k + 1].t) + '</p>') + '</div>' +
-      '<div class="foot2"><button class="btn soft" data-a="cook-prev"' + (k === 0 ? ' disabled style="opacity:.4"' : '') + '>Zurück</button>' +
+      (last ? '' : '<p class="danach"><b>Danach</b> ' + esc(schrittText(cl[k + 1].t)) + '</p>') + '</div>' +
+      '<div class="stimme" id="stimme"></div><div class="foot2"><button class="btn soft" data-a="cook-prev"' + (k === 0 ? ' disabled style="opacity:.4"' : '') + '>Zurück</button>' +
       (last ? '<button class="btn accent" data-a="cook-done">Fertig gekocht</button>' : '<button class="btn" data-a="cook-next">Weiter</button>') + '</div></div>';
     ebeneRein("cook"); ziehbar($("#layer .cook"), { weg: 140, zu: endCook });
-    timerZeigen();
+    timerZeigen(); stimmeSchritt();
   }
   // Timer: laufen weiter, auch wenn der Kochmodus geschlossen wird; am Ende Ton, Vibration (wo möglich) und Hinweis
   var timerTick = null, audio = null;
@@ -457,7 +458,7 @@
   }
   function timerZeigen() {
     var now = Date.now();
-    UI.timers.forEach(function (t) { if (!t.fertig && t.end <= now) { t.fertig = true; piep(); if (!UI.cook) toast("Fertig: " + t.text); } });
+    UI.timers.forEach(function (t) { if (!t.fertig && t.end <= now) { t.fertig = true; piep(); if (!UI.cook) toast("Fertig: " + t.text); else if (STIMME.liest || STIMME.hoert) setTimeout(function () { sagen("Der Timer ist fertig: " + t.text.replace(/ · .*/, "")); }, 1400); } });
     if (!UI.timers.length && timerTick) { clearInterval(timerTick); timerTick = null; }
     var box = $("#timers"); if (!box) return;
     box.innerHTML = UI.timers.map(function (t) {
@@ -536,10 +537,9 @@
       '<button class="btn soft" data-a="close-sheet">Abbrechen</button>');
   }
   function startCook(id) {
-    UI.cook = { id: id, step: 0, start: Date.now() }; renderCook();
-    try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { wakeLock = w; }, function () {}); } catch (x) { /* optional */ }
+    UI.cook = { id: id, step: 0, start: Date.now() }; stimmeAlles(); STIMME.liest = !!S.prefs.vorlesen && !!SPRECHEN; renderCook(); wachAn();
   }
-  function endCook() { UI.cook = null; renderCook(); try { if (wakeLock) wakeLock.release(); } catch (x) { /* egal */ } wakeLock = null; }
+  function endCook() { stimmeAlles(); UI.cook = null; renderCook(); wachAus(); }
   function clean2(s) { return String(s).replace(/\s+/g, " ").trim(); }
   function fmtG(x) { return x == null ? "–" : String(x).replace(".", ","); }
   function nextHint(r, e) {

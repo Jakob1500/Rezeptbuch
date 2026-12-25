@@ -1112,5 +1112,7 @@ check("Gericht steht vor „in a … sauce“", /peppers in/i.test(hz.titleOrigi
   check("dann-Teil hinter dem Verb", st("Schälen Sie den Kürbis und entfernen Sie die Samen, dann in Spalten schneiden.") === "Den Kürbis schälen und die Samen entfernen, dann in Spalten schneiden.");
 }
 
+// Tassen in Schritten (25.12.2026)
+[["1/4 Tasse Teig in die Pfanne gießen.", "60 ml Teig in die Pfanne gießen."], ["2 Tassen Wasser aufkochen", "500 ml Wasser aufkochen"], ["Alles in eine Tasse geben.", "Alles in eine Tasse geben."], ["Eine Tasse Kaffee kochen", "Eine Tasse Kaffee kochen"]].forEach(x => check("Tasse: " + x[0], K.tassenText(x[0]) === x[1], K.tassenText(x[0])));
 console.log(`\n${pass} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);

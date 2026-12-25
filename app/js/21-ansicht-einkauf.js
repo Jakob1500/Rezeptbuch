@@ -98,7 +98,7 @@
     var open = need.filter(function (i) { return !S.shopping.done[i.key]; }), cart = need.filter(function (i) { return S.shopping.done[i.key]; });
     var aisles = {};
     open.forEach(function (i) { (aisles[i.aisle] = aisles[i.aisle] || []).push(i); });
-    var gangReihe = function (a, b) { var ia = K.AISLES.indexOf(a), ib = K.AISLES.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); };
+    gangReihe.f = null;
     var recs = S.shopping.list.filter(function (x) { return S.recipes[x.id]; });
     var hatListe = recs.length || (S.shopping.extra || []).length;
     var head = '<header class="topbar"><h1>Einkauf</h1>' + (hatListe ? '<button class="iconbtn" data-a="share-list" aria-label="Liste teilen">' + ic("share") + '</button>' : '') + '</header>' +
@@ -107,9 +107,9 @@
       var bsp = [["Obst & Gemüse", ["500 g Tomaten", "2 Möhren"]], ["Kühlregal", ["200 g Feta"]], ["Trockenware", ["250 g rote Linsen"]]], zeile = function (x) { return '<div class="row"><span class="check"></span><span class="main"><span class="title">' + x + '</span></span></div>'; };
       return head + '<p class="hello">Beispiel</p>' + (dz("eink") === "eine" ? '<div class="group">' + bsp.map(function (g) { return g[1].map(zeile).join(""); }).join("") + '</div>' : bsp.map(function (g) { return '<section class="sec"><div class="sec-head"><h2>' + esc(g[0]) + '</h2></div><div class="group">' + g[1].map(zeile).join("") + '</div></section>'; }).join(""));
     }
-    if (!hatListe) return head + guide("einkauf") + extraZeile() + '<div class="group empty">' + ic("bag") + '<p><b>Die Einkaufsliste ist leer.</b></p><p class="muted small">Öffne ein Rezept und lege die fehlenden Zutaten auf die Liste.</p><button class="btn soft" style="width:auto" data-a="tab" data-t="rezepte">Zu den Rezepten</button></div>';
+    if (!hatListe) return head + guide("einkauf") + extraZeile() + oftChips(items) + '<div class="group empty">' + ic("bag") + '<p><b>Die Einkaufsliste ist leer.</b></p><p class="muted small">Öffne ein Rezept und lege die fehlenden Zutaten auf die Liste.</p><button class="btn soft" style="width:auto" data-a="tab" data-t="rezepte">Zu den Rezepten</button></div>';
     var progress = need.length ? '<div class="progress" aria-hidden="true"><i style="width:' + Math.round(cart.length / need.length * 100) + '%"></i></div>' : '';
-    return head + progress + guide("einkauf") + monatsKarte() + extraZeile() +
+    return head + progress + guide("einkauf") + (open.length ? '<button class="btn accent" data-a="laden-start">' + ic("bag") + 'Im Laden</button>' : '') + monatsKarte() + extraZeile() + oftChips(items) +
       '<div class="wrapchips">' + recs.map(function (x) {
         return '<span class="rchip"><span>' + esc(titleOf(S.recipes[x.id])) + ' · ' + x.servings + '</span><button data-a="unlist" data-id="' + esc(x.id) + '" aria-label="' + esc(titleOf(S.recipes[x.id])) + ' von der Liste nehmen">' + ic("x") + '</button></span>';
       }).join("") + '</div>' +
