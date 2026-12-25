@@ -17,14 +17,14 @@
 <meta property="og:title" content="Kombüse – deine Rezepte aus Instagram">
 <meta property="og:description" content="Rezepte mit einem Tipp aus Instagram speichern. Ohne Konto, ohne Tracking, alles bleibt auf deinem iPhone.">
 <meta property="og:url" content="https://jakob1500.github.io/Rezeptbuch/">
-<meta property="og:image" content="https://jakob1500.github.io/Rezeptbuch/icon-512.png">
+<meta property="og:image" content="https://jakob1500.github.io/Rezeptbuch/logo-k-512.png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="Kombüse-Logo: Sanddorn-Zweig als K">
 <meta property="og:locale" content="de_DE">
 <meta name="robots" content="noindex, nofollow">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="logo-k-180.png">
 <style>
 /* Schriften liegen bei der App (offene Lizenz OFL, app/schriften), kein Abruf bei Google */
 @font-face { font-family: "Plus Jakarta Sans"; src: url(schriften/jakarta.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
@@ -263,6 +263,8 @@ body.mitfab .app { padding-bottom: calc(var(--tabbar-h) + 92px + env(safe-area-i
 .meme svg, .meme img { display: block; width: 100%; height: auto; }
 .meme img { max-height: 46vh; object-fit: contain; background: #000; }
 .meme span { position: absolute; left: 10px; right: 10px; text-align: center; color: #fff; font-family: Impact, "Arial Black", "Helvetica Neue", Arial, sans-serif; font-weight: 900; text-transform: uppercase; font-size: clamp(15px, 4.8vw, 22px); line-height: 1.08; letter-spacing: 0.01em; text-shadow: 2px 2px 0 #000, -2px 2px 0 #000, 2px -2px 0 #000, -2px -2px 0 #000, 0 2px 0 #000, 2px 0 0 #000, 0 -2px 0 #000, -2px 0 0 #000; }
+.sanddorn { margin: 4px 0 14px; } .sanddorn svg { display: block; width: 100%; height: auto; border-radius: var(--r-group); background: var(--brand-soft); } .sanddorn figcaption { margin: 8px 4px 0; font-size: 0.86rem; color: var(--muted); }
+.sanddorn .zw { fill: none; stroke: var(--auf-soft); stroke-width: 5; stroke-linecap: round; } .sanddorn .b1 { fill: var(--da); } .sanddorn .b2 { fill: color-mix(in srgb, var(--da) 58%, var(--brand-soft)); } .sanddorn .be { fill: #F07A14; }
 .meme .meme-o { top: 10px; } .meme .meme-u { bottom: 10px; }
 .foot { font-size: 0.78rem; color: var(--muted); padding-inline: 4px; display: grid; gap: 6px; }
 a { color: var(--accent); }
@@ -641,7 +643,7 @@ button.row:active, .row[data-a]:active { background: color-mix(in srgb, var(--in
 @media (min-width: 700px) { .topbar h1 { font-size: 2.25rem; } }
 </style>
 </head>
-<body><style>body{padding-top:21px}#testleiste{white-space:nowrap;overflow:hidden}</style><div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#E8590C;color:#fff;font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;cursor:pointer" onclick="var n=document.getElementById('testneu');n.style.display=n.style.display==='block'?'none':'block'">TESTVERSION – nicht die echte Kombüse · Was ist neu? ▾</div><div id="testneu" onclick="this.style.display='none'" style="display:none;position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 24px);z-index:99999;background:#fff;color:#222;border:2px solid #E8590C;border-radius:12px;padding:12px 14px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25)"><b>Nur in der Test-App (noch nicht veröffentlicht)</b><ul style="margin:8px 0 0;padding-left:18px"><li>Kurzbefehl: Beschreibung, Blog und Ton in einem; Bio-Link aus der Zwischenablage; Laden direkt in der App</li><li>Blogrezepte: nur die Rezeptkarte (keine Kommentare, Menüs, Werbung); Blogsuche, wenn nur die Adresse genannt ist</li><li>Ampel: „Blog passt nicht zum Beitrag“</li><li>Ampel: Hinweis ab 1100 kcal pro Portion</li><li>Deutsch und Englisch in einer Beschreibung: keine doppelten Zutaten</li><li>Portionen fehlen: Schätzung aus der Hauptzutat nach offiziellen Mengen (Nudeln 110 g, Reis 90 g, Kartoffeln 275 g, Hülsenfrüchte 70 g, Hack 100 g pro Person)</li><li>Wischen in der Einkaufsliste zeigt farbig, was passiert: rechts „Habe ich zu Hause“ (Haus-Knopf dafür entfällt), links „Löschen“ bzw. „Diesmal nicht“; Kochmodus zeigt „Nächster Schritt“</li><li>Vorrat neu: nach Warengruppen, Stufen „da / wenig / leer“ per Tippen, Eingekauftes kommt von selbst hinein, „Gekocht“ zieht Mengen ab (mit „Rückgängig“)</li><li>Einkaufsliste: rechnet nach, ob der Vorrat fürs Rezept reicht; „wohl leer“ mit Wischen „Ist noch da“; Dosentomaten und frische Tomaten getrennt</li><li>Vorrats-Check einmal im Monat (höchstens 5 Zutaten)</li><li>Kassenbon fotografieren (ein Tipp, erkennt auch den Laden) und Barcode scannen (Kamera-Knopf im Vorrat; in der Test-App von Anfang an da, abschaltbar unter Ich &amp; Haushalt → Funktionen)</li><li>Viel mehr Zutaten erkannt, mit Verzeichnis in fünf Sprachen (Open Food Facts, Ciqual)</li><li>Wochenplan reserviert Vorrat: Was für andere geplante Gerichte gebraucht wird, zählt nicht als frei und kommt auf die Einkaufsliste</li><li>Automatisch reserviert nach dem Einkauf; „Vermutlich gekocht“, wenn nie getippt wird; Verbrauch lernt aus Korrekturen</li><li>Übersetzung auf die Küche eingegrenzt: jede Zutat des Rezepts wird im Schritt geprüft und notfalls neu übersetzt</li><li>Übersetzung: ein gelerntes Küchen-Modell erkennt unpassende Wörter und wählt unter mehreren Fassungen die beste</li><li>Plus-Knopf unten rechts zum Auf- und Zuklappen, Rückgängig nach jedem Löschen, größere Tippflächen</li><li>Vorrat: „leer“ wandert sofort zu „Nicht zu Hause“ (nach Warengruppen), „Gerade verschoben“ holt es zurück; echte Menge vom Barcode oder Bon ersetzt die Schätzung</li><li>Englische Beiträge: „FOR 2“, Abschnitte auf Deutsch, keine Unzen neben Gramm, Kategorie und Saison genauer; Übersetzer startet bei Fehlern neu</li><li>Kalorien und Schritte aus dem Lern-Export 24.12. berichtigt: veganes Hack, frische Tomaten, Sirup, Bohnendosen, Portionen aus Reis und Hack; Folgen-Titel; richtige Zutaten je Schritt; Barcode sagt, wenn die Packungsgröße fehlt</li><li>Barcode: unbekanntes Produkt einmal einer Zutat zuordnen, die App merkt es sich auf dem Gerät</li><li>Lebensmittel werden beim Eintippen vorgeschlagen; Marken wie Knoppers gehen in Einkauf und Vorrat, im Rezept steht der allgemeine Begriff; Korrekturen lernt die App je Person; Verbrauch je Lebensmittel nach Personenzahl</li><li>Vorrat: Eingabefeld mit Vorschlägen, um Lebensmittel von Hand hinzuzufügen</li><li>Beispielbilder für Rezepte ohne eigenes Foto, wählbar unter Einstellungen → Darstellung</li><li>Die App zählt nach Einwilligung, welche Bereiche und Funktionen benutzt werden, und schickt es mit „An Jakob schicken“ mit</li><li>Neues Standard-Aussehen und Baukasten: Startfrage beim Einrichten, 13 wählbare Teile unter „Ich &amp; Haushalt“ → „Dein Design“, gewähltes Aussehen geht nach Einwilligung mit „An Jakob schicken“ mit</li><li>Vorrat neu geordnet: „Bald aufbrauchen“, „Geht zur Neige“, Fächer nach Ort mit Zeichnungen, Ort änderbar (lange drücken), Putzmittel und Drogerie (auch vom Kassenbon), Kreis statt Balken</li><li>Küchen-Rundgang: 3D-Küche zum Umschauen, 54 Geräte (Einrichten und „Ich &amp; Haushalt“ → „Deine Küche“); Rezepte erkennen die Geräte genauer und schlagen Ersatz vor; Quellen-Seite ergänzt</li><li>Zurücksetzen und füllen (Zahnrad → Test): 10 Blog-Rezepte je Kategorie, Gelerntes bleibt</li><li>Bewegung wie auf dem iPhone: Fenster gleiten und folgen dem Finger, kurzer Schwung schließt, Meldungen lassen sich wegwischen, Knöpfe reagieren beim Drücken, lange Wörter brechen um</li><li>Neues Logo: Sanddorn-Zweig als K auf Weiß</li><li>Testprotokoll (Zahnrad → Test)</li></ul><div style="margin-top:8px;color:#888;font-size:12px">Alles andere ist wie in der echten Kombüse. Antippen zum Schließen.</div></div>
+<body><style>body{padding-top:21px}#testleiste{white-space:nowrap;overflow:hidden}</style><div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#E8590C;color:#fff;font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;cursor:pointer" onclick="var n=document.getElementById('testneu');n.style.display=n.style.display==='block'?'none':'block'">TESTVERSION – nicht die echte Kombüse · Was ist neu? ▾</div><div id="testneu" onclick="this.style.display='none'" style="display:none;position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 24px);z-index:99999;background:#fff;color:#222;border:2px solid #E8590C;border-radius:12px;padding:12px 14px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25)"><b>Nur in der Test-App (noch nicht veröffentlicht)</b><ul style="margin:8px 0 0;padding-left:18px"><li>Kurzbefehl: Beschreibung, Blog und Ton in einem; Bio-Link aus der Zwischenablage; Laden direkt in der App</li><li>Blogrezepte: nur die Rezeptkarte (keine Kommentare, Menüs, Werbung); Blogsuche, wenn nur die Adresse genannt ist</li><li>Ampel: „Blog passt nicht zum Beitrag“</li><li>Ampel: Hinweis ab 1100 kcal pro Portion</li><li>Deutsch und Englisch in einer Beschreibung: keine doppelten Zutaten</li><li>Portionen fehlen: Schätzung aus der Hauptzutat nach offiziellen Mengen (Nudeln 110 g, Reis 90 g, Kartoffeln 275 g, Hülsenfrüchte 70 g, Hack 100 g pro Person)</li><li>Wischen in der Einkaufsliste zeigt farbig, was passiert: rechts „Habe ich zu Hause“ (Haus-Knopf dafür entfällt), links „Löschen“ bzw. „Diesmal nicht“; Kochmodus zeigt „Nächster Schritt“</li><li>Vorrat neu: nach Warengruppen, Stufen „da / wenig / leer“ per Tippen, Eingekauftes kommt von selbst hinein, „Gekocht“ zieht Mengen ab (mit „Rückgängig“)</li><li>Einkaufsliste: rechnet nach, ob der Vorrat fürs Rezept reicht; „wohl leer“ mit Wischen „Ist noch da“; Dosentomaten und frische Tomaten getrennt</li><li>Vorrats-Check einmal im Monat (höchstens 5 Zutaten)</li><li>Kassenbon fotografieren (ein Tipp, erkennt auch den Laden) und Barcode scannen (Kamera-Knopf im Vorrat; in der Test-App von Anfang an da, abschaltbar unter Ich &amp; Haushalt → Funktionen)</li><li>Viel mehr Zutaten erkannt, mit Verzeichnis in fünf Sprachen (Open Food Facts, Ciqual)</li><li>Wochenplan reserviert Vorrat: Was für andere geplante Gerichte gebraucht wird, zählt nicht als frei und kommt auf die Einkaufsliste</li><li>Automatisch reserviert nach dem Einkauf; „Vermutlich gekocht“, wenn nie getippt wird; Verbrauch lernt aus Korrekturen</li><li>Übersetzung auf die Küche eingegrenzt: jede Zutat des Rezepts wird im Schritt geprüft und notfalls neu übersetzt</li><li>Übersetzung: ein gelerntes Küchen-Modell erkennt unpassende Wörter und wählt unter mehreren Fassungen die beste</li><li>Plus-Knopf unten rechts zum Auf- und Zuklappen, Rückgängig nach jedem Löschen, größere Tippflächen</li><li>Vorrat: „leer“ wandert sofort zu „Nicht zu Hause“ (nach Warengruppen), „Gerade verschoben“ holt es zurück; echte Menge vom Barcode oder Bon ersetzt die Schätzung</li><li>Englische Beiträge: „FOR 2“, Abschnitte auf Deutsch, keine Unzen neben Gramm, Kategorie und Saison genauer; Übersetzer startet bei Fehlern neu</li><li>Kalorien und Schritte aus dem Lern-Export 24.12. berichtigt: veganes Hack, frische Tomaten, Sirup, Bohnendosen, Portionen aus Reis und Hack; Folgen-Titel; richtige Zutaten je Schritt; Barcode sagt, wenn die Packungsgröße fehlt</li><li>Barcode: unbekanntes Produkt einmal einer Zutat zuordnen, die App merkt es sich auf dem Gerät</li><li>Lebensmittel werden beim Eintippen vorgeschlagen; Marken wie Knoppers gehen in Einkauf und Vorrat, im Rezept steht der allgemeine Begriff; Korrekturen lernt die App je Person; Verbrauch je Lebensmittel nach Personenzahl</li><li>Vorrat: Eingabefeld mit Vorschlägen, um Lebensmittel von Hand hinzuzufügen</li><li>Beispielbilder für Rezepte ohne eigenes Foto, wählbar unter Einstellungen → Darstellung</li><li>Die App zählt nach Einwilligung, welche Bereiche und Funktionen benutzt werden, und schickt es mit „An Jakob schicken“ mit</li><li>Neues Standard-Aussehen und Baukasten: Startfrage beim Einrichten, 13 wählbare Teile unter „Ich &amp; Haushalt“ → „Dein Design“, gewähltes Aussehen geht nach Einwilligung mit „An Jakob schicken“ mit</li><li>Vorrat neu geordnet: „Bald aufbrauchen“, „Geht zur Neige“, Fächer nach Ort mit Zeichnungen, Ort änderbar (lange drücken), Putzmittel und Drogerie (auch vom Kassenbon), Kreis statt Balken</li><li>Küchen-Rundgang: 3D-Küche zum Umschauen, 54 Geräte (Einrichten und „Ich &amp; Haushalt“ → „Deine Küche“); Rezepte erkennen die Geräte genauer und schlagen Ersatz vor; Quellen-Seite ergänzt</li><li>Zurücksetzen und füllen (Zahnrad → Test): 10 Blog-Rezepte je Kategorie, Gelerntes bleibt</li><li>Bewegung wie auf dem iPhone: Fenster gleiten und folgen dem Finger, kurzer Schwung schließt, Meldungen lassen sich wegwischen, Knöpfe reagieren beim Drücken, lange Wörter brechen um</li><li>Neues Logo: Sanddorn-Zweig als K auf Weiß</li><li>Sanddornzweig statt Beerengesicht: wächst mit der Zeit und passt zur gewählten Farbwelt</li><li>Testprotokoll (Zahnrad → Test)</li></ul><div style="margin-top:8px;color:#888;font-size:12px">Alles andere ist wie in der echten Kombüse. Antippen zum Schließen.</div></div>
 
 
 <div class="app" id="app" aria-live="polite"></div>
@@ -8910,7 +8912,7 @@ root.RezeptKern = api;
   V.mitProfil(function () { V.personen(S.prefs.persons); return [ZENTRAL, S.lernen]; });
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.58";
+  var APP_VERSION = "0.20.59";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = true;
@@ -9586,8 +9588,8 @@ root.RezeptKern = api;
     einsetzen: function () { return tel("oben", '<div class="m-dim leicht">' + kombueseSchirm("") + '<div class="m-alert m-quer"><b>„Kombüse“ möchte aus „Kurzbefehle“ einsetzen</b><div class="m-zwei"><span class="m-btn">Nicht erlauben</span>' + ziel("m-btn", "Einsetzen erlauben", "u") + '</div></div></div>'); },
     safari: function () { return tel("unten", '<div class="m-pad"><b class="m-h1">Kombüse</b><span class="m-zeile"></span><span class="m-zeile kurz"></span></div><div class="m-safari"><span class="m-grau">‹</span><span class="m-adresse">jakob1500.github.io</span>' + ziel("m-icon", ic("share"), "o") + '<span class="m-grau">•••</span></div>'); },
     safarimenue: function () { return tel("unten", '<div class="m-blatt"><span class="m-griff"></span><div class="m-liste"><span class="m-li">Kopieren<i>' + ic("copy") + '</i></span><span class="m-li">Zur Leseliste hinzufügen<i>' + svgL('<circle cx="7" cy="12" r="3"/><circle cx="17" cy="12" r="3"/>') + '</i></span>' + ziel("m-li", 'Zum Home-Bildschirm<i>' + MK.plusq + '</i>', "in") + '<span class="m-li">Lesezeichen hinzufügen<i>' + ic("book") + '</i></span></div></div>', "#8a8f98"); },
-    hinzufuegen: function () { return tel("oben", '<div class="m-nav"><span class="m-blau">Abbrechen</span><b>Zum Home-Bildschirm</b>' + ziel("m-blau m-fett", "Hinzufügen", "u") + '</div><div class="m-liste"><span class="m-li m-icon-li"><img src="icon-180.png" alt=""><span><b>Kombüse</b><span class="m-grau">jakob1500.github.io</span></span></span><span class="m-li">Als Web-App öffnen<span class="m-schalter"></span></span></div>', "#f2f2f7"); },
-    home: function () { var k = []; for (var i = 0; i < 11; i++) k.push(i === 5 ? ziel("m-homeicon", '<img src="icon-180.png" alt=""><span>Kombüse</span>', "r") : '<span class="m-homeicon"><i style="background:hsl(' + (i * 37 % 360) + ',55%,70%)"></i><span class="m-zeile kurz"></span></span>'); return tel("oben", '<div class="m-home">' + k.join("") + '</div>', "linear-gradient(160deg,#9ec5e8,#e7b3c5)"); }
+    hinzufuegen: function () { return tel("oben", '<div class="m-nav"><span class="m-blau">Abbrechen</span><b>Zum Home-Bildschirm</b>' + ziel("m-blau m-fett", "Hinzufügen", "u") + '</div><div class="m-liste"><span class="m-li m-icon-li"><img src="logo-k-180.png" alt=""><span><b>Kombüse</b><span class="m-grau">jakob1500.github.io</span></span></span><span class="m-li">Als Web-App öffnen<span class="m-schalter"></span></span></div>', "#f2f2f7"); },
+    home: function () { var k = []; for (var i = 0; i < 11; i++) k.push(i === 5 ? ziel("m-homeicon", '<img src="logo-k-180.png" alt=""><span>Kombüse</span>', "r") : '<span class="m-homeicon"><i style="background:hsl(' + (i * 37 % 360) + ',55%,70%)"></i><span class="m-zeile kurz"></span></span>'); return tel("oben", '<div class="m-home">' + k.join("") + '</div>', "linear-gradient(160deg,#9ec5e8,#e7b3c5)"); }
   };
   // Einführung als Fenster in Schritten: beim ersten Öffnen der App („start“) und jeder Seite bzw. Funktion
   var COACH = { q: [], key: null, i: 0 };
@@ -9924,19 +9926,8 @@ root.RezeptKern = api;
   function lernTitel(st) {
     return st.grund === "voll" ? "Lernspeicher fast voll" : st.grund === "rezepte" ? st.rezepte + " neue Rezepte – danke!" : st.grund === "meldungen" ? st.meldungen + " Meldungen gesammelt" : "Schon " + st.tage + " Tage gesammelt";
   }
-  // Eigene Memes mit der Sanddorn-Beere aus dem Logo (selbst gezeichnet, keine fremden Bilder)
-  var MEMES = [
-    { id: "seitenblick", fuer: ["rezepte"], o: "Du: speicherst Rezept Nr. {gesamt}", u: "Ich: weiß Dinge, die Jakob nicht weiß", g: { augen: "seite", mund: "schief" } },
-    { id: "ueberkochen", fuer: ["voll"], o: "Lernspeicher {prozent} % voll", u: "Ich: alles unter Kontrolle", g: { augen: "weit", mund: "wellig", extra: ["schweiss", "topf"] } },
-    { id: "nickerchen", fuer: ["zeit"], o: "{tage} Tage nichts geschickt", u: "Ich mach ein Nickerchen auf deinen Notizen", g: { augen: "zu", mund: "o", extra: ["zzz"] } },
-    { id: "detektiv", fuer: ["meldungen"], o: "{meldungen} Meldungen gesammelt", u: "Fall gelöst. Ab zu Kommissar Jakob", g: { augen: "normal", mund: "grinsen", extra: ["lupe"] } },
-    { id: "sonnenbrille", fuer: [], o: "„n. B.“ heißt nicht „nicht backen“", u: "Jetzt weiß ich’s. Jakob soll’s auch wissen", g: { augen: "brille", mund: "grinsen" } },
-    { id: "traene", fuer: [], o: "{gesamt} Rezepte gelesen", u: "Keins probiert. Schick wenigstens meine Notizen", g: { augen: "traurig", mund: "traurig", extra: ["traene"] } },
-    { id: "flieger", fuer: [], o: "Notizen sortiert", u: "Fehlt nur dein Tipp auf „Senden“", g: { augen: "normal", mund: "lachen", extra: ["flieger"] } },
-    { id: "gefuehl", fuer: [], o: "Rezept: „Salz nach Gefühl“", u: "Ich hab keine Gefühle. Nur Notizen für Jakob", g: { augen: "seite", mund: "flach", extra: ["fragen"] } }
-  ];
   // Eigene Meme-Bilder von Jakob: docs/memes/memes.json + Bilder im selben Ordner (Anleitung: docs/memes/LIESMICH.md).
-  // Liegen dort Bilder, zeigt das Pop-up nur diese; sonst die Beere.
+  // Liegen dort Bilder, zeigt das Pop-up diese; sonst den Sanddornzweig.
   var MEME_ORDNER = { geladen: false, liste: [] };
   function memeOrdnerLaden() {
     if (MEME_ORDNER.geladen) return Promise.resolve(MEME_ORDNER.liste);
@@ -9947,53 +9938,39 @@ root.RezeptKern = api;
     }).catch(function () { return MEME_ORDNER.liste; });
   }
   function memeWahl(grund, ohne) {
-    var alle = MEME_ORDNER.liste.length ? MEME_ORDNER.liste : MEMES;
+    var alle = MEME_ORDNER.liste; if (!alle.length) return null;
     var pool = alle.filter(function (m) { return m.id !== ohne && (!m.fuer.length || m.fuer.indexOf(grund) >= 0); });
     var eigen = pool.filter(function (m) { return m.fuer.indexOf(grund) >= 0; });
     // beim ersten Mal das passende Meme, danach bunt gemischt
     if (!pool.length) pool = alle.filter(function (m) { return m.id !== ohne; });
     return (!ohne && eigen.length ? eigen : pool)[Math.floor(Math.random() * (!ohne && eigen.length ? eigen : pool).length)] || alle[0];
   }
-  function beereSvg(g) {
-    var ex = g.extra || [], o = '<svg viewBox="0 0 320 240" role="img" aria-hidden="true"><defs><radialGradient id="mb" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#FFB15C"/><stop offset="1" stop-color="#F27A12"/></radialGradient></defs>' +
-      '<rect width="320" height="240" fill="#2E1D11"/><circle cx="160" cy="128" r="96" fill="#3A2616"/>';
-    var cx = 160, cy = 132;
-    if (ex.indexOf("topf") >= 0) o += '<g fill="none" stroke="#B7D3C5" stroke-width="4" stroke-linecap="round" opacity=".7"><path d="M118 62c-8-10 8-16 0-28"/><path d="M202 62c-8-10 8-16 0-28"/></g>';
-    o += '<path d="M160 76c2-12 8-20 18-26" stroke="#8C6B47" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M176 52c12-14 30-18 44-14-8 14-26 20-44 14z" fill="#3DC48F"/>';
-    o += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="54" ry="58" fill="url(#mb)"/><ellipse cx="132" cy="94" rx="11" ry="6" fill="#fff" opacity=".45" transform="rotate(-35 132 94)"/>';
-    var ey = 124, lx = 140, rx = 180, a = g.augen;
-    function auge(x, dx, dy, r) { return '<ellipse cx="' + x + '" cy="' + ey + '" rx="12" ry="' + (r || 14) + '" fill="#fff"/><circle cx="' + (x + dx) + '" cy="' + (ey + dy) + '" r="5.5" fill="#1A0E00"/>'; }
-    if (a === "seite") o += auge(lx, -6, 2) + auge(rx, -6, 2) + '<path d="M128 122a12 14 0 0 1 24 0z" fill="#E36C0A"/><path d="M168 122a12 14 0 0 1 24 0z" fill="#E36C0A"/><path d="M126 104l26 2" stroke="#7A3A00" stroke-width="4" stroke-linecap="round"/><path d="M168 100q12-10 24-2" stroke="#7A3A00" stroke-width="4" fill="none" stroke-linecap="round"/>';
-    else if (a === "weit") o += '<ellipse cx="' + lx + '" cy="' + ey + '" rx="14" ry="17" fill="#fff"/><ellipse cx="' + rx + '" cy="' + ey + '" rx="14" ry="17" fill="#fff"/><circle cx="' + lx + '" cy="' + ey + '" r="4" fill="#1A0E00"/><circle cx="' + rx + '" cy="' + ey + '" r="4" fill="#1A0E00"/><path d="M128 100l22-6M192 100l-22-6" stroke="#7A3A00" stroke-width="4" stroke-linecap="round"/>';
-    else if (a === "zu") o += '<path d="M128 124q12 8 24 0M168 124q12 8 24 0" stroke="#1A0E00" stroke-width="4" fill="none" stroke-linecap="round"/>';
-    else if (a === "brille") o += '<path d="M120 114h80" stroke="#111" stroke-width="5"/><rect x="122" y="112" width="34" height="20" rx="6" fill="#111"/><rect x="164" y="112" width="34" height="20" rx="6" fill="#111"/><path d="M128 117h10M170 117h10" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>';
-    else if (a === "traurig") o += auge(lx, 0, 4) + auge(rx, 0, 4) + '<path d="M128 110l22-7M192 110l-22-7" stroke="#7A3A00" stroke-width="4" stroke-linecap="round"/>';
-    else o += auge(lx, 0, 0) + auge(rx, 0, 0);
-    var m = g.mund, my = 158;
-    o += m === "schief" ? '<path d="M146 ' + my + 'q14 -2 30 -6" stroke="#5A2600" stroke-width="4" fill="none" stroke-linecap="round"/>'
-      : m === "wellig" ? '<path d="M142 ' + my + 'q6 -6 12 0t12 0t12 0" stroke="#5A2600" stroke-width="4" fill="none" stroke-linecap="round"/>'
-      : m === "o" ? '<ellipse cx="160" cy="' + (my + 2) + '" rx="6" ry="7" fill="#5A2600"/>'
-      : m === "grinsen" ? '<path d="M144 ' + (my - 4) + 'q16 16 34 -4" stroke="#5A2600" stroke-width="4" fill="none" stroke-linecap="round"/>'
-      : m === "lachen" ? '<path d="M142 ' + (my - 6) + 'q18 26 36 0z" fill="#5A2600"/><path d="M150 ' + (my + 4) + 'q10 6 20 0" fill="#FF6B5E"/>'
-      : m === "traurig" ? '<path d="M146 ' + (my + 4) + 'q14 -12 28 0" stroke="#5A2600" stroke-width="4" fill="none" stroke-linecap="round"/>'
-      : '<path d="M148 ' + my + 'h24" stroke="#5A2600" stroke-width="4" stroke-linecap="round"/>';
-    if (ex.indexOf("schweiss") >= 0) o += '<path d="M206 92c-6 10-8 14-4 18s10 0 8-6z" fill="#7FC8F8"/>';
-    if (ex.indexOf("traene") >= 0) o += '<path d="M136 140c-5 8-6 12-2 15s9 0 7-5z" fill="#7FC8F8"/>';
-    if (ex.indexOf("zzz") >= 0) o += '<g fill="#B7D3C5" font-family="Arial Black,Arial,sans-serif" font-weight="900"><text x="214" y="96" font-size="22">Z</text><text x="236" y="76" font-size="17">z</text><text x="252" y="60" font-size="13">z</text></g>';
-    if (ex.indexOf("lupe") >= 0) o += '<path d="M206 150l26 22" stroke="#8C6B47" stroke-width="7" stroke-linecap="round"/><circle cx="196" cy="140" r="17" fill="#CFE9FF" fill-opacity=".35" stroke="#E8E2D6" stroke-width="5"/>';
-    if (ex.indexOf("flieger") >= 0) o += '<path d="M222 98l50-20-18 44-10-16z" fill="#F1F3F1"/><path d="M244 106l28-28" stroke="#B7D3C5" stroke-width="2"/><path d="M196 112q14-4 24-10" stroke="#B7D3C5" stroke-width="2" stroke-dasharray="4 4" fill="none"/>';
-    if (ex.indexOf("fragen") >= 0) o += '<g fill="#F2C14E" font-family="Arial Black,Arial,sans-serif" font-weight="900"><text x="212" y="98" font-size="26">?</text><text x="92" y="92" font-size="20">?</text></g>';
-    if (ex.indexOf("topf") >= 0) o += '<path d="M100 176h120l-10 40h-100z" fill="#6B7C78"/><rect x="92" y="168" width="136" height="12" rx="6" fill="#8FA19C"/>';
-    return o + '</svg>';
+  // Sanddornzweig im Stil des Logos (Jakob 25.12.2026, ersetzt das Beerengesicht): flach, Grund und Zweig aus der gewählten Farbwelt, hell und dunkel.
+  // Er wächst mit der Zeit: am ersten Tag nur eine Beere, danach Zweig, Blätter und weitere Beeren (anfangs schnell, dann ruhiger; nach gut 5 Monaten voll). Schrumpft nie.
+  // Teile in Wachstums-Reihenfolge: ["b" Beere, x, y, r] oder ["1"/"2" Blatt dunkel/hell, x, y, Winkel, Länge]
+  var DORN = [["b", 92, 116, 12], ["2", 52, 107, 150, 26], ["1", 74, 105, -122, 34], ["b", 110, 90, 11], ["2", 112, 100, -62, 38], ["b", 140, 92, 15], ["b", 150, 116, 13], ["1", 166, 86, -108, 44], ["2", 182, 114, 6, 40], ["b", 194, 84, 15],
+    ["b", 214, 92, 11], ["2", 222, 67, -72, 40], ["b", 205, 62, 11], ["b", 242, 70, 12], ["1", 258, 52, -24, 46], ["b", 126, 116, 9], ["b", 172, 100, 11], ["1", 132, 107, 74, 32], ["b", 70, 118, 9], ["b", 232, 86, 9], ["1", 196, 76, -128, 36], ["b", 184, 66, 9], ["b", 168, 122, 10], ["b", 256, 72, 8]];
+  function dornStufe(tage) { return Math.min(DORN.length, 1 + Math.floor(1.8 * Math.sqrt(Math.max(0, tage)))); }
+  function dornTage() { if (!S.meta.dornSeit) { S.meta.dornSeit = Date.now(); save("meta"); } return Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(S.meta.dornSeit).setHours(0, 0, 0, 0)) / 86400000 + 0.05); }
+  function sanddornBild() {
+    var n = Math.max(dornStufe(dornTage()), S.meta.dornStufe || 1), teile = DORN.slice(0, n), beeren = teile.filter(function (t) { return t[0] === "b"; }).length;
+    if (n !== S.meta.dornStufe) { S.meta.dornStufe = n; save("meta"); }
+    var bis = Math.max.apply(null, teile.map(function (t) { return t[1]; })), anteil = n >= 15 ? 100 : Math.min(100, Math.round((bis + 10 - 40) / 2.22)), zu = Math.min(1, (n - 1) / 9);
+    var b = 150 + 170 * zu, h = b * 150 / 320, x = -3 * (1 - zu), y = (112 - h * 0.5) * (1 - zu); // anfangs nah dran, später der ganze Zweig
+    var bl = function (t) { var l = t[4], d = l * 0.29; return '<path transform="translate(' + t[1] + ' ' + t[2] + ') rotate(' + t[3] + ')" d="M0 0C' + l * 0.22 + ' ' + -d + ' ' + l * 0.66 + ' ' + -d + ' ' + l + ' 0C' + l * 0.66 + ' ' + d + ' ' + l * 0.22 + ' ' + d + ' 0 0Z" class="b' + t[0] + '"/>'; };
+    return '<figure class="sanddorn"><svg viewBox="' + [x, y, b, h].map(function (v) { return Math.round(v * 10) / 10; }).join(" ") + '" aria-hidden="true"><path class="zw" pathLength="100" stroke-dasharray="' + anteil + ' 200" d="M40 108C96 104 160 92 262 50"/>' + (n >= 7 ? '<path class="zw" d="M118 100C' + (n >= 9 ? '140 112 160 116 184 114' : '126 105 134 109 142 111') + '"/>' : '') +
+      teile.filter(function (t) { return t[0] !== "b"; }).map(bl).join("") + '<g class="be">' + teile.filter(function (t) { return t[0] === "b"; }).map(function (t) { return '<circle cx="' + t[1] + '" cy="' + t[2] + '" r="' + t[3] + '"/>'; }).join("") + '</g></svg>' +
+      '<figcaption>Dein Sanddorn: ' + (beeren === 1 ? 'eine Beere' : beeren + ' Beeren') + (n < DORN.length ? '. Er wächst mit der Zeit weiter.' : '. Voll ausgewachsen.') + '</figcaption></figure>';
   }
   function memeHtml(m, st) {
+    if (!m) return sanddornBild();
     var w = { gesamt: (S.lernen && S.lernen.rezepte) || 0, prozent: Math.round(st.fuellstand * 100), tage: st.tage, meldungen: st.meldungen };
     var f = function (t) { return esc(t.replace(/\{(\w+)\}/g, function (_, k) { return w[k]; })); };
-    return '<button class="meme" data-a="meme-next" data-id="' + m.id + '" aria-label="Meme: ' + f(m.o) + ' – ' + f(m.u) + '. Antippen für ein anderes.">' + (m.bild ? '<img src="../memes/' + encodeURIComponent(m.bild) + '" alt="" loading="eager">' : beereSvg(m.g)) + (m.o ? '<span class="meme-o" aria-hidden="true">' + f(m.o) + '</span>' : '') + (m.u ? '<span class="meme-u" aria-hidden="true">' + f(m.u) + '</span>' : '') + '</button>';
+    return '<button class="meme" data-a="meme-next" data-id="' + m.id + '" aria-label="Meme: ' + f(m.o) + ' – ' + f(m.u) + '. Antippen für ein anderes.">' + '<img src="../memes/' + encodeURIComponent(m.bild) + '" alt="" loading="eager">' + (m.o ? '<span class="meme-o" aria-hidden="true">' + f(m.o) + '</span>' : '') + (m.u ? '<span class="meme-u" aria-hidden="true">' + f(m.u) + '</span>' : '') + '</button>';
   }
   function lernPopup(memeId) {
-    var st = lernStand(), alle = MEME_ORDNER.liste.length ? MEME_ORDNER.liste : MEMES, m = memeId ? (alle.filter(function (x) { return x.id === memeId; })[0] || memeWahl(st.grund)) : memeWahl(st.grund, S.meta.lernMeme);
-    S.meta.lernMeme = m.id; save("meta");
+    var st = lernStand(), alle = MEME_ORDNER.liste, m = memeId ? (alle.filter(function (x) { return x.id === memeId; })[0] || memeWahl(st.grund)) : memeWahl(st.grund, S.meta.lernMeme);
+    if (m) { S.meta.lernMeme = m.id; save("meta"); }
     var teile = [[st.rezepte, "neue Rezepte", "neues Rezept"], [st.fehler, "Probleme beim Teilen", "Problem beim Teilen"], [st.abweichungen, "Nährwert-Abweichungen", "Nährwert-Abweichung"], [st.titel, "geänderte Titel", "geänderter Titel"]].filter(function (t) { return t[0]; }).map(function (t) { return t[0] + " " + (t[0] === 1 ? t[2] : t[1]); });
     sheet(memeHtml(m, st) +
       '<h2>' + esc(lernTitel(st)) + '</h2>' +
@@ -10006,6 +9983,7 @@ root.RezeptKern = api;
   }
   // höchstens einmal am Tag von selbst zeigen, nie mitten in einem Import oder über einem anderen Fenster
   function lernPopupPruefen() {
+    dornTage(); // ab hier wächst der Sanddorn
     if (!S.lernen || einwilligungFehlt() || !S.prefs.onboarded) return;
     var heute = new Date().toISOString().slice(0, 10), versuche = 0;
     if (S.meta.lernPopupTag === heute || !lernStand().faellig) return;
@@ -12726,7 +12704,7 @@ root.RezeptKern = api;
     S.prefs = { name: "", persons: 2, diet: "alles", theme: "system", onboarded: false, nutrition: true, showOriginal: false, ohne: [] };
     ["orte", "testEinwilligung", "melden", "funktionen"].forEach(function (k) { if (P[k] != null) S.prefs[k] = P[k]; });
     S.meta = { guides: {}, lastBackup: 0, lastChange: jetzt, setupAsked: false, examples: true, kachelNeu: true, vorratFrage: jetzt, kern: K.VERSION };
-    ["tipp", "produkte", "gemeldet", "lernSpaeter", "lernPopupTag", "lernMeme", "fehlerSnooze", "shortcutOk", "uebGeladen", "uebInfo"].forEach(function (k) { if (M[k] != null) S.meta[k] = M[k]; });
+    ["tipp", "produkte", "gemeldet", "lernSpaeter", "lernPopupTag", "lernMeme", "dornSeit", "dornStufe", "fehlerSnooze", "shortcutOk", "uebGeladen", "uebInfo"].forEach(function (k) { if (M[k] != null) S.meta[k] = M[k]; });
     UI.filter = {}; UI.ohne = []; UI.servings = {}; UI.detail = null;
     var reihe = F.reihe.filter(function (k) { return F.da[k]; }), i = 0;
     (function weiter() {
@@ -13390,7 +13368,7 @@ root.RezeptKern = api;
       case "lern-send": lernSenden(); break;
       case "lern-later": S.meta.lernSpaeter = K.lernSpaeter(S.lernen, S.meta.lernSpaeter); save("meta"); closeSheet(); render(); toast("Okay, ich erinnere dich nach 5 Rezepten oder in 3 Tagen"); break;
       case "lern-popup": memeOrdnerLaden().then(function () { lernPopup(); }); break;
-      case "meme-next": var mn = memeWahl(lernStand().grund, el.dataset.id); var mel = $("#layer .meme"); if (mel) { mel.outerHTML = memeHtml(mn, lernStand()); S.meta.lernMeme = mn.id; save("meta"); } break;
+      case "meme-next": var mn = memeWahl(lernStand().grund, el.dataset.id); var mel = $("#layer .meme"); if (mn && mel) { mel.outerHTML = memeHtml(mn, lernStand()); S.meta.lernMeme = mn.id; save("meta"); } break;
       case "lern-reset":
         if (!el.dataset.ok) { confirmSheet("Alles Gelernte zurücksetzen?", "lern-reset", "", "Zurücksetzen"); break; }
         var keep = { rezepte: S.lernen.rezepte, gesendetAm: S.lernen.gesendetAm }; S.lernen = Object.assign(K.neuerLernspeicher(), keep); save("lernen"); reanalyseAlle(); closeSheet(); render(); toast("Zurückgesetzt"); break;
