@@ -4,7 +4,6 @@
   var UI = { tab: "rezepte", detail: null, q: "", filter: {}, servings: {}, showOrig: {}, draft: null, importRes: null, showHave: false, sort: "neu", cook: null, cat: null, ohne: [], timers: [], chip: null, homeSuche: false };
 
   function entries() { return Object.keys(S.recipes).map(function (id) { return S.recipes[id]; }).filter(function (e) { return !e.verworfen; }).sort(function (a, b) { return (b.addedAt || 0) - (a.addedAt || 0); }); }
-  function rec(e) { return e.recipe; }
   function titleOf(e) {
     var r = e.recipe || {}, sp = e.titelSprache || S.prefs.titelSprache;
     if (e.userTitle) return e.userTitle;

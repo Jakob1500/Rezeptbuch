@@ -33,6 +33,8 @@
     {"name": "Bewegung wie auf dem iPhone: Fenster gleiten und folgen dem Finger, kurzer Schwung schließt, Meldungen lassen sich wegwischen, Knöpfe reagieren beim Drücken, lange Wörter brechen um", "merkmal": "fensterZug"},
     {"name": "Neues Logo: Sanddorn-Zweig als K auf Weiß", "merkmal": "Sanddorn-Zweig als K"},
     {"name": "Sanddornzweig statt Beerengesicht: wächst mit der Zeit und passt zur gewählten Farbwelt", "merkmal": "sanddornBild"},
+    {"name": "Sicherheit: Daten von außen werden geprüft, fremder Code läuft nicht, Verbindungen nur zu erlaubten Servern", "merkmal": "sicherungPruefen"},
+    {"name": "Hinweis in Ecosia, Chrome und Firefox: für das Logo auf dem Home-Bildschirm Safari nehmen", "merkmal": "fremderBrowser"},
     {"name": "Testprotokoll (Zahnrad → Test)", "merkmal": "protokollSheet"}
   ]
 }

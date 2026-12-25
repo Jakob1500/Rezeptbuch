@@ -346,7 +346,6 @@
     ["Statistisches Bundesamt. (o. J.). <i>Ausstattung privater Haushalte mit Haushaltsgeräten: Einkommens- und Verbrauchsstichprobe 2023</i>. Abgerufen am 24. Dezember 2026, von", "https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Einkommen-Konsum-Lebensbedingungen/Ausstattung-Gebrauchsgueter/Tabellen/a-evs-haushaltsgeraete-d.html"],
     ["Universität Wien & Arbeiterkammer Wien. (o. J.). <i>Konsummonitor: Küchengeräte</i> [Befragung in Österreich, vermutlich 2019, 528 Befragte]. Abgerufen am 24. Dezember 2026, von", "https://www.konsummonitor.at/ergebnisse/endbericht/kuechengeraete.html"]
   ];
-  var APP_URL = "https://jakob1500.github.io/Rezeptbuch/";
   var SC_NAME = "In die Kombüse"; // Name des Kurzbefehls (Jakob, 26.10.; vorher „In die Kombüse“)
   function snip(t) { return '<div class="snip"><code>' + esc(t) + '</code><button data-a="copy-item" data-t="' + esc(t) + '">Kopieren</button></div>'; }
   function runShortcut(text) {

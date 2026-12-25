@@ -47,18 +47,6 @@
     var need = r.ingredients.filter(function (i) { return !i.optional && !i.teilrezept; });
     return { total: need.length, missing: need.filter(function (i) { return !vorratStand(i, function () { var g = K.zutatGramm(i, NW); return g == null ? null : g * f; }, res[V.schluessel(i)] || 0).da; }).length };
   }
-  function planBlock() {
-    if (!fnAn("woche")) return "";
-    var tage = planDieseWoche().filter(function (t) { return t.ids.length; });
-    if (!tage.length) return "";
-    return '<section class="sec"><div class="sec-head"><h2>Diese Woche</h2><span style="display:flex;gap:14px"><button class="link" data-a="share-plan">Teilen</button><button class="link" data-a="plan-einkauf">Alles auf die Einkaufsliste</button></span></div><div class="group">' +
-      tage.map(function (t) {
-        return t.ids.map(function (id) {
-          return '<div class="row"><button class="main" style="background:none;border:0;text-align:left;padding:0" data-a="open" data-id="' + esc(id) + '"><span class="title">' + esc(titleOf(S.recipes[id])) + '</span><span class="sub">' + esc(t.name) + '</span></button>' +
-            '<button class="ibtn" data-a="plan-weg" data-id="' + esc(id) + '" data-d="' + t.key + '" aria-label="' + esc(titleOf(S.recipes[id])) + ' am ' + esc(t.name) + ' austragen" title="Austragen">' + ic("x") + '</button></div>';
-        }).join("");
-      }).join("") + '</div></section>';
-  }
   function planSheet(id) {
     var tage = planDieseWoche();
     sheet('<h2>Einplanen</h2><p class="small muted">' + esc(titleOf(S.recipes[id])) + '</p>' + guide("woche") +
@@ -82,14 +70,4 @@
     var k = "l" + Date.now().toString(36);
     S.listen[k] = { name: name, ids: id ? [id] : [], at: Date.now() };
     save("listen"); listenSheet(id); toast("Liste „" + name + "“ angelegt");
-  }
-  // Seltenes Wiederkochen: gekocht, „Nochmal kochen“ nicht verneint, zuletzt vor mehr als drei Wochen
-  function langeNicht(mine) {
-    var grenze = Date.now() - 21 * 864e5;
-    return mine.filter(function (e) { return e.lastCooked && e.lastCooked < grenze && e.nochmal !== false; })
-      .sort(function (a, b) { return (b.nochmal === true) - (a.nochmal === true) || a.lastCooked - b.lastCooked; }).slice(0, 8);
-  }
-  function tileRow(title, items, subFn) {
-    if (!items.length) return "";
-    return '<section class="sec"><div class="sec-head"><h2>' + esc(title) + '</h2></div><div class="tiles">' + items.map(function (e) { return tile(e, subFn(e)); }).join("") + '</div></section>';
   }

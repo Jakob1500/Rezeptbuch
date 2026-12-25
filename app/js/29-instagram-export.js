@@ -30,7 +30,7 @@
     Promise.all(files.map(function (f) {
       return f.arrayBuffer().then(function (buf) { return /\.zip$/i.test(f.name) || new Uint8Array(buf, 0, 2)[0] === 0x50 ? readZip(buf) : [new TextDecoder().decode(buf)]; });
     })).then(function (parts) {
-      var jsons = [].concat.apply([], parts).map(function (t) { try { return JSON.parse(t); } catch (e) { return null; } }).filter(Boolean);
+      var jsons = [].concat.apply([], parts).map(function (t) { try { return jsonLesen(t, 200); } catch (e) { return null; } }).filter(Boolean);
       if (!jsons.length) throw new Error("keine Daten");
       var posts = K.parseInstagramExport(jsons);
       var recipes = [];

@@ -77,6 +77,9 @@
   window.addEventListener("resize", function () { if (COACH.key) coachPos(); });
   document.addEventListener("scroll", function () { if (COACH.key) coachPos(); }, true);
   function imSafari() { return window.navigator.standalone === false; } // nur iOS-Safari kennt standalone; im Home-Bildschirm-Modus ist es true
+  // Andere Browser auf dem iPhone (Ecosia, Chrome, Firefox …): Dort malt iOS beim Hinzufügen nur ein „K“ statt des Logos (Jakob, 25.12.2026)
+  function fremderBrowser() { var u = navigator.userAgent || ""; return imSafari() && (/Ecosia|FxiOS|CriOS|EdgiOS|OPiOS|OPT\/|OPX\/|DuckDuckGo|GSA\/|YaBrowser|Focus\/|Brave|Vivaldi/i.test(u) || !!navigator.brave || !/Version\/[\d.]+.*Safari\//.test(u)); }
+  if (fremderBrowser()) GUIDES.installieren.s.unshift(["link", "Mit Logo klappt das Hinzufügen sicher in Safari. Andere Browser legen oft nur ein „K“ auf den Home-Bildschirm. Kopiere die Adresse, öffne Safari und setze sie dort oben ein.", "Dafür kurz in Safari öffnen", null, "adresse"]);
   function scLink() { return (window.KURZBEFEHL_LINKS || {})[scVersion() || "einfach"] || ""; }
 
   // Kleine Handy-Bilder für die Anleitungen. Die leuchtende Stelle ist antippbar (= Weiter), ein Pfeil zeigt darauf.
@@ -134,7 +137,7 @@
     var zEl = coachZiel();
     if (zEl && !zEl.closest(".tabbar")) try { zEl.scrollIntoView({ block: "center" }); } catch (e) { /* egal */ }
     var bild = !zEl && st[3] && ILL[st[3]] ? ILL[st[3]]() : "", text = (typeof st[1] === "function" ? st[1]() : st[1]).replace(/\{SC\}/g, SC_NAME), titel = (st[2] || g.t).replace(/\{SC\}/g, SC_NAME);
-    var knopf = st[4] === "sc" ? '<button class="btn accent" data-a="coach-sc">' + ic(scLink() ? "link" : "book") + (scLink() ? 'Kurzbefehl laden' : 'Bauanleitung öffnen') + '</button>' : '';
+    var knopf = st[4] === "sc" ? '<button class="btn accent" data-a="coach-sc">' + ic(scLink() ? "link" : "book") + (scLink() ? 'Kurzbefehl laden' : 'Bauanleitung öffnen') + '</button>' : st[4] === "adresse" ? '<button class="btn accent" data-a="coach-adresse">' + ic("copy") + 'Adresse kopieren</button>' : '';
     var coachNeu = !$("#coach .coach");
     $("#coach").innerHTML = '<div class="coach" role="dialog" aria-modal="true" aria-labelledby="coach-t">' +
       '<span class="spot-ring" data-a="coach-ring" hidden></span><span class="spot-pfeil" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M12 2l8 9h-5v11H9V11H4z"/></svg></span>' +

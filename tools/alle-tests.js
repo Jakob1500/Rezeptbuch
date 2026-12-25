@@ -1,0 +1,10 @@
+// Alle Tests, höchstens vier zugleich.  Aufruf: node tools/alle-tests.js <docs-Ordner von main mit gebauter Test-App unter test/>
+// Neuer Test: Datei hier eintragen. "main" = braucht den main-Ordner, "docs" = braucht die gebaute App, "" = nur Rechnen.
+const { spawn } = require("child_process"), path = require("path"), W = path.join(__dirname, ".."), main = process.argv[2];
+const T = { docs: ["tools/design-test", "tools/vorrat-test", "tools/app-rauchtest", "tools/teilen-test", "tools/sicherheit-test", "tools/bewegung-test", "tools/knopf-test", "tools/einfuegen-test", "tools/wisch-test", "tools/uebersetzung-test", "tools/bilder-nutzung-test", "tools/sanddorn-test", "tools/offline-test", "tools/tippflaechen-test", "tools/browser-test"],
+  main: ["tools/kueche-test", "tools/protokoll-test", "tools/gleichheit-test", "tools/unveroeffentlicht-test", "tools/sw-teilen-test", "tools/test-app-pruefen"], "": ["tests/kern.test", "tests/vorrat.test", "tests/angebote.test", "tests/haushalt.test"] };
+const liste = []; for (const art in T) for (const t of T[art]) if (art !== "main" || main) liste.push([t, art === "docs" ? path.join(W, "docs") : art === "main" ? path.resolve(main) : null]);
+if (!main) console.log("Hinweis: ohne main-Ordner entfallen " + T.main.length + " Tests");
+let rot = 0; const eins = async () => { let x; while ((x = liste.shift())) await new Promise(fertig => { const t0 = Date.now(), p = spawn("node", [x[0] + ".js"].concat(x[1] ? [x[1]] : []), { cwd: W }); let o = ""; p.stdout.on("data", d => o += d); p.stderr.on("data", d => o += d);
+  p.on("close", c => { if (c) rot++; const z = o.trim().split("\n"); console.log((c ? "✗ " : "✓ ") + x[0] + " · " + Math.round((Date.now() - t0) / 1000) + " s · " + (z.pop() || "").slice(0, 110) + (c ? "\n" + o.split("\n").filter(l => /✗|Error/.test(l)).slice(0, 12).map(l => "    " + l.slice(0, 400)).join("\n") : "")); fertig(); }); }); };
+Promise.all([1, 2, 3, 4].map(eins)).then(() => { console.log(rot ? rot + " Testdateien rot" : "Alles grün"); process.exit(rot ? 1 : 0); });

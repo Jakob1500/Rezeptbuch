@@ -120,10 +120,6 @@
       merkeFehler("uebersetzer", null, { notiz: String((err && err.message) || err).slice(0, 300) + " · " + navigator.userAgent.slice(0, 120) });
     });
   }
-  function translateBanner() {
-    if (!UEB.laeuft) return "";
-    return '<div class="banner">' + ic("lang") + '<div class="main"><b>Übersetze ' + Math.min(UEB.fertig + 1, UEB.gesamt) + ' von ' + UEB.gesamt + (UEB.gesamt === 1 ? ' Rezept' : ' Rezepten') + ' …</b> ' + (UEB.ersteMal ? 'Beim ersten Mal wird der Übersetzer einmalig geladen (ca. ' + UEB_MB + ' MB).' : 'Läuft auf deinem iPhone.') + '</div></div>';
-  }
   var UEB_MB = 37; // Modelle Version 2 (wie im aktuellen Firefox), Jakob Runde 4: A. Niederländisch braucht zusätzlich nl→en (ca. 37 MB)
   function uebersetzerInfoSheet() {
     sheet('<h2>Übersetzung auf deinem iPhone</h2>' +

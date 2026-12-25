@@ -1,0 +1,29 @@
+# Sicherheit
+
+Gilt für jede neue Funktion. `tools/sicherheit-test.js` greift die App an (präparierte Sicherung, Links, Texte) und muss grün sein.
+
+## Immer
+1. **Alles von außen prüfen.** Sicherung, geteilte Links, Kurzbefehl, Export, Open Food Facts, Blogs, später Server und Angebote laufen durch `app/js/03a-sicherheit.js` (`jsonLesen`, `sichereUrl`, `sicheresBild`, `rezeptSichern`, `paketSichern`). Neue Datenart = neue Prüfung dort + neuer Angriff im Test.
+2. **Text ins HTML nur mit `esc()`.** Adressen zusätzlich mit `sichereUrl()`. Kein `onclick="…"`, kein `eval`.
+3. **Fremde Server nur über `netzHolen()`** (`app/js/03b-netz.js`): feste Liste, ohne Cookies, ohne Absenderadresse, mit Zeit- und Größengrenze. Derselbe Server muss in `tools/schutzregel.js` stehen, sonst sperrt ihn der Browser.
+4. **Schutzregel (CSP)** setzt der Bau automatisch: nur unsere Skripte laufen, eingeschleuste nicht.
+5. **Keine Schlüssel, Passwörter oder privaten Daten** im Code oder auf GitHub. Alles in diesem Repository ist öffentlich.
+6. **Keine fremden Skripte zur Laufzeit.** Bibliotheken liegen fest im Repository. Neue nur mit fester Version und Prüfsumme.
+
+## Server (Haushalt teilen) – Pflicht vor dem Start
+- `kern/haushalt-kern.js` führt Geräte zusammen; der Server kann nur `holen` und `schicken` und versteht den Inhalt nicht.
+- Inhalt auf dem Gerät verschlüsseln (WebCrypto, AES-GCM). Der Schlüssel steht nur im Einladungslink hinter `#` und geht nie an den Server.
+- Der Server prüft bei **jeder** Anfrage, ob das Gerät zu diesem Haushalt gehört. Eine Nummer zu kennen reicht nicht.
+- Größe und Anzahl der Anfragen begrenzen, Einladungen laufen ab, Gerät entfernen und alles löschen möglich.
+- Zugangsschlüssel des Servers nur in den Einstellungen des Anbieters. Standort EU.
+- Empfangenes wie eine fremde Sicherungsdatei behandeln: `sicherungPruefen()`.
+
+## Sparen (Angebote) – Pflicht vor dem Start
+- `kern/angebote-kern.js` rechnet und hat kein Netz. Angebote kommen vom Gerät oder über `netzHolen()`.
+- Preise müssen Zahlen in sinnvollem Bereich sein, Ladennamen und Produkte nur mit `esc()`.
+- Einkaufsliste und Standort nicht mitschicken: Angebote holen, auf dem Gerät vergleichen.
+
+## Grenzen
+- GitHub Pages erlaubt keine eigenen Server-Kopfzeilen: Schutz gegen Einbetten in fremde Seiten ist so nicht möglich.
+- Test-App und echte App liegen auf derselben Adresse. Technisch könnte die eine an den Speicher der anderen; getrennt sind sie nur durch verschiedene Namen.
+- Die Sicherungsdatei ist nicht verschlüsselt.

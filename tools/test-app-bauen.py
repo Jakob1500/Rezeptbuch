@@ -52,13 +52,13 @@ import json as _json
 NEU_IM_TEST = [x["name"] for x in _json.load(open(os.path.join(ROOT, "tools", "unveroeffentlicht.json"), encoding="utf-8"))["punkte"]]
 import html as _html
 leiste = ('<style>body{padding-top:21px}#testleiste{white-space:nowrap;overflow:hidden}</style><div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#E8590C;color:#fff;'
-          'font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;cursor:pointer" '
-          'onclick="var n=document.getElementById(\'testneu\');n.style.display=n.style.display===\'block\'?\'none\':\'block\'">'
+          'font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;cursor:pointer">'
           'TESTVERSION – nicht die echte Kombüse · Was ist neu? ▾</div>'
-          '<div id="testneu" onclick="this.style.display=\'none\'" style="display:none;position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 24px);z-index:99999;'
+          '<div id="testneu" style="display:none;position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 24px);z-index:99999;'
           'background:#fff;color:#222;border:2px solid #E8590C;border-radius:12px;padding:12px 14px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25)">'
           '<b>Nur in der Test-App (noch nicht veröffentlicht)</b><ul style="margin:8px 0 0;padding-left:18px">' +
-          "".join("<li>" + _html.escape(x) + "</li>" for x in NEU_IM_TEST) + '</ul><div style="margin-top:8px;color:#888;font-size:12px">Alles andere ist wie in der echten Kombüse. Antippen zum Schließen.</div></div>')
+          "".join("<li>" + _html.escape(x) + "</li>" for x in NEU_IM_TEST) + '</ul><div style="margin-top:8px;color:#888;font-size:12px">Alles andere ist wie in der echten Kombüse. Antippen zum Schließen.</div></div>'
+          '<script>document.getElementById("testleiste").addEventListener("click",function(){var n=document.getElementById("testneu");n.style.display=n.style.display==="block"?"none":"block"});document.getElementById("testneu").addEventListener("click",function(){this.style.display="none"})</script>')
 seite = seite.replace("<body>", "<body>" + leiste, 1) if "<body>" in seite else seite.replace("</body>", leiste + "</body>", 1)
 signiert = os.path.join(ROOT, "tools", "kurzbefehl", "signiert", "In-die-Kombuese.shortcut")
 if os.path.exists(signiert):
@@ -159,4 +159,6 @@ self.addEventListener("fetch", e => {
   })));
 });
 """ % (ver, daten))
+import subprocess
+subprocess.run(["node", os.path.join(ROOT, "tools", "schutzregel.js"), "--test"] + [os.path.join(ziel, f) for f in ("index.html", "teilen.html", os.path.join("t", "index.html"))], check=True)  # Content-Security-Policy
 print("Test-App gebaut:", ziel, "·", round(len(seite) / 1024), "KB")

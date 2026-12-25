@@ -81,7 +81,6 @@
   }
   function fmtMin(m) { if (!m) return "–"; return m < 60 ? m + "" : (Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0")); }
   function minUnit(m) { return !m ? "Minuten" : m < 60 ? "Minuten" : "Stunden"; }
-  function initials(t) { var w = String(t || "?").replace(/[^A-Za-zÄÖÜäöüß ]/g, "").trim().split(/\s+/); return ((w[0] || "?")[0] + ((w[1] || "")[0] || "")).toUpperCase(); }
   function dateDe(ts) { if (!ts) return "noch nie"; var d = new Date(ts); return d.toLocaleDateString("de-DE", { day: "numeric", month: "long" }) + ", " + d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); }
   function mahlMengen(r, portionen) {
     var f = r.servings ? (portionen || defaultServings(r)) / r.servings : 1, g = {};

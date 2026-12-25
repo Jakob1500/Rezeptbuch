@@ -7,19 +7,22 @@ alles bleibt auf dem Gerät (kein Server, kein Tracking, keine fremden Schriften
 
 | Ordner | Inhalt |
 |---|---|
-| `kern/rezept-kern.js` | Analyse-Kern: eine Datei ohne Abhängigkeiten (Browser, iOS JavaScriptCore, Android, Node) |
-| `tests/` | `node tests/kern.test.js` |
-| `app/` | Quelle der App (eine HTML-Vorlage) |
-| `docs/` | gebaute App für GitHub Pages (`node tools/build-app.js`) |
-| `daten/` | Nährwerttabelle und Suchliste aus dem BLS 4.0 |
-| `tools/` | Bau- und Prüfskripte |
+| `app/js/` | Oberfläche in kleinen Dateien, eine je Bereich; die Nummer bestimmt die Reihenfolge |
+| `app/js/03a-sicherheit.js`, `03b-netz.js` | Prüfung aller fremden Daten, einziger Weg ins Netz |
+| `app/js/06-aussehen.js`, `app/stil.css` | Farbwelten, Baukasten, Gestaltung |
+| `app/seite.html` | Gerüst der Seite |
+| `kern/` | Rechnen ohne Oberfläche und Netz: Rezepte, Vorrat; vorbereitet: `angebote-kern` (Sparen), `haushalt-kern` (Server) |
+| `daten/` | Nährwerte, Suchliste, Zutaten-Verzeichnis |
+| `tools/` | Bauen und Prüfen |
+| `tests/` | Tests der Kerne |
+| `docs/` | Ausgabe für GitHub Pages. Fest liegen hier nur Übersetzer (`bergamot`), Bon-Leser (`lesen`), Kurzbefehl, Logos, `teilen.html`; den Rest erzeugt der Bau |
 
-## Bauen
+## Bauen und prüfen
 
 ```
-node tests/kern.test.js
-python3 tools/build-naehrwerte.py
 node tools/build-app.js
+python3 tools/test-app-bauen.py <main>/docs/test
+node tools/alle-tests.js <main>/docs
 ```
 
 ## Datenquelle

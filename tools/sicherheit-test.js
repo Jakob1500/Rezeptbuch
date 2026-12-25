@@ -1,0 +1,64 @@
+// Angriffstest: präparierte Sicherungsdatei, geteilte Links und Texte dürfen nie Code ausführen und nie gefährliche Links erzeugen.
+// Aufruf: node tools/sicherheit-test.js docs     Bei jeder neuen Eingabe von außen (Server, Angebote, Teilen …) hier einen Fall ergänzen.
+const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path"), zlib = require("zlib");
+const root = path.resolve(process.argv[2] || "docs"), PORT = 8773, B = "http://127.0.0.1:" + PORT + "/index.html";
+const TYP = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
+const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split("?")[0]); if (p.endsWith("/")) p += "index.html"; fs.readFile(path.join(root, p), (e, d) => { if (e) { s.statusCode = 404; return s.end(); } s.setHeader("Content-Type", TYP[path.extname(p)] || "application/octet-stream"); s.end(d); }); });
+let ok = 0, bad = 0; const check = (n, c, i) => { if (c) ok++; else { bad++; console.log("✗ " + n + (i !== undefined ? "  → " + JSON.stringify(i).slice(0, 500) : "")); } };
+const GIFT = "\"><img src=x onerror=\"window.XSS=(window.XSS||0)+1\">'", JSLINK = "javascript:window.XSS=99//instagram.com/p/x", FOTO = "x\"' onerror=\"window.XSS=1\" x='\");background:url(x)";
+// jeden Text in einem Objekt vergiften; Schlüssel, die nach Adresse aussehen, bekommen einen javascript:-Link
+let ZAHL = false; const gift = (x, k) => typeof x === "string" ? (/url|link/i.test(k || "") ? JSLINK : /^(v|typ|app|lang|language)$/.test(k || "") ? x : x + GIFT) : Array.isArray(x) ? x.map(y => gift(y, k)) : typeof x === "number" && ZAHL ? x + GIFT : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([a, b]) => [a, gift(b, a)])) : x;
+(async () => {
+  await new Promise(r => srv.listen(PORT, r)); const b = await chromium.launch();
+  const seite = async hash => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" }), p = await c.newPage(), w = n => p.waitForTimeout(n), fehler = [], csp = [];
+    p.on("pageerror", e => fehler.push(String(e.stack || e).split("\n").slice(0, 3).join(" "))); p.on("console", m => { if (/Content Security Policy/i.test(m.text())) csp.push(m.text()); }); p.on("dialog", d => d.dismiss());
+    await p.goto(B + (hash || "")); await w(1300); await p.evaluate(() => { const x = document.querySelector('#layer [data-a="einwilligung-ok"]'); if (x) x.click(); }); await w(500);
+    const akt = (a, d) => p.evaluate(([a, d]) => { const x = document.createElement("button"); x.dataset.a = a; Object.assign(x.dataset, d || {}); document.body.append(x); x.click(); x.remove(); }, [a, d]);
+    const lage = () => p.evaluate(() => ({ xss: window.XSS || 0, links: [...document.querySelectorAll("a[href],img[src],iframe[src]")].map(x => x.getAttribute("href") || x.getAttribute("src")).filter(u => /^\s*(javascript|data:text|vbscript):/i.test(u)), einschleusen: document.querySelectorAll("[onerror],img[src='x']").length }));
+    return { c, p, w, akt, lage, fehler, csp }; };
+  const sauber = (n, l) => check(n, !l.xss && !l.links.length && !l.einschleusen, l);
+  // 1) Sicherungsdatei
+  let s = await seite();
+  await s.p.evaluate(() => { layer.innerHTML = ""; }); const echt = await s.p.evaluate(() => new Promise(r => { const q = indexedDB.open("rezeptbuch"); q.onsuccess = () => { const t = q.result.transaction("kv").objectStore("kv"), k = t.getAllKeys(), v = t.getAll(); v.onsuccess = () => r(Object.fromEntries(k.result.map((x, i) => [x, v.result[i]]))); }; }));
+  const rez = Object.values(echt.recipes || {}); check("Beispielrezepte als Vorlage da", rez.length > 0);
+  // Gegenprobe: echte Rezepte gehen unverändert durch die Prüfung
+  const P = new Function(fs.readFileSync(path.join(__dirname, "../app/js/03a-sicherheit.js"), "utf8") + ";return { rezeptSichern, sichereUrl, paketSichern };")(), kopie = x => JSON.parse(JSON.stringify(x)), K = require("../kern/rezept-kern.js");
+  const echte = rez.concat({ id: "x1", addedAt: 5, input: { url: "https://www.instagram.com/p/abc/?igsh=1", caption: 'Salat "Mama" <3' }, recipe: K.analyse({ caption: 'Salat "Mama" <3\nZutaten\n200 g Linsen\n1 große "rote" Zwiebel\nZubereitung\nAlles < 5 Minuten mischen.\nhttps://www.blog.de/a?b=1&c=o\'neil', url: "https://www.instagram.com/p/abc/?igsh=1" }).recipe });
+  echte.forEach(e => { const a = kopie(e), n = P.rezeptSichern(kopie(e), e.id); check("Echtes Rezept bleibt gleich: " + e.id, JSON.stringify(a) === JSON.stringify(n), Object.keys(a.recipe).filter(k => JSON.stringify(a.recipe[k]) !== JSON.stringify(n.recipe[k]))); });
+  const datei = { app: "rezeptbuch", version: 1, konto: { id: GIFT, erstellt: 1 }, recipes: {}, fotos: {}, pantry: {}, zuord: {}, follow: { [GIFT]: { name: GIFT, at: 1 } }, plan: {}, listen: { ["l" + GIFT]: { name: "Liste" + GIFT, ids: ["g0"] } }, prefs: { ohne: [GIFT], theme: "hell", ohneFoto: GIFT, design: { farbe: "nordsee", ecke: GIFT, erfunden: GIFT } }, shopping: { extra: [{ t: "Extra" + GIFT, k: GIFT, g: GIFT }] },
+    lernen: { app: "rezeptbuch-lernen", zutatAlias: { [GIFT]: GIFT }, produkte: { [GIFT]: { name: GIFT } }, creator: { [GIFT]: { n: 9, name: GIFT } } } };
+  rez.slice(0, 3).forEach((e, i) => { ZAHL = i === 1; const g = gift(JSON.parse(JSON.stringify(e))); ZAHL = false; g.id = i === 2 ? "g2" + GIFT : "g" + i; g.example = false; g.addedAt = g.updatedAt = Date.now() + i; datei.recipes[g.id] = g; datei.fotos[g.id] = FOTO; });
+  ["Milch", "tomate" + GIFT].forEach(k => { datei.pantry[k] = { at: Date.now(), name: k + GIFT, gang: GIFT, ort: GIFT, menge: GIFT, stufe: "voll" }; });
+  const tag = new Date().toISOString().slice(0, 10); datei.plan[tag] = Object.keys(datei.recipes); datei.plan[GIFT] = ["g0"];
+  const text = JSON.stringify(datei).replace('"recipes":{', '"recipes":{"__proto__":{"vergiftet":1},"kaputt":null,"leer":{},');
+  await s.akt("settings"); await s.w(500); let inp = await s.p.$("#restorefile"); if (!inp) { await s.akt("profil"); await s.w(500); inp = await s.p.$("#restorefile"); } check("Feld zum Wiederherstellen gefunden", !!inp);
+  if (inp) { await inp.setInputFiles({ name: "x.json", mimeType: "application/json", buffer: Buffer.from(text) }); await s.w(900); }
+  check("Design kommt aus der Sicherung mit", await s.p.evaluate(() => /1D5C86/i.test(getComputedStyle(document.documentElement).getPropertyValue("--brand"))));
+  sauber("Sicherung eingelesen", await s.lage()); const n = await s.p.evaluate(() => document.body.innerText.includes("onerror")); check("Vergiftete Texte sind sichtbar angekommen (Test greift)", n);
+  for (const t of ["rezepte", "kategorien", "einkauf", "vorrat", "neu"]) { await s.akt("tab", { t }); await s.w(250); sauber("Bereich " + t, await s.lage()); }
+  for (const id of Object.keys(datei.recipes)) { await s.akt("open", { id }); await s.w(400); sauber("Rezept " + id.slice(0, 3), await s.lage()); for (const a of ["to-list", "cook", "cook-close", "edit", "share-recipe", "recipe-menu"]) { await s.akt(a, { id }); await s.w(150); sauber("Rezept " + id.slice(0, 3) + " · " + a, await s.lage()); await s.p.evaluate(() => { const x = document.querySelector("#layer"); x.innerHTML = ""; }); } }
+  for (const a of ["settings", "profil", "info", "lern-popup", "filters", "plan", "reste", "listen", "gelernt"]) { await s.akt(a, { id: "g0" }); await s.w(250); sauber("Fenster " + a, await s.lage()); }
+  await s.p.evaluate(() => { layer.innerHTML = ""; });
+  for (const t of ["rezepte", "vorrat", "einkauf"]) { await s.akt("tab", { t }); await s.w(150); const knoepfe = await s.p.evaluate(() => [...new Set([...document.querySelectorAll("#app [data-a]")].map(x => x.dataset.a))].filter(a => !/tab|bon|barcode|backup|send|share|foto/.test(a)).slice(0, 25)); for (const a of knoepfe) { await s.p.evaluate(a => { const x = document.querySelector('#app [data-a="' + a + '"]'); if (x) x.click(); }, a); await s.w(60); sauber(t + " · " + a, await s.lage()); await s.p.evaluate(() => { layer.innerHTML = ""; }); await s.akt("tab", { t }); await s.w(40); } }
+  check("Kein vergifteter Grundbaustein (__proto__)", await s.p.evaluate(() => ({}).vergiftet === undefined));
+  await s.p.reload(); await s.w(1500); sauber("Nach Neustart", await s.lage()); check("App lebt nach Neustart noch", await s.p.evaluate(() => document.querySelector("#app").innerText.length > 50)); check("Keine Skriptfehler (Sicherung)", !s.fehler.length, s.fehler); check("Schutzregel stört die App nicht", !s.csp.length, s.csp); await s.c.close();
+  // 2) Geteilte Links und Texte
+  const pack = o => zlib.deflateRawSync(Buffer.from(JSON.stringify(o))).toString("base64url"), roh = o => Buffer.from(JSON.stringify(o)).toString("base64url");
+  const re = { v: 1, t: "Suppe" + GIFT, u: JSLINK, a: GIFT, von: GIFT, z: ["200 g Linsen" + GIFT, GIFT], s: ["Kochen" + GIFT] };
+  const faelle = [["#z=l." + pack({ v: 1, typ: "liste", von: GIFT, z: ["Milch" + GIFT] }), "Liste"], ["#z=w." + pack({ v: 1, typ: "woche", von: GIFT, tage: [{ d: tag, r: [re] }, { d: GIFT, r: [re] }] }), "Woche"], ["#z=k." + pack(re), "Rezept"], ["#k=" + roh(re), "Rezept alt"], ["#l=" + roh({ v: 1, typ: "liste", von: GIFT, z: [GIFT] }), "Liste alt"],
+    ["#u=" + encodeURIComponent(JSLINK) + "&t=" + encodeURIComponent("Suppe" + GIFT + "\n\nZutaten\n200 g Linsen\n1 Zwiebel" + GIFT + "\n\nZubereitung\nKochen" + GIFT) + "&a=" + encodeURIComponent(GIFT), "Kurzbefehl"], ["#z=l." + "A".repeat(5000), "Müll"], ["#z=w." + pack({ v: 1, typ: "woche", tage: "x" }), "Falsche Form"]];
+  await Promise.all(faelle.map(async ([h, n]) => { const t = await seite(h + (/^#z/.test(h) ? "&hier=1" : "")); await t.w(700); sauber("Geteilt: " + n, await t.lage());
+    for (let i = 0; i < 3; i++) { const g = await t.p.evaluate(() => { const x = document.querySelector("#layer .btn.accent"); if (x && !/schick/i.test(x.textContent)) { x.click(); return 1; } return 0; }); if (!g) break; await t.w(500); sauber("Geteilt: " + n + ", bestätigt", await t.lage()); }
+    for (const r of ["rezepte", "einkauf"]) { await t.akt("tab", { t: r }); await t.w(200); sauber("Geteilt: " + n + ", dann " + r, await t.lage()); }
+    const id = await t.p.evaluate(() => (document.querySelector('#app [data-a="open"]') || { dataset: {} }).dataset.id); await t.akt("tab", { t: "rezepte" }); if (id) { await t.akt("open", { id }); await t.w(300); sauber("Geteilt: " + n + ", Rezept offen", await t.lage()); }
+    check("Keine Skriptfehler: " + n, !t.fehler.length, t.fehler); await t.c.close(); }));
+  // 3) Zwischenseite fürs Teilen
+  for (const [h, n] of faelle.slice(0, 3)) { const c = await b.newContext(), p = await c.newPage(); await p.goto(B.replace("index.html", "teilen.html") + h); await p.waitForTimeout(500); const x = await p.evaluate(() => ({ xss: window.XSS || 0, n: document.querySelectorAll("[onerror],img[src='x']").length, l: [...document.querySelectorAll("a[href]")].map(a => a.href).filter(u => /^javascript:/i.test(u)) })); check("Zwischenseite: " + n, !x.xss && !x.n && !x.l.length, x); await c.close(); }
+  // 4) Schutzregel (CSP): fremdes Skript wird nicht ausgeführt, fremde Server sind gesperrt
+  s = await seite(); const z = await s.p.evaluate(async () => { const d = document.createElement("div"); d.innerHTML = '<img src=x onerror="window.CSPLOCH=1">'; document.body.append(d); const k = document.createElement("script"); k.textContent = "window.CSPLOCH=2"; document.body.append(k); await new Promise(r => setTimeout(r, 400)); let netz = "offen"; try { await fetch("https://example.com/"); } catch (e) { netz = "zu"; } return { loch: window.CSPLOCH || 0, regel: (document.querySelector('meta[http-equiv="Content-Security-Policy"]') || {}).content || "", netz }; });
+  check("Schutzregel vorhanden", /script-src/.test(z.regel) && !/script-src[^;]*unsafe-inline/.test(z.regel)); check("Eingeschleustes Skript bleibt wirkungslos", !z.loch, z.loch); await s.c.close();
+  const netz = [...fs.readFileSync(path.join(__dirname, "../app/js/03b-netz.js"), "utf8").matchAll(/^    \w+: "(https:[^"]+)"/gm)].map(m => m[1]).sort().join(); check("Erlaubte Server in App und Schutzregel gleich", netz === require("./schutzregel.js").NETZ.slice().sort().join(), netz);
+  const quelle = require("./vorlage.js")(); check("fetch zu fremden Servern nur in der Netz-Schicht", !/fetch\((?!basis \+ pfad|"[^":]+")/.test(quelle), (quelle.match(/.{0,60}fetch\((?!basis \+ pfad|"[^":]+").{0,60}/) || [])[0]);
+  check("Kein eval und kein onclick im HTML der App", !/\beval\(|new Function|<[a-z][^>'\n]*\son(click|error|load)=/.test(quelle));
+  console.log(`\n${ok} bestanden, ${bad} fehlgeschlagen`); await b.close(); srv.close(); process.exit(bad ? 1 : 0);
+})();

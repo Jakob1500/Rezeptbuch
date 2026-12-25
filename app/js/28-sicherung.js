@@ -9,7 +9,6 @@
     save("konto");
   }
   function kontoNummer() { var id = String((S.konto && S.konto.id) || "").replace(/[^a-z0-9]/gi, "").toUpperCase(); return id ? "K-" + id.slice(0, 4) + "-" + id.slice(4, 8) : "–"; }
-  var ABGLEICH = { datei: { name: "Sicherungsdatei (iCloud Drive)", senden: function () { doBackup(); }, laden: function () { var f = $("#restorefile"); if (f) f.click(); } } };
   function backupData() {
     return JSON.stringify({ app: "rezeptbuch", version: 1, erstellt: new Date().toISOString(), konto: S.konto ? { id: S.konto.id, erstellt: S.konto.erstellt } : null, recipes: S.recipes, pantry: S.pantry, shopping: S.shopping, follow: S.follow, zuord: S.zuord, lernen: S.lernen, prefs: S.prefs, plan: S.plan, listen: S.listen, fotos: S.fotos }, null, 0);
   }
@@ -30,8 +29,8 @@
     } catch (e) { toast("Sichern ist hier nicht möglich"); }
   }
   function restore(text) {
-    var j; try { j = JSON.parse(text); } catch (e) { toast("Die Datei ist keine Kombüse-Sicherung"); return; }
-    if (!j || j.app !== "rezeptbuch") { toast("Die Datei ist keine Kombüse-Sicherung"); return; }
+    var j; try { j = sicherungPruefen(jsonLesen(text, 300)); } catch (e) { toast("Die Datei ist keine Kombüse-Sicherung"); return; }
+    if (!j) { toast("Die Datei ist keine Kombüse-Sicherung"); return; }
     // Profil übernehmen: neues Gerät ohne eigene Rezepte wird Teil desselben Profils
     if (j.konto && j.konto.id && S.konto && j.konto.id !== S.konto.id) {
       var eigene = Object.keys(S.recipes).some(function (k) { return !S.recipes[k].example; });
@@ -56,6 +55,7 @@
       Object.keys(j.lernen.creator || {}).forEach(function (a) { if (!S.lernen.creator[a] || S.lernen.creator[a].n < j.lernen.creator[a].n) S.lernen.creator[a] = j.lernen.creator[a]; });
       save("lernen");
     }
+    if (designUebernehmen(j.prefs)) { save("prefs"); applyTheme(); }
     if (j.prefs && Array.isArray(j.prefs.ohne)) { j.prefs.ohne.forEach(function (w) { if (!S.prefs.ohne.some(function (x) { return x.toLowerCase() === String(w).toLowerCase(); })) S.prefs.ohne.push(String(w)); }); save("prefs"); }
     if (j.shopping && Array.isArray(j.shopping.extra)) { S.shopping.extra = S.shopping.extra || []; j.shopping.extra.forEach(function (x) { if (x && x.t && !S.shopping.extra.some(function (y) { return y.t === x.t; })) S.shopping.extra.push(x); }); save("shopping"); }
     Object.keys(j.plan || {}).forEach(function (d) { var a = S.plan[d] = S.plan[d] || []; (j.plan[d] || []).forEach(function (id) { if (a.indexOf(id) === -1) a.push(id); }); });

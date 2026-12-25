@@ -30,11 +30,6 @@
     }, function () { toast("Der geteilte Link ist unvollständig – bitte noch einmal schicken lassen"); });
     return true;
   }
-  function webappOeffnen(link) {
-    var ziel = "webapp://" + String(link).replace(/^https?:\/\//, "");
-    window.__webappVersuch = ziel; // für den Test
-    try { location.href = ziel; } catch (x) { /* Safari zeigt ggf. „Adresse ungültig“ – Anleitung bleibt sichtbar */ }
-  }
   function uebergabeSheet(art, p, link, hier) {
     if (!p) { toast("Der geteilte Link ist unvollständig – bitte noch einmal schicken lassen"); return; }
     var was = art === "l" ? "Einkaufsliste" : art === "w" ? "Wochenplan" : "Rezept";

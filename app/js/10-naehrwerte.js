@@ -45,7 +45,6 @@
       '<button class="btn soft" data-a="close-sheet">Abbrechen</button>');
   }
   // Open Food Facts: nur auf Knopfdruck, nur in Deutschland verkaufte Produkte, BLS hat Vorrang
-  var OFF_URL = "https://de.openfoodfacts.org/cgi/search.pl";
   function offBereich(f) {
     var o = f.off;
     var kopf = '<p class="small" style="margin-top:14px"><b>Nicht dabei?</b> Produkte aus deutschen Supermärkten in <a href="https://de.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> suchen (offene, von Freiwilligen gepflegte Datenbank).</p>';
@@ -61,18 +60,16 @@
     var f = UI.nw; nwLesen();
     var q = (f.such || f.name || "").trim(); if (!q) return;
     f.off = { laden: true }; nwSheet();
-    var url = OFF_URL + "?search_terms=" + encodeURIComponent(q) + "&search_simple=1&action=process&json=1&page_size=20&fields=code,product_name,product_name_de,brands,nutriments,countries_tags";
-    var ctl = window.AbortController ? new AbortController() : null; var tm = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
-    fetch(url, ctl ? { signal: ctl.signal } : {}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
-      clearTimeout(tm);
+    var url = "/cgi/search.pl?search_terms=" + encodeURIComponent(q) + "&search_simple=1&action=process&json=1&page_size=20&fields=code,product_name,product_name_de,brands,nutriments,countries_tags";
+    netzHolen("produktsuche", url).then(function (j) {
       var zahl = function (x) { return x == null || x === "" || isNaN(+x) ? null : +x; };
       f.off = { treffer: (j.products || []).filter(function (pr) { return (pr.countries_tags || []).indexOf("en:germany") !== -1; }).map(function (pr) {
         var nu = pr.nutriments || {};
         var n = { kcal: zahl(nu["energy-kcal_100g"]), fat: zahl(nu.fat_100g), satFat: zahl(nu["saturated-fat_100g"]), carbs: zahl(nu.carbohydrates_100g), sugar: zahl(nu.sugars_100g), fiber: zahl(nu.fiber_100g), protein: zahl(nu.proteins_100g), salt: zahl(nu.salt_100g) };
-        return { code: String(pr.code || ""), name: (pr.product_name_de || pr.product_name || "").trim(), marke: String(pr.brands || "").split(",")[0].trim(), n: n };
+        return { code: String(pr.code || ""), name: String(pr.product_name_de || pr.product_name || "").trim(), marke: String(pr.brands || "").split(",")[0].trim(), n: n };
       }).filter(function (x) { return x.name && x.n.kcal != null && x.n.fat != null && x.n.carbs != null && x.n.protein != null && K.pruefeNaehrwerte(x.n, {}).ok; }).slice(0, 8) };
       if (UI.nw === f) nwSheet();
-    }, function () { clearTimeout(tm); f.off = { fehler: "Open Food Facts ist gerade nicht erreichbar (offline oder zu viele Anfragen). Bitte später noch einmal versuchen." }; if (UI.nw === f) nwSheet(); });
+    }, function () { f.off = { fehler: "Open Food Facts ist gerade nicht erreichbar (offline oder zu viele Anfragen). Bitte später noch einmal versuchen." }; if (UI.nw === f) nwSheet(); });
   }
   function nwStart(d) {
     UI.nw = { key: d.key, name: d.name, unit: d.unit || "", grund: d.grund || "unbekannt", rid: d.id || "", tab: "db", werte: {}, quelle: "Typische Werte (Oberbegriff)", such: "" };

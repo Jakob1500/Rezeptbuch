@@ -166,19 +166,6 @@
     } catch (x) { /* weiter */ }
     copy(text, "Gelerntes kopiert – bitte in WhatsApp oder Mail an Jakob einfügen"); done();
   }
-  // Unbekannte Zutaten an den Betreiber melden (nur der Zutatenname, kein Rezept, keine Person).
-  // Erst aktiv, wenn eine Melde-Adresse eingetragen ist UND die Nutzerin zugestimmt hat.
-  var MELDE_URL = window.MELDE_URL || ""; // z. B. ein ntfy-Thema – wird erst nach Freigabe durch Jakob eingetragen
-  function meldeUnbekannte() {
-    if (!MELDE_URL || S.prefs.melden !== true || !navigator.onLine) return;
-    var sent = S.meta.gemeldet || {}, neu = [];
-    Object.keys(S.recipes).forEach(function (id) { var n = S.recipes[id].recipe.nutrition; ((n && n.coverage.unmatched) || []).forEach(function (u) { if (!sent[u] && neu.indexOf(u) === -1) neu.push(u); }); });
-    if (!neu.length) return;
-    try {
-      fetch(MELDE_URL, { method: "POST", body: "Unbekannte Zutaten (Kombüse " + APP_VERSION + "): " + neu.slice(0, 40).join(", "), headers: { "Title": "Kombüse: Nährwerte fehlen" } })
-        .then(function (res) { if (res.ok) { neu.forEach(function (u) { sent[u] = Date.now(); }); S.meta.gemeldet = sent; save("meta"); } }, function () {});
-    } catch (x) { /* offline: später erneut */ }
-  }
   // Neuer Analyse-Kern: alle Rezepte einmal neu auswerten (Favorit, Titel von dir, „gekocht“ bleiben)
   function reanalyseAll() {
     if (S.meta.kern === K.VERSION) return 0;

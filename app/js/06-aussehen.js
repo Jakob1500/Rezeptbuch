@@ -32,6 +32,13 @@
     else { (S.prefs.design = S.prefs.design || {})[k] = w; if (k === "grund") S.prefs.theme = dunkelMedium.matches ? "hell" : S.prefs.theme === "dunkel" ? "system" : S.prefs.theme; }
     save("prefs"); applyTheme();
   }
+  // Aussehen aus einer Sicherung – nur wenn hier noch nichts gewählt ist (z. B. neuer Browser oder neues iPhone); nur bekannte Werte
+  function designUebernehmen(p) {
+    if (Object.keys(S.prefs.design || {}).length || S.prefs.ohneFoto || !istObjekt(p) || !(istObjekt(p.design) || p.ohneFoto || p.designGefragt)) return false;
+    var gut = function (k, w) { var t = TEILE.filter(function (x) { return x[0] === k; })[0]; return !!t && t[3].some(function (x) { return x[0] === w; }); }, d = S.prefs.design = {};
+    Object.keys(p.design || {}).forEach(function (k) { if (gut(k, p.design[k])) d[k] = p.design[k]; });
+    if (gut("ohne", p.ohneFoto)) S.prefs.ohneFoto = p.ohneFoto; if (/^(system|hell|dunkel)$/.test(p.theme)) S.prefs.theme = p.theme; S.prefs.designGefragt = true; return true;
+  }
   function applyTheme() {
     var t = S.prefs.theme, R = document.documentElement, dk = istDunkel(), F = FARBWELT[dz("farbe")], weiss = !dk && dz("grund") === "weiss", misch = function (a, p, b) { return "color-mix(in srgb, " + a + " " + p + "%, " + b + ")"; };
     if (t === "hell") R.setAttribute("data-theme", "light");

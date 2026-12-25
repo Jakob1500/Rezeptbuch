@@ -49,7 +49,7 @@
     }).catch(function (e) { sheet('<h2>Das hat nicht geklappt</h2><p class="small">Gelöscht ist nichts. Prüfe dein Internet und versuch es noch einmal.</p><p class="small muted">' + esc(e && e.message || e) + '</p><button class="btn soft" data-a="close-sheet">Schließen</button>'); });
   }
   function fuellenAbruf(h, ids, nochmal) {
-    return fetch(h + "/wp-json/wp/v2/posts?per_page=100&include=" + ids.join(",") + "&_fields=id,link,title,content", { credentials: "omit", referrerPolicy: "no-referrer" }).then(function (x) { if (!x.ok) throw new Error("Antwort " + x.status); return x.json(); })
+    return netzHolen(h, "/wp-json/wp/v2/posts?per_page=100&include=" + ids.join(",") + "&_fields=id,link,title,content", { warten: 30000, maxMB: 20 })
       .catch(function (e) { if (!nochmal) throw e; return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return fuellenAbruf(h, ids, 0); }); });
   }
   function fuellenSetzen() {
@@ -74,6 +74,7 @@
     })();
   }
   function handleImportEcht(p, forceSave) {
+    ["u", "bu"].forEach(function (k) { if (p[k]) p[k] = sichereUrl(p[k]); }); ["t", "d", "o", "s", "a", "b"].forEach(function (k) { if (p[k]) p[k] = String(p[k]).slice(0, k === "b" || k === "t" ? 3e6 : 1e5); }); // Eingang vom Kurzbefehl
     UI.geteiltNext = !!(p && p.g); // kommt von einem geteilten Kombüse-Link (B6)
     S.meta.lastImport = { at: Date.now(), u: (p.u || "").length, t: (p.t || "").length, d: (p.d || "").length, o: (p.o || "").length, s: (p.s || "").length }; save("meta");
     var text = p.t || "", url = p.u || "";

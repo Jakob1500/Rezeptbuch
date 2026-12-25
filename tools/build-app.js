@@ -100,6 +100,7 @@ if (fs.existsSync(path.join(docs, "teilen.html"))) {
   fs.mkdirSync(path.join(docs, "t"), { recursive: true });
   fs.writeFileSync(path.join(docs, "t", "index.html"), fs.readFileSync(path.join(docs, "teilen.html"), "utf8").replace(/(href|src)="((?:icon|logo-k)[^"]*)"/g, '$1="../$2"'));
 }
+for (const f of ["index.html", "teilen.html", "t/index.html"]) require("./schutzregel.js")(path.join(docs, f)); // Content-Security-Policy
 const prev = process.argv[2];
 if (prev) fs.writeFileSync(prev, body);
 console.log("docs/index.html", (page.length / 1024).toFixed(0) + " KB" + (prev ? " · Vorschau: " + prev : ""));

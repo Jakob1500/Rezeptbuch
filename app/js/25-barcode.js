@@ -23,10 +23,10 @@
   function barcodeSuchen(code) {
     var m = S.meta.produkte = S.meta.produkte || {}; if (m[code]) { barcodeZeigen(code, m[code]); return; }
     if (!navigator.onLine) { toast("Für ein neues Produkt braucht die App kurz Internet"); return; }
-    toast("Suche Produkt …"); var ab = typeof AbortController === "function" ? new AbortController() : null, uhr = setTimeout(function () { if (ab) ab.abort(); }, 9000);
-    fetch("https://world.openfoodfacts.org/api/v2/product/" + code + ".json?fields=product_name,product_name_de,generic_name,generic_name_de,quantity,product_quantity,product_quantity_unit", { signal: ab ? ab.signal : undefined, credentials: "omit", referrerPolicy: "no-referrer" }).then(function (r) { if (r.status === 404) return {}; if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
-      clearTimeout(uhr); var p = V.produkt(j, NW.zutaten || NW); if (p && p.key) { m[code] = p; save("meta"); } barcodeZeigen(code, p);
-    }).catch(function () { clearTimeout(uhr); toast("Open Food Facts antwortet gerade nicht"); });
+    toast("Suche Produkt …");
+    netzHolen("barcode", "/api/v2/product/" + encodeURIComponent(code) + ".json?fields=product_name,product_name_de,generic_name,generic_name_de,quantity,product_quantity,product_quantity_unit", { warten: 9000, fehlt: {} }).then(function (j) {
+      var p = V.produkt(j, NW.zutaten || NW); if (p && p.key) { m[code] = p; save("meta"); } barcodeZeigen(code, p);
+    }).catch(function () { toast("Open Food Facts antwortet gerade nicht"); });
   }
   function barcodeZeigen(code, p) {
     if (!p || !p.key) { sheet('<h2>' + (p ? 'Nicht zugeordnet' : 'Produkt nicht gefunden') + '</h2><p>' + (p ? '„' + esc(p.produkt) + '“ kennt die App noch nicht.' : 'Die Nummer ' + esc(code) + ' steht nicht in der Datenbank.') + '</p>' + zuordnenFeld(code, p) + '<button class="btn soft" data-a="barcode">Anderes Produkt scannen</button>'); return; }

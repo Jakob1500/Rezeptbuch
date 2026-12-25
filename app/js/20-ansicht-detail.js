@@ -144,12 +144,12 @@
         while (n < hl + hd) { var s = dec(CL); if (s < 16) ls[n++] = s; else { var r, v = 0; if (s === 16) { v = ls[n - 1]; r = 3 + rb(2); } else if (s === 17) r = 3 + rb(3); else r = 11 + rb(7); while (r--) ls[n++] = v; } }
         L = baue(ls.subarray(0, hl)); D = baue(ls.subarray(hl));
       } else throw new Error("Blocktyp ungültig");
-      for (;;) { var sy = dec(L); if (sy < 256) out.push(sy); else if (sy === 256) break; else { sy -= 257; var l = LB[sy] + rb(LE[sy]), ds = dec(D), d = DB[ds] + rb(DE[ds]), st = out.length - d; for (i = 0; i < l; i++) out.push(out[st + i]); } }
+      for (;;) { if (out.length > 4e6) throw new Error("zu groß"); var sy = dec(L); if (sy < 256) out.push(sy); else if (sy === 256) break; else { sy -= 257; var l = LB[sy] + rb(LE[sy]), ds = dec(D), d = DB[ds] + rb(DE[ds]), st = out.length - d; for (i = 0; i < l; i++) out.push(out[st + i]); } }
     }
     return new Uint8Array(out);
   }
   function entpacken(code) {
-    return Promise.resolve().then(function () { return JSON.parse(new TextDecoder().decode(inflateRaw(vonB64url(code)))); });
+    return Promise.resolve().then(function () { return jsonLesen(new TextDecoder().decode(inflateRaw(vonB64url(code)))); });
   }
   // Kürzer (15.12.): Liste und Wochenplan ohne Feldnamen packen – [von, Einträge] bzw. [von, [[Tag, Rezepte]…]]
   function kompakt(art, p) { return art === "l" ? [p.von || "", p.z] : art === "w" ? [p.von || "", p.tage.map(function (t) { return [t.d, t.r]; })] : p; }
@@ -191,6 +191,7 @@
   function teilEmpfangen(code, obj) {
     var p = obj ? K.teilPaketPruefen(obj) : K.teilPaketLesen(code);
     if (!p) { toast("Der geteilte Link ist unvollständig – bitte noch einmal schicken lassen"); return false; }
+    if (p.typ === "woche") p.tage.forEach(function (t) { t.r = t.r.map(paketSichern).filter(Boolean); });
     UI.teilPaket = p;
     var von = p.von ? " von " + esc(p.von) : "";
     setTimeout(function () {
@@ -229,7 +230,7 @@
     return teilLink("k", K.rezeptPaket(e.recipe, titleOf(e)), "k:" + id);
   }
   function paketImport(code, obj) {
-    var p = obj ? K.paketPruefen(obj) : K.paketLesen(code);
+    var p = paketSichern(obj ? K.paketPruefen(obj) : K.paketLesen(code));
     if (!p) { toast("Der geteilte Link ist unvollständig – bitte noch einmal schicken lassen"); return false; }
     var res = A({ paket: p });
     var out = addRecipe(res, { input: { paket: p, url: p.u || "", account: p.a || "" }, geteilt: true });

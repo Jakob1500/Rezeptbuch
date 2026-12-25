@@ -1,5 +1,8 @@
 # Kombüse
 - Neue Funktionen zuerst nur in der Test-App (`docs/test` auf `main`); die echte App erst nach ausdrücklicher Freigabe von Jakob.
-- Bewegung, Drücken, Wischen, Fenster: Regeln und Werte in `BEWEGUNG.md` gelten für jede neue Funktion.
-- Farben kommen aus `FARBWELT` in `app/index.template.html`; keine eigenen erfinden.
-- Nach Änderungen: `node tools/build-app.js`, Tests in `tools/` und `tests/`, neue Punkte in `tools/unveroeffentlicht.json`.
+- Aufbau und Bau: `README.md`. Sicherheit: `SICHERHEIT.md` (vor jeder Funktion mit Daten von außen lesen). Bewegung, Drücken, Wischen, Fenster: `BEWEGUNG.md`.
+- Farben kommen aus `FARBWELT`, wählbare Bausteine aus `app/js/06-aussehen.js`; keine eigenen Farben oder festen Werte erfinden.
+- Neuer Bereich = neue Datei in `app/js/` (Nummer bestimmt die Reihenfolge) + Rechenteil ohne Oberfläche und Netz in `kern/`.
+- Muss in Safari, Ecosia, Chrome und Firefox laufen (`tools/browser-test.js`).
+- Vor dem Veröffentlichen: `node tools/build-app.js`, `python3 tools/test-app-bauen.py <main>/docs/test`, `node tools/alle-tests.js <main>/docs`; neue Punkte in `tools/unveroeffentlicht.json`.
+- Unbenutztes gleich löschen, nicht auskommentieren. Git merkt sich alles.

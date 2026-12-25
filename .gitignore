@@ -7,10 +7,21 @@ daten/ig-posts.json
 *.zip
 # Rohdaten des BLS (groß; Auszug liegt in daten/bls-auszug.json)
 daten/bls-roh/
-labor/rezept-labor.html
 node_modules/
 .DS_Store
 # Eingang „Gelerntes“ von Nutzern (nur lokal prüfen)
 lernen-eingang/
 # Echte Fälle aus Meldungen (fremde Instagram-Texte, nur lokal)
 tests/faelle/
+# Wird von tools/build-app.js erzeugt (Quellen: app/, kern/, daten/)
+docs/bilder/
+docs/kueche/
+docs/schriften/
+docs/t/
+docs/index.html
+docs/sw.js
+docs/manifest.webmanifest
+docs/bls-suche.json
+docs/zutaten-welt.json
+docs/kuechen-modell.json
+docs/lesen/bon-leser.js
