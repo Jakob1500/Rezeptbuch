@@ -33,6 +33,7 @@
   --font: "Plus Jakarta Sans", var(--font-sys); --font-display: var(--font); --fw-titel: 700; --ls-titel: -0.025em;
   --r-group: 28px; --r-ctl: 24px; --r-feld: 20px; --r-klein: 18px; --r-pille: 999px; --r-fab: 28px; --r-leiste: 34px;
   --tabbar-h: 76px; --unten: env(safe-area-inset-bottom, 0px); --panel: 0px;
+  --raus: cubic-bezier(.23, 1, .32, 1); --fenster: cubic-bezier(.32, .72, 0, 1);
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #131211; --surface: #201F1D; --surface-2: #2E2C29; --ink: #F4F1EB; --muted: #ABA59B; --line: #383532;
@@ -214,7 +215,7 @@ button.begriff::before { content: ""; position: absolute; inset: -9px -4px; }
 .fab { width: 56px; height: 56px; border-radius: var(--r-fab); border: 0; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; box-shadow: 0 4px 14px rgba(0,0,0,.22); }
 .fab svg { width: 26px; height: 26px; transition: transform .18s; }
 #fab.auf .fab svg { transform: rotate(45deg); }
-.fabmenu { display: grid; justify-items: end; gap: 10px; }
+.fabmenu { transform-origin: bottom right; display: grid; justify-items: end; gap: 10px; }
 .fabmenu button { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px; border: 1px solid var(--line); border-radius: var(--r-pille); background: var(--hoch); color: var(--ink); font-weight: 600; box-shadow: 0 4px 14px rgba(0,0,0,.16); }
 .fabmenu svg { width: 20px; height: 20px; }
 .fabzu { position: fixed; inset: 0; z-index: -1; background: color-mix(in srgb, var(--bg) 72%, transparent); }
@@ -232,8 +233,10 @@ body.mitfab .app { padding-bottom: calc(var(--tabbar-h) + 92px + env(safe-area-i
 .tab .pill { position: absolute; top: 6px; left: calc(50% + 8px); min-width: 18px; height: 18px; border-radius: 9px; background: var(--brand); color: var(--brand-ink); font-size: 0.68rem; display: grid; place-items: center; padding: 0 5px; font-variant-numeric: tabular-nums; }
 
 /* Blatt von unten (Dialoge) */
-.scrim { position: fixed; inset: 0; background: rgba(0,0,0,.38); z-index: 30; display: grid; align-items: end; }
-.sheet { background: var(--bg); border-radius: var(--r-group) var(--r-group) 0 0; max-height: 88vh; overflow-y: auto; padding-block: 10px calc(20px + env(safe-area-inset-bottom, 0px));
+#layer-aus > * { z-index: 29 !important; pointer-events: none; } /* Fenster, das gerade hinausgleitet */
+.schleier { position: absolute; inset: 0; z-index: -1; background: rgba(0,0,0,.38); touch-action: none; }
+.scrim { position: fixed; inset: 0; z-index: 30; display: grid; align-items: end; }
+.sheet { background: var(--bg); border-radius: var(--r-group) var(--r-group) 0 0; max-height: 88vh; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; padding-block: 10px calc(20px + env(safe-area-inset-bottom, 0px));
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 16px; max-width: 640px; width: 100%; margin: 0 auto; }
 .sheet:focus { outline: none; }
 .sheet .grab { touch-action: none; width: 38px; height: 5px; border-radius: 3px; background: var(--line); justify-self: center; }
@@ -407,15 +410,14 @@ a { color: var(--accent); }
 .coach.spot { background: transparent; }
 .coach.oben { align-items: start; padding-top: calc(16px + env(safe-area-inset-top, 0px)); }
 .coach .card { position: relative; z-index: 1; }
-.spot-ring { position: fixed; border-radius: 14px; box-shadow: 0 0 0 3px var(--brand), 0 0 0 200vmax rgba(0, 0, 0, .5); cursor: pointer; animation: spot-puls 1.6s ease-in-out infinite; }
-@keyframes spot-puls { 50% { box-shadow: 0 0 0 3px var(--brand), 0 0 0 9px rgba(200, 104, 42, .35), 0 0 0 200vmax rgba(0, 0, 0, .5); } }
+.spot-ring { position: fixed; border-radius: 14px; box-shadow: 0 0 0 3px var(--brand), 0 0 0 200vmax rgba(0, 0, 0, .5); cursor: pointer; }
 .spot-pfeil { position: fixed; width: 30px; height: 30px; color: var(--brand); pointer-events: none; }
 .spot-pfeil svg { width: 100%; height: 100%; fill: currentColor; stroke: #fff; stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .4)); }
 .spot-pfeil.u { animation: pfeil-u .9s ease-in-out infinite alternate; }
 .spot-pfeil.o { animation: pfeil-o .9s ease-in-out infinite alternate; }
 .spot-pfeil.o svg { transform: rotate(180deg); }
 .spot-ring[hidden], .spot-pfeil[hidden] { display: none; }
-@media (prefers-reduced-motion: reduce) { .spot-ring, .spot-pfeil { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .spot-pfeil { animation: none; } }
 /* Handy-Bilder in den Anleitungen: immer im hellen iOS-Look, damit sie wie das echte iPhone aussehen */
 .ill { position: relative; height: 200px; border-radius: 14px; background: linear-gradient(160deg, var(--brand-soft), var(--surface-2)); overflow: hidden; font: 500 11px/1.25 var(--font); color: #111; text-align: left; }
 .ill .tel { box-shadow: 0 0 0 1px rgba(255, 255, 255, .14); position: absolute; left: 50%; width: 226px; margin-left: -113px; background: #fff; border: 7px solid #1d1d1f; overflow: hidden; display: flex; flex-direction: column; }
@@ -497,9 +499,8 @@ a { color: var(--accent); }
 .ill .m-homeicon i, .ill .m-homeicon img { width: 38px; height: 38px; border-radius: 10px; }
 .ill .m-homeicon .m-zeile { width: 26px; height: 5px; margin: 0; background: rgba(255, 255, 255, .7); }
 /* Die Stelle zum Antippen: leuchtet, ein Pfeil zeigt darauf */
-.ill .ziel { position: relative; cursor: pointer; pointer-events: auto; box-shadow: 0 0 0 2.5px #C8682A; animation: ziel-puls 1.6s ease-in-out infinite; z-index: 1; }
+.ill .ziel { position: relative; cursor: pointer; pointer-events: auto; box-shadow: 0 0 0 2.5px #C8682A; z-index: 1; }
 .ill .m-li.ziel { border-radius: 8px; background: #FFF0E2; }
-@keyframes ziel-puls { 0%, 100% { box-shadow: 0 0 0 2.5px #C8682A, 0 0 0 2.5px rgba(200, 104, 42, .5); } 50% { box-shadow: 0 0 0 2.5px #C8682A, 0 0 0 9px rgba(200, 104, 42, 0); } }
 .ill .pfeil { position: absolute; width: 26px; height: 26px; color: #C8682A; pointer-events: none; z-index: 2; }
 .ill .pfeil svg { width: 100%; height: 100%; fill: currentColor; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35)); }
 .ill .pfeil.u { top: calc(100% + 3px); left: 50%; margin-left: -13px; animation: pfeil-u .9s ease-in-out infinite alternate; }
@@ -513,7 +514,7 @@ a { color: var(--accent); }
 @keyframes pfeil-u { to { transform: translateY(5px); } }
 @keyframes pfeil-o { to { transform: translateY(-5px); } }
 @keyframes pfeil-r { to { transform: translateX(5px); } }
-@media (prefers-reduced-motion: reduce) { .ill .ziel, .ill .pfeil { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ill .pfeil { animation: none; } }
 .addrow .input { flex: 1; }
 .addrow .btn { width: auto; }
 .cook .foot2 { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; max-width: 640px; width: 100%; margin: 0 auto; }
@@ -612,7 +613,24 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
 .glance { display: grid; gap: 10px; padding: 16px; }
 .glance div { display: flex; gap: 10px; align-items: flex-start; font-size: 0.93rem; }
 .glance svg { width: 20px; height: 20px; color: var(--accent); flex: none; margin-top: 1px; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+/* Bewegung und Berührung (Skills von Emil Kowalski, 25.12.2026; Regeln in BEWEGUNG.md) */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, summary, a, [data-a] { touch-action: manipulation; }
+button, summary { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+button:not(.toggle):not(.punkt):not(.row):not(.auf) { transition: scale .16s var(--raus); }
+button:not(.toggle):not(.punkt):not(.row):not(.auf):not(:disabled):active { scale: .97; }
+button.kachel:not(:disabled):active, button.fach:not(:disabled):active, button.cat:not(:disabled):active { scale: .98; }
+button.row:active, .row[data-a]:active { background: color-mix(in srgb, var(--ink) 6%, var(--surface)); }
+.cook .body, .bonliste { overscroll-behavior: contain; }
+.toast { touch-action: none; }
+.info details[open] > .body { animation: einblenden .2s ease; }
+@keyframes einblenden { from { opacity: 0; } }
+/* Lange Wörter brechen um, statt abgeschnitten zu werden */
+.row .main, .row .main > *, .steptext, .stephead, .sheet h2, .sheet p, .topbar h1, .titelzeile, .kachel .title, .toast, .banner .main, .btn { overflow-wrap: anywhere; }
+.row .main > *, .sheet > *, .cook .body > *, .banner .main { min-width: 0; }
+.app p, .app b, .hk .wann, .hk .sub, .sheet b, .cat span { overflow-wrap: anywhere; }
+.hk, .group.empty { grid-template-columns: minmax(0, 1fr); } .hk .inhalt, .hk .inhalt > * { min-width: 0; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-property: opacity, background-color !important; } button:active { scale: 1 !important; opacity: .7; } }
 @media (min-width: 700px) { .topbar h1 { font-size: 2.25rem; } }
 </style>
 
@@ -622,6 +640,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
 <div id="bau" role="region" aria-label="Baukasten" hidden></div>
 <input type="file" id="expfile" accept=".zip,.json,application/zip,application/json" multiple class="sr" aria-label="Instagram-Export auswählen">
 <div id="layer"></div>
+<div id="layer-aus"></div>
 <div id="coach"></div>
 
 <script>/*KERN*/</script>
@@ -644,7 +663,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
   V.mitProfil(function () { V.personen(S.prefs.persons); return [ZENTRAL, S.lernen]; });
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.56";
+  var APP_VERSION = "0.20.57";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = false;
@@ -855,10 +874,75 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
   }
 
   // ------------------------------------------------------------------ Hilfen
+  // Bewegung an einer Stelle: nur transform und opacity, jederzeit unterbrechbar. Regeln und Werte: BEWEGUNG.md
+  var KURVE = { raus: "cubic-bezier(.23,1,.32,1)", fenster: "cubic-bezier(.32,.72,0,1)" }, ruhig = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function lauf(el, von, nach, ms, kurve, bleibt) { return el && el.animate ? el.animate([von, nach], { duration: ms, easing: kurve || KURVE.raus, fill: bleibt ? "forwards" : "none" }) : null; }
+  // Hereinkommen: aus „von“ in die Ruhelage; bei „Bewegung reduzieren“ nur sanft einblenden
+  function rein(el, von, ms, kurve) {
+    if (!el) return; if (ruhig.matches) { lauf(el, { opacity: 0 }, { opacity: 1 }, 150, "ease"); return; }
+    var a = { transform: von, opacity: 0 }, b = { transform: getComputedStyle(el).transform, opacity: 1 }; if (b.transform === "none") b.transform = "translate(0,0)"; if (kurve === KURVE.fenster) { delete a.opacity; delete b.opacity; } lauf(el, a, b, ms, kurve);
+  }
+  function hoeheJetzt(el) { var m = getComputedStyle(el).transform; return m && m !== "none" ? new DOMMatrix(m).m42 : 0; }
+  function stopp(el) { if (el.getAnimations) el.getAnimations().forEach(function (a) { a.cancel(); }); }
+  // Geschwindigkeit des Fingers in Pixel je Millisekunde aus den letzten 100 ms
+  function tempoNeu(x, y) { return [{ t: performance.now(), x: x, y: y }]; }
+  function tempoDazu(l, x, y) { var t = performance.now(); l.push({ t: t, x: x, y: y }); while (l.length > 2 && t - l[0].t > 100) l.shift(); }
+  function tempo(l, achse) { var a = l[0], b = l[l.length - 1], t = performance.now(); return t - b.t > 40 || b.t === a.t ? 0 : (b[achse] - a[achse]) / (b.t - a.t); }
+  function toastDa(t, ersetzt) { document.body.appendChild(t); if (ersetzt) lauf(t, { opacity: 0 }, { opacity: 1 }, 150, "ease"); else rein(t, "translate(-50%," + (t.classList.contains("oben") ? "-100%" : "100%") + ")", 400, "ease"); toastWisch(t); }
+  function toastWeg(t) {
+    if (!t.isConnected || t.dataset.weg) return; t.dataset.weg = "1"; t.style.pointerEvents = "none"; var s = getComputedStyle(t), a = { opacity: s.opacity, transform: s.transform };
+    lauf(t, a, ruhig.matches ? { opacity: 0, transform: s.transform } : { opacity: 0, transform: "translate(-50%," + (t.classList.contains("oben") ? "-100%" : "100%") + ")" }, 200, "ease", true); setTimeout(function () { t.remove(); }, 200);
+  }
+  // Meldung wegwischen: dorthin, wo sie herkam. Weg ab 45 px oder schnellem Schwung, sonst federt sie zurück
+  function toastWisch(t) {
+    var y0 = null, l, y = 0, ri = t.classList.contains("oben") ? -1 : 1;
+    t.addEventListener("pointerdown", function (e) { if (y0 != null) return; y0 = e.clientY; y = 0; l = tempoNeu(0, e.clientY); });
+    t.addEventListener("pointermove", function (e) {
+      if (y0 == null) return; var d = (e.clientY - y0) * ri; if (!y && Math.abs(d) < 6) return; if (!y) { stopp(t); try { t.setPointerCapture(e.pointerId); } catch (x) { /* egal */ } }
+      tempoDazu(l, 0, e.clientY); y = d > 0 ? d : d / (1.5 + Math.abs(d) / 20) || .1; t.style.transform = "translate(-50%," + y * ri + "px)";
+    });
+    var ende = function (e) {
+      if (y0 == null) return; y0 = null; if (!y) return;
+      if (e.type === "pointerup" && y > 0 && (y >= 45 || tempo(l, "y") * ri > .11)) { toastWeg(t); return; }
+      var s = getComputedStyle(t).transform; t.style.transform = ""; lauf(t, { transform: s }, { transform: getComputedStyle(t).transform }, 250);
+    };
+    t.addEventListener("pointerup", ende); t.addEventListener("pointercancel", ende);
+  }
+  // Fenster und Vollbild-Ansichten: Die App ist beim Schließen sofort frei, nur ein Abbild gleitet noch hinaus (in #layer-aus)
+  var EBENE = { frisch: 0 };
+  function ebeneRein(voll) {
+    var L = $("#layer"), el = L.firstElementChild, sh = L.querySelector(".sheet"), alt = EBENE.vorher, y = EBENE.y || 0; EBENE.vorher = null; EBENE.y = 0;
+    if (!el || (!voll && alt === "sheet" && !y) || (voll && alt === voll)) return;
+    if (voll === "cook") { rein(el, "translateY(100%)", 400, KURVE.fenster); return; }
+    if (voll) { lauf(el, { opacity: 0 }, { opacity: 1 }, 200, "ease"); return; }
+    if (y && !ruhig.matches) lauf(sh, { transform: "translateY(" + y + "px)" }, { transform: "translateY(0)" }, 300, KURVE.fenster); else rein(sh, "translateY(100%)", 400, KURVE.fenster);
+    if (alt !== "sheet") lauf(el.querySelector(".schleier"), { opacity: 0 }, { opacity: 1 }, 300, "ease");
+  }
+  // Vor dem Neuzeichnen merken, was offen ist: Fenster → Fenster tauscht den Inhalt ohne neues Hereingleiten
+  function ebeneMerken() {
+    var L = $("#layer"), sh = L.querySelector(".sheet"), a = L.firstElementChild;
+    EBENE.vorher = sh ? "sheet" : a ? (a.classList.contains("cook") ? "cook" : a.classList.contains("kueche") ? "kueche" : a.classList.contains("dstart") ? "dstart" : "") : null; EBENE.y = sh ? hoeheJetzt(sh) : 0;
+    if (!sh && EBENE.frisch === 1) { EBENE.vorher = "sheet"; $("#layer-aus").innerHTML = ""; }
+  }
+  function ebeneWeg(sofort, schwung) {
+    var L = $("#layer"), G = $("#layer-aus"), alt = L.firstElementChild; G.innerHTML = "";
+    if (!alt || sofort || !alt.animate || document.hidden) { L.innerHTML = ""; return; }
+    var sh = alt.querySelector(".sheet"), ziel = sh || alt, sl = alt.querySelector(".schleier"), y = hoeheJetzt(ziel), h = ziel.offsetHeight, slo = sl ? getComputedStyle(sl).opacity : 1, op = getComputedStyle(ziel).opacity;
+    var rollen = [ziel].concat(Array.prototype.slice.call(ziel.querySelectorAll("*"))).filter(function (x) { return x.scrollTop; }).map(function (x) { return [x, x.scrollTop]; });
+    G.appendChild(alt); L.innerHTML = ""; alt.setAttribute("inert", ""); alt.setAttribute("aria-hidden", "true"); alt.removeAttribute("role"); alt.removeAttribute("data-a"); if (sh) sh.removeAttribute("role");
+    Array.prototype.forEach.call(alt.querySelectorAll("[id]"), function (x) { x.removeAttribute("id"); }); Array.prototype.forEach.call(alt.querySelectorAll("[data-a]"), function (x) { x.removeAttribute("data-a"); });
+    rollen.forEach(function (x) { x[0].scrollTop = x[1]; }); stopp(ziel);
+    var ms = schwung ? Math.max(140, Math.min(260, (h - y) / schwung)) : 260, gleiten = !ruhig.matches && (sh || alt.classList.contains("cook")); if (!gleiten) ms = 150;
+    if (gleiten) lauf(ziel, { transform: "translateY(" + y + "px)" }, { transform: "translateY(" + h + "px)" }, ms, schwung ? KURVE.raus : KURVE.fenster, true); else lauf(ziel, { opacity: op }, { opacity: 0 }, ms, "ease", true);
+    if (sl) { stopp(sl); lauf(sl, { opacity: slo }, { opacity: 0 }, ms, "ease", true); }
+    if (sh) { EBENE.frisch = 1; setTimeout(function () { EBENE.frisch = 0; }, 0); }
+    setTimeout(function () { if (alt.parentNode === G) alt.remove(); }, ms);
+  }
   function toast(msg) {
+    var ersetzt = document.querySelector(".toast:not(.mitknopf)");
     Array.prototype.forEach.call(document.querySelectorAll(".toast:not(.mitknopf)"), function (x) { x.remove(); }); // Meldungen nicht übereinander stapeln
     var t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg;
-    document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2200);
+    toastDa(t, ersetzt); setTimeout(function () { toastWeg(t); }, 2200);
   }
   function copy(text, okMsg) {
     var done = function () { toast(okMsg || "Kopiert"); };
@@ -1091,9 +1175,10 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
   if (dunkelMedium.addEventListener) dunkelMedium.addEventListener("change", function () { applyTheme(); });
   // Startfrage „Wie soll deine Kombüse aussehen?“ – beim Einrichten und einmal für alle, die schon dabei sind
   function designStart() {
+    ebeneMerken();
     $("#layer").innerHTML = '<div class="dstart" role="dialog" aria-modal="true" aria-label="Aussehen wählen" tabindex="-1"><span class="bildf" aria-hidden="true" style="background-image:url(bilder/curry.jpg)"></span><div><h2>Wie soll deine Kombüse aussehen?</h2><p class="muted" style="margin-block:0">Du kannst sofort loslegen oder das Aussehen selbst zusammenstellen. Ändern geht später jederzeit unter „Ich & Haushalt“.</p>' +
       '<button class="btn accent" data-a="design-standard">Standard nehmen</button><button class="btn soft" data-a="design-selbst">Selbst zusammenstellen</button></div></div>';
-    try { $("#layer .dstart").focus({ preventScroll: true }); } catch (e) { /* egal */ }
+    ebeneRein("dstart"); try { $("#layer .dstart").focus({ preventScroll: true }); } catch (e) { /* egal */ }
   }
   function designFertig(text) {
     UI.bau = null; UI.ort = null; S.prefs.designGefragt = true; designMerken(); save("prefs"); bauZeigen(); UI.tab = "rezepte"; UI.detail = null; render(); window.scrollTo(0, 0);
@@ -1116,7 +1201,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
   }
   function bauBlick() { var t = UI.bau.teile[UI.bau.i], z = t[4] && document.querySelector("#app " + t[4].split(", ").join(", #app ")); window.scrollTo(0, z ? Math.max(0, z.getBoundingClientRect().top + window.scrollY - 70) : 0); }
   function bauZeigen(fokus) {
-    var B = $("#bau"), b = UI.bau; document.body.classList.toggle("bau", !!b); B.hidden = !b; if (!b) { B.innerHTML = ""; return; }
+    var B = $("#bau"), b = UI.bau; var bauNeu = b && B.hidden; document.body.classList.toggle("bau", !!b); B.hidden = !b; if (bauNeu) rein(B, "translateY(100%)", 300, KURVE.fenster); if (!b) { B.innerHTML = ""; return; }
     var t = b.teile[b.i], letzter = b.i === b.teile.length - 1, akt = dz(t[0]), dk = istDunkel(), alt = B.querySelector(".bwahl"), x = !fokus && alt ? alt.scrollLeft : 0;
     B.innerHTML = '<div class="bkopf"><button class="rund" data-a="bau-zurueck" aria-label="Voriger Teil"' + (b.i ? '' : ' disabled') + '>' + ic("back") + '</button><div><h2 tabindex="-1">' + esc(t[1]) + '</h2><p>Teil ' + (b.i + 1) + ' von ' + b.teile.length + '</p></div><button class="rund hell' + (letzter ? '' : ' vor') + '" data-a="bau-weiter" aria-label="' + (letzter ? 'Fertig' : 'Nächster Teil') + '">' + ic(letzter ? "check" : "back") + '</button></div>' +
       '<div class="bwahl" role="group" aria-label="' + esc(t[1]) + '">' + t[3].map(function (w) { return '<button data-a="bau-wahl" data-v="' + w[0] + '" aria-pressed="' + (akt === w[0]) + '">' + (t[0] === "farbe" ? '<i aria-hidden="true" style="background:' + FARBWELT[w[0]][dk ? 6 : 3] + '"></i>' : '') + esc(w[1]) + '</button>'; }).join("") + '</div>' +
@@ -1133,9 +1218,9 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
   }
   function setHave(key, have, o) { o = o || {}; var k = V.schluessel(key); if (S.shopping.gekauft) delete S.shopping.gekauft[k]; V.setzen(S.pantry, k, have ? "da" : "leer", { name: o.name && V.anzeige(k, o.name), gang: o.gang || gangFuer(V.anzeige(k)), bedarf: o.bedarf }); save("pantry"); save("shopping"); }
   function toastZurueck(msg, fn) {
-    Array.prototype.forEach.call(document.querySelectorAll(".toast"), function (x) { x.remove(); });
+    var ersetzt = document.querySelector(".toast"); Array.prototype.forEach.call(document.querySelectorAll(".toast"), function (x) { x.remove(); });
     var t = document.createElement("div"); t.className = "toast mitknopf" + ($("#layer").innerHTML ? " oben" : ""); t.setAttribute("role", "status"); t.innerHTML = "<span>" + esc(msg) + "</span>"; var b = document.createElement("button"); b.type = "button"; b.textContent = "Rückgängig"; t.appendChild(b);
-    b.addEventListener("click", function () { t.remove(); fn(); render(); toast("Rückgängig gemacht"); }); document.body.appendChild(t); setTimeout(function () { t.remove(); }, 7000);
+    b.addEventListener("click", function () { t.remove(); fn(); render(); toast("Rückgängig gemacht"); }); toastDa(t, ersetzt); setTimeout(function () { toastWeg(t); }, 7000);
   }
   // Vor dem Löschen Stand merken → Funktion, die ihn zurückholt
   function standMerken(keys) { var alt = {}; keys.forEach(function (k) { alt[k] = JSON.stringify(S[k]); }); return function () { keys.forEach(function (k) { S[k] = JSON.parse(alt[k]); save(k); }); }; }
@@ -1286,6 +1371,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
     if (zEl && !zEl.closest(".tabbar")) try { zEl.scrollIntoView({ block: "center" }); } catch (e) { /* egal */ }
     var bild = !zEl && st[3] && ILL[st[3]] ? ILL[st[3]]() : "", text = (typeof st[1] === "function" ? st[1]() : st[1]).replace(/\{SC\}/g, SC_NAME), titel = (st[2] || g.t).replace(/\{SC\}/g, SC_NAME);
     var knopf = st[4] === "sc" ? '<button class="btn accent" data-a="coach-sc">' + ic(scLink() ? "link" : "book") + (scLink() ? 'Kurzbefehl laden' : 'Bauanleitung öffnen') + '</button>' : '';
+    var coachNeu = !$("#coach .coach");
     $("#coach").innerHTML = '<div class="coach" role="dialog" aria-modal="true" aria-labelledby="coach-t">' +
       '<span class="spot-ring" data-a="coach-ring" hidden></span><span class="spot-pfeil" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M12 2l8 9h-5v11H9V11H4z"/></svg></span>' +
       '<div class="card' + (bild ? ' mitbild' : '') + '" tabindex="-1">' +
@@ -1297,7 +1383,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
       '<div class="act">' + (last ? '<span></span>' : '<button class="btn ghost" data-a="coach-skip">Überspringen</button>') +
       '<button class="btn ' + (knopf ? 'soft' : 'accent') + '" data-a="coach-next">' + ende + '</button></div></div></div>';
     coachPos();
-    var c = $("#coach .card"); if (c) try { c.focus({ preventScroll: true }); } catch (e) { /* egal */ }
+    var c = $("#coach .card"); if (coachNeu) rein(c, "translateY(12px)", 250); if (c) try { c.focus({ preventScroll: true }); } catch (e) { /* egal */ }
   }
   function coachFertig(uebersprungen) {
     var key = COACH.key; if (!key) return;
@@ -1750,7 +1836,11 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
     if (!an) { f.innerHTML = ""; return; }
     var menu = UI.fab ? '<div class="fabzu" data-a="fab"></div><div class="fabmenu"><button data-a="fab-einfuegen">' + ic("copy") + 'Geteiltes einfügen</button><button data-a="fab-neu">' + ic("edit") + 'Rezept selbst eingeben</button></div>' : '', alt = f.querySelector(".fab");
     if (!alt) f.innerHTML = '<div class="fabplatz"></div><button class="fab" data-a="fab" id="add-neu">' + ic("plus") + '</button>';
-    f.querySelector(".fabplatz").innerHTML = menu; alt = f.querySelector(".fab"); alt.setAttribute("aria-expanded", UI.fab ? "true" : "false"); alt.setAttribute("aria-label", UI.fab ? "Schließen" : "Rezept hinzufügen");
+    var platz = f.querySelector(".fabplatz"), offen = platz.querySelector(".fabmenu:not([inert])");
+    if (offen && !menu) { // schließen: kurz zurück zum Knopf, die App ist sofort frei
+      Array.prototype.forEach.call(platz.children, function (x) { x.setAttribute("inert", ""); x.style.pointerEvents = "none"; Array.prototype.forEach.call([x].concat(Array.prototype.slice.call(x.querySelectorAll("[data-a]"))), function (y) { y.removeAttribute("data-a"); }); lauf(x, { opacity: 1 }, x.className === "fabmenu" && !ruhig.matches ? { opacity: 0, transform: "scale(.95)" } : { opacity: 0 }, 120, null, true); setTimeout(function () { x.remove(); }, 120); });
+    } else { platz.innerHTML = menu; if (menu && !offen) { rein(platz.querySelector(".fabmenu"), "scale(.95)", 180); lauf(platz.querySelector(".fabzu"), { opacity: 0 }, { opacity: 1 }, 180, "ease"); } }
+    alt = f.querySelector(".fab"); alt.setAttribute("aria-expanded", UI.fab ? "true" : "false"); alt.setAttribute("aria-label", UI.fab ? "Schließen" : "Rezept hinzufügen");
   }
   function render() {
     V.personen(S.prefs.persons);
@@ -2032,7 +2122,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
       var k = ev.target.closest && ev.target.closest("[data-kachel]"); if (!k || UI.kachelEdit) return;
       lang = false; weg(); tm = setTimeout(function () { lang = true; UI.kachelEdit = true; S.meta.kachelTipp = true; save("meta"); try { if (navigator.vibrate) navigator.vibrate(20); } catch (e) { /* egal */ } render(); }, 550);
     });
-    ["pointerup", "pointercancel", "pointerleave", "scroll"].forEach(function (t) { document.addEventListener(t, function () { weg(); if (lang) setTimeout(function () { lang = false; }, 450); }, true); });
+    ["pointerup", "pointercancel", "pointerleave", "scroll"].forEach(function (t) { document.addEventListener(t, function (ev) { if (t === "pointerleave" && !(ev.target.hasAttribute && ev.target.hasAttribute("data-kachel"))) return; weg(); if (lang) setTimeout(function () { lang = false; }, 450); }, true); }); // die Kachel schrumpft beim Drücken: nur ganz verlassen bricht ab
     document.addEventListener("click", function (ev) { if (lang) { lang = false; ev.stopPropagation(); ev.preventDefault(); } }, true);
     document.addEventListener("contextmenu", function (ev) { if (ev.target.closest && ev.target.closest("[data-kachel]")) ev.preventDefault(); });
   })();
@@ -2795,12 +2885,13 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
     return out;
   }
   function renderCook() {
-    var c = UI.cook; if (!c) { $("#layer").innerHTML = ""; return; }
+    var c = UI.cook; if (!c) { ebeneWeg(); return; }
     (c.besucht = c.besucht || {})[c.step] = 1; (c.aktionen = c.aktionen || []).push(Date.now()); // für die Ausreißer-Prüfung (L)
     var e = S.recipes[c.id], r = e.recipe, cl = cookList(r), k = c.step, last = k === cl.length - 1;
     var serv = UI.servings[c.id] || defaultServings(r), f = r.servings ? serv / r.servings : 1;
     var seenC = {}, idx = cl[k].zutaten || (K.stepIngredients(r)[cl[k].k] || []);
     var ings = idx.map(function (n) { var i = r.ingredients[n]; if (!i || seenC[n]) return null; seenC[n] = 1; return clean2((i.qty != null ? (i.qtyEstimated ? "≈ " : "") + sq(i, i.qty, f) + " " : "") + unitText(i.unit, i.qty) + " " + i.name) + ((cl[k].ergaenzt || []).indexOf(n) !== -1 ? " · im Rezept ohne eigenen Schritt" : ""); }).filter(Boolean);
+    ebeneMerken();
     $("#layer").innerHTML = '<div class="cook" role="dialog" aria-modal="true" aria-label="Kochmodus"><div class="bar"><button class="iconbtn" data-a="cook-close" aria-label="Kochmodus beenden">' + ic("x") + '</button>' +
       '<span class="stepno">' + (cl[k].bereitlegen ? 'Vorbereitung' : 'Schritt ' + (cl[0].bereitlegen ? k : k + 1) + ' von ' + (cl[0].bereitlegen ? cl.length - 1 : cl.length)) + '</span><span style="width:44px"></span></div>' +
       '<div class="body"><div class="timers" id="timers" aria-live="polite"></div><div class="dots" aria-hidden="true">' + cl.map(function (_, j) { return '<i class="' + (j <= k ? "on" : "") + '"></i>'; }).join("") + '</div>' +
@@ -2811,6 +2902,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
       (ings.length ? '<div class="group">' + ings.map(function (t) { return '<div class="row"><span class="main"><span>' + esc(t) + '</span></span></div>'; }).join("") + '</div>' : '') + '</div>' +
       '<div class="foot2"><button class="btn soft" data-a="cook-prev"' + (k === 0 ? ' disabled style="opacity:.4"' : '') + '>Zurück</button>' +
       (last ? '<button class="btn accent" data-a="cook-done">Fertig gekocht</button>' : '<button class="btn" data-a="cook-next">Weiter</button>') + '</div></div>';
+    ebeneRein("cook");
     timerZeigen();
   }
   // Timer: laufen weiter, auch wenn der Kochmodus geschlossen wird; am Ende Ton, Vibration (wo möglich) und Hinweis
@@ -3387,11 +3479,35 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
 
   // ------------------------------------------------------------------ Blätter (Dialoge)
   function sheet(html) {
-    $("#layer").innerHTML = '<div class="scrim" data-a="close-sheet"><div class="sheet" role="dialog" aria-modal="true" tabindex="-1" data-stop="1"><span class="grab" aria-hidden="true"></span>' + html + '</div></div>';
+    ebeneMerken();
+    $("#layer").innerHTML = '<div class="scrim" data-a="close-sheet"><span class="schleier" aria-hidden="true"></span><div class="sheet" role="dialog" aria-modal="true" tabindex="-1" data-stop="1"><span class="grab" aria-hidden="true"></span>' + html + '</div></div>';
     // Fokus auf den Dialog (für VoiceOver), nicht auf ein Eingabefeld: sonst öffnet sich die Tastatur von selbst
     var dlg = $("#layer .sheet"); if (dlg) try { dlg.focus({ preventScroll: true }); } catch (e) { /* egal */ }
+    ebeneRein(); fensterZug(dlg);
   }
-  function closeSheet() { $("#layer").innerHTML = ""; if (UI.einwilligungSpaeter && einwilligungFehlt()) { UI.einwilligungSpaeter = false; setTimeout(einwilligungSheet, 400); } }
+  function closeSheet(sofort, schwung) { ebeneWeg(sofort === true, schwung); if (UI.einwilligungSpaeter && einwilligungFehlt()) { UI.einwilligungSpaeter = false; setTimeout(einwilligungSheet, 400); } }
+  // Am oberen Rand ziehen: folgt dem Finger 1:1, auch mitten im Gleiten greifbar. Zu ab einem Viertel der Höhe (höchstens 140 px) oder bei Schwung
+  function fensterZug(sh) {
+    if (!sh) return; var z = null, sl = $("#layer .schleier");
+    var setzen = function (y) { sh.style.transform = "translateY(" + y + "px)"; if (sl) { stopp(sl); sl.style.opacity = Math.max(0, 1 - y / z.h); } };
+    var zurueck = function () { var y = hoeheJetzt(sh), o = sl ? getComputedStyle(sl).opacity : 1; sh.style.transform = ""; if (sl) sl.style.opacity = ""; if (y > 0 && !ruhig.matches) { lauf(sh, { transform: "translateY(" + y + "px)" }, { transform: "translateY(0)" }, 300, KURVE.fenster); lauf(sl, { opacity: o }, { opacity: 1 }, 300, KURVE.fenster); } };
+    sh.addEventListener("touchstart", function (ev) {
+      if (z) return; var t = ev.touches[0], jetzt = hoeheJetzt(sh); if (ev.touches.length !== 1 || t.clientX <= 28 || sh.scrollTop > 0 || ev.target.closest("input, textarea, select")) return;
+      if (t.clientY - sh.getBoundingClientRect().top >= 56 && jetzt < 1) return; // nur am oberen Rand (Griff), sonst scrollt man; ein noch gleitendes Fenster lässt sich überall greifen
+      z = { id: t.identifier, x: t.clientX, y: t.clientY, von: jetzt, h: sh.offsetHeight, l: tempoNeu(t.clientX, t.clientY), an: jetzt >= 1 }; if (z.an) { stopp(sh); setzen(jetzt); }
+    }, { passive: true });
+    sh.addEventListener("touchmove", function (ev) {
+      if (!z) return; var t = Array.prototype.filter.call(ev.touches, function (x) { return x.identifier === z.id; })[0]; if (!t) return; var dx = t.clientX - z.x, dy = t.clientY - z.y;
+      if (!z.an) { if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return; if (dy <= 0 || Math.abs(dx) > dy) { z = null; return; } z.an = true; }
+      if (ev.cancelable) ev.preventDefault(); tempoDazu(z.l, t.clientX, t.clientY); setzen(Math.max(0, z.von + dy));
+    }, { passive: false });
+    sh.addEventListener("touchend", function (ev) {
+      if (!z || !Array.prototype.some.call(ev.changedTouches, function (x) { return x.identifier === z.id; })) return; var a = z; if (!a.an) { z = null; return; }
+      var y = hoeheJetzt(sh), v = tempo(a.l, "y"); z = null;
+      if (y > 8 && (v > .4 || (v > -.1 && y - a.von > 8 && y > Math.min(a.h * .25, 140)))) closeSheet(false, v > .4 ? v : 0); else zurueck();
+    }, { passive: true });
+    sh.addEventListener("touchcancel", function () { if (z && z.an) zurueck(); z = null; }, { passive: true });
+  }
   function settingsSheet() {
     var n = Object.keys(S.recipes).length;
     sheet('<h2>App</h2><p class="small muted">Wie die App aussieht und arbeitet. Alles über dich und deinen Haushalt steht unter „Ich & Haushalt“.</p>' + appFields() +
@@ -3448,8 +3564,9 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
       (geraeteZahl() ? '<div class="karte"><div class="kraster">' + [].concat.apply([], KUECHE.map(function (b) { return b[2]; })).filter(geraeteHat).map(function (g) { return kuecheKachel(g, true); }).join("") + '</div><div class="wrapchips" id="keigen"' + ((S.prefs.geraeteEigen || []).length ? ' style="margin-top:14px"' : '') + '>' + kuecheEigen() + '</div></div>' : '') + '</div>';
     else html = '<div class="buehne"><div class="welt"><img src="kueche/kueche.jpg" alt="Küche mit Arbeitsplatte, Herd, Regal, Schrank und Esstisch" draggable="false">' + KUECHE_SICHT.map(function (r, i) { return '<button class="punkt" data-a="kueche-punkt" data-i="' + i + '" style="left:' + r[3] * 100 + '%;top:' + r[4] * 100 + '%" aria-label="' + KUECHE[i][0] + '"><span></span></button>'; }).join("") + '</div>' +
       '<div class="koben"><button class="glas" data-a="kueche-zurueck"></button><span class="glas" id="kwo"></span></div><div class="ktitel"><h2></h2><p></p></div></div><div class="blatt"></div>';
+    ebeneMerken();
     $("#layer").innerHTML = '<div class="kueche" role="dialog" aria-modal="true" aria-label="Deine Küche" tabindex="-1">' + html + '<div class="kleiste"><div></div></div></div>';
-    var d = $("#layer .kueche"); try { d.focus({ preventScroll: true }); } catch (e) { /* egal */ }
+    ebeneRein("kueche"); var d = $("#layer .kueche"); try { d.focus({ preventScroll: true }); } catch (e) { /* egal */ }
     Q.frage = ob ? "Frage " + (UI.ob.i + 1) + " von " + (st.length - (UI.ob.nachtrag ? 0 : 1)) : "";
     if (!Q.ende) { kuecheBlatt(); kuecheBlick(true); kuecheZiehen(); } else kuecheLeiste();
   }
@@ -4518,6 +4635,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
   // damit man beim Kochen nicht versehentlich herausfällt.
   (function () {
     var start = null, ziel = null, RAND = 28, WEG = 80;
+    function zurueckfedern() { var a = $("#app"), t = a.style.transform; a.style.transform = ""; if (t && !ruhig.matches) lauf(a, { transform: t }, { transform: "translateX(0)" }, 200); }
     function zurueckZiel() {
       if ($("#layer .cook") || $("#layer .kueche")) return null;
       if ($("#layer .sheet")) return "sheet";
@@ -4528,37 +4646,39 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
     document.addEventListener("touchstart", function (ev) {
       var t = ev.touches[0]; start = null;
       if (ev.touches.length !== 1 || t.clientX > RAND) return;
-      ziel = zurueckZiel(); if (ziel) start = { x: t.clientX, y: t.clientY };
+      ziel = zurueckZiel(); if (ziel) start = { x: t.clientX, y: t.clientY, l: tempoNeu(t.clientX, t.clientY) };
     }, { passive: true });
     document.addEventListener("touchmove", function (ev) {
-      if (!start) return; var t = ev.touches[0], dx = t.clientX - start.x, dy = Math.abs(t.clientY - start.y);
-      if (dy > 40 && dy > dx) { start = null; $("#app").style.transform = ""; return; }
+      if (!start) return; var t = ev.touches[0], dx = t.clientX - start.x, dy = Math.abs(t.clientY - start.y); tempoDazu(start.l, t.clientX, t.clientY);
+      if (dy > 40 && dy > dx) { start = null; zurueckfedern(); return; }
       if (ziel !== "sheet" && dx > 0) $("#app").style.transform = "translateX(" + Math.min(dx * 0.35, 60) + "px)";
     }, { passive: true });
     document.addEventListener("touchend", function (ev) {
       if (!start) return; var t = ev.changedTouches[0], dx = t.clientX - start.x, dy = Math.abs(t.clientY - start.y);
-      $("#app").style.transform = ""; var z = ziel; start = null; ziel = null;
-      if (dx < WEG || dy > dx * 0.6) return;
+      var z = ziel, v = tempo(start.l, "x"); start = null; ziel = null;
+      if (!(dx >= WEG && v > -.1 || dx >= 30 && v > .4) || dy > dx * 0.6) { zurueckfedern(); return; }
+      $("#app").style.transform = "";
       if (z === "sheet") closeSheet(); else if (z && document.contains(z)) z.click();
     }, { passive: true });
-    document.addEventListener("touchcancel", function () { start = null; $("#app").style.transform = ""; }, { passive: true });
+    document.addEventListener("touchcancel", function () { start = null; zurueckfedern(); }, { passive: true });
   })();
   // Weitere Wischaktionen (Entscheidungen 06.11.): Kochmodus links/rechts = Schritt, Einkaufsliste rechts = abhaken
-  // (links = eigenen Eintrag löschen), offenes Fenster nach unten = schließen.
+  // (links = eigenen Eintrag löschen). Offenes Fenster nach unten ziehen: fensterZug().
   (function () {
     var w = null, WEG = 70;
+    // Weit genug gezogen, oder kurz und schnell in dieselbe Richtung
+    function weit(a, dx) { var v = tempo(a.l, "x"); return Math.abs(dx) >= WEG ? v * dx >= -.1 * Math.abs(dx) : Math.abs(dx) >= 45 && Math.abs(v) > .4 && v * dx > 0; }
     document.addEventListener("touchstart", function (ev) {
       w = null; if (ev.touches.length !== 1) return;
       var t = ev.touches[0], tgt = ev.target, art = null, el = null;
       if (t.clientX <= 28) return; // Rand gehört dem Zurück-Wischen
       if (tgt.closest("#layer .cook")) { art = "koch"; el = tgt.closest(".cook"); }
-      else if ((el = tgt.closest("#layer .sheet")) && el.scrollTop <= 0 && t.clientY - el.getBoundingClientRect().top < 56) art = "fenster"; // nur am oberen Rand (Griff), sonst scrollt man
       else if ((el = tgt.closest("#app .row")) && el.querySelector('[data-a="done"]')) art = "einkauf";
-      if (art && !tgt.closest("input, textarea, select, .timer")) w = { art: art, el: el, x: t.clientX, y: t.clientY };
+      if (art && !tgt.closest("input, textarea, select, .timer")) w = { art: art, el: el, x: t.clientX, y: t.clientY, l: tempoNeu(t.clientX, t.clientY) };
     }, { passive: true });
     document.addEventListener("touchmove", function (ev) {
       if (!w) return; var t = ev.touches[0], dx = t.clientX - w.x, dy = t.clientY - w.y;
-      if (w.art === "fenster") { if (dy > 0 && Math.abs(dx) < dy) w.el.style.transform = "translateY(" + Math.min(dy * 0.5, 120) + "px)"; return; }
+      tempoDazu(w.l, t.clientX, t.clientY);
       if (Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(dx)) { if (w.art === "einkauf") wischEnde(w, false, 0); if (w.tipp) w.tipp.remove(); w = null; return; }
       if (w.art === "einkauf") wischZeigen(w, dx);
       if (w.art === "koch") kochTipp(w, dx);
@@ -4584,7 +4704,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
     function wischEnde(w, ausloesen, dx) {
       var el = w.el, h = w.hinter;
       if (!h) { el.style.transform = ""; return false; }
-      el.style.transition = "transform .18s ease-out";
+      el.style.transition = ruhig.matches ? "none" : "transform .18s " + KURVE.raus;
       el.style.transform = ausloesen ? "translateX(" + (dx > 0 ? 110 : -110) + "%)" : "";
       setTimeout(function () { if (h.parentNode) h.parentNode.removeChild(h); el.classList.remove("wischt"); el.style.transition = ""; if (!ausloesen) el.style.transform = ""; }, 200);
       return true;
@@ -4602,13 +4722,12 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
       if (a.tipp) a.tipp.remove();
       if (a.art === "einkauf") {
         var hatLinks = a.el.querySelector('[data-a="extra-weg"], [data-a="diesmal-weg"], [data-a="noch-da"]'), hatRechts = a.el.querySelector('[data-a="have"]');
-        var los = Math.abs(dx) >= WEG && Math.abs(dy) <= Math.abs(dx) * 0.6 && (dx > 0 ? hatRechts : hatLinks);
+        var los = weit(a, dx) && Math.abs(dy) <= Math.abs(dx) * 0.6 && (dx > 0 ? hatRechts : hatLinks);
         if (wischEnde(a, los, dx)) { if (los) setTimeout(function () { var b = a.el.querySelector(dx > 0 ? '[data-a="have"]' : '[data-a="extra-weg"], [data-a="diesmal-weg"], [data-a="noch-da"]'); if (b) b.click(); }, 190); return; }
       }
       if (a.el) a.el.style.transform = "";
       var klick = function (sel) { var b = a.el.querySelector(sel) || (a.art === "koch" ? $("#layer " + sel) : null); if (b) b.click(); };
-      if (a.art === "fenster") { if (dy > 90 && Math.abs(dx) < dy * 0.6) closeSheet(); return; }
-      if (Math.abs(dx) < WEG || Math.abs(dy) > Math.abs(dx) * 0.6) return;
+      if (!weit(a, dx) || Math.abs(dy) > Math.abs(dx) * 0.6) return;
       if (a.art === "koch") klick(dx < 0 ? '[data-a="cook-next"]' : '[data-a="cook-prev"]');
       else if (a.art === "einkauf") { if (dx > 0) klick('[data-a="done"]'); else klick('[data-a="extra-weg"], [data-a="diesmal-weg"], [data-a="noch-da"]'); }
     }, { passive: true });
@@ -4927,7 +5046,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
       case "ort-aendern": ortSheet(el.dataset.k); break;
       case "ort-setzen": ortSetzen(UI.ortK, el.dataset.o); break;
       case "ort-neu": ortNeu(); break;
-      case "vorrat-kamera": UI.vkam = !UI.vkam; render(); break;
+      case "vorrat-kamera": UI.vkam = !UI.vkam; render(); if (UI.vkam) rein($("#app .addrow + .btnrow"), "scale(.97)", 160); break;
       case "neige-mehr": UI.neigeMehr = true; render(); break;
       case "bald-rezept": UI.reste = baldListe(vorratListe()).slice(0, 4).map(function (x) { return x.name; }).join(", "); resteSheet(); break;
       case "frage-setzen": V.setzen(S.pantry, el.dataset.k, el.dataset.v, { name: (S.pantry[el.dataset.k] || {}).name, gang: (S.pantry[el.dataset.k] || {}).gang || gangFuer(V.anzeige(el.dataset.k)) }); save("pantry"); UI.frageOk = UI.frageOk || {}; UI.frageOk[el.dataset.k] = el.dataset.v; if (UI.frage && UI.frage.every(function (x) { return UI.frageOk[x]; })) frageZu("Danke – Vorrat ist aktuell"); else render(); break;
@@ -5098,7 +5217,8 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
   });
   document.addEventListener("keydown", function (ev) {
     if (UI.cook) { if (ev.key === "Escape") endCook(); if (ev.key === "ArrowRight" && UI.cook.step < cookList(S.recipes[UI.cook.id].recipe).length - 1) { UI.cook.step++; renderCook(); } if (ev.key === "ArrowLeft" && UI.cook.step > 0) { UI.cook.step--; renderCook(); } return; }
-    if (ev.key === "Escape" && $("#layer").innerHTML) closeSheet(); else if (ev.key === "Escape" && UI.fab) { UI.fab = false; renderFab(); }
+    if (ev.key === "Escape" && $("#layer").innerHTML) closeSheet(true); // Taste: ohne Bewegung
+    else if (ev.key === "Escape" && UI.fab) { UI.fab = false; renderFab(); }
     if (ev.key === "Enter" && ev.target && ev.target.id === "vorrat-q") { ev.preventDefault(); vorratAdd(); }
     if (ev.key === "Enter" && ev.target && ev.target.id === "ort-q") { ev.preventDefault(); ortNeu(); }
     if (ev.key === "Enter" && ev.target && ev.target.id === "extra-q") { ev.preventDefault(); extraAdd(); }
