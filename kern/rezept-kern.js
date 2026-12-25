@@ -22,7 +22,7 @@
 (function (root) {
   "use strict";
 
-  var VERSION = "0.9.4";
+  var VERSION = "0.9.5";
   var SCHEMA_VERSION = 1;
 
   // ---------------------------------------------------------------------------
@@ -507,8 +507,11 @@
   }
   // Zu welchem Vorrats-Eintrag gehört eine Zutat? (null = keiner)
   function vorratsSchluessel(key) { return stapleIndex()[key] || null; }
+  // Einmal gebaut und gemerkt: wird beim Zeichnen für jede Zutat jedes Rezepts gefragt (25.12.2026: Vorrat und Startseite waren dadurch träge). Ergebnis nicht verändern.
+  var _standard = null;
   function standardVorrat() {
-    var out = {};
+    if (_standard) return _standard;
+    var out = _standard = {};
     GRUNDVORRAT.forEach(function (g) { g.eintraege.forEach(function (e) { out[normName(e[0])] = { have: !!e[1], standard: true }; }); });
     return out;
   }
@@ -773,7 +776,12 @@
   // Zutaten
   // ---------------------------------------------------------------------------
 
-  function normName(name) { var k = normNameRoh(name); return REGIONAL[k] || k; }
+  var _norm = {}, _normZahl = 0;
+  function normVergessen() { _norm = {}; _normZahl = 0; _standard = null; _stapleIdx = null; } // nach jeder Änderung an den Wörterbüchern
+  function normName(name) {
+    var s = "=" + name; if (_norm[s] !== undefined) return _norm[s];
+    var k = normNameRoh(name); if (++_normZahl > 8000) { _norm = {}; _normZahl = 1; } return _norm[s] = REGIONAL[k] || k;
+  }
   function normNameRoh(name) {
     var n = lower(name).replace(/\(.*?\)/g, " ").replace(/[^a-zäöüßéèêëàâîïôûç\s-]/g, " ").replace(/\s+/g, " ").trim();
     if (REGIONAL[n]) return REGIONAL[n];
@@ -1302,6 +1310,11 @@
   }
 
   // Sieht eine Zeile wie ein Arbeitsschritt aus? ("Den Salat geben und alles gut vermengen")
+  // Weitere englische Anweisungen (25.12.2026: 47 von 72 geprüften Verben fehlten, die Schritte verschwanden still). Viele sind auch Hauptwörter
+  // („Butter“, „Glaze“), deshalb zählen sie nur am Anfang und nur mit einem Folgewort wie the/with/into.
+  var EN_ANFANG = /^(?:\d+\s*[.)]\s*)?(?:(?:then|next|now|finally|meanwhile|gently|carefully|gradually|lightly|slowly|quickly)[,]?\s+)?(?:nestle|bloom|sweat|temper|smother|shake|brush|stretch|dissolve|score|submerge|scrape|sieve|parboil|infuse|steep|tuck|gather|seal|stack|invert|discard|separate|smooth|fluff|loosen|balance|kill|crank|dollop|dip|dust|unroll|prick|give|tenderi[sz]e|shock|reheat|rub|work|emulsify|butter|oil|hull|debone|deseed|glaze|tie|weigh|pick|clean|wash|lift|swirl|load|dunk|proof|prove|activate|toss|shallow[- ]fry|deep[- ]fry|stir[- ]fry|air[- ]fry|pan[- ]fry|par[- ]cook|pre[- ]?cook|hand|pipe|decorate|ice|frost|flatten|pound|butterfly|truss|carve|skim|clarify|render|crush|muddle|top up|tilt|rotate|stud|lard|flavou?r|dilute|thicken|thin|mould|mold|unmou?ld|dehydrate|ferment|pickle|cure|smoke|torch|lattice|crimp|trim|dry|wet|moisten|dampen|soften|harden|caramelise|caramelize|glug|chuck|bung|slather|shower)\s+(?:the|a|an|each|every|one|two|half|some|any|all|your|it|them|this|these|everything|both|another|with|in|into|on|onto|over|through|under|out|up|off|down|back|together|until|from|for|gently|well|again|lightly|briefly|to|by|cooking|more|remaining|by)\b/i;
+  // In einer erkannten Anleitung reicht die Satzform („Shower with sesame seeds …“), damit auch unbekannte Verben nicht verloren gehen
+  var EN_SATZFORM = /^(?!(?:the|this|these|that|those|it|its|they|you|your|i|we|he|she|if|for|note|notes?|tips?|leftovers?|perfect|great|best|good|nice|made|packed|loaded|ready|inspired|based|full|rich|with|without|in|on|at|from|to|as|and|or|but|so|by|because|when|while|what|why|how|where|all|there|here|also|just|more|follow|save|share|comment|tag|link|click|visit|subscribe|see|read|watch|check|recipe|serves|makes|nutrition|calories|optional|goes|works|pairs|tastes|feel|enjoy|love|thanks?|thank|hope|try|get|order|shop|buy|video|photo)\b)[A-Z][a-z]{2,}\s+(?:the|it|them|with|into|onto|over|through|together|on top|in the|in a|a|an|each|your|some|until|for \d)\b/;
   var STEP_VERBS = /\b(vermisch|vermeng|verrühr|unterrühr|unterheb|hineingeben|dazugeben|zugeben|gebt|gib|köcheln|anbraten|anbräun|schneid|hinzufüg|umrühr|rühr|servier|abschmeck|pürier|aufkoch|ziehen lassen|backen lassen|vorheiz)\w*|\b(?:mix|add|stir|cook|bake|place|serve|combine|pour|blend|heat|simmer|toss|whisk|fold|drizzle|sprinkle|transfer|bring|until|preheat)(?:es|s|ing)?\b|\bgeben\b|\bvermische\b|\blassen\b|\bbis (?:es|sie|alles|die|der|das)\b/i;
   function isStepLike(line) {
     var l = clean(stripEmoji(String(line || "")).replace(BULLET_RE, "").replace(/\([^)]*\)/g, " ")); // "Basilikum (nach dem Backen dazugeben)" ist eine Zutat
@@ -1310,7 +1323,7 @@
     if (/\b(zum|zur|for)\s+[a-zäöü]/i.test(l) && words < 7) return false; // "Öl zum Anbraten"
     if (/\bto (serve|garnish|taste|top|dust|decorate|finish|sprinkle)\b/i.test(l) && words < 8 && !/[.!]$/.test(l)) return false; // "grated parmesan to serve"
     if (/^(a\s+)?(drizzle|splash|pinch|handful|squeeze|dash|sprinkle|knob|glug|lots|plenty|dollop) of\b/i.test(l) && !/[.!]$/.test(l)) return false; // "Drizzle of balsamic vinegar" ist eine Zutat
-    return STEP_VERBS.test(l) && (words >= 4 || /[.!]$/.test(l));
+    return (STEP_VERBS.test(l) || EN_ANFANG.test(l)) && (words >= 4 || /[.!]$/.test(l));
   }
 
   // Sieht eine Zeile wie eine Zutat aus? (für Captions ohne Überschriften)
@@ -2028,6 +2041,7 @@
       t = capsToSentence(t.replace(/\b([A-ZÄÖÜ]{3,})\b/, function (w) { return w; }));
       var lang = langOfText(t);
       var instr = isInstruction(t, lang, !trusted);
+      if (!instr && (EN_ANFANG.test(t) || trusted && /[.!]$/.test(t) && EN_SATZFORM.test(t)) && !NARRATIVE.test(t)) instr = true;
       // kurze Anweisung („Blend until smooth.“, „Alles mixen.“, „Backen.“) – Prüfstand: kurze Schritte (09.11.)
       if (!instr && /[.!]$/.test(t) && t.split(/\s+/).length <= 6 && (EN_IMP.test(t) || DE_VERBS.test(t))) instr = true;
       // Erzählung in der Ich-Form oder Hintergrund ("Meine Mutter hat …", "Normalerweise wird …")
@@ -3974,10 +3988,10 @@
         var ende = k + 1 < treffer.length ? treffer[k + 1].at : satz.length;
         var stueck = satz.slice(t.at + t.verb.length, ende).replace(/^\s+Sie\b/, "");
         // Anschluss am Ende ("… und ", "…, dann ", Satzzeichen) abtrennen
-        var anschluss = (stueck.match(/(?:(?:\s*,)?\s+(?:und|dann|oder|aber)\s*|[.!?]+\s*|\s+)$/) || [""])[0];
+        var anschluss = (stueck.match(/(?:(?:\s*,)?\s+(?:und|dann|oder|aber)\s*|\s*,\s*|[.!?]+\s*|\s+)$/) || [""])[0];
         var kern = stueck.slice(0, stueck.length - anschluss.length);
         // Nebensatz ("…, bis sie weich sind", "bevor …") bleibt hinter dem Verb
-        var neben = kern.search(/\s*;|,?\s+(?:bis|bevor|sobald|während|nachdem|sodass|damit|wenn|weil|ohne|um\s+\S+\s+zu)\b/);
+        var neben = kern.search(/\s*;|,\s+(?:und\s+)?dann\b|,?\s+(?:bis(?!\s+(?:zu\s+)?\d)|bevor|sobald|während|nachdem|sodass|damit|wenn|weil|ohne|um\s+\S+\s+zu)\b/);
         if (neben > 0) { anschluss = kern.slice(neben) + anschluss; kern = kern.slice(0, neben); }
         var verb = t.verb.toLowerCase(), amAnfang = k === 0 && (!out.trim() || /:\s*$/.test(out));
         if (/^\s*,/.test(kern)) { out += (amAnfang ? capFirst(verb) : verb) + kern + anschluss; return; } // "Kochen Sie, ohne zu rühren" -> "Kochen, ohne zu rühren"
@@ -3993,6 +4007,7 @@
   }
   // Bergamot schreibt oft "X fügen" statt "X hinzufügen" und lässt "hinzu" hinten stehen
   function fuegenStil(satz) {
+    satz = satz.replace(/\bunter ((?:die|den|das) [A-ZÄÖÜ][a-zäöüß]+) falten\b/g, "unter $1 heben");
     if (!/(^|[^A-Za-zÄÖÜäöüß])fügen\b/.test(satz)) return satz;
     var t = satz.replace(/(^|[^A-Za-zÄÖÜäöüß])fügen\b/, "$1hinzufügen");
     return t.replace(/\s+hinzu(?=[\s.,;!?]|$)/, "").replace(/\s{2,}/g, " ");
@@ -4025,6 +4040,29 @@
     [/\b(whizz?|zap|whiz)(ed)?\b/gi, function (_, a, e) { return e ? "pureed" : "puree"; }], [/\b(?:turn(?:ing)?|flip(?:ping)?)(?: (?:them|it))?(?: over)? (?:halfway through|half way through|halfway)\b/gi, "turn over after half of the time"], [/\bpunch down\b/gi, "knead"], [/\bknock back\b/gi, "knead"],
     [/\bcream (the [\w ]+?|together [\w ]+?)(?=[.,;]| until|$)/gi, "beat $1 until fluffy"], [/\bstir through (the|some|your)\b/gi, "stir in $1"], [/\bstir through\b/gi, "stir in"], [/\bsift\b/gi, "sieve"], [/\bsmash(ed)? (the)\b/gi, "crush $2"], [/\bloosen the sauce\b/gi, "dilute the sauce"], [/\breserve\b/gi, "keep"], [/\btop up with\b/gi, "add"], [/\bshape into\b/gi, "form the mixture into"], [/\bgas mark \d\b/gi, ""]
   ];
+  // Küchen-Redewendungen, die der Übersetzer wörtlich nimmt (Probe mit 9 Rezepten, 25.12.2026) – laufen vor den Regeln oben
+  KUECHE_EN.unshift(
+    [/\bso (?:that )?they brown instead of steam(?:ing)?\b/gi, "so that they become brown"], [/\bsoften (the (?:shallots?|onions?|leeks?|garlic|carrots?|vegetables))\b/gi, "cook $1 until soft"], [/\bsplash in\b/gi, "add"], [/\b(?:one|a) ladle at a time\b/gi, "little by little"],
+    [/\btake (?:it |the pan |the pot )?off the heat\b/gi, "remove the pan from the heat"], [/\bdivide between (?:the |\w+ )?bowls\b/gi, "distribute into bowls"], [/\b(?:and )?chill for (\d)/gi, function (m) { return (/^and/i.test(m) ? "and " : "") + "put in the refrigerator for " + m.slice(-1); }],
+    [/\bwhip (the cream) to (soft|stiff) peaks\b/gi, function (_, c, a) { return "whip " + c + (/soft/i.test(a) ? " until semi-stiff" : " until stiff"); }], [/\bspoon onto the base\b/gi, "put the mixture on the base"], [/\blevel the top\b/gi, "smooth the surface"], [/\bbefore releasing the tin\b/gi, "before opening the springform pan"], [/\bpile (the [\w ]+?) on top\b/gi, "place $1 on top"],
+    [/\bturn (?:it|them) into balls\b/gi, "form balls"], [/\b(bake|fry) (them|it) brown all around\b/gi, "fry $2 on all sides until brown"], [/\bpop (it |them )?under the (?:broiler|grill)\b/gi, "put $1under the oven grill"], [/\brun a knife around\b/gi, "go with a knife around"],
+    [/\buntil fork-?tender\b/gi, "until soft"], [/\bsqueeze in (?:the )?(tomato (?:paste|pur[eé]e))\b/gi, "add the $1"], [/\bfold through\b/gi, "fold in"], [/\bcheck the seasoning\b/gi, "season to taste"], [/\bthe mash\b(?! (?:the|it))/gi, "the mashed potato"], [/\brough up\b/gi, "roughen"],
+    [/\bscore the flesh in an? (?:criss-?cross|diamond|crosshatch)(?: pattern)?\b/gi, "cut the flesh crosswise with a knife"], [/\bcut[- ]side (down|up)\b/gi, "with the cut side facing $1"], [/\b(?:slather|brush|spread) on the ([\w ]+?)(?=[.,;]| and\b|$)/gi, "spread the $1 on top"], [/\bshower with\b/gi, "sprinkle with"], [/\bstraight away\b/gi, "immediately"],
+    [/\bskin[- ]side (down|up)\b/gi, "with the skin facing $1"], [/\bloaf (?:tin|pan)\b/gi, "cake pan"], [/\b(?:do not|don['’]t) over-?mix\b/gi, "do not stir too long"], [/\bsmooth the top\b/gi, "smooth the surface"],
+    [/\bturn (?:it |them )?out onto\b/gi, "take it out of the pan and place it on"], [/\btoss (?:it |them )?in ([\w ]+?) until (?:evenly |well )?coated\b/gi, "mix with the $1 until evenly covered"], [/\bshallow[- ]fry\b/gi, "fry with a little oil"],
+    [/\bbreaking (?:it|them) up with a wooden spoon\b/gi, "crumbling it with a wooden spoon"], [/\bbrown the (beef|mince|meat|pork|lamb|turkey|ground \w+)\b/gi, "fry the $1 until brown"],
+    [/\b(?:throw|tip|chuck|bung) in\b/gi, "add"], [/\btip (?:it |them )?(?:out )?onto\b/gi, "place it on"], [/\b(simmer|cook|bubble|leave)( gently)? on (low|medium|high)(?: heat)?\b/gi, "$1$2 over $3 heat"], [/\badjust the heat\b(?=[.!]?$)/gi, "adjust the spiciness"],
+    [/\bdollop with (?:the |some )?([\w ]+?)(?=[.,;]| and\b|$)/gi, "add a spoonful of $1 on top"], [/\bcrank up the heat\b/gi, "increase the heat"], [/\bkill the heat\b/gi, "turn off the heat"], [/\bcook out\b/gi, "cook"],
+    [/\bgrate in (?:some |a little )?([\w ]+?)(?=[.,;]| and\b|$)/gi, "add some grated $1"], [/\bbutter an? (?:ovenproof|baking|casserole|oven) dish\b/gi, "grease a baking dish with butter"], [/\blayer up (?=the)/gi, "put in layers: "], [/\b(?:a )?(?:good )?squeeze of (lemon|lime)(?: juice)?\b/gi, "some $1 juice"], [/^(\W*)(?:flip|turn)(?: over)?(?= (?:and|after|as soon|until|when)\b)/gi, "$1turn it over"], [/\bbubbling and golden\b/gi, "golden brown"],
+    [/\bcrack in the eggs?\b/gi, "add the egg"], [/,? whisking as you go\b/gi, " while stirring constantly"], [/,? stirring as you go\b/gi, " while stirring constantly"], [/\bladle in ([\w /]+? of batter)\b/gi, "pour $1 into the pan"], [/\bladle in\b/gi, "pour in"],
+    [/\b(?:flip|turn)(?: (?:it|them))?(?: over)? once (bubbles|the)\b/gi, "turn over as soon as $1"], [/\bstack (?:them|the pancakes) up\b/gi, "stack them on top of each other"], [/\b(?:scatter|sprinkle) over (the|some|your) ([\w -]+?)(?=[.,;]| and\b|$)/gi, "sprinkle $1 $2 on top"],
+    [/\bcrumble over (the|some) ([\w -]+?)(?=[.,;]| and\b|$)/gi, "crumble $1 $2 on top"], [/\btear over (the|some) ([\w -]+?)(?=[.,;]| and\b|$)/gi, "sprinkle $1 $2 on top"], [/\btear in (the|some) ([\w -]+?)(?=[.,;]| and\b|$)/gi, "add $1 $2"], [/\bspoon over the ([\w -]+?)(?=[.,;]| and\b|$)/gi, "spread the $1 on top"],
+    [/\buntil it splits\b/gi, "until the fat separates"], [/\bscoop (the thick cream) off\b/gi, "remove $1 from"], [/\bbloom (the gelatine?|the yeast)\b/gi, "soak $1"], [/\bbloom\b(?= the| your)/gi, "briefly fry"], [/\bcoat (it|them) in\b/gi, "mix $1 with"], [/\bshock (them|it|the [\w ]+?) in\b/gi, "cool $1 in"],
+    [/^balance with\b/gi, "season with"], [/(\d{2,3})\s*°?\s*C?\s+fan(?:[- ]forced)?\b/gi, "$1 °C (Umluft)"], [/\bpeel and de-?seed (the [\w ]+?)(?=[.,;]| and\b|$)/gi, "peel $1 and remove the seeds"], [/\bde-?seed (the [\w ]+?)(?=[.,;]| and\b|$)/gi, "remove the seeds from $1"], [/\bchop into wedges\b/gi, "cut into wedges"],
+    [/\bgive the ([\w ]+?) a (?:good |quick |gentle )?shake\b/gi, "shake the $1"], [/\breturn to the (oven|pan|pot|heat)\b/gi, "put it back in the $1"], [/\bleave until frothy\b/gi, "let it rest until foam forms"], [/\bbring the dough together\b/gi, "form the mixture into a dough"],
+    [/\bleave in a warm place until doubled(?: in size)?\b/gi, "let it rise in a warm place until it has doubled in size"], [/\bpuffed up and blistered\b/gi, "puffed up and browned"], [/\b(lowest|middle|top) shelf\b/gi, "$1 oven rack"], [/\bnestle\b/gi, "place"],
+    [/\bbring (?:it )?to a (?:gentle|low) simmer\b/gi, "let it simmer gently"], [/\bdice (the [\w ]+? and (?:the )?(?!fry|cook|add|saut|set|put|mix|sweat|place|toss|season|chop|slice|mince|grate|crush)\w+)(?=[.,;]|$)/gi, "cut $1 into cubes"], [/\bstretch out\b/gi, "stretch"]
+  );
   // Vor der Übersetzung: Brüche ausschreiben ("3½" würde sonst "31⁄2"), Kürzel ausschreiben
   function vorUebersetzung(text, lang) {
     var und = lang === "nl" ? " en " : " and ";
@@ -4035,6 +4073,19 @@
   }
   // Nach der Übersetzung: bekannte Fehlübersetzungen des Übersetzers (Bergamot) anhand des englischen Originals korrigieren
   var GLOSSAR = [
+    [/\bfold\b/i, /\bunter ((?:die|den|das) [A-ZÄÖÜ][a-zäöüß]+) falten\b/g, "unter $1 heben"], [/\bbrown\b/i, /\bim Öl um braun\b/g, "im Öl rundum braun"], [/\bdiced? .*\bcubes\b/i, /in die Würfel/g, "in Würfel"],
+    [/\bmashed potato|\bmash\b/i, /\b([Dd])ie Kartoffelpüree\b/g, "$1as Kartoffelpüree"], [/\b(?:lump|clump|knob|klontje)\b/i, /\b([Ee])inen? (?:Klumpen|Knauf|Knopf|Stück) Butter\b/g, "$1in Stück Butter"],
+    [/\bfold\b/i, /(?<![a-zäöüß])([Ff])alten(?= Sie (?:sie|es|ihn|die|den|das)\b.*(?:Masse|Mischung|Teig|unter))/g, function (_, f) { return f === "F" ? "Heben" : "heben"; }], [/\bdraai er\b.*\bballetjes\b/i, /(?:sie |Sie )?in Kugeln verwandeln/g, "zu Kugeln formen"],
+    [/\bmash(?:ed)?\b/i, /\bMaische\b/g, "Stampfkartoffeln"], [/\bmash\b/i, /\b([Zz])erdrücken/g, "$1erstampfen"], [/\b(?:core|klokhuis|clockhouse|clock house)\b/i, /\b(?:den|das) (?:Uhren?haus|Uhrwerk|Kern)\b/g, "das Kerngehäuse"], [/\bcut side\b/i, /\bSchnittseite nach unten\b/g, "Schnittfläche nach unten"],
+    [/\b(?:lump|clump|knob|klontje)\b/i, /\b(?:Klumpen|Knauf|Knopf) Butter\b/g, "Stück Butter"], [/\bsoup ?(?:spoon|ladle)|soeplepel/i, /\bSuppenlöffel\b/g, "Schöpflöffel"], [/\btomato (?:paste|pur)/i, /\bDie Tomatenmark\b/g, "Das Tomatenmark"], [/\btomato (?:paste|pur)/i, /\bdie Tomatenmark\b/g, "das Tomatenmark"],
+    [/\bfeta\b/i, /\bDie Feta\b/g, "Den Feta"], [/\bfeta\b/i, /\bdie Feta\b/g, "den Feta"], [/\bmirin\b/i, /\bdie Mirin\b/g, "den Mirin"], [/\bmirin\b/i, /\bDie Mirin\b/g, "Den Mirin"],
+    [/\b(?:skewer|toothpick|tester|knife)\b.{0,30}\bcomes? out clean\b/i, /(?:ein|der|das) (?:Holz)?(?:[Ss]pieß|Zahnstocher|Stäbchen|Messer)(?:chen)? (?:sauber|trocken) (?:heraus|raus) ?kommt/g, "am Stäbchen kein Teig mehr klebt"],
+    [/\bloaf (?:tin|pan)\b/i, /(?:Kuchen(?:form|pfanne|blech)|Laib(?:pfanne|form)|Brotpfanne|Backform)/g, "Kastenform"],
+    [/\bbrown(?:ed)? bits\b/i, /die (?:braunen|gebräunten) (?:Stücke|Stückchen|Teile|Bits) (?:auf|ab)?kratzen/g, "den Bratensatz lösen"],
+    [/\bwilt(?:s|ed)?\b/i, /zusammen(?:brechen|klappen)/g, "zusammenfallen"], [/\bpress\b.*\btofu\b/i, /Drücken/g, "Pressen"], [/\bpress\b.*\btofu\b/i, /\bdrücken/g, "pressen"],
+    [/\b(?:flip|turn)\b/i, /Drehen Sie (?:sich|sie|es|ihn) um\b/g, "Wenden Sie"], [/\b(?:flip|turn)\b/i, /drehen Sie (?:sich|sie|es|ihn) um\b/g, "wenden Sie"], [/\boven rack\b|\bshelf\b/i, /(?:Ofen(?:gestell|regal|rost)|Regal)(?![a-zäöüß])/g, "Einschub"],
+    [/\b(?:tray|sheet)\b/i, /\bTablett(?=[^a-zäöüß]|$)/g, "Blech"], [/\bdrizzle\b/i, /(?<![a-zäöüß])träufeln/g, "beträufeln"], [/\bdrizzle\b/i, /(?<![a-zäöüß])Träufeln/g, "Beträufeln"], [/\bserve over\b/i, /über (Reis|Nudeln|Couscous|Quinoa) servieren/g, "auf $1 servieren"],
+    [/\bpuffed(?: up)?\b/i, /aufgeblasen/g, "aufgegangen"], [/\bpasta sheets\b/i, /Nudelblätter/g, "Nudelplatten"], [/\bnon-?stick\b/i, /Antihaft(?:pfanne|-Pfanne)/g, "beschichtete Pfanne"],
     [/\bmiddle eastern\b/i, /\b(?:im|aus dem) (?:Nahen|Mittleren) Osten\b/g, "nach nahöstlicher Art"], [/\bsatay butter beans\b/i, /\bSatay[- ][Ww]eiße Bohnen\b/g, "weiße Satay-Bohnen"],
     [/\bmiso chicken\b/i, /\bMiso[- ](?:Huhn|Hähnchen)\b/g, "Miso-Hähnchen"], [/\b(?:spinach|coconut|garlic|tomato|lemon) rice\b/i, /\b(Spinat|Kokos|Knoblauch|Tomaten|Zitronen) ?-?Reis\b/g, "$1reis"],
     [/\b(baking soda|bicarbonate of soda|bicarb)\b/i, /Backpulver/, "Natron", /\bbaking powder\b/i],
@@ -6532,6 +6583,7 @@
 
   // ---------------------------------------------------------------------------
 
+  normVergessen(); // Wörterbücher sind erst jetzt vollständig
   var api = {
     allgemein: allgemein, produkteAllgemein: produkteAllgemein, lerneProdukt: lerneProdukt, lerneNeueZutat: lerneNeueZutat, weltNamen: weltNamen, produktNorm: produktNorm, PRODUKTE: PRODUKTE, neuerLernspeicher: neuerLernspeicher, lerneAusRezept: lerneAusRezept, lerneKorrektur: lerneKorrektur, lernExport: lernExport, lernStand: lernStand, zeitAusreisser: zeitAusreisser, schrittMinutenAngabe: schrittMinutenAngabe, lernSpaeter: lernSpaeter, LERN_GRENZEN: LERN_GRENZEN, lernRegeln: lernRegeln, lernNorm: lernNorm,
     VERSION: VERSION, SCHEMA_VERSION: SCHEMA_VERSION, ZEIT_FAKTOR: ZEIT_FAKTOR,

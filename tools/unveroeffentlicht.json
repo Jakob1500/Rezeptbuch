@@ -180,6 +180,14 @@
   {
    "name": "Testprotokoll (Zahnrad → Test)",
    "merkmal": "protokollSheet"
+  },
+  {
+   "name": "Vorrat, Rezepte und Start öffnen deutlich schneller",
+   "merkmal": "normVergessen"
+  },
+  {
+   "name": "Bessere Übersetzung, englische Kochschritte gehen nicht mehr verloren",
+   "merkmal": "EN_SATZFORM"
   }
  ]
 }

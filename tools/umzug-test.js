@@ -6,9 +6,9 @@ if ((fs.readFileSync(path.join(alt, "index.html"), "utf8").match(/APP_VERSION\s*
 const typ = f => /\.html$/.test(f) ? "text/html" : /\.js$/.test(f) ? "text/javascript" : /\.(json|webmanifest)$/.test(f) ? "application/json" : /\.svg$/.test(f) ? "image/svg+xml" : /\.jpg$/.test(f) ? "image/jpeg" : /\.png$/.test(f) ? "image/png" : "application/octet-stream";
 const fehlt = new Set();
 const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split("?")[0]).replace(/^\/Rezeptbuch/, ""); if (p.endsWith("/")) p += "index.html"; let f = path.join(stand === "neu" ? neu : alt, p);
-  fs.readFile(f, (e, d) => { if (e) { fehlt.add(stand + " " + p); s.statusCode = 404; return s.end(); } s.setHeader("Content-Type", typ(f)); s.setHeader("Cache-Control", "max-age=600"); s.end(d); }); }).listen(8791);
+  fs.readFile(f, (e, d) => { if (e) { fehlt.add(stand + " " + p); s.statusCode = 404; return s.end(); } s.setHeader("Content-Type", typ(f)); s.setHeader("Cache-Control", "max-age=600"); s.end(d); }); }).listen(8861);
 let ok = 0, bad = 0; const check = (n, c, i) => { if (c) { ok++; console.log("✓ " + n); } else { bad++; console.log("✗ " + n + (i !== undefined ? "  → " + JSON.stringify(i).slice(0, 500) : "")); } };
-const SEITE = "http://127.0.0.1:8791/Rezeptbuch/";
+const SEITE = "http://127.0.0.1:8861/Rezeptbuch/";
 const TEXTE = [["AAA1", "Kichererbsen Curry\nFür 2 Portionen\nZutaten\n200 g Reis\n1 Dose Kichererbsen\n400 ml Kokosmilch\n1 Zwiebel\n2 EL Currypaste\nZubereitung\n1. Zwiebel anbraten.\n2. Alles 15 Minuten köcheln."],
   ["AAA2", "Creamy Tomato Pasta\nServes 2\nIngredients:\n200 g pasta\n1 onion\n2 cloves garlic\n400 g canned tomatoes\nInstructions:\n1. Cook the pasta.\n2. Fry the onion and garlic for 5 minutes.\n3. Add the tomatoes and simmer."],
   ["AAA3", "Protein-Pancakes\nFür 1 Portion\nZutaten:\n100 g Haferflocken\n1 Banane\n150 ml Haferdrink\n1 TL Backpulver\nZubereitung:\n1. Alles mixen.\n2. In der Pfanne ausbacken."]];

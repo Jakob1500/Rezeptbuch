@@ -1094,5 +1094,23 @@ check("Gericht steht vor „in a … sauce“", /peppers in/i.test(hz.titleOrigi
   check("Korrektur im Rezept ändert die Produktzuordnung", P.produkte["mühlenfrikadellen"].a === "Falafel" && P.korrekturen.some(x => x.art === "Menge" && /200/.test(x.von) && /250/.test(x.zu)), [P.produkte, P.korrekturen]);
   const ex = K.lernExport(P, { app: "x", verbrauch: { butter: { angenommen: 0.4, gelernt: 0.52 } } }), th = ex.fuerClaude.zeilen.map(x => x.thema); check("Lern-Datei: Klartext mit Produkt, Menge und Verbrauch", ["Produkt", "Rezept: Menge", "Verbrauch"].every(x => th.includes(x)) && Object.keys(ex)[1] === "fuerClaude", ex.fuerClaude);
   K.lernGesendetMerken(P, K.lernExport(P, { alles: true, verbrauch: { butter: { angenommen: 0.4, gelernt: 0.52 } } })); check("Nach dem Senden nur noch Neues", K.lernExport(P, { verbrauch: { butter: { angenommen: 0.4, gelernt: 0.52 } } }).fuerClaude.zeilen.length === 0, K.lernExport(P, {}).fuerClaude.zeilen); }
+// ---------------------------------------------------------------- Übersetzung und verlorene Schritte (25.12.2026)
+{
+  const g = K.parseText("Salmon\n\nIngredients\n2 salmon fillets\n1 tbsp oil\n100 ml cream\n\nMethod\n1. Heat the oil in a pan.\n2. Bloom the spices for 30 seconds.\n3. Nestle the salmon back into the pan and spoon the sauce over.\n4. Shower with sesame seeds.\n5. Dissolve the yeast in water.\n6. Leftovers are perfect with rice.");
+  const alle = g.steps.join(" ");
+  ["Bloom", "Nestle", "Shower", "Dissolve"].forEach((w) => check("Schritt bleibt: " + w, alle.includes(w), g.steps));
+  check("Resthinweis ist kein Schritt", !/Leftovers are/.test(alle), g.steps);
+  check("Zutat Butter bleibt Zutat", !K.isStepLike("Butter for the pan") && !K.isStepLike("Butter with salt"));
+  const v = (t) => K.vorUebersetzung(t, "en");
+  check("loaf tin", /cake pan/.test(v("Line a loaf tin with paper.")), v("Line a loaf tin with paper."));
+  check("low heat", /over low heat/.test(v("Cover and simmer on low for 45 minutes.")));
+  check("dice zwei Dinge", /cut the onion and peppers into cubes/i.test(v("Dice the onion and peppers.")), v("Dice the onion and peppers."));
+  check("dice und braten", /cut the onion into cubes and fry/i.test(v("Dice the onion and fry it.")), v("Dice the onion and fry it."));
+  const st = K.rezeptStil;
+  check("Komma vor dem Verb", st("Schütteln Sie das Blech, fügen Sie die Kichererbsen hinzu und legen Sie sie in den Ofen.") === "Das Blech schütteln, die Kichererbsen hinzufügen und sie in den Ofen legen.", st("Schütteln Sie das Blech, fügen Sie die Kichererbsen hinzu und legen Sie sie in den Ofen."));
+  check("Zahlenspanne bleibt zusammen", st("Legen Sie sie 3 bis 4 Minuten unter den Grill.") === "Sie 3 bis 4 Minuten unter den Grill legen.", st("Legen Sie sie 3 bis 4 Minuten unter den Grill."));
+  check("dann-Teil hinter dem Verb", st("Schälen Sie den Kürbis und entfernen Sie die Samen, dann in Spalten schneiden.") === "Den Kürbis schälen und die Samen entfernen, dann in Spalten schneiden.");
+}
+
 console.log(`\n${pass} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);
