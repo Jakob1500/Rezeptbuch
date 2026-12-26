@@ -703,3 +703,12 @@ html.tastatur .dstart.einf > .einffuss { padding-block: 8px 10px; } html.tastatu
 html.tastatur :is(.tabbar, #fab) { visibility: hidden; }
 /* Hinter ganzen Seiten (Einführung, Küche, Kochen) ist die App nicht zu sehen, auch nicht für einen Augenblick */
 html:has(#layer > :is(.dstart, .kueche, .cook)) :is(#app, .tabbar, #fab) { visibility: hidden; } html:has(#layer > :is(.dstart, .kueche, .cook)) body { background: var(--bg); }
+/* Rezept fotografieren (24a-rezeptfoto.js) */
+.neuwahl .breit { grid-column: 1 / -1; min-height: 0; flex-direction: row; align-items: center; justify-content: flex-start; }
+.rffotos { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: var(--r-karte, 16px); } .rffotos button { border: 0; padding: 0; background: var(--surface-2); border-radius: inherit; overflow: auto; max-height: min(38vh, 340px); scroll-snap-align: start; display: block; }
+.rffotos img { display: block; width: 100%; height: auto; } .rffotos button.gross { max-height: 72vh; } .rffotos button.gross img { width: 210%; max-width: none; }
+.note .tippliste { margin: 0; }
+/* Einführung: Schild über der Überschrift sagt, was die Seite will; Fortschritt auch in der Küche */
+.dstart.einf > .einfbody > .einfart { justify-self: start; margin: 0; width: max-content; max-width: 100%; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px 5px 9px; border-radius: 999px; background: var(--brand-soft); color: var(--auf-soft); font-size: .84rem; font-weight: 600; line-height: 1.3; } .einfart svg { width: 15px; height: 15px; flex: none; } .einf .einfbody > .muted:not(.small) { font-size: 1.05rem; line-height: 1.45; }
+.kueche .glas:has(.dots) { flex-direction: column; justify-content: center; align-items: stretch; gap: 5px; } .kueche .glas .dots { gap: 2px; min-width: 92px; } .kueche .glas .dots i { height: 3px; background: rgba(255,255,255,.35); } .kueche .glas .dots i.on { background: #fff; }
+.kueche .kvoll .einfwo { margin-bottom: 18px; } .kueche .kvoll .einfwo .dots { max-width: 220px; gap: 3px; } .kueche .kvoll .dots i.on { background: var(--accent); } .kueche .blatt .kwas { margin: 0 4px 12px; font-weight: 600; line-height: 1.4; }

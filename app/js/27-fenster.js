@@ -89,7 +89,7 @@
   }
   // Suche über alle Einstellungen: [Name, Suchwörter, Aktion, Seite]. Neue Option → hier eine Zeile
   var EINST_INDEX = [["Fertige Designs, Farben, Schrift", "aussehen design farbe thema baukasten menü ecken theme", "einstell", "aussehen"], ["Hell oder dunkel", "darstellung dunkelmodus nacht dark", "einstell", "aussehen"], ["Rezepte ohne Foto", "bild beispielbild symbol", "einstell", "aussehen"],
-    ["Bereiche an oder aus", "funktionen vorrat wochenplan einkaufsliste kompass reiter ausschalten", "einstell", "funktionen"], ["Kassenbon und Barcode", "scannen kamera bon", "einstell", "funktionen"], ["Kurzbefehl einrichten", "instagram teilen shortcut", "setup", ""], ["Alle aus Instagram holen", "export import zip", "export-anleitung", ""], ["Nicht gespeicherte Rezepte", "verworfen papierkorb gelöscht", "einstell", "holen"],
+    ["Bereiche an oder aus", "funktionen vorrat wochenplan einkaufsliste kompass reiter ausschalten", "einstell", "funktionen"], ["Kassenbon und Barcode", "scannen kamera bon", "einstell", "funktionen"], ["Rezept fotografieren", "foto kamera kochbuch zeitschrift scannen buch zettel text erkennen", "rf-start", ""], ["Kurzbefehl einrichten", "instagram teilen shortcut", "setup", ""], ["Alle aus Instagram holen", "export import zip", "export-anleitung", ""], ["Nicht gespeicherte Rezepte", "verworfen papierkorb gelöscht", "einstell", "holen"],
     ["Abteilungen sortieren", "gang reihenfolge laden supermarkt einkauf", "einstell", "einkauf"], ["Meine Läden", "ort standort supermarkt laden-modus gps nähe rewe edeka aldi lidl postleitzahl", "einstell", "einkauf"], ["Übersetzen", "sprache englisch niederländisch französisch spanisch deutsch bergamot", "einstell", "sprache"], ["Titel auf Deutsch oder Englisch", "sprache", "einstell", "sprache"], ["Tassen in Gramm", "einheiten cups ml umrechnen mengen", "einstell", "sprache"], ["Originaltext zeigen", "sprache englisch", "einstell", "sprache"],
     ["Sicherung", "backup icloud neues iphone gerät wiederherstellen laden", "einstell", "daten"], ["Speicherplatz", "belegt speicher größe mb", "einstell", "daten"], ["Was die App gelernt hat", "regeln löschen schicken", "lern-show", ""], ["Einführung ansehen", "start tour rundgang", "einf-ansehen", ""], ["Anleitungen", "hilfe tipps erklärung", "einstell", "hilfe"], ["Datenschutz und Quellen", "info einwilligung daten", "info", ""],
     ["Name, Personen, Ernährung", "haushalt profil vegan vegetarisch portionen", "profil", ""], ["Zutaten, die du nicht isst", "allergie ausschließen ohne", "profil", ""], ["Deine Küche", "geräte ofen mixer", "profil", ""], ["Nährwerte und Kompass", "nährwerte anzeigen ausschalten kalorien eiweiß protein ausgewogen mahlzeit eintragen antientzündlich", "profil", ""], ["Hinweise für die Schwangerschaft", "schwanger warnung kompass wunsch", "kp-zeigen", ""]];
@@ -134,9 +134,9 @@
   function kuecheStart(ort) {
     UI.kueche = { ort: ort, st: -1, pan: 0.5, ende: false, vorher: (S.prefs.geraete || []).slice(), neu: !geraeteZahl() && !S.prefs.kuecheGefragt };
     if (UI.kueche.neu) S.prefs.geraete = KUECHE_START.slice();
-    if (ort === "einf" && (S.prefs.einf || {}).kueche && geraeteZahl()) UI.kueche.ende = true;
+    if (ort === "einf" && EINF.kuecheDa && geraeteZahl()) UI.kueche.ende = true; // nur beim Zurückblättern die Übersicht, sonst immer der Rundgang, auch wenn schon Geräte da sind
     kuecheMalen();
-    if (ort === "einf" && !UI.kueche.ende) { var Q = UI.kueche; setTimeout(function () { if (UI.kueche === Q && Q.st < 0 && !Q.ende && !Q.gezogen && !Q.war) kuecheGehe(0); }, 1100); } // kurz die ganze Küche, dann von selbst in den ersten Bereich
+    if (ort === "einf" && !UI.kueche.ende) { var Q = UI.kueche; setTimeout(function () { if (UI.kueche === Q && Q.st < 0 && !Q.ende && !Q.gezogen && !Q.war) kuecheGehe(0); }, 2600); } // kurz die ganze Küche, dann von selbst in den ersten Bereich
   }
   function kuecheKachel(g, fest) {
     var k = K.GERAET_KENNUNG[g], foto = KUECHE_FOTO.indexOf(k) !== -1, innen = '<b><img src="kueche/' + k + (foto ? '.jpg" alt="">' : '.svg" class="zeichnung" alt="">') + (fest ? '' : '<i></i>') + '</b>' + (KUECHE_TRENNEN[g] || esc(g));
@@ -145,10 +145,10 @@
   function kuecheEigen() { return (S.prefs.geraeteEigen || []).map(function (n, i) { return '<button class="chip on" data-a="kueche-eigen-weg" data-i="' + i + '" aria-label="' + esc(n) + ' entfernen">' + esc(n) + ic("x") + '</button>'; }).join(""); }
   function kuecheMalen() {
     var Q = UI.kueche, ob = Q.ort === "ob", st = ob ? obSchritte() : [], html;
-    if (Q.ende) html = '<div class="kvoll"><div><h1>Deine Küche</h1><p class="muted">' + geraeteZahl() + (geraeteZahl() === 1 ? ' Gerät' : ' Geräte') + '. Fehlt einem Rezept etwas, schlägt die App einen Ersatz vor. Topf, Pfanne und Backblech setzt sie voraus.</p></div>' +
+    if (Q.ende) html = '<div class="kvoll"><div>' + (Q.ort === "einf" ? '<span class="einfwo"><span class="small">Dein Profil</span>' + einfPunkte() + '</span>' : '') + '<h1>Deine Küche</h1><p class="muted">' + geraeteZahl() + (geraeteZahl() === 1 ? ' Gerät' : ' Geräte') + '. Fehlt einem Rezept etwas, schlägt die App einen Ersatz vor. Topf, Pfanne und Backblech setzt sie voraus.</p></div>' +
       (geraeteZahl() ? '<div class="karte"><div class="kraster">' + [].concat.apply([], KUECHE.map(function (b) { return b[2]; })).filter(geraeteHat).map(function (g) { return kuecheKachel(g, true); }).join("") + '</div><div class="wrapchips" id="keigen"' + ((S.prefs.geraeteEigen || []).length ? ' style="margin-top:14px"' : '') + '>' + kuecheEigen() + '</div></div>' : '') + '</div>';
     else html = '<div class="buehne"><div class="welt"><img src="kueche/kueche.jpg" alt="Küche mit Arbeitsplatte, Herd, Regal, Schrank und Esstisch" draggable="false">' + KUECHE_SICHT.map(function (r, i) { return '<button class="punkt" data-a="kueche-punkt" data-i="' + i + '" style="left:' + r[3] * 100 + '%;top:' + r[4] * 100 + '%" aria-label="' + KUECHE[i][0] + '"><span></span></button>'; }).join("") + '</div>' +
-      '<div class="koben"><button class="glas" data-a="kueche-zurueck"></button><span class="glas" id="kwo"></span>' + (Q.ort === "einf" ? '<button class="glas" data-a="kueche-skip">Überspringen</button>' : '') + '</div><div class="ktitel"><h2></h2><p></p></div></div><div class="blatt"></div>';
+      '<div class="koben"><button class="glas" data-a="kueche-zurueck"></button><span class="glas"><span id="kwo"></span>' + (Q.ort === "einf" ? einfPunkte() : '') + '</span>' + (Q.ort === "einf" ? '<button class="glas" data-a="kueche-skip">Überspringen</button>' : '') + '</div><div class="ktitel"><h2></h2><p></p></div></div><div class="blatt"></div>';
     ebeneMerken();
     $("#layer").innerHTML = '<div class="kueche" role="dialog" aria-modal="true" aria-label="Deine Küche" tabindex="-1">' + html + '<div class="kleiste"><div></div></div></div>';
     ebeneRein("kueche"); var d = $("#layer .kueche"); try { d.focus({ preventScroll: true }); } catch (e) { /* egal */ }
@@ -165,11 +165,11 @@
   function kuecheBlatt() {
     var Q = UI.kueche, i = Q.st, d = $("#layer .kueche"); d.classList.toggle("nah", i >= 0);
     d.querySelector('[data-a="kueche-zurueck"]').textContent = i >= 0 ? "Ganze Küche" : Q.ort === "einf" || Q.ort === "ob" && UI.ob.i ? "Zurück" : "Schließen"; if (Q.ort === "einf") { d.querySelector('[data-a="kueche-zurueck"]').hidden = true; if (i >= 0) Q.war = true; }
-    $("#kwo").textContent = i >= 0 ? (i + 1) + " von 6" : Q.frage; $("#kwo").hidden = !$("#kwo").textContent;
-    if (i < 0) d.querySelector(".blatt").innerHTML = '<div><h1>Was hast du in der Küche?</h1><p class="muted">Schau dich um und tippe auf einen Bereich. Oder lass dich einmal durch die Küche führen.</p></div>';
+    $("#kwo").textContent = i >= 0 ? (Q.ort === "einf" ? "Küche: " : "") + (i + 1) + " von 6" : Q.frage; $("#kwo").parentNode.hidden = !$("#kwo").textContent;
+    if (i < 0) d.querySelector(".blatt").innerHTML = '<div><h1>Was hast du in der Küche?</h1><p class="muted">Geh einmal durch und tippe an, welche Geräte du hast.</p></div>';
     else {
       d.querySelector(".ktitel h2").textContent = KUECHE[i][0]; d.querySelector(".ktitel p").textContent = KUECHE[i][1];
-      d.querySelector(".blatt").innerHTML = '<div class="karte"><div class="kraster">' + KUECHE[i][2].map(function (g) { return kuecheKachel(g); }).join("") + '</div></div>' +
+      d.querySelector(".blatt").innerHTML = '<p class="kwas">' + (i ? 'Tippe an, was du hast.' : 'Tippe an, was du hast. Fehlt etwas für ein Rezept, schlägt die App einen Ersatz vor.') + '</p><div class="karte"><div class="kraster">' + KUECHE[i][2].map(function (g) { return kuecheKachel(g); }).join("") + '</div></div>' +
         (i === 5 ? '<div class="karte"><h2 style="margin:2px 4px 10px">Fehlt etwas?</h2><div class="addrow"><input class="input" id="kueche-q" aria-label="Eigenes Gerät" placeholder="z. B. Tajine" maxlength="30" autocomplete="off" enterkeyhint="done"><button class="btn soft" data-a="kueche-eigen-add">Hinzufügen</button></div><div class="wrapchips" id="keigen" style="margin-top:10px">' + kuecheEigen() + '</div></div>' : '');
     }
     kuechePunkte(); kuecheLeiste();
@@ -309,7 +309,7 @@
         '<ul><li>Ein Rezept braucht etwa 4 KB, 1.000 Rezepte so viel wie ein Foto.</li><li>Videos speichert die App nicht. Fotos nur, wenn du selbst eins als Titelbild wählst (verkleinert, etwa 200 KB).</li>' +
         '<li>Die Sicherung ist eine einzige Datei, die du selbst ablegst, zum Beispiel in deinem iCloud Drive. Tipp: Schalte in den iCloud-Einstellungen den „Erweiterten Datenschutz“ ein, dann ist sie Ende-zu-Ende-verschlüsselt.</li>' +
         '<li>Löschst du die App vom Home-Bildschirm, sind die Daten weg. Deshalb erinnert die App ans Sichern.</li>' +
-        '<li>Nur wenn du bei einer Zutat auf „In Open Food Facts suchen“ tippst, geht der Suchbegriff (z. B. „Kashk“) an Open Food Facts in Frankreich. Beim Barcode geht nur die Nummer dorthin. Ein Foto vom Kassenbon liest die App auf dem Gerät und verwirft es sofort. Sonst verlässt nichts dein iPhone, außer du teilst es selbst.</li></ul>', true,
+        '<li>Nur wenn du bei einer Zutat auf „In Open Food Facts suchen“ tippst, geht der Suchbegriff (z. B. „Kashk“) an Open Food Facts in Frankreich. Beim Barcode geht nur die Nummer dorthin. Ein Foto vom Kassenbon liest die App auf dem Gerät und verwirft es sofort. Auch fotografierte Rezepte liest sie nur auf dem Gerät. Das Foto bleibt verkleinert beim Rezept, bis du es löschst. Sonst verlässt nichts dein iPhone, außer du teilst es selbst.</li></ul>', true,
         '<p><b>Technisch:</b> Die Daten liegen in der Browser-Datenbank (IndexedDB) der App. Die App bittet iOS um dauerhaften Speicher, damit nichts automatisch gelöscht wird. Die App vom Home-Bildschirm und Safari haben getrennte Speicher, nutze daher immer das App-Symbol.</p>' +
         '<p><b>Sicherung:</b> Eine JSON-Datei mit Rezepten, Vorrat, Einkaufsliste, eigenen Zuordnungen und Folgen-Status. Beim Laden auf einem anderen Gerät kommen neue Rezepte dazu; bei doppelten gewinnt die neuere Fassung. Die App erinnert an die Sicherung, wenn sich seit mehr als 24 Stunden etwas geändert hat.</p>') +
       sec("share", "Wie Rezepte aus Instagram ankommen",

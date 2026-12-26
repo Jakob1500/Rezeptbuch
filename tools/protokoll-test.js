@@ -24,7 +24,7 @@ const NUTZLAST = "REZEPTBUCH\nhttps://www.instagram.com/reel/TEST123/\n###TEXT##
     await p.evaluate(() => { location.hash = "u=" + encodeURIComponent("https://www.instagram.com/p/TEST2/") + "&t=" + encodeURIComponent("Linsensuppe\n\nZutaten\n200 g rote Linsen\n1 Zwiebel\n\nZubereitung\nZwiebel anbraten.\nLinsen 15 Minuten köcheln lassen."); });
     await p.waitForTimeout(2500);
     const daten = await p.evaluate(() => new Promise(r => { const q = indexedDB.open(location.pathname.includes("/test/") ? "rezeptbuch-test" : "rezeptbuch", 1); q.onsuccess = () => { try { const g = q.result.transaction("kv").objectStore("kv").get("protokoll"); g.onsuccess = () => r(g.result || null); g.onerror = () => r(null); } catch (e) { r("kein-kv"); } }; q.onerror = () => r(null); }));
-    const body = await p.innerText("body").catch(() => "");
+    const body = await p.innerText("body").catch(() => "") + await p.textContent("#app").catch(() => "");
     if (ort === "Test-App") {
       check("Test-App: Import gespeichert (Rezept sichtbar)", /Linsensuppe/i.test(body), body.slice(0, 200));
       check("Test-App: Protokoll-Eintrag mit Rohdaten und Ergebnis", Array.isArray(daten) && daten.length === 2 && daten[1].nr === 2 && /Linsen/.test(daten[1].angekommen.t) && /Spaghetti/.test(daten[0].angekommen.t) && daten[0].ergebnis[0] && daten[0].ergebnis[0].rezept.ingredients.length === 4 && !!daten[0].ergebnis[0].ampel && daten[0].kern, daten && daten[0] && { e: daten[0].ergebnis, ok: daten[0].ok });

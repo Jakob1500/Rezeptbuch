@@ -3,6 +3,7 @@
   var HERKUNFT_NAME = { caption: "der Beschreibung", blog: "dem Blog", ocr: "dem Text im Video oder Bild", comment: "der Ergänzung (Kommentar/Nachricht)", speech: "dem gesprochenen Ton", translation: "der Übersetzung", manual: "deiner Eingabe" };
   function herkunftText(r, e) {
     var pv = r.provenance || {}, teile = [];
+    if (e && rfBilder(e.id).length) return e.edit ? "Von dir fotografiert und bearbeitet." : "Von dir fotografiert.";
     if (e && e.edit) return "Von dir bearbeitet.";
     [["ingredients", "Zutaten"], ["steps", "Schritte"]].forEach(function (f) { if (pv[f[0]] && HERKUNFT_NAME[pv[f[0]]]) teile.push(f[1] + " aus " + HERKUNFT_NAME[pv[f[0]]]); });
     if (r.ingredientsFromSteps) teile.push("Mengen aus den Schritten");
@@ -363,7 +364,7 @@
       (!orig && !hideSteps && (r.tipps || []).length ? '<section class="sec"><div class="sec-head"><h2>Tipps und Varianten</h2></div><div class="group"><ul class="tippliste">' + r.tipps.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join("") + '</ul></div></section>' : '') +
       kpRezept(id, r, nut) +
       (labels ? '<section class="sec"><div class="sec-head"><h2>Labels</h2></div><div class="group labels">' + labels + '</div></section>' : '') +
-      ((src || blog || herkunftText(r, e)) ? '<section class="sec"><div class="sec-head"><h2>Quelle</h2></div><div class="group">' + src + blog +
+      rfOriginal(id) + ((src || blog || herkunftText(r, e)) ? '<section class="sec"><div class="sec-head"><h2>Quelle</h2></div><div class="group">' + src + blog +
         (herkunftText(r, e) ? '<div class="row"><span class="main"><span class="sub">' + esc(herkunftText(r, e)) + (e.geteilt ? ' Dir geschickt.' : '') + '</span></span></div>' : '') + '</div></section>' : '') +
       (n && (kpZahlen() || showNutri() && UI.nwAuf === id) ? '<p class="foot">' + esc(BLS_HINWEIS) + '</p>' : '');
   }

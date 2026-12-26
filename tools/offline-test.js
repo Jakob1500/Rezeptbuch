@@ -15,7 +15,7 @@ const srv = http.createServer((q, s) => {
   await p.waitForTimeout(1000);
   await ctx.setOffline(true);
   await p.reload().catch(() => {}); await p.waitForTimeout(1500);
-  const text = await p.innerText("body").catch(() => "");
+  const text = await p.textContent("#app").catch(() => "") // hinter der Einführung ist die App absichtlich unsichtbar;
   const ok = sw && /Rezepte/.test(text) && /Rote-Linsen-Dal/.test(text);
   console.log((ok ? "✓" : "✗") + " Offline: Service Worker " + (sw ? "aktiv" : "fehlt") + ", App " + (/Rezepte/.test(text) ? "startet" : "startet nicht") + " ohne Internet");
   await b.close(); srv.close(); process.exit(ok ? 0 : 1);

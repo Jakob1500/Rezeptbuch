@@ -109,6 +109,7 @@
     nutzungZaehlen(a, el);
     if (/^einf-/.test(a)) { einfKlick(a, el); return; }
     if (/^kp-|^nw-auf$/.test(a)) { kpKlick(a, el); return; }
+    if (/^rf-/.test(a)) { rfKlick(a, el); return; }
     if (/^stimme-/.test(a)) { stimmeKlick(a, el); return; }
     if (/^(laden-|gang-(reihe|hoch|runter)|oft-)/.test(a)) { ladenKlick(a, el); return; }
     switch (a) {

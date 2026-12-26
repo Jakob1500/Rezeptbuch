@@ -85,7 +85,7 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   await page.keyboard.press("Escape"); await page.waitForTimeout(300);
   await klick('[data-a="profil"]'); await page.waitForTimeout(300);
   const prof = await page.innerText(".sheet");
-  check("Ich & Haushalt: Haushalt, Kochniveau, Geräte, Nährwerte, Aussehen, Weg zu den Einstellungen", /Personen im Haushalt/.test(prof) && /Kochniveau/.test(prof) && /Küchengeräte/.test(prof) && /Nährwerte/.test(prof) && /Aussehen/.test(prof) && /Einstellungen/.test(prof) && !/Baukasten|Kassenbon|Profil ·/.test(prof), prof.slice(0, 200)); await zaehl("Profil"); await klick('.sheet [data-a="einstell"][data-k="aussehen"]'); await page.waitForTimeout(200); await zaehl("Aussehen"); await klick(".sheet .zurueckzu"); await page.waitForTimeout(200); check("Aussehen führt zurück ins Profil", /Personen im Haushalt/.test(await page.innerText(".sheet"))); const doppelt = Object.keys(optionen).filter(k => optionen[k].length > 1); check("Keine Option doppelt", !doppelt.length, doppelt.map(k => k + ": " + optionen[k]).join("; "));
+  check("Ich & Haushalt: Haushalt, Kochniveau, Geräte, Nährwerte, Aussehen, Weg zu den Einstellungen", /Personen im Haushalt/.test(prof) && /Kochniveau/.test(prof) && /Küchengeräte/.test(prof) && /Nährwerte/.test(prof) && /Aussehen/.test(prof) && /Einstellungen/.test(prof) && !/Baukasten|Kassenbon|Profil ·/.test(prof), prof.slice(0, 200)); await zaehl("Profil"); await klick('.sheet [data-a="einstell"][data-k="aussehen"]'); await page.waitForTimeout(200); await zaehl("Aussehen"); await klick(".sheet .zurueckzu"); await page.waitForTimeout(200); check("Aussehen führt zurück ins Profil", /Personen im Haushalt/.test(await page.innerText(".sheet"))); const doppelt = Object.keys(optionen).filter(k => optionen[k].length > 1 && k !== "pref-funktion:kompass" /* gewollt an zwei Stellen: bei den Funktionen und bei Nährwerte im Profil (Jakob, 26.12.2026) */); check("Keine Option doppelt", !doppelt.length, doppelt.map(k => k + ": " + optionen[k]).join("; "));
   check("App-Einstellungen enthalten keine Profil-Felder mehr", !/Personen im Haushalt/.test(ver));
   // ---- Paket 2: Ausschluss dauerhaft (jetzt unter „Ich & Haushalt“)
   await page.fill("#ohne-immer-q", "Mozzarella"); await page.keyboard.press("Enter"); await page.waitForTimeout(300);
@@ -215,7 +215,7 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   const p2 = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
   p2.on("pageerror", e => errors.push(String(e)));
   await p2.goto("http://127.0.0.1:8765/index.html" + kLink); await p2.waitForTimeout(1800);
-  check("Empfänger: Rezept in Kombüse-Form angekommen", /Blechpizza/.test(await p2.innerText("body")) && /Mehl/.test(await p2.innerText("body")), (await p2.innerText("body")).slice(0, 300));
+  check("Empfänger: Rezept in Kombüse-Form angekommen", /Blechpizza/.test(await p2.textContent("#app")) && /Mehl/.test(await p2.textContent("#app")), (await p2.innerText("body")).slice(0, 300));
   await p2.close();
   // Kochmodus: Vorbereitung mit allen Zutaten
   await coachWeg(); await page.click('.tabbar [data-t="rezepte"]'); await page.waitForTimeout(300); await coachWeg();

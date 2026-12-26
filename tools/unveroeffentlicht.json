@@ -260,6 +260,22 @@
   {
    "name": "Einführung: Willkommensseite, auf der der Sanddorn wächst",
    "merkmal": "dornWaechst"
+  },
+  {
+   "name": "Kompass als eigener Reiter, unter Einstellungen → Funktionen und im Profil an- und ausschaltbar",
+   "merkmal": "kpschalter"
+  },
+  {
+   "name": "Tastatur: Einführung, Küche und Fenster bleiben beim Tippen an ihrem Platz",
+   "merkmal": "--vv-t"
+  },
+  {
+   "name": "Rezept fotografieren: Kochbuchseite auf dem Gerät lesen, prüfen und mit Originalfoto speichern",
+   "merkmal": "FotoKern"
+  },
+  {
+   "name": "Einführung: klarere Texte, Küchen-Rundgang immer dabei, Video startet sofort",
+   "merkmal": "einfart"
   }
  ]
 }

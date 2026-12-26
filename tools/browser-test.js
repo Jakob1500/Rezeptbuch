@@ -14,7 +14,7 @@ async function lauf(name, start, port, caps) {
     const akt = async (a, d, ms) => { await js(function (a, d) { var x = document.createElement("button"); x.dataset.a = a; Object.assign(x.dataset, d); document.body.append(x); x.click(); x.remove(); }, a, d || {}); await warte(ms || 450); };
     try { await w("POST", S + "/window/rect", { width: 460, height: 900 }); } catch (e) { /* Fenster bleibt, wie es ist */ }
     await w("POST", S + "/url", { url: "http://127.0.0.1:" + PORT + "/" }); await warte(2500);
-    check(name + ": Start", await js(function () { return document.getElementById("app").innerText.length > 50; }));
+    check(name + ": Start", await js(function () { return document.getElementById("app").textContent.length > 50; }));
     await js(function () { var x = document.querySelector('#layer [data-a="einf-ende"]'); if (x) x.click(); }); await warte(500); await js(function () { var x = document.querySelector('#layer [data-a="einwilligung-ok"]'); if (x) x.click(); }); await warte(700);
     for (let i = 0; i < 8 && await js(function () { var x = document.querySelector('#coach [data-a="coach-skip"],#coach .act [data-a="coach-next"]'); if (x) x.click(); return !!x; }); i++) await warte(450);
     await js(function () { var x = document.getElementById("layer"); x.innerHTML = ""; });

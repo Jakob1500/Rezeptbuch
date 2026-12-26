@@ -4,7 +4,7 @@
     var r = res.recipe;
     K.berechneNaehrwerte(r, NW, null, { zuordnungen: Z() });
     if (!extra.example && !extra.still && S.lernen && K.merkeNaehrwertAbweichung && K.merkeNaehrwertAbweichung(S.lernen, r)) save("lernen");
-    var id = K.recipeId(r);
+    var id = extra.id || K.recipeId(r); // extra.id: gleicher Titel, anderes Rezept (fotografiert)
     if (S.recipes[id] && S.recipes[id].verworfen) { delete S.recipes[id].verworfen; S.recipes[id].addedAt = Date.now(); save("recipes"); return { id: id, dupe: false }; } // aus „Nicht gespeichert“ zurück
     if (S.recipes[id]) return { id: id, dupe: true };
     S.recipes[id] = { id: id, recipe: r, input: extra.input || null, addedAt: Date.now(), updatedAt: Date.now(), example: !!extra.example, typ: extra.typ || null };
