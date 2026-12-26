@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-O2E4Z4AroUfTgxjnuwJIw1f8pqKCdTq5rwV21zzny5Q=' 'sha256-bvqwmtZdoKmLVfSMh4vwOsU2FGOd0GvJiApSDotfuZc=' 'sha256-Kd5BnxXKW4iPR5XgS1vq4MyhO8bOINJxhYTFHfNrv1g=' 'sha256-NFCZaCgOLWvXbYOgx8JcphuTLFG9uMXs5k+aK48drNw=' 'sha256-ihUvTGgtuLQY/gLRFxP/NkZMU0xzR1jK4hRWC1ElNA4=' 'sha256-9jbJ3oKGCgGO9XgB0YeG95XankFz0GrMUn2gpGKcLwg=' 'sha256-xPZ1kKmPzuGMkt+lNsuFPZxsCLABWnfD2aVmaG5Wla8=' 'sha256-FhfD3VPInfhZzVzgK9fns9apkHdoqDDglVTdZJyDjvU=' 'sha256-q7tc9xmDEPJVTtbRXZ7tA57j+VQ5jkRKjFFUgB36EUQ=' 'sha256-CTfWnBBQN+Z7qK2E5zU2G4kmo/ycBeU0JwEK8Uak3Qs=' 'sha256-YQQa6Azylvuk5O5akSE3fJru7yBVI4D/AKVmNica3r4=' 'sha256-QkAL5JdhuN8gzokJH+EKyV3y1mz4OiIlo+6qqK9RBeQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://de.openfoodfacts.org https://world.openfoodfacts.org https://www.eat-this.org https://biancazapatka.com https://drveganblog.com https://www.noracooks.com https://elavegan.com; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-O2E4Z4AroUfTgxjnuwJIw1f8pqKCdTq5rwV21zzny5Q=' 'sha256-bvqwmtZdoKmLVfSMh4vwOsU2FGOd0GvJiApSDotfuZc=' 'sha256-Kd5BnxXKW4iPR5XgS1vq4MyhO8bOINJxhYTFHfNrv1g=' 'sha256-NFCZaCgOLWvXbYOgx8JcphuTLFG9uMXs5k+aK48drNw=' 'sha256-ihUvTGgtuLQY/gLRFxP/NkZMU0xzR1jK4hRWC1ElNA4=' 'sha256-9jbJ3oKGCgGO9XgB0YeG95XankFz0GrMUn2gpGKcLwg=' 'sha256-xPZ1kKmPzuGMkt+lNsuFPZxsCLABWnfD2aVmaG5Wla8=' 'sha256-PE2NU/KBHLoUgk0O+sAE7efsGHw5X/NjaKmKFIeagd0=' 'sha256-FhfD3VPInfhZzVzgK9fns9apkHdoqDDglVTdZJyDjvU=' 'sha256-q7tc9xmDEPJVTtbRXZ7tA57j+VQ5jkRKjFFUgB36EUQ=' 'sha256-CTfWnBBQN+Z7qK2E5zU2G4kmo/ycBeU0JwEK8Uak3Qs=' 'sha256-YQQa6Azylvuk5O5akSE3fJru7yBVI4D/AKVmNica3r4=' 'sha256-Q15vsJTOQYZEdWNHGnRSwk+AsRvbUxnrX5gvImiCkuc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://de.openfoodfacts.org https://world.openfoodfacts.org https://www.eat-this.org https://biancazapatka.com https://drveganblog.com https://www.noracooks.com https://elavegan.com; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -745,9 +745,16 @@ html:has(#layer > :is(.dstart, .kueche, .cook)) :is(#app, .tabbar, #fab) { visib
 .kueche .kvoll .einfwo { margin-bottom: 18px; } .kueche .kvoll .einfwo .dots { max-width: 220px; gap: 3px; } .kueche .kvoll .dots i.on { background: var(--accent); } .kueche .blatt .kwas { margin: 0 4px 12px; font-weight: 600; line-height: 1.4; }
 /* Datenseite der Einführung (26.12.2026) */
 .datenliste .row { align-items: flex-start; } .datenliste .row > svg { margin-top: 2px; color: var(--accent); flex: none; } .datenliste .row .sub { white-space: normal; overflow: visible; }
+/* Kind und Baby (26.12.2026) */
+.kinder { display: grid; gap: 10px; } .kindauf { display: grid; gap: 10px; padding: 14px; border-radius: var(--r-karte, 16px); background: var(--surface-2); } .kindz { color: var(--accent); font-weight: 600; } .kindwarn .row .sub { white-space: normal; overflow: visible; } .kinder .row .sub { white-space: normal; overflow: visible; } .kindwarn .row { align-items: flex-start; }
+.kpwarn > h2 { margin: 0 0 4px; } .esser { width: 100%; } a.chip, .sheet a.row { text-decoration: none; color: inherit; }
+/* Erklärungen auf Tipp */
+#tipp > .scrim { z-index: 60; } .erkl { color: var(--brand-text); } .erkl svg { width: 20px; height: 20px; flex: none; } .ibtn.erkl { margin-block: -10px; min-width: 44px; min-height: 44px; } .link.erkl { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; background: none; border: 0; padding: 0 4px; font: inherit; font-weight: 600; font-size: 0.95rem; justify-self: start; }
+.mitinfo { display: flex; align-items: center; justify-content: space-between; } .sec-head:has(> .ibtn.erkl) { align-items: center; } .erkltext { display: grid; gap: 12px; overflow-wrap: anywhere; } .erkltext p { margin: 0; } .kindschritt > span + b { margin-top: 10px; }
+.sheet .kopfinfo { padding-inline: 0; } .sheet .kopfinfo h2 { font-size: 1.4rem; }
 </style>
 </head>
-<body><style>body{padding-top:21px}#testleiste{white-space:nowrap;overflow:hidden}.cook{padding-top:calc(env(safe-area-inset-top,0px) + 30px)!important}.einf .einfkopf{padding-top:calc(env(safe-area-inset-top,0px) + 26px)!important}</style><div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#E8590C;color:#fff;font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;cursor:pointer">TESTVERSION – nicht die echte Kombüse · Was ist neu? ▾</div><div id="testneu" style="display:none;position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 24px);z-index:99999;background:#fff;color:#222;border:2px solid #E8590C;border-radius:12px;padding:12px 14px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25)"><b>Nur in der Test-App (noch nicht veröffentlicht)</b><ul style="margin:8px 0 0;padding-left:18px"><li>Kurzbefehl: Beschreibung, Blog und Ton in einem; Bio-Link aus der Zwischenablage; Laden direkt in der App</li><li>Blogrezepte: nur die Rezeptkarte (keine Kommentare, Menüs, Werbung); Blogsuche, wenn nur die Adresse genannt ist</li><li>Ampel: „Blog passt nicht zum Beitrag“</li><li>Ampel: Hinweis ab 1100 kcal pro Portion</li><li>Deutsch und Englisch in einer Beschreibung: keine doppelten Zutaten</li><li>Portionen fehlen: Schätzung aus der Hauptzutat nach offiziellen Mengen (Nudeln 110 g, Reis 90 g, Kartoffeln 275 g, Hülsenfrüchte 70 g, Hack 100 g pro Person)</li><li>Wischen in der Einkaufsliste zeigt farbig, was passiert: rechts „Habe ich zu Hause“ (Haus-Knopf dafür entfällt), links „Löschen“ bzw. „Diesmal nicht“; Kochmodus zeigt „Nächster Schritt“</li><li>Vorrat neu: nach Warengruppen, Stufen „da / wenig / leer“ per Tippen, Eingekauftes kommt von selbst hinein, „Gekocht“ zieht Mengen ab (mit „Rückgängig“)</li><li>Einkaufsliste: rechnet nach, ob der Vorrat fürs Rezept reicht; „wohl leer“ mit Wischen „Ist noch da“; Dosentomaten und frische Tomaten getrennt</li><li>Vorrats-Check einmal im Monat (höchstens 5 Zutaten)</li><li>Kassenbon fotografieren (ein Tipp, erkennt auch den Laden) und Barcode scannen (Kamera-Knopf im Vorrat; in der Test-App von Anfang an da, abschaltbar unter Ich &amp; Haushalt → Funktionen)</li><li>Viel mehr Zutaten erkannt, mit Verzeichnis in fünf Sprachen (Open Food Facts, Ciqual)</li><li>Wochenplan reserviert Vorrat: Was für andere geplante Gerichte gebraucht wird, zählt nicht als frei und kommt auf die Einkaufsliste</li><li>Automatisch reserviert nach dem Einkauf; „Vermutlich gekocht“, wenn nie getippt wird; Verbrauch lernt aus Korrekturen</li><li>Übersetzung auf die Küche eingegrenzt: jede Zutat des Rezepts wird im Schritt geprüft und notfalls neu übersetzt</li><li>Übersetzung: ein gelerntes Küchen-Modell erkennt unpassende Wörter und wählt unter mehreren Fassungen die beste</li><li>Plus-Knopf unten rechts zum Auf- und Zuklappen, Rückgängig nach jedem Löschen, größere Tippflächen</li><li>Vorrat: „leer“ wandert sofort zu „Nicht zu Hause“ (nach Warengruppen), „Gerade verschoben“ holt es zurück; echte Menge vom Barcode oder Bon ersetzt die Schätzung</li><li>Englische Beiträge: „FOR 2“, Abschnitte auf Deutsch, keine Unzen neben Gramm, Kategorie und Saison genauer; Übersetzer startet bei Fehlern neu</li><li>Kalorien und Schritte aus dem Lern-Export 24.12. berichtigt: veganes Hack, frische Tomaten, Sirup, Bohnendosen, Portionen aus Reis und Hack; Folgen-Titel; richtige Zutaten je Schritt; Barcode sagt, wenn die Packungsgröße fehlt</li><li>Barcode: unbekanntes Produkt einmal einer Zutat zuordnen, die App merkt es sich auf dem Gerät</li><li>Lebensmittel werden beim Eintippen vorgeschlagen; Marken wie Knoppers gehen in Einkauf und Vorrat, im Rezept steht der allgemeine Begriff; Korrekturen lernt die App je Person; Verbrauch je Lebensmittel nach Personenzahl</li><li>Vorrat: Eingabefeld mit Vorschlägen, um Lebensmittel von Hand hinzuzufügen</li><li>Beispielbilder für Rezepte ohne eigenes Foto, wählbar unter Einstellungen → Darstellung</li><li>Die App zählt nach Einwilligung, welche Bereiche und Funktionen benutzt werden, und schickt es mit „An Jakob schicken“ mit</li><li>Neues Standard-Aussehen und Baukasten: Startfrage beim Einrichten, 13 wählbare Teile unter „Ich &amp; Haushalt“ → „Dein Design“, gewähltes Aussehen geht nach Einwilligung mit „An Jakob schicken“ mit</li><li>Vorrat neu geordnet: „Bald aufbrauchen“, „Geht zur Neige“, Fächer nach Ort mit Zeichnungen, Ort änderbar (lange drücken), Putzmittel und Drogerie (auch vom Kassenbon), Kreis statt Balken</li><li>Küchen-Rundgang: 3D-Küche zum Umschauen, 54 Geräte (Einrichten und „Ich &amp; Haushalt“ → „Deine Küche“); Rezepte erkennen die Geräte genauer und schlagen Ersatz vor; Quellen-Seite ergänzt</li><li>Von vorn beginnen (Zahnrad → Test): leer oder mit 100 Blog-Rezepten, die Einführung startet neu, Gelerntes bleibt</li><li>Bewegung wie auf dem iPhone: Fenster gleiten und folgen dem Finger, kurzer Schwung schließt, Meldungen lassen sich wegwischen, Knöpfe reagieren beim Drücken, lange Wörter brechen um</li><li>Neues Logo: Sanddorn-Zweig als K auf Weiß</li><li>Sanddornzweig statt Beerengesicht: wächst mit der Zeit und passt zur gewählten Farbwelt</li><li>Sicherheit: Daten von außen werden geprüft, fremder Code läuft nicht, Verbindungen nur zu erlaubten Servern</li><li>Hinweis in Ecosia, Chrome und Firefox: für das Logo auf dem Home-Bildschirm Safari nehmen</li><li>Rezepterkennung: „z. B.“, „ca.“ und ähnliche Abkürzungen beenden die Zutatenliste nicht mehr; Tipps und Varianten als eigener Abschnitt</li><li>Herunterwischen auf der ganzen Fläche: alle Fenster, Kochmodus, Küche, Einführungskarten; Knöpfe geben sichtbar nach; Hinweise drängeln sich nicht mehr direkt nach dem Schließen vor</li><li>Rezept: Zutat antippen = weglassen (Einkaufsliste folgt), Punkt antippen = im Vorrat</li><li>Vorrat: Suche zeigt alle passenden Zutaten, neue lassen sich anlegen und kommen als Gelerntes mit</li><li>Einstellungen neu geordnet: Funktionen, Rezepte holen, Sprache, Sicherung, Hilfe; „Ich &amp; Haushalt“ mit Menschen, Küche, Nährwerten, Aussehen und dem Weg zu den Einstellungen</li><li>Kochmodus: größere Schrift und Vorschau auf den nächsten Schritt</li><li>Rezept schlanker: Erklärung nur einmal, Zutaten weiter oben; Einkauf: Zutat lange drücken statt Pfeil-Symbol</li><li>Hinzufügen mit großen Knöpfen, Fenster im Dunkeln mit mehr Kontrast</li><li>Sicherung bringt Name, Ernährung, Küche, Einkaufsliste und Gelerntes auf ein neues iPhone</li><li>Nach einem Update sofort bedienbar, Rezepte werden im Hintergrund neu gelesen</li><li>Testprotokoll (Zahnrad → Test)</li><li>Vorrat, Rezepte und Start öffnen deutlich schneller</li><li>Bessere Übersetzung, englische Kochschritte gehen nicht mehr verloren</li><li>Kochmodus liest vor und versteht Sprachbefehle: Weiter, Wie viel Salz, Timer 10 Minuten und mehr</li><li>Laden-Modus: große Liste, Bildschirm bleibt an, dein Laden wird am Standort erkannt (bleibt auf dem Gerät)</li><li>Einkauf: Abteilungen sortieren und häufig Gekauftes mit einem Tipp</li><li>Vier fertige Designs: Sanddorn, Klar, Kräutergarten, Zeitung</li><li>Einstellungen: Suche, Speicherplatz, Tassen in Gramm auch in den Schritten</li><li>45 weitere Kochbegriffe mit Erklärung zum Antippen</li><li>Rezepte auf Französisch und Spanisch: Zutaten, Mengen und Schritte auf Deutsch</li><li>Neue Einführung: ausprobieren, Design, ganzes Profil mit Küchen-Rundgang, jede Funktion erklärt und einzeln wählbar, Kurzbefehl zum Schluss</li><li>Vorrat: warme Fotos statt Symbole</li><li>Meine Läden: Supermärkte, kleine Märkte und Großmärkte in der Nähe antippen statt einzeln merken</li><li>Hintergrund bleibt stehen, wenn ein Fenster offen ist</li><li>Kompass „Ausgewogen essen“: drei Stufen (Aus, Ausgewogen, Mit Zahlen), vier Wochen im Blick, Wünsche, Mahlzeiten und Tabelle nur bei „Mit Zahlen“; jede Empfehlung mit DGE-Quelle</li><li>Erkennung: Werbung und Erzählung fliegen aus den Schritten, Blogseiten ohne Rezeptdaten, freie Rede im Video, 1.200 g</li><li>Kompass: Warnung am Rezept bei Wunsch „Schwangerschaft“ mit Quellen von DGE, BZfE und BfR</li><li>Kompass: Mahlzeiten eintragen auch bei „Ausgewogen“, ohne Zahlen; „Antientzündlich essen“ mit Erklärung</li><li>Teilen: Profil oder Café-Tipp legt kein leeres Rezept mehr an; falsches Blogrezept wird erkannt; Schlusszeilen des Beitrags fliegen raus</li><li>Einführung: echtes Video, wie ein Rezept aus Instagram in die Kombüse kommt</li><li>Einführung: Willkommensseite, auf der der Sanddorn wächst</li><li>Kompass als eigener Reiter, unter Einstellungen → Funktionen und im Profil an- und ausschaltbar</li><li>Tastatur: Einführung, Küche und Fenster bleiben beim Tippen an ihrem Platz</li><li>Rezept fotografieren: Kochbuchseite auf dem Gerät lesen, prüfen und mit Originalfoto speichern</li><li>Einführung: klarere Texte, Küchen-Rundgang immer dabei, Video startet sofort</li><li>Blogs und Videos: Bezahlschranke wird erkannt, keine verlorenen oder erfundenen Zutaten, bessere Übersetzung</li><li>Einführung: Seite, was mit deinen Daten passiert</li></ul><div style="margin-top:8px;color:#888;font-size:12px">Alles andere ist wie in der echten Kombüse. Antippen zum Schließen.</div></div><script>document.getElementById("testleiste").addEventListener("click",function(){var n=document.getElementById("testneu");n.style.display=n.style.display==="block"?"none":"block"});document.getElementById("testneu").addEventListener("click",function(){this.style.display="none"})</script>
+<body><style>body{padding-top:21px}#testleiste{white-space:nowrap;overflow:hidden}.cook{padding-top:calc(env(safe-area-inset-top,0px) + 30px)!important}.einf .einfkopf{padding-top:calc(env(safe-area-inset-top,0px) + 26px)!important}</style><div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#E8590C;color:#fff;font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;cursor:pointer">TESTVERSION – nicht die echte Kombüse · Was ist neu? ▾</div><div id="testneu" style="display:none;position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 24px);z-index:99999;background:#fff;color:#222;border:2px solid #E8590C;border-radius:12px;padding:12px 14px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25)"><b>Nur in der Test-App (noch nicht veröffentlicht)</b><ul style="margin:8px 0 0;padding-left:18px"><li>Kurzbefehl: Beschreibung, Blog und Ton in einem; Bio-Link aus der Zwischenablage; Laden direkt in der App</li><li>Blogrezepte: nur die Rezeptkarte (keine Kommentare, Menüs, Werbung); Blogsuche, wenn nur die Adresse genannt ist</li><li>Ampel: „Blog passt nicht zum Beitrag“</li><li>Ampel: Hinweis ab 1100 kcal pro Portion</li><li>Deutsch und Englisch in einer Beschreibung: keine doppelten Zutaten</li><li>Portionen fehlen: Schätzung aus der Hauptzutat nach offiziellen Mengen (Nudeln 110 g, Reis 90 g, Kartoffeln 275 g, Hülsenfrüchte 70 g, Hack 100 g pro Person)</li><li>Wischen in der Einkaufsliste zeigt farbig, was passiert: rechts „Habe ich zu Hause“ (Haus-Knopf dafür entfällt), links „Löschen“ bzw. „Diesmal nicht“; Kochmodus zeigt „Nächster Schritt“</li><li>Vorrat neu: nach Warengruppen, Stufen „da / wenig / leer“ per Tippen, Eingekauftes kommt von selbst hinein, „Gekocht“ zieht Mengen ab (mit „Rückgängig“)</li><li>Einkaufsliste: rechnet nach, ob der Vorrat fürs Rezept reicht; „wohl leer“ mit Wischen „Ist noch da“; Dosentomaten und frische Tomaten getrennt</li><li>Vorrats-Check einmal im Monat (höchstens 5 Zutaten)</li><li>Kassenbon fotografieren (ein Tipp, erkennt auch den Laden) und Barcode scannen (Kamera-Knopf im Vorrat; in der Test-App von Anfang an da, abschaltbar unter Ich &amp; Haushalt → Funktionen)</li><li>Viel mehr Zutaten erkannt, mit Verzeichnis in fünf Sprachen (Open Food Facts, Ciqual)</li><li>Wochenplan reserviert Vorrat: Was für andere geplante Gerichte gebraucht wird, zählt nicht als frei und kommt auf die Einkaufsliste</li><li>Automatisch reserviert nach dem Einkauf; „Vermutlich gekocht“, wenn nie getippt wird; Verbrauch lernt aus Korrekturen</li><li>Übersetzung auf die Küche eingegrenzt: jede Zutat des Rezepts wird im Schritt geprüft und notfalls neu übersetzt</li><li>Übersetzung: ein gelerntes Küchen-Modell erkennt unpassende Wörter und wählt unter mehreren Fassungen die beste</li><li>Plus-Knopf unten rechts zum Auf- und Zuklappen, Rückgängig nach jedem Löschen, größere Tippflächen</li><li>Vorrat: „leer“ wandert sofort zu „Nicht zu Hause“ (nach Warengruppen), „Gerade verschoben“ holt es zurück; echte Menge vom Barcode oder Bon ersetzt die Schätzung</li><li>Englische Beiträge: „FOR 2“, Abschnitte auf Deutsch, keine Unzen neben Gramm, Kategorie und Saison genauer; Übersetzer startet bei Fehlern neu</li><li>Kalorien und Schritte aus dem Lern-Export 24.12. berichtigt: veganes Hack, frische Tomaten, Sirup, Bohnendosen, Portionen aus Reis und Hack; Folgen-Titel; richtige Zutaten je Schritt; Barcode sagt, wenn die Packungsgröße fehlt</li><li>Barcode: unbekanntes Produkt einmal einer Zutat zuordnen, die App merkt es sich auf dem Gerät</li><li>Lebensmittel werden beim Eintippen vorgeschlagen; Marken wie Knoppers gehen in Einkauf und Vorrat, im Rezept steht der allgemeine Begriff; Korrekturen lernt die App je Person; Verbrauch je Lebensmittel nach Personenzahl</li><li>Vorrat: Eingabefeld mit Vorschlägen, um Lebensmittel von Hand hinzuzufügen</li><li>Beispielbilder für Rezepte ohne eigenes Foto, wählbar unter Einstellungen → Darstellung</li><li>Die App zählt nach Einwilligung, welche Bereiche und Funktionen benutzt werden, und schickt es mit „An Jakob schicken“ mit</li><li>Neues Standard-Aussehen und Baukasten: Startfrage beim Einrichten, 13 wählbare Teile unter „Ich &amp; Haushalt“ → „Dein Design“, gewähltes Aussehen geht nach Einwilligung mit „An Jakob schicken“ mit</li><li>Vorrat neu geordnet: „Bald aufbrauchen“, „Geht zur Neige“, Fächer nach Ort mit Zeichnungen, Ort änderbar (lange drücken), Putzmittel und Drogerie (auch vom Kassenbon), Kreis statt Balken</li><li>Küchen-Rundgang: 3D-Küche zum Umschauen, 54 Geräte (Einrichten und „Ich &amp; Haushalt“ → „Deine Küche“); Rezepte erkennen die Geräte genauer und schlagen Ersatz vor; Quellen-Seite ergänzt</li><li>Von vorn beginnen (Zahnrad → Test): leer oder mit 100 Blog-Rezepten, die Einführung startet neu, Gelerntes bleibt</li><li>Bewegung wie auf dem iPhone: Fenster gleiten und folgen dem Finger, kurzer Schwung schließt, Meldungen lassen sich wegwischen, Knöpfe reagieren beim Drücken, lange Wörter brechen um</li><li>Neues Logo: Sanddorn-Zweig als K auf Weiß</li><li>Sanddornzweig statt Beerengesicht: wächst mit der Zeit und passt zur gewählten Farbwelt</li><li>Sicherheit: Daten von außen werden geprüft, fremder Code läuft nicht, Verbindungen nur zu erlaubten Servern</li><li>Hinweis in Ecosia, Chrome und Firefox: für das Logo auf dem Home-Bildschirm Safari nehmen</li><li>Rezepterkennung: „z. B.“, „ca.“ und ähnliche Abkürzungen beenden die Zutatenliste nicht mehr; Tipps und Varianten als eigener Abschnitt</li><li>Herunterwischen auf der ganzen Fläche: alle Fenster, Kochmodus, Küche, Einführungskarten; Knöpfe geben sichtbar nach; Hinweise drängeln sich nicht mehr direkt nach dem Schließen vor</li><li>Rezept: Zutat antippen = weglassen (Einkaufsliste folgt), Punkt antippen = im Vorrat</li><li>Vorrat: Suche zeigt alle passenden Zutaten, neue lassen sich anlegen und kommen als Gelerntes mit</li><li>Einstellungen neu geordnet: Funktionen, Rezepte holen, Sprache, Sicherung, Hilfe; „Ich &amp; Haushalt“ mit Menschen, Küche, Nährwerten, Aussehen und dem Weg zu den Einstellungen</li><li>Kochmodus: größere Schrift und Vorschau auf den nächsten Schritt</li><li>Rezept schlanker: Erklärung nur einmal, Zutaten weiter oben; Einkauf: Zutat lange drücken statt Pfeil-Symbol</li><li>Hinzufügen mit großen Knöpfen, Fenster im Dunkeln mit mehr Kontrast</li><li>Sicherung bringt Name, Ernährung, Küche, Einkaufsliste und Gelerntes auf ein neues iPhone</li><li>Nach einem Update sofort bedienbar, Rezepte werden im Hintergrund neu gelesen</li><li>Testprotokoll (Zahnrad → Test)</li><li>Vorrat, Rezepte und Start öffnen deutlich schneller</li><li>Bessere Übersetzung, englische Kochschritte gehen nicht mehr verloren</li><li>Kochmodus liest vor und versteht Sprachbefehle: Weiter, Wie viel Salz, Timer 10 Minuten und mehr</li><li>Laden-Modus: große Liste, Bildschirm bleibt an, dein Laden wird am Standort erkannt (bleibt auf dem Gerät)</li><li>Einkauf: Abteilungen sortieren und häufig Gekauftes mit einem Tipp</li><li>Vier fertige Designs: Sanddorn, Klar, Kräutergarten, Zeitung</li><li>Einstellungen: Suche, Speicherplatz, Tassen in Gramm auch in den Schritten</li><li>45 weitere Kochbegriffe mit Erklärung zum Antippen</li><li>Rezepte auf Französisch und Spanisch: Zutaten, Mengen und Schritte auf Deutsch</li><li>Neue Einführung: ausprobieren, Design, ganzes Profil mit Küchen-Rundgang, jede Funktion erklärt und einzeln wählbar, Kurzbefehl zum Schluss</li><li>Vorrat: warme Fotos statt Symbole</li><li>Meine Läden: Supermärkte, kleine Märkte und Großmärkte in der Nähe antippen statt einzeln merken</li><li>Hintergrund bleibt stehen, wenn ein Fenster offen ist</li><li>Kompass „Ausgewogen essen“: drei Stufen (Aus, Ausgewogen, Mit Zahlen), vier Wochen im Blick, Wünsche, Mahlzeiten und Tabelle nur bei „Mit Zahlen“; jede Empfehlung mit DGE-Quelle</li><li>Erkennung: Werbung und Erzählung fliegen aus den Schritten, Blogseiten ohne Rezeptdaten, freie Rede im Video, 1.200 g</li><li>Kompass: Warnung am Rezept bei Wunsch „Schwangerschaft“ mit Quellen von DGE, BZfE und BfR</li><li>Kompass: Mahlzeiten eintragen auch bei „Ausgewogen“, ohne Zahlen; „Antientzündlich essen“ mit Erklärung</li><li>Teilen: Profil oder Café-Tipp legt kein leeres Rezept mehr an; falsches Blogrezept wird erkannt; Schlusszeilen des Beitrags fliegen raus</li><li>Einführung: echtes Video, wie ein Rezept aus Instagram in die Kombüse kommt</li><li>Einführung: Willkommensseite, auf der der Sanddorn wächst</li><li>Kompass als eigener Reiter, unter Einstellungen → Funktionen und im Profil an- und ausschaltbar</li><li>Tastatur: Einführung, Küche und Fenster bleiben beim Tippen an ihrem Platz</li><li>Rezept fotografieren: Kochbuchseite auf dem Gerät lesen, prüfen und mit Originalfoto speichern</li><li>Einführung: klarere Texte, Küchen-Rundgang immer dabei, Video startet sofort</li><li>Blogs und Videos: Bezahlschranke wird erkannt, keine verlorenen oder erfundenen Zutaten, bessere Übersetzung</li><li>Einführung: Seite, was mit deinen Daten passiert</li><li>Kind und Baby: Stufe, Portionen, wer mitisst, Hinweise mit Quellen</li><li>Erklärungen auf Tipp: Info-Knopf und Fenster statt Text auf der Seite</li></ul><div style="margin-top:8px;color:#888;font-size:12px">Alles andere ist wie in der echten Kombüse. Antippen zum Schließen.</div></div><script>document.getElementById("testleiste").addEventListener("click",function(){var n=document.getElementById("testneu");n.style.display=n.style.display==="block"?"none":"block"});document.getElementById("testneu").addEventListener("click",function(){this.style.display="none"})</script>
 
 
 <div class="app" id="app" aria-live="polite"></div>
@@ -757,6 +764,7 @@ html:has(#layer > :is(.dstart, .kueche, .cook)) :is(#app, .tabbar, #fab) { visib
 <input type="file" id="expfile" accept=".zip,.json,application/zip,application/json" multiple class="sr" aria-label="Instagram-Export auswählen">
 <div id="layer"></div>
 <div id="layer-aus"></div>
+<div id="tipp"></div>
 <div id="coach"></div>
 
 <script>
@@ -9929,6 +9937,86 @@ root.RezeptKern = api;
 })(typeof window !== "undefined" ? window : this);
 </script>
 <script>
+(function (root, factory) { if (typeof module === "object" && module.exports) module.exports = factory(require("./ausgewogen-kern.js")); else root.KinderKern = factory(root.AusgewogenKern); })(typeof self !== "undefined" ? self : this, function (KP) {
+  "use strict";
+  var BZFE = "https://www.bzfe.de/", BFR = "https://www.bfr.bund.de/";
+  var QUELLEN = {
+    energie: ["DGE, Richtwerte für die Energiezufuhr", "https://www.dge.de/wissenschaft/referenzwerte/energie/"],
+    hand: ["Verbraucherzentrale, Speiseplan für Kinder", "https://www.verbraucherzentrale.de/wissen/lebensmittel/gesund-ernaehren/tipps-zum-speiseplan-fuer-kinder-10729"],
+    honig: ["BfR, Fragen zum Botulismus", BFR + "fragen-und-antworten/thema/selten-aber-vermeidbar-fragen-und-antworten-zum-botulismus/"],
+    roh: ["BfR, Schutz vor Lebensmittelinfektionen", BFR + "fragen-und-antworten/thema/lebensmittelinfektionen-im-privathaushalt-quellen-erkennen-risiken-vermeiden/"],
+    nuss: ["BfR, Erstickungsgefahr durch Nüsse", BFR + "presseinformation/erstickungsgefahr-von-kleinkindern-durch-nuesse/"],
+    klein: ["BZfE, Weihnachtsessen mit Kleinkindern", BZFE + "presse/pressemeldungen-archiv/weihnachtsessen-mit-kleinkindern"],
+    kleinkind: ["BZfE, Essen für Kleinkinder", BZFE + "einfache-sprache/familie/essen-fuer-kleinkinder"],
+    brei: ["BZfE, Babys erster Brei", BZFE + "presse/pressemeldungen-archiv/babys-erster-brei"],
+    beikost: ["BZfE, Schritt für Schritt zur Beikost", BZFE + "presse/pressemeldungen-archiv/schritt-fuer-schritt-zur-beikost"]
+  };
+  var ERWACHSEN = 2050, STUFEN = [["baby", "Baby mit Beikost", "unter 1 Jahr", 0], ["klein", "Kleinkind", "1 bis 3 Jahre", 1150], ["kita", "Kindergartenkind", "4 bis 6 Jahre", 1350], ["schule", "Schulkind", "7 bis 9 Jahre", 1600], ["gross", "Großes Schulkind", "10 bis 12 Jahre", 1800], ["jugend", "Teenager", "ab 13 Jahren", 2050]];
+  var STUFE = {}; STUFEN.forEach(function (s) { STUFE[s[0]] = s; });
+  var PORTIONEN = [0.25, 0.5, 0.75, 1];
+  function anteil(k) { return k && STUFE[k.s] ? (k.p != null ? k.p : STUFE[k.s][3] / ERWACHSEN) : 0; }
+  function halb(n) { return Math.round(n * 2) / 2; }
+  /** wer: "alle", "gross" (nur Erwachsene) oder "kind" (nur Kinder); immer auf halbe Portionen */
+  function portionen(erwachsene, kinder, wer) {
+    var k = (kinder || []).reduce(function (s, x) { return s + anteil(x); }, 0); return wer === "gross" ? erwachsene : wer === "kind" ? Math.max(0.5, halb(k)) : halb(erwachsene + k);
+  }
+  function sauber(l) {
+    return Array.isArray(l) ? l.filter(function (k) { return k && typeof k === "object" && typeof k.s === "string" && STUFE.hasOwnProperty(k.s); }).slice(0, 8).map(function (k) { var o = { s: k.s }; if (PORTIONEN.indexOf(k.p) !== -1) o.p = k.p; if (/^20\d\d-(0[1-9]|1[0-2])$/.test(k.seit)) o.seit = k.seit; return o; }) : [];
+  }
+  var WARNEN = [
+    ["honig", "Honig im ersten Jahr", "Honig kann Keime enthalten, die für Babys gefährlich sind. Kinder unter einem Jahr sollen keinen Honig essen.", ["baby"], "honig"],
+    ["roh", "Rohes vom Tier", "Rohes Fleisch, Rohwurst, roher Fisch, Rohmilch und rohe Eier können Keime enthalten. Kleine Kinder werden davon leichter schwer krank.", ["baby", "klein", "kita"], "roh"],
+    ["stueck", "Nüsse und kleine, harte Stücke", "Kleine Kinder verschlucken sich daran leicht, und Nussstücke können in die Atemwege geraten.", ["baby", "klein", "kita"], "nuss"],
+    ["alkohol", "Alkohol im Essen", "Essen mit Alkohol ist für Kinder in keinem Alter geeignet.", ["baby", "klein", "kita", "schule", "gross", "jugend"], "klein"],
+    ["salz", "Salz und Schärfe", "Babys brauchen kein Salz. Für Kleinkinder sparsam salzen und nicht zu scharf kochen.", ["baby", "klein"], "kleinkind"]
+  ];
+  var HONIG = /honig|\bhoney\b/, KEIN_HONIG = /honigmelone|honeydew/, ROHMILCH = /rohmilch|raw milk/;
+  var NUSS = /mandel|cashew|haselnuss|haselnüsse|erdnuss|erdnüsse|walnuss|walnüsse|walnusskern|pistazie|pekan|paranuss|paranüsse|macadamia|\bnüsse\b|\bnuss\b|nusskern|\bnuts?\b|almond|peanut|walnut|pecan|hazelnut/;
+  var KEINE_NUSS = /gemahlen|\bground\b|mehl\b|flour|mus\b|butter\b|creme\b|öl\b|\boil\b|milch|drink|milk|muskat|nutmeg|kokos|coconut|butternut|extrakt|aroma|likör|soße|sauce/;
+  var KLEIN = /weintraube|\btrauben?\b|\bgrapes?\b|kirschtomate|cherrytomate|cocktailtomate|datteltomate|cherry tomato|heidelbeere|blaubeere|blueberr|johannisbeere|\bpopcorn\b/, KEIN_KLEIN = /saft|sirup|marmelade|konfitüre|gelee|kernöl|passiert|püree/;
+  var SCHARF = /chili|chilli|cayenne|sriracha|sambal|harissa|jalape|tabasco|peperoni|habanero|gochu|wasabi|currypaste|curry paste|\bscharf|piment d|pul biber/, NICHT_SCHARF = /nicht scharf|mild|chili ?sin|süße chili/;
+  var SALZ = /salz|würz|pfeffer|brühe|bouillon|fond\b|soja|miso|fischsauce|\bsalt|season/i, GAR = /koch|köchel|dünst|dämpf|\bgar(?:en|t|\b)|weich|schmor|back(?:en|t|ofen)|simmer|\bboil|\bcook/i;
+  var ROH_NAMEN = { "Geräucherter oder roher Fisch": 1, "Rohes Fleisch oder Rohwurst": 1, "Rohes oder weiches Ei": 1, "Fleisch und Fisch durchgaren": 1 };
+  function klein(x) { return String(x || "").toLowerCase(); }
+  /** Hinweise zum Rezept. o: aus = { honig: true } abgeschaltet, mag = Zutaten, die ein Kind nicht mag, passt(r, wort) = Suche der App
+   *  Ergebnis: [{ k, titel, text, q, zutaten: [Name], idx: [Nummer der Zutat] }] */
+  function hinweise(r, kinder, o) {
+    o = o || {}; var st = (kinder || []).map(function (k) { return k.s; }), raus = []; if (!r || !st.length) return raus;
+    var zut = (r.ingredients || []).map(function (i, n) { return { n: n, name: i.name || i.raw || "", weg: i.weg, t: klein([i.name, i.nameOriginal, i.raw].join(" | ")), eigen: klein([i.name, i.nameOriginal].join(" | ")) }; }).filter(function (z) { return !z.weg; });
+    var an = function (k) { var w = WARNEN.filter(function (x) { return x[0] === k; })[0]; return !(o.aus || {})[k] && w[3].some(function (s) { return st.indexOf(s) !== -1; }); };
+    var dazu = function (k, titel, l, text, q) { var namen = l.map(function (z) { return z.name; }); raus.push({ k: k, titel: titel, text: text, q: q, zutaten: namen.filter(function (x, n) { return namen.indexOf(x) === n; }), idx: l.map(function (z) { return z.n; }) }); };
+    var mit = function (ja, nein) { return zut.filter(function (z) { return ja.test(z.t) && !(nein && nein.test(z.t)); }); };
+    var schwanger = KP.warnungen({ title: r.title, titleOriginal: r.titleOriginal, steps: r.steps, ingredients: (r.ingredients || []).filter(function (i) { return !i.weg; }) }), aus = function (namen) { return zut.filter(function (z) { return namen.indexOf(z.name) !== -1; }); }, l;
+    if (an("honig") && (l = mit(HONIG, KEIN_HONIG)).length) dazu("honig", "Kein Honig im ersten Jahr", l, "Auch nicht mitgekocht. Nimm die Portion fürs Baby vorher ab.", "honig");
+    if (an("alkohol")) { var alk = schwanger.filter(function (w) { return w.name === "Alkohol"; })[0]; if (alk) dazu("alkohol", "Enthält Alkohol", aus(alk.zutaten), "Er verkocht nicht ganz. Nimm für alle zum Beispiel Brühe oder Traubensaft.", "klein"); }
+    if (an("roh")) {
+      var rn = []; schwanger.forEach(function (w) { if (ROH_NAMEN[w.name]) rn = rn.concat(w.zutaten); }); l = aus(rn).concat(mit(ROHMILCH, /ohne rohmilch/)); l = l.filter(function (z, n) { return l.indexOf(z) === n; });
+      if (l.length) dazu("roh", "Für kleine Kinder nur durchgegart", l, "Ganz durcherhitzen: Fleisch ohne rosa Stellen, Ei ganz fest. Geht das nicht, für das Kind weglassen.", "roh");
+    }
+    if (an("stueck")) {
+      if ((l = mit(NUSS, KEINE_NUSS)).length) dazu("stueck", "Nüsse nicht ganz oder in Stücken", l, "Für kleine Kinder nur fein gemahlen oder als Mus.", "nuss");
+      if ((l = mit(KLEIN, KEIN_KLEIN)).length) dazu("stueck", "Kleines zerteilen", l, "Klein schneiden oder zerdrücken, damit sich das Kind nicht verschluckt.", "klein");
+    }
+    if (an("salz") && (l = zut.filter(function (z) { return SCHARF.test(z.t) && !NICHT_SCHARF.test(z.t); })).length) dazu("salz", "Scharf erst am Schluss", l, "Nimm die Kinderportion vorher ab und schärfe dann nach.", "kleinkind");
+    if (st.indexOf("baby") !== -1 && !(o.aus || {}).salz) { var b = abnehmen(r); if (b) raus.push({ k: "baby", titel: "Fürs Baby vor dem Salzen abnehmen", text: b.text, q: "brei", zutaten: [], idx: [], schritt: b.k }); }
+    (o.mag || []).forEach(function (w) {
+      l = zut.filter(function (z) { return o.passt ? o.passt({ ingredients: [r.ingredients[z.n]] }, w) : z.eigen.indexOf(klein(w)) !== -1; }); if (l.length) dazu("mag", w + ": steht auf deiner Liste", l, "Das hast du unter „Was ein Kind nicht mag“ eingetragen.", "");
+    });
+    return raus;
+  }
+  /** Vor welchem Schritt etwas fürs Baby abnehmen? k = Nummer in r.steps; null = im Text wird nie gesalzen oder gewürzt */
+  function abnehmen(r) {
+    var vorher = false, k = null; (r.steps || []).some(function (s, n) { if (/^## /.test(s)) return false; if (SALZ.test(s)) { k = n; return true; } if (GAR.test(s)) vorher = true; return false; });
+    if (k === null) return null;
+    return { k: k, text: vorher ? "Nimm vor diesem Schritt etwas Weiches für das Baby ab, zum Beispiel Gemüse oder Kartoffeln. Danach zerdrücken oder pürieren." : "Hier wird gleich zu Beginn gesalzen oder gewürzt. Koch etwas Gemüse oder Kartoffeln fürs Baby in einem eigenen Topf ohne Salz." };
+  }
+  var SUCHEN = { baby: ["Babybrei Rezept", "Beikost Rezept ohne Salz", "Fingerfood Baby weich"], klein: ["Familienessen Kleinkind", "Kinderrezept ohne Zucker"], kita: ["Familienessen mit Kindern", "Gemüse für Kinder Rezept"], schule: ["Familienessen schnell", "Brotdose Schule Ideen"], gross: ["Kinder kochen mit Rezept", "Brotdose Schule Ideen"], jugend: ["Einfach kochen Teenager"] };
+  var KANAL = ["gesund.ins.leben", "Netzwerk Gesund ins Leben, gefördert vom Bund"];
+  function suchen(kinder) { var o = []; (kinder || []).forEach(function (k) { (SUCHEN[k.s] || []).forEach(function (x) { if (o.indexOf(x) === -1) o.push(x); }); }); return o.slice(0, 5); }
+  return { QUELLEN: QUELLEN, STUFEN: STUFEN, STUFE: STUFE, PORTIONEN: PORTIONEN, WARNEN: WARNEN, KANAL: KANAL, anteil: anteil, portionen: portionen, sauber: sauber, hinweise: hinweise, abnehmen: abnehmen, suchen: suchen };
+});
+</script>
+<script>
 (function (wurzel) {
   "use strict";
   var EINHEIT = "kg|g|mg|l|ml|cl|dl|EL|TL|Msp\\.?|Prisen?|Bund|Dosen?|Gläser|Glas|Packungen|Packung|Päckchen|Pck\\.?|Pkg\\.?|Zehen?|Scheiben?|Stück|Stk\\.?|Becher|Tassen?|Zweige?|Stangen?|Stängel|Blätter|Blatt|Handvoll|Spritzer|Würfel|Tropfen|Schuss|cm";
@@ -10167,10 +10255,10 @@ root.RezeptKern = api;
   var K = window.RezeptKern, V = window.VorratKern, NW = NAEHRWERTE, ZENTRAL = (typeof GELERNT_ZENTRAL === "object" && GELERNT_ZENTRAL) || {};
   // Jede Auswertung nutzt die zentral geprüften Regeln und das auf diesem Gerät Gelernte
   function A(input) { return K.analyse(input, { lernen: [ZENTRAL, S.lernen] }); }
-  V.mitProfil(function () { V.personen(S.prefs.persons); return [ZENTRAL, S.lernen]; });
+  V.mitProfil(function () { V.personen(haushaltPortionen()); return [ZENTRAL, S.lernen]; });
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.85";
+  var APP_VERSION = "0.20.86";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = true;
@@ -10507,7 +10595,7 @@ root.RezeptKern = api;
   // Solange etwas davor liegt, bleibt der Hintergrund stehen (Jakob, 25.12.2026). Safari reicht das Wischen sonst weiter, wenn das Fenster
   // nicht rollt oder am Ende ist – „overscroll-behavior“ und „overflow: hidden“ allein reichen dort nicht. Neue Ebenen brauchen nichts weiter.
   (function () {
-    var DAVOR = "#layer > *, #coach > *, .fabzu", x0 = 0, y0 = 0, frei = null;
+    var DAVOR = "#layer > *, #coach > *, #tipp > *, .fabzu", x0 = 0, y0 = 0, frei = null;
     function kann(el, dy, dx) { // rollt hier noch etwas in Wischrichtung?
       for (var p = el; p && p !== document.body; p = p.parentElement) {
         if (p.type === "range") return true; var s = getComputedStyle(p);
@@ -10521,12 +10609,12 @@ root.RezeptKern = api;
       if (frei === null) { if (e.touches.length > 1) { frei = true; return; } if (!dx && !dy) return; frei = kann(e.target, dy, Math.abs(dx) > Math.abs(dy)); }
       if (!frei && e.cancelable) e.preventDefault();
     }, { passive: false, capture: true });
-    var los = function () { document.documentElement.classList.toggle("davor", !!document.querySelector("#layer > *, #coach > *")); };
-    ["layer", "coach"].forEach(function (id) { var el = document.getElementById(id); if (el) new MutationObserver(los).observe(el, { childList: true }); });
+    var los = function () { document.documentElement.classList.toggle("davor", !!document.querySelector("#layer > *, #coach > *, #tipp > *")); };
+    ["layer", "coach", "tipp"].forEach(function (id) { var el = document.getElementById(id); if (el) new MutationObserver(los).observe(el, { childList: true }); });
   })();
   // Hinweise, die von selbst kommen, warten: nichts offen und seit dem letzten Schließen 2,5 s Ruhe –
   // und ohne Frist, sonst ersetzt ein Hinweis nach einer Minute ein offenes Fenster; sonst sieht es aus, als ließe sich ein Fenster nicht wegwischen (Jakob, 25.12.2026)
-  function ebeneFrei() { return !$("#layer").innerHTML && !$("#coach").innerHTML && Date.now() - (EBENE.zu || 0) > 2500; }
+  function ebeneFrei() { return !$("#layer").innerHTML && !$("#coach").innerHTML && !$("#tipp").innerHTML && Date.now() - (EBENE.zu || 0) > 2500; }
   function ebeneWeg(sofort, schwung) {
     EBENE.zu = Date.now();
     var L = $("#layer"), G = $("#layer-aus"), alt = L.firstElementChild; G.innerHTML = "";
@@ -10573,7 +10661,7 @@ root.RezeptKern = api;
     var geplant = {}; if (fnAn("woche")) Object.keys(S.plan).forEach(function (d) { if (d >= heute) (S.plan[d] || []).forEach(function (id) { if (!ok[d + "|" + id]) geplant[id] = 1; }); });
     if (fnAn("vorrat")) (S.meta.mahl || []).forEach(function (m) { var e = S.recipes[m.id]; if (e && !geplant[m.id]) l.push({ id: m.id, d: "0", m: m, r: e.recipe, g: mahlMengen(e.recipe, m.s) }); });
     if (fnAn("vorrat") && fnAn("woche")) Object.keys(S.plan).sort().forEach(function (d) { if (d < heute) return; (S.plan[d] || []).forEach(function (id) {
-      var e = S.recipes[id]; if (!e || ok[d + "|" + id]) return; l.push({ id: id, d: d, r: e.recipe, g: mahlMengen(e.recipe, UI.servings[id]) });
+      var e = S.recipes[id]; if (!e || ok[d + "|" + id]) return; l.push({ id: id, d: d, r: e.recipe, g: mahlMengen(e.recipe, UI.servings[id] || defaultServings(e.recipe, d)) });
     }); });
     return planTermine.l = l;
   }
@@ -10724,10 +10812,10 @@ root.RezeptKern = api;
     var e = S.recipes[id], g = e ? ausblendGrund(e.recipe) : "";
     return g && !UI.alleZeigen ? basis + " – auf Startseite und in Kategorien ausgeblendet: " + g : basis;
   }
-  function defaultServings(r) {
-    if (!r.servings) return S.prefs.persons || 2;
+  function defaultServings(r, d) { // d = Tag im Wochenplan, sonst der nächste geplante oder heute
+    if (!r.servings) return haushaltPortionen(esserVon(r, d));
     if (r.servingsUnit === "Stück" || r.servingsUnit === "Scheiben" || r.servingsBasis === "Einzelportion") return r.servings;
-    return S.prefs.persons || r.servings;
+    return haushaltPortionen(esserVon(r, d));
   }
   // ------------------------------------------------------------------ Tastatur am Handy (Jakob, 26.12.2026)
   // Das iPhone macht die Seite beim Tippen nicht kleiner, sondern schiebt das Bild nach oben. Alles, was fest am Bildschirm hängt, rutscht dann
@@ -10764,6 +10852,123 @@ root.RezeptKern = api;
     document.addEventListener("focusout", gleich); vv.addEventListener("resize", gleich); vv.addEventListener("scroll", stand);
   })();
 
+  // ------------------------------------------------------------------ Kind und Baby im Haushalt (Jakob, 26.12.2026)
+  // S.prefs.persons = Erwachsene, S.prefs.kinder = [{ s: Stufe, p: eigene Portionsgröße, seit: "2026-12" }]. Kein Name, kein Geburtstag. Regeln und Quellen: kern/kinder-kern.js
+  // Nichts davon ins Gelernte, in gezählte Tipps, ins Protokoll oder in geteilte Links. Nur in die eigene Sicherung.
+  // S.meta.esser["2026-12-27|id"] = "gross" | "kind" (sonst essen alle mit) · S.meta.kindOk[id] = Hinweise gelesen, gilt bis zum Kochen oder bis neu eingeplant
+  var KI = KinderKern, KIND_OK = 8 * 864e5, ESSER = [["alle", "Alle"], ["gross", "Ohne Kinder"], ["kind", "Nur Kinder"]];
+  function kinderListe() { return S.prefs.kinder || []; }
+  function haushaltPortionen(wer) { return KI.portionen(S.prefs.persons || 2, kinderListe(), wer || "alle"); }
+  function portionText(n) { return String(n).replace(".", ","); }
+  function kinderText(n) { return n + (n === 1 ? " Kind" : " Kinder"); }
+  function haushaltText(wer) {
+    var e = S.prefs.persons || 2, k = kinderListe().length; if (!k) return e + (e === 1 ? " Person" : " Personen"); var gr = e + (e === 1 ? " Erwachsener" : " Erwachsene");
+    return wer === "kind" ? kinderText(k) : wer === "gross" ? gr : gr + " und " + kinderText(k);
+  }
+  // Wer isst mit? Geplant: gilt für diesen Tag; sonst nur für heute
+  function esserTag(id, d) { if (d) return d; var t = fnAn("woche") ? planDieseWoche().filter(function (x) { return x.ids.indexOf(id) !== -1 && !(S.meta.planOk || {})[x.key + "|" + id]; })[0] : null; return t ? t.key : tagKey(new Date()); }
+  function esser(id, d) { var m = S.meta.esser; return kinderListe().length && m && Object.keys(m).length && m[esserTag(id, d) + "|" + id] || "alle"; }
+  function esserVon(r, d) { var m = S.meta.esser; if (!kinderListe().length || !m || !Object.keys(m).length) return "alle"; var id = Object.keys(S.recipes).filter(function (k) { return S.recipes[k].recipe === r; })[0]; return id ? esser(id, d) : "alle"; }
+  function esserSetzen(id, d, w) { var m = S.meta.esser = S.meta.esser || {}, k = esserTag(id, d) + "|" + id; if (w === "alle") delete m[k]; else m[k] = w; delete UI.servings[id]; planTermine.l = null; save("meta"); }
+  function esserFeld(id, d, wo) { var w = esser(id, d); return '<div class="seg esser" role="group" aria-label="Wer isst mit?">' + ESSER.map(function (x) { return '<button data-a="kind-esser" data-id="' + esc(id) + '" data-d="' + (d || "") + '" data-w="' + x[0] + '" data-wo="' + (wo || "") + '" aria-pressed="' + (w === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>'; }
+  function kinderAufraeumen(heute) { ["esser"].forEach(function (f) { Object.keys(S.meta[f] || {}).forEach(function (k) { if (k.slice(0, 10) < heute) { delete S.meta[f][k]; save("meta"); } }); }); }
+
+  // ---- Hinweise am Rezept
+  var KIND_KURZ = { honig: "Nicht fürs Baby", alkohol: "Alkohol, nichts für Kinder", roh: "Fürs Kind nur durchgegart", stueck: "Fürs Kind zerkleinern", salz: "Scharf, fürs Kind vorher abnehmen", mag: "Steht auf der Kinderliste" };
+  function kindHinweise(id, d) { var e = S.recipes[id]; if (!e || !kinderListe().length || esser(id, d) === "gross") return []; return KI.hinweise(e.recipe, kinderListe(), { aus: S.prefs.kindAus, mag: S.prefs.kindMag, passt: K.enthaeltZutat }); }
+  function kindGelesen(id) { var t = (S.meta.kindOk || {})[id]; return !!t && Date.now() - t < KIND_OK; }
+  function kindNeueRunde(id) { if (S.meta.kindOk && S.meta.kindOk[id]) { delete S.meta.kindOk[id]; save("meta"); } }
+  function kindOk(ids) { S.meta.kindOk = S.meta.kindOk || {}; ids.forEach(function (id) { S.meta.kindOk[id] = Date.now(); }); Object.keys(S.meta.kindOk).forEach(function (id) { if (!S.recipes[id] || !kindGelesen(id)) delete S.meta.kindOk[id]; }); save("meta"); }
+  function kindQuelle(q) { var x = KI.QUELLEN[q]; return x ? '<a class="kpq" href="' + x[1] + '" target="_blank" rel="noopener">Quelle: ' + esc(x[0]) + '</a>' : ""; }
+  function kindListe(l, ohneQuelle) { return '<ul>' + l.map(function (h) { return '<li><b>' + esc(h.titel) + '</b>' + (h.zutaten.length ? '<span class="small muted">' + esc(h.zutaten.join(", ")) + '</span>' : '') + '<span>' + esc(h.text) + '</span>' + (ohneQuelle ? '' : kindQuelle(h.q)) + '</li>'; }).join("") + '</ul>'; }
+  var KIND_WORT = { honig: "Honig", alkohol: "Alkohol", roh: "durchgaren", stueck: "kleine Stücke", salz: "Schärfe", baby: "Babyportion ohne Salz", mag: "mag nicht jeder" };
+  var KIND_GRENZE = "Die App liest nur Zutaten und Schritte und kann etwas übersehen. Allergien prüft sie nicht. Im Zweifel frag die Kinderarztpraxis.";
+  function kindKarte(id) { // am Rezept nur eine Zeile, alles Weitere auf Tipp
+    var l = kindHinweise(id); if (!l.length) return ""; var n = l.map(function (h) { return KIND_WORT[h.k]; });
+    return erklaerZeile("person", "Fürs Kind beachten", n.filter(function (x, i) { return n.indexOf(x) === i; }).join(", "), "Fürs Kind beachten", '<div class="kpwarn">' + kindListe(l) + '</div><p class="small muted">' + KIND_GRENZE + '</p>', "kindkarte");
+  }
+  function kindZutat(l, n) { var h = l.filter(function (x) { return x.idx.indexOf(n) !== -1; })[0]; return h ? '<span class="sub kindz">' + KIND_KURZ[h.k] + '</span>' : ""; }
+  function kindSchritt(id, cl, k) { // Kochmodus: beim ersten Schritt, in dem es darauf ankommt
+    if (cl[k].bereitlegen) return ""; var hat = function (c, h) { return !c.bereitlegen && (c.zutaten || []).some(function (n) { return h.idx.indexOf(n) !== -1; }); };
+    var l = kindHinweise(id).filter(function (h) { return h.k === "baby" ? h.schritt === cl[k].k && !cl.slice(0, k).some(function (c) { return !c.bereitlegen && c.k === h.schritt; }) : h.k !== "mag" && hat(cl[k], h) && !cl.slice(0, k).some(function (c) { return hat(c, h); }); }).sort(function (a, b) { return (b.k === "baby") - (a.k === "baby"); });
+    return l.length ? '<div class="note info kindschritt">' + l.map(function (h) { return '<b>' + esc(h.titel) + '</b><span>' + esc(h.text) + '</span>'; }).join("") + '</div>' : "";
+  }
+  // Einmal je Runde als Fenster: vor dem Kochen oder beim Einplanen. true = Fenster steht, die Aktion läuft nach „Verstanden“ weiter
+  function kindErst(id, wo) {
+    var l = kindHinweise(id); if (!l.length || kindGelesen(id)) return false;
+    sheet('<div class="kpwarn"><h2>Kurz fürs Kind</h2><p class="small muted">' + esc(titleOf(S.recipes[id])) + '</p>' + kindListe(l, true) + '<p class="small muted">' + KIND_GRENZE + ' Die Quellen stehen am Rezept.</p></div><button class="btn accent" data-a="kind-ok" data-id="' + esc(id) + '" data-wo="' + wo + '">' + (wo === "kochen" ? 'Verstanden, los geht’s' : 'Verstanden') + '</button><button class="btn soft" data-a="kind-ohne" data-id="' + esc(id) + '" data-wo="' + wo + '">Diesmal isst kein Kind mit</button>');
+    return true;
+  }
+  function kindWocheSheet(ids) { // mehrere Gerichte auf einmal eingeplant: ein Fenster für alle
+    var l = ids.map(function (id) { return [id, kindHinweise(id)]; }).filter(function (x) { return x[1].length; }); if (!l.length) return false;
+    sheet('<h2>Kurz fürs Kind</h2><p class="small muted">Bei diesen Gerichten gibt es etwas zu beachten. Was genau, steht am Rezept.</p><div class="group">' + l.map(function (x) { return '<button class="row" data-a="open" data-id="' + esc(x[0]) + '"><span class="main"><span class="title">' + esc(titleOf(S.recipes[x[0]])) + '</span><span class="sub">' + esc(x[1].map(function (h) { return h.titel; }).join(", ")) + '</span></span>' + ic("chev", "chev") + '</button>'; }).join("") + '</div><button class="btn accent" data-a="close-sheet">Alles klar</button>'); return true;
+  }
+
+  // ---- Eingeben: in der Einführung und unter „Ich & Haushalt“
+  function kindName(n) { var l = kinderListe(), s = l[n].s, gl = l.filter(function (k) { return k.s === s; }); return KI.STUFE[s][1] + (gl.length > 1 ? " " + (l.slice(0, n + 1).filter(function (k) { return k.s === s; }).length) : ""); }
+  function kindPortion(k) { return k.s === "baby" && k.p == null ? "zählt bei den Portionen nicht mit" : k.p != null ? ({ 0.25: "eine Viertelportion", 0.5: "eine halbe Portion", 0.75: "eine Dreiviertelportion", 1: "eine ganze Portion" })[k.p] : k.s === "jugend" ? "eine ganze Portion" : "Portion automatisch, etwa " + Math.round(KI.anteil(k) * 100) + " % von Erwachsenen"; }
+  function kindAlt(k) { var t = new Date(); return k.seit && k.s !== "jugend" && (t.getFullYear() - +k.seit.slice(0, 4)) * 12 + t.getMonth() + 1 - +k.seit.slice(5) >= (k.s === "baby" ? 6 : 12); }
+  function kinderFelder(kurz) {
+    var l = kinderListe(), auf = UI.kindAuf, stufen = function (n, s) { return '<div class="group" role="radiogroup" aria-label="Wie alt ist das Kind?">' + KI.STUFEN.map(function (x) { return '<button class="row" role="radio" aria-checked="' + (x[0] === s) + '" data-a="kind-stufe" data-n="' + n + '" data-v="' + x[0] + '"><span class="main"><span class="title">' + x[1] + '</span><span class="sub">' + x[2] + '</span></span>' + (x[0] === s ? ic("check") : '') + '</button>'; }).join("") + '</div>'; };
+    return '<div class="kinder" data-kurz="' + (kurz ? 1 : "") + '"><div class="sec-head"><h2>Isst ein Kind mit?</h2>' + erklaer("Kinder im Haushalt", '<p>Kinder essen kleinere Portionen. Die App rechnet das nach Alter aus und rundet auf halbe Portionen. Zähl sie bei den Erwachsenen nicht noch einmal mit.</p><p>Ein Baby zählt bei den Portionen nicht mit. Dafür sagt dir die App beim Kochen, wann du etwas abnehmen kannst.</p><p>Kein Name, kein Geburtstag. Die Angabe bleibt auf deinem Gerät und wird nie verschickt.</p>') + '</div>' +
+      (l.length ? '<div class="group">' + l.map(function (k, n) { return '<button class="row" data-a="kind-auf" data-n="' + n + '" aria-expanded="' + (auf === n) + '">' + ic("person") + '<span class="main"><span class="title">' + kindName(n) + '</span><span class="sub">' + KI.STUFE[k.s][2] + ', ' + kindPortion(k) + (kindAlt(k) ? '. Passt die Stufe noch?' : '') + '</span></span>' + ic("chev", "chev") + '</button>'; }).join("") + '</div>' : '') +
+      (typeof auf === "number" && l[auf] ? '<div class="kindauf"><b>' + kindName(auf) + '</b>' + stufen(auf, l[auf].s) + '<div class="field"><label class="mitinfo">Wie viel isst es?' + erklaer("Wie viel isst ein Kind?", '<p>„Auto“ rechnet nach Alter mit den Energie-Richtwerten der DGE.</p><p>Faustregel: Eine Portion Beilage passt in die Hände des Kindes, wenn es sie zur Schale formt.</p><p>Kinder spüren selbst, wann sie satt sind. Isst deins mehr oder weniger, wähl es hier.</p>' + kindQuelle("energie") + kindQuelle("hand")) + '</label><div class="seg" role="group" aria-label="Portionsgröße">' + [["", "Auto"], ["0.25", "¼"], ["0.5", "½"], ["0.75", "¾"], ["1", "1"]].map(function (x) { return '<button data-a="kind-portion" data-n="' + auf + '" data-v="' + x[0] + '" aria-pressed="' + (String(l[auf].p == null ? "" : l[auf].p) === x[0]) + '"' + (x[0] ? ' aria-label="' + kindPortion({ s: l[auf].s, p: +x[0] }) + '"' : ' aria-label="Automatisch nach Alter"') + '>' + x[1] + '</button>'; }).join("") + '</div></div><div class="btnrow"><button class="btn soft" data-a="kind-auf" data-n="' + auf + '">Fertig</button><button class="btn ghost" data-a="kind-weg" data-n="' + auf + '">Kind entfernen</button></div></div>' : '') +
+      (auf === "neu" ? '<div class="kindauf"><b>Wie alt ist das Kind?</b>' + stufen("neu", "") + '</div>' : l.length < 8 ? '<button class="btn soft" data-a="kind-auf" data-n="neu">' + ic("plus") + (l.length ? 'Weiteres Kind' : 'Kind hinzufügen') + '</button>' : '') +
+      '<p class="small muted" role="status">' + (l.length ? portionText(haushaltPortionen()) + ' Portionen für ' + haushaltText() : 'Kein Name, kein Geburtstag.') + '</p>' +
+      (l.length && !kurz ? '<div class="group"><button class="row" data-a="kind-mehr">' + ic("info") + '<span class="main"><span class="title">Hinweise, Vorlieben und Ideen</span></span>' + ic("chev", "chev") + '</button></div>' : '') + '</div>';
+  }
+  function kinderMalen() { Array.prototype.forEach.call(document.querySelectorAll("#layer .kinder"), function (d) { d.outerHTML = kinderFelder(!!d.dataset.kurz); }); }
+  function kindGeaendert() { S.meta.kindOk = {}; V.personen(haushaltPortionen()); UI.servings = {}; planTermine.l = null; save("prefs"); save("meta"); render(); kinderMalen(); }
+  function kindMehrSheet() {
+    var l = kinderListe(), aus = S.prefs.kindAus || {}, st = l.map(function (k) { return k.s; }), mag = S.prefs.kindMag || [];
+    sheet('<h2>Hinweise und Ideen</h2>' +
+      '<section class="sec"><div class="sec-head"><h2>Wovor soll die App warnen?</h2>' + erklaer("Wann kommt ein Hinweis?", '<p>Nur wenn er zum Alter passt: einmal als Fenster, bevor du kochst oder etwas einplanst. Dazu kurz an der Zutat und beim passenden Schritt.</p><p>' + KIND_GRENZE + '</p>') + '</div><div class="group kindwarn">' + KI.WARNEN.map(function (w) { var da = w[3].some(function (s) { return st.indexOf(s) !== -1; }), alt = w[3].map(function (s) { return KI.STUFE[s]; }), bis = w[3].length > 5 ? "in jedem Alter" : alt.length === 1 ? alt[0][2] : "bis " + alt[alt.length - 1][2].replace(/^.*bis /, "");
+        return '<div class="row"><span class="main"><span class="title">' + w[1] + '</span><span class="sub">' + bis.charAt(0).toUpperCase() + bis.slice(1) + (da ? '' : ', bei dir gerade nicht') + '</span></span>' + erklaer(w[1], '<p>' + w[2] + '</p>' + kindQuelle(w[4])) + '<button class="toggle" role="switch" aria-checked="' + !aus[w[0]] + '" aria-label="' + w[1] + '" data-a="kind-warn" data-k="' + w[0] + '"></button></div>'; }).join("") + '</div></section>' +
+      '<section class="sec"><div class="sec-head"><h2>Was ein Kind nicht mag</h2>' + erklaer("Was ein Kind nicht mag", '<p>Rezepte damit bleiben sichtbar, du siehst nur einen Hinweis.</p><p>Trag hier auch ein, was du sonst fürs Kind im Blick behalten willst. Für Allergien reicht das nicht.</p>') + '</div><div class="addrow"><input class="input" id="kind-mag" placeholder="z. B. Pilze" aria-label="Zutat, die ein Kind nicht mag" autocomplete="off" enterkeyhint="done" maxlength="40"><button class="btn soft" data-a="kind-mag-neu">Hinzufügen</button></div>' + (mag.length ? '<div class="wrapchips">' + mag.map(function (w) { return '<button class="chip on" data-a="kind-mag-weg" data-w="' + esc(w) + '" aria-label="' + esc(w) + ' entfernen">' + esc(w) + ic("x") + '</button>'; }).join("") + '</div>' : '') + '</section>' +
+      '<section class="sec"><div class="sec-head"><h2>Rezepte für Kinder finden</h2>' + erklaer("Rezepte für Kinder finden", '<p>Tipp einen Begriff an, dann sucht Qwant (Frankreich) danach. Du kannst ihn auch bei Instagram eingeben.</p>' + (st.indexOf("baby") !== -1 ? '<p>Die App hat selbst keine Breirezepte. Sie sagt dir beim Kochen, wann du etwas fürs Baby abnehmen kannst.</p>' + kindQuelle("beikost") : '') + '<p>Außer dem offiziellen Kanal empfiehlt die App keine Kanäle, weil niemand hier prüft, was dort steht.</p>') + '</div><div class="wrapchips">' + KI.suchen(l).map(function (x) { return '<a class="chip" href="https://www.qwant.com/?q=' + encodeURIComponent(x) + '" target="_blank" rel="noopener">' + esc(x) + '</a>'; }).join("") + '</div><div class="group"><a class="row" href="https://www.instagram.com/' + KI.KANAL[0] + '/" target="_blank" rel="noopener"><span class="main"><span class="title">@' + KI.KANAL[0] + '</span><span class="sub">' + KI.KANAL[1] + '</span></span>' + ic("chev", "chev") + '</a></div></section>' +
+      '<section class="sec"><div class="sec-head"><h2>Kompass</h2>' + erklaer("Kindergerichte im Kompass", '<p>Die Empfehlungen im Kompass gelten für Erwachsene. Darum zählen Gerichte, die nur für Kinder gekocht wurden, sonst nicht mit.</p>') + '</div><div class="group"><div class="row"><span class="main"><span class="title">Gerichte nur für Kinder mitzählen</span></span><button class="toggle" role="switch" aria-checked="' + !!S.prefs.kindKompass + '" aria-label="Gerichte nur für Kinder mitzählen" data-a="kind-kompass"></button></div></div></section>' +
+      '<button class="btn soft" data-a="profil">Zurück zu „Ich & Haushalt“</button>');
+  }
+  function kindMagNeu() { S.prefs.kindMag = (S.prefs.kindMag || []).slice(0, 29); ohneAdd(S.prefs.kindMag, "#kind-mag"); S.meta.kindOk = {}; save("prefs"); save("meta"); render(); kpBleib(kindMehrSheet); }
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && ev.target.id === "kind-mag") { ev.preventDefault(); kindMagNeu(); } });
+  function kindWeiter(wo, id) { if (wo === "kochen") { closeSheet(true); render(); startCook(id); } else if (wo === "plan") { render(); planSheet(id); } else { if ($("#layer .sheet")) closeSheet(); render(); } }
+  function kindKlick(a, el) {
+    var id = el.dataset.id, n = el.dataset.n === "neu" ? "neu" : +el.dataset.n, l = kinderListe().slice(), jetzt = tagKey(new Date()).slice(0, 7);
+    if (a === "kind-auf") { UI.kindAuf = UI.kindAuf === n ? null : n; kinderMalen(); }
+    else if (a === "kind-stufe") { if (!KI.STUFE[el.dataset.v]) return; if (n === "neu") { l.push({ s: el.dataset.v, seit: jetzt }); UI.kindAuf = null; } else if (l[n]) l[n] = Object.assign({}, l[n], { s: el.dataset.v, seit: jetzt }); S.prefs.kinder = KI.sauber(l); kindGeaendert(); }
+    else if (a === "kind-portion") { if (!l[n]) return; l[n] = { s: l[n].s, seit: l[n].seit }; if (el.dataset.v) l[n].p = +el.dataset.v; S.prefs.kinder = KI.sauber(l); kindGeaendert(); }
+    else if (a === "kind-weg") { l.splice(n, 1); S.prefs.kinder = l; UI.kindAuf = null; if (!l.length) S.meta.esser = {}; kindGeaendert(); }
+    else if (a === "kind-mehr") kindMehrSheet();
+    else if (a === "kind-warn") { S.prefs.kindAus = Object.assign({}, S.prefs.kindAus); if (S.prefs.kindAus[el.dataset.k]) delete S.prefs.kindAus[el.dataset.k]; else S.prefs.kindAus[el.dataset.k] = true; S.meta.kindOk = {}; save("prefs"); save("meta"); el.setAttribute("aria-checked", String(!S.prefs.kindAus[el.dataset.k])); render(); }
+    else if (a === "kind-kompass") { S.prefs.kindKompass = !S.prefs.kindKompass; save("prefs"); el.setAttribute("aria-checked", String(S.prefs.kindKompass)); render(); }
+    else if (a === "kind-mag-neu") kindMagNeu();
+    else if (a === "kind-mag-weg") { S.prefs.kindMag = (S.prefs.kindMag || []).filter(function (w) { return w !== el.dataset.w; }); save("prefs"); render(); kpBleib(kindMehrSheet); }
+    else if (a === "kind-esser") { esserSetzen(id, el.dataset.d, el.dataset.w); render(); if (el.dataset.wo === "plan") kpBleib(function () { planSheet(id); }); }
+    else if (a === "kind-ok") { kindOk([id]); kindWeiter(el.dataset.wo, id); }
+    else if (a === "kind-ohne") { esserSetzen(id, "", "gross"); kindWeiter(el.dataset.wo, id); }
+  }
+  // ------------------------------------------------------------------ Erklärungen auf Tipp (Jakob, 26.12.2026: „nicht voll mit Information, mit einem Klick öffnen, Popups im gleichen Stil“)
+  // Auf der Seite steht höchstens ein kurzer Satz. Alles Längere kommt hinter erklaer() (Info-Knopf) oder erklaerZeile() (ganze Zeile).
+  // Das Fenster liegt über allem, auch über einem offenen Fenster: Schließen führt genau dorthin zurück. h = fertiges HTML der App, fremder Text vorher durch esc()
+  // tools/textmenge-test.js misst jede Seite und wird rot, wenn wieder zu viel Text darauf steht.
+  function erklaer(titel, h, wort) { return '<button class="' + (wort ? 'link erkl' : 'ibtn erkl') + '" data-a="tipp-auf" data-t="' + esc(titel) + '" data-h="' + esc(h) + '" aria-haspopup="dialog"' + (wort ? '>' + ic("info") + wort : ' aria-label="Erklärung: ' + esc(titel) + '">' + ic("info")) + '</button>'; }
+  function erklaerZeile(icon, titel, sub, fenster, h, kl) { return '<div class="group' + (kl ? ' ' + kl : '') + '"><button class="row" data-a="tipp-auf" data-t="' + esc(fenster) + '" data-h="' + esc(h) + '" aria-haspopup="dialog">' + ic(icon) + '<span class="main"><span class="title">' + esc(titel) + '</span><span class="sub">' + esc(sub) + '</span></span>' + ic("chev", "chev") + '</button></div>'; }
+  var TIPP = { von: null };
+  function tippAuf(titel, h, von) {
+    var T = $("#tipp"); TIPP.von = von || null;
+    T.innerHTML = '<div class="scrim" data-a="tipp-zu"><span class="schleier" aria-hidden="true"></span><div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(titel) + '" tabindex="-1" data-stop="1"><span class="grab" aria-hidden="true"></span><h2>' + esc(titel) + '</h2><div class="erkltext">' + h + '</div><button class="btn soft" data-a="tipp-zu">Schließen</button></div></div>';
+    var sh = T.querySelector(".sheet"), sl = T.querySelector(".schleier"); try { sh.focus({ preventScroll: true }); } catch (e) { /* egal */ }
+    rein(sh, "translateY(100%)", 400, KURVE.fenster); lauf(sl, { opacity: 0 }, { opacity: 1 }, 300, "ease");
+    ziehbar(sh, { flaeche: sh.closest(".scrim"), schleier: sl, zu: function (v) { tippZu(false, v); } });
+  }
+  function tippZu(sofort, schwung) {
+    var T = $("#tipp"), alt = T.firstElementChild, von = TIPP.von; if (!alt || alt.hasAttribute("inert")) return; TIPP.von = null; EBENE.zu = Date.now();
+    if (von && von.isConnected) try { von.focus({ preventScroll: true }); } catch (e) { /* egal */ }
+    var sh = alt.querySelector(".sheet"), weg = function () { if (alt.parentNode) alt.remove(); }; if (sofort || !sh.animate || document.hidden) { weg(); return; }
+    alt.setAttribute("inert", ""); alt.style.pointerEvents = "none"; var y = hoeheJetzt(sh), h = sh.offsetHeight, sl = alt.querySelector(".schleier"), op = getComputedStyle(sl).opacity, ms = schwung ? Math.max(140, Math.min(260, (h - y) / schwung)) : 260; stopp(sh); stopp(sl);
+    if (ruhig.matches) lauf(sh, { opacity: 1 }, { opacity: 0 }, ms = 150, "ease", true); else lauf(sh, { transform: "translateY(" + y + "px)" }, { transform: "translateY(" + h + "px)" }, ms, schwung ? KURVE.raus : KURVE.fenster, true);
+    lauf(sl, { opacity: op }, { opacity: 0 }, ms, "ease", true); setTimeout(weg, ms);
+  }
   // ------------------------------------------------------------------ Aussehen: Standard oder Baukasten (Jakob, 24.12.2026)
   // je Teil: Schlüssel, Name, Bereich der App als Vorschau, Auswahl (erste = Standard)
   var TEILE = [
@@ -11303,7 +11508,7 @@ root.RezeptKern = api;
   }
   function lernSheet() {
     var L = S.lernen || {}, list = lernListe(), unb = Object.keys(L.unbekannt || {}).sort(function (a, b) { return L.unbekannt[b] - L.unbekannt[a]; });
-    sheet('<h2>Was die App gelernt hat</h2><p class="small">Alles bleibt auf diesem iPhone. Die App lernt aus deinen Rezepten (Floskeln, die ein Creator immer wieder schreibt) und aus deinen Korrekturen an Rezepten, Produkten und Vorrat. Du kannst jede Regel löschen.</p>' +
+    sheet('<h2>Was die App gelernt hat</h2><p class="small">Alles bleibt auf diesem iPhone.</p>' + erklaer("Wie die App lernt", '<p>Die App lernt aus deinen Rezepten (Floskeln, die ein Creator immer wieder schreibt) und aus deinen Korrekturen an Rezepten, Produkten und Vorrat. Du kannst jede Regel löschen.</p>', "Wie die App lernt") + '' +
       '<div class="group">' + (list.length ? list.map(function (x, n) {
         return '<div class="row"><span class="main"><span class="title">' + esc(x.t) + '</span><span class="sub">' + esc(x.d.slice(0, 120)) + '</span></span><button class="iconbtn" data-a="lern-del" data-n="' + n + '" aria-label="Regel löschen">' + ic("trash") + '</button></div>';
       }).join("") : '<div class="row"><span class="main"><span class="sub">Noch keine Regeln. Ab dem dritten Rezept eines Creators und nach deinen ersten Korrekturen erscheinen sie hier.</span></span></div>') + '</div>' +
@@ -11322,7 +11527,7 @@ root.RezeptKern = api;
       '<div class="group" style="padding:14px 16px">' + lernFuellstand(lernStand()) + '</div>' +
       '<p class="small muted" style="padding-inline:4px">' + (L.rezepte || 0) + ' Rezepte ausgewertet · seit dem letzten Senden ' + (L.rezepteSeitSenden || 0) + (L.gesendetAm ? ' · zuletzt gesendet ' + esc(dateDe(L.gesendetAm)) : '') + '</p>' +
       '<button class="btn accent" data-a="lern-send">' + ic("share") + 'An Jakob schicken</button>' +
-      '<p class="small muted" style="padding-inline:4px">Geschickt wird eine kleine Datei mit den Regeln, der gezählten Nutzung (nur Anzahl), deinen Produkt-Zuordnungen und Korrekturen, dem gelernten Verbrauch mit der Personenzahl, deinen Nährwert-Angaben, deinen geänderten Titeln (mit Link zum Beitrag), unbekannten Zutatennamen, einem Protokoll je Rezept (Link, Beschreibung des Beitrags, was erkannt wurde) und Problemen beim Teilen. Während der Testphase gehen die öffentlichen Instagram-Texte immer mit, damit Fehler schnell behoben werden. Keine Fotos, nichts über dich. Du wählst selbst, wie (z. B. WhatsApp oder Mail an Jakob).</p>' +
+      '<p class="small muted" style="padding-inline:4px">Keine Fotos, nichts über dich.</p>' + erklaer("Das wird geschickt", '<p>Geschickt wird eine kleine Datei mit den Regeln, der gezählten Nutzung (nur Anzahl), deinen Produkt-Zuordnungen und Korrekturen, dem gelernten Verbrauch mit der Zahl der Erwachsenen, deinen Nährwert-Angaben, deinen geänderten Titeln (mit Link zum Beitrag), unbekannten Zutatennamen, einem Protokoll je Rezept (Link, Beschreibung des Beitrags, was erkannt wurde) und Problemen beim Teilen. Während der Testphase gehen die öffentlichen Instagram-Texte immer mit, damit Fehler schnell behoben werden. Keine Fotos, nichts über dich. Du wählst selbst, wie (z. B. WhatsApp oder Mail an Jakob).</p>', "Was genau wird geschickt?") + '' +
       '<div class="btnrow"><button class="btn soft" data-a="lern-reset">Alles zurücksetzen</button><button class="btn soft" data-a="close-sheet">Schließen</button></div>');
   }
   // Lernspeicher: wie voll, wann erinnern (Regeln im Kern: K.lernStand, Vorschlag M)
@@ -11483,7 +11688,7 @@ root.RezeptKern = api;
     alt = f.querySelector(".fab"); alt.setAttribute("aria-expanded", UI.fab ? "true" : "false"); alt.setAttribute("aria-label", UI.fab ? "Schließen" : "Rezept hinzufügen");
   }
   function render() {
-    V.personen(S.prefs.persons);
+    V.personen(haushaltPortionen());
     if (UI.tab === "kompass" && !kpAn()) UI.tab = "rezepte";
     renderFab(); planTermine.l = null; planAufraeumen(); renderTabs();
     if (!UI.detail && UI.tab === "kategorien") coachMerken("kategorien");
@@ -11533,12 +11738,12 @@ root.RezeptKern = api;
   function planAufraeumen() {
     mahlPruefen(); var heute = tagKey(new Date()), weg = false;
     Object.keys(S.plan).forEach(function (d) { if (d < heute || !S.plan[d].length) { delete S.plan[d]; weg = true; } });
-    if (weg) save("plan");
+    if (weg) save("plan"); kinderAufraeumen(heute);
     Object.keys(S.meta.planOk || {}).forEach(function (k) { if (k.slice(0, 10) < heute) { delete S.meta.planOk[k]; save("meta"); } });
   }
   // Was fehlt für genau diesen Termin, wenn die Gerichte davor schon gekocht sind?
   function planFehlt(id, d) {
-    var r = S.recipes[id].recipe, f = r.servings ? (UI.servings[id] || defaultServings(r)) / r.servings : 1, res = {};
+    var r = S.recipes[id].recipe, f = r.servings ? (UI.servings[id] || defaultServings(r, d)) / r.servings : 1, res = {};
     planTermine().some(function (t) { if (t.id === id && t.d === d) return true; Object.keys(t.g).forEach(function (k) { res[k] = (res[k] || 0) + t.g[k]; }); return false; });
     var need = r.ingredients.filter(function (i) { return !i.optional && !i.teilrezept && !i.weg; });
     return { total: need.length, missing: need.filter(function (i) { return !vorratStand(i, function () { var g = K.zutatGramm(i, NW); return g == null ? null : g * f; }, res[V.schluessel(i)] || 0).da; }).length };
@@ -11547,6 +11752,7 @@ root.RezeptKern = api;
     var tage = planDieseWoche();
     sheet('<h2>Einplanen</h2><p class="small muted">' + esc(titleOf(S.recipes[id])) + '</p>' + guide("woche") +
       '<div class="wrapchips">' + tage.map(function (t) { var on = t.ids.indexOf(id) !== -1; return '<button class="chip' + (on ? " on" : "") + '" data-a="plan-tag" data-id="' + esc(id) + '" data-d="' + t.key + '" aria-pressed="' + on + '">' + esc(t.name) + '</button>'; }).join("") + '</div>' +
+      (kinderListe().length && tage.some(function (t) { return t.ids.indexOf(id) !== -1; }) ? '<section class="sec"><div class="sec-head"><h2>Wer isst mit?</h2></div>' + tage.filter(function (t) { return t.ids.indexOf(id) !== -1; }).map(function (t) { return '<div class="field"><label>' + esc(t.name) + '</label>' + esserFeld(id, t.key, "plan") + '</div>'; }).join("") + '</section>' : '') +
       '<button class="btn soft" data-a="close-sheet">Fertig</button>');
   }
   function listenSheet(id) {
@@ -11647,8 +11853,8 @@ root.RezeptKern = api;
   }
   function wocheStand(k) { return k.d ? planFehlt(k.id, k.d) : missingOf(S.recipes[k.id].recipe); }
   function gerichtInfo(k) {
-    if (k.ok) return "Gekocht"; var z = zeitAnzeige(S.recipes[k.id]).min, m = wocheStand(k);
-    return [z ? fmtMin(z) + " " + minUnit(z) : "", m.total ? (m.missing ? (m.missing === 1 ? "1 Zutat fehlt" : m.missing + " Zutaten fehlen") : "alles da") : ""].filter(Boolean).join(", ");
+    if (k.ok) return "Gekocht"; var z = zeitAnzeige(S.recipes[k.id]).min, m = wocheStand(k), w = k.d ? esser(k.id, k.d) : "alle";
+    return [w === "kind" ? "Nur Kinder" : w === "gross" ? "Ohne Kinder" : "", z ? fmtMin(z) + " " + minUnit(z) : "", m.total ? (m.missing ? (m.missing === 1 ? "1 Zutat fehlt" : m.missing + " Zutaten fehlen") : "alles da") : ""].filter(Boolean).join(", ");
   }
   // Oben auf der Startseite: das nächste geplante Gericht, sonst eine Idee, für die viel da ist (einen Tag lang dieselbe)
   function heuteKarten(mine) {
@@ -11681,7 +11887,7 @@ root.RezeptKern = api;
   // Reste-Suche „Ich habe …“ (C8)
   function resteSheet() {
     var q = UI.reste || "", res = q ? K.resteSuche(entries().filter(function (e) { return dietOk(e.recipe); }), q, { hat: haveKey }).slice(0, 12) : [];
-    sheet('<h2>Was hast du noch?</h2><p class="small muted">Zutaten mit Komma trennen. Die App zeigt Rezepte, die möglichst viele davon verwenden.</p>' +
+    sheet('<h2>Was hast du noch?</h2><p class="small muted">Zutaten mit Komma trennen.</p>' +
       '<div class="addrow"><input class="input" id="reste-q" placeholder="z. B. Zucchini, Feta, Reis" value="' + esc(q) + '" autocomplete="off" enterkeyhint="search" aria-label="Zutaten, die du hast"><button class="btn accent" style="width:auto" data-a="reste-suchen">Suchen</button></div>' +
       (q ? (res.length ? '<div class="group">' + res.map(function (x) {
         return '<button class="row" data-a="open" data-id="' + esc(x.e.id) + '"><span class="main"><span class="title">' + esc(titleOf(x.e)) + '</span><span class="sub">Mit ' + esc(x.treffer.join(", ")) + (x.fehlt.length ? ' · es fehlt: ' + esc(x.fehlt.slice(0, 4).join(", ")) + (x.fehlt.length > 4 ? " …" : "") : ' · sonst alles da') + '</span></span>' + ic("chev", "chev") + '</button>';
@@ -11711,7 +11917,7 @@ root.RezeptKern = api;
   function wocheNehmen() {
     var frei = planDieseWoche().filter(function (t) { return !t.ids.length; }), ids = UI.wocheAktuell || [], n = 0;
     ids.forEach(function (id, k) { var t = frei[k]; if (!t) return; (S.plan[t.key] = S.plan[t.key] || []).push(id); n++; });
-    UI.wocheLetzte = ids; save("plan"); closeSheet(); render(); toast(n ? n + " Rezepte eingeplant · „Alles einkaufen“ steht bei „Diese Woche“" : "Diese Woche ist schon voll");
+    UI.wocheLetzte = ids; ids.slice(0, n).forEach(kindNeueRunde); save("plan"); render(); if (!kindWocheSheet(ids.slice(0, n))) closeSheet(); toast(n ? n + " Rezepte eingeplant · „Alles einkaufen“ steht bei „Diese Woche“" : "Diese Woche ist schon voll");
   }
   // Kacheln auf der Startseite: Auswahl per langem Drücken anpassen (wie auf dem iPhone-Home-Bildschirm)
   var KACHEL_EXTRA = [["reste", "Ich habe …", "search", "Reste verwerten", "reste"], ["woche", "Woche vorschlagen", "clock", "mit gemeinsamen Zutaten", "woche-vorschlag"]];
@@ -11772,19 +11978,19 @@ root.RezeptKern = api;
     return d <= 0 ? "heute" : d === 1 ? "gestern" : "vor " + d + " Tagen";
   }
   // ------------------------------------------------------------------ Testphase: Information und Einwilligung (DSGVO Art. 6 Abs. 1 a, Art. 13)
-  var EINWILLIGUNG_VERSION = 4; // 2: geänderte Titel gehen mit, 3: gezählte Nutzung geht mit, 4: gewähltes Aussehen geht mit
+  var EINWILLIGUNG_VERSION = 5; // 5: Zahl der Erwachsenen steht dabei (ging schon vorher mit), 2: geänderte Titel gehen mit, 3: gezählte Nutzung geht mit, 4: gewähltes Aussehen geht mit
   function einwilligungFehlt() { return !S.prefs.testEinwilligung || (S.prefs.testEinwilligung.version || 1) < EINWILLIGUNG_VERSION; }
   function einwilligungText() {
     return '<p class="small">Kombüse ist noch in der Testphase. Damit Fehler schnell behoben werden, sammelt die App, was beim Erkennen passiert, und schickt es an Jakob.</p>' +
       '<ul class="small">' +
-      '<li><b>Was:</b> Links und öffentliche Beschreibungen der Instagram-Beiträge, die du speicherst; was die App daraus erkannt hat; Probleme beim Teilen; deine Korrekturen, geänderte Titel (mit Link zum Beitrag) und Nährwert-Angaben; wie oft du welche Bereiche und Funktionen antippst (nur die Anzahl, keine Inhalte und keine Uhrzeiten) und welches Aussehen du wählst. <b>Nicht:</b> dein Name, Kontakte, Fotos, Standort oder dein Instagram-Konto.</li>' +
+      '<li><b>Was:</b> Links und öffentliche Beschreibungen der Instagram-Beiträge, die du speicherst; was die App daraus erkannt hat; Probleme beim Teilen; deine Korrekturen, geänderte Titel (mit Link zum Beitrag) und Nährwert-Angaben; wie oft du welche Bereiche und Funktionen antippst (nur die Anzahl, keine Inhalte und keine Uhrzeiten) welches Aussehen du wählst und wie viele Erwachsene zu deinem Haushalt gehören. <b>Nicht:</b> dein Name, Angaben zu Kindern, Kontakte, Fotos, Standort oder dein Instagram-Konto.</li>' +
       '<li><b>Wie:</b> gesammelt über „An Jakob schicken“ (Einstellungen → Was die App gelernt hat). Die App erinnert dich daran.</li>' +
       '<li><b>Wozu:</b> nur um Erkennung, Design und Bedienung zu verbessern. Jakob wertet die Daten mit dem KI-Assistenten Claude (Anthropic) aus.</li>' +
       '<li><b>Wie lange:</b> höchstens 3 Monate nach Eingang, dann gelöscht. Auf deinem iPhone löscht die App die Texte nach dem Senden.</li>' +
       '<li><b>Deine Rechte:</b> Auskunft, Löschung und Widerruf jederzeit bei Jakob Teichmann. Ohne diese Einwilligung ist eine Teilnahme am Test nicht möglich.</li></ul>';
   }
   function einwilligungSheet() {
-    sheet('<h2>Teilnahme am Test</h2>' + (S.prefs.testEinwilligung ? '<p class="small"><b>Neu:</b> Die App zählt, wie oft du welche Bereiche und Funktionen nutzt, und merkt sich, welches Aussehen du wählst. So sieht Jakob, was gut ankommt. Bitte einmal neu bestätigen.</p>' : '') + einwilligungText() +
+    sheet('<h2>Teilnahme am Test</h2>' + (S.prefs.testEinwilligung ? '<p class="small"><b>Neu:</b> Hier steht jetzt auch, dass die Zahl der Erwachsenen in deinem Haushalt mitgeschickt wird. Angaben zu Kindern gehen nie mit. Bitte einmal neu bestätigen.</p>' : '') + einwilligungText() +
       '<button class="btn accent" data-a="einwilligung-ok">Einverstanden</button>' +
       '<p class="small muted">Du kannst das jederzeit unter Info → „Teilnahme am Test“ nachlesen.</p>');
   }
@@ -11839,7 +12045,7 @@ root.RezeptKern = api;
   function ersterStart() { if (!S.prefs.testEinwilligung && !S.prefs.onboarded && !S.prefs.designGefragt) einfuehrungStart(); else einwilligungSheet(); }
   function einfInhalt(k) {
     if (k === "design") return ['Wie soll die App aussehen?', 'Tippe auf ein Bild. Farben und Formen ändern sich sofort.', vorlagenWahl() + einfSelbst()];
-    if (k === "personen") return ['Für wie viele kochst du?', 'Die App rechnet die Mengen in jedem Rezept auf diese Zahl um.', '<div class="field"><label for="einf-name">Dein Vorname (freiwillig)</label><input class="input" id="einf-name" maxlength="30" autocomplete="given-name" enterkeyhint="done" value="' + esc(S.prefs.name || "") + '"></div><div class="group" role="radiogroup" aria-label="Personen">' + OB_FRAGEN.persons.werte.map(function (w) { var an = S.prefs.persons === w[0] || w[0] === 5 && S.prefs.persons >= 5; return '<button class="row" role="radio" aria-checked="' + an + '" data-a="einf-personen" data-v="' + w[0] + '"><span class="main"><span class="title">' + w[1] + '</span></span>' + (an ? ic("check") : '') + '</button>'; }).join("") + '</div>'];
+    if (k === "personen") return ['Für wen kochst du?', 'Wähl zuerst die Erwachsenen. Kinder kommen darunter dazu, sie essen kleinere Portionen.', '<div class="field"><label for="einf-name">Dein Vorname (freiwillig)</label><input class="input" id="einf-name" maxlength="30" autocomplete="given-name" enterkeyhint="done" value="' + esc(S.prefs.name || "") + '"></div><div class="group" role="radiogroup" aria-label="Personen">' + OB_FRAGEN.persons.werte.map(function (w) { var an = S.prefs.persons === w[0] || w[0] === 5 && S.prefs.persons >= 5; return '<button class="row" role="radio" aria-checked="' + an + '" data-a="einf-personen" data-v="' + w[0] + '"><span class="main"><span class="title">' + w[1] + '</span></span>' + (an ? ic("check") : '') + '</button>'; }).join("") + '</div>' + kinderFelder(true)];
     if (k === "ohne") return ['Was isst du nicht?', 'Rezepte, die nicht passen, zeigt dir die App nicht mehr. Du isst alles? Dann lass alles, wie es ist.', '<div class="seg" role="group" aria-label="Ernährung">' + OB_FRAGEN.diet.werte.map(function (x) { return '<button data-a="einf-diet" data-v="' + x[0] + '" aria-pressed="' + (S.prefs.diet === x[0]) + '">' + (x[0] === "alles" ? "Alles" : x[0] === "pescetarisch" ? "Pesce\u00adtarisch" : x[0] === "vegetarisch" ? "Vege\u00adtarisch" : x[1]) + '</button>'; }).join("") + '</div><h2 class="einffrage">Diese Zutaten mag ich nicht</h2><div class="wrapchips">' + OHNE_VORSCHLAG.map(function (w) { var on = S.prefs.ohne.indexOf(w) !== -1; return '<button class="chip' + (on ? " on" : "") + '" data-a="einf-ohne" data-w="' + esc(w) + '" aria-pressed="' + on + '">' + esc(w) + '</button>'; }).join("") + '</div>'];
     if (k === "niveau") return ['Wie gut kannst du kochen?', 'Als Einsteiger bekommst du im Rezept zusätzliche Hinweise.', '<div class="group" role="radiogroup" aria-label="Kochniveau">' + NIVEAUS.map(function (w) { var an = S.prefs.niveau === w[0]; return '<button class="row" role="radio" aria-checked="' + an + '" data-a="einf-niveau" data-v="' + w[0] + '"><span class="main"><span class="title">' + w[1] + '</span><span class="sub">' + w[2] + '</span></span>' + (an ? ic("check") : '') + '</button>'; }).join("") + '</div><h2 class="einffrage">Wie viel Zeit hast du unter der Woche?</h2><p class="muted">Rezepte bis zu dieser Zeit findest du unter „Schnell“.</p><div class="field"><div class="seg" role="group" aria-label="Zeit unter der Woche">' + [[20, "20 Min."], [30, "30 Min."], [45, "45 Min."], [0, "Egal"]].map(function (x) { return '<button data-a="einf-zeit" data-v="' + x[0] + '" aria-pressed="' + ((S.prefs.zeitWoche || 0) === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>'];
     if (k === "einkauf") { var ab = EINF_LISTE.filter(function (z, n) { return EINF.hat[n]; }).length; return ['Die Einkaufsliste', 'Ein Tipp im Rezept, und hier steht, was dir noch fehlt. Im Laden hakst du ab, was im Wagen liegt.', '<div class="group">' + EINF_LISTE.map(function (z, n) { return '<button class="row' + (EINF.hat[n] ? ' weg' : '') + '" role="checkbox" aria-checked="' + !!EINF.hat[n] + '" data-a="einf-hat" data-n="' + n + '"><span class="check">' + ic("check") + '</span><span class="main"><span class="title">' + z + '</span></span></button>'; }).join("") + '</div><p class="small muted" role="status">' + (ab ? (ab === EINF_LISTE.length ? 'Alles im Wagen.' : ab + ' von ' + EINF_LISTE.length + ' im Wagen.') + ' Gekauftes merkt sich dein Vorrat.' : 'Probier es aus.') + '</p><h2 class="einffrage">Willst du die Einkaufsliste nutzen?</h2>' + einfWahl("einkauf", "Eigener Reiter „Einkauf“ unten")]; }
@@ -11921,7 +12127,7 @@ root.RezeptKern = api;
       EINF.i++; einfZeigen(true);
     } else if (a === "einf-zurueck") { EINF.kuerzer = false; EINF.i = Math.max(0, EINF.i - 1); einfZeigen(true); }
     else if (a === "einf-ende") { z["übersprungen ab " + k] = 1; if (UI.einfNochmal) { einfZu(); return; } EINF.kuerzer = true; EINF.i = einfSeiten().indexOf("einwilligung"); einfZeigen(true); }
-    else if (a === "einf-personen") { S.prefs.persons = +el.dataset.v; V.personen(S.prefs.persons); UI.servings = {}; save("prefs"); einfZeigen(); }
+    else if (a === "einf-personen") { S.prefs.persons = +el.dataset.v; V.personen(haushaltPortionen()); UI.servings = {}; save("prefs"); einfZeigen(); }
     else if (a === "einf-diet") { S.prefs.diet = el.dataset.v; save("prefs"); einfZeigen(); }
     else if (a === "einf-ohne") { var w = el.dataset.w, i = S.prefs.ohne.indexOf(w); if (i === -1) S.prefs.ohne.push(w); else S.prefs.ohne.splice(i, 1); save("prefs"); einfZeigen(); }
     else if (a === "einf-weg") { EINF.weg[el.dataset.n] = !EINF.weg[el.dataset.n]; einfZeigen(); }
@@ -12070,7 +12276,7 @@ root.RezeptKern = api;
     var zeilen = function (l) { return '<div class="group datenliste">' + l.map(function (z) { return '<div class="row">' + ic(z[0]) + '<span class="main"><span class="title">' + z[1] + '</span><span class="sub">' + z[2] + '</span></span></div>'; }).join("") + '</div>'; };
     return ['Deine Daten bleiben bei dir', 'Gleich stellt dir die App ein paar Fragen. Vorher sollst du wissen, was mit deinen Antworten passiert.',
       zeilen([
-        ["jar", "Gespeichert nur auf deinem Gerät", "Rezepte, Vorrat, Einkaufsliste, dein Name und was du nicht isst. Es gibt keinen Kombüse-Server, auf dem sie liegen könnten."],
+        ["jar", "Gespeichert nur auf deinem Gerät", "Rezepte, Vorrat, Einkaufsliste, dein Name, Angaben zu deinen Kindern und was du nicht isst. Es gibt keinen Kombüse-Server, auf dem sie liegen könnten."],
         ["person", "Kein Konto, keine Werbung", "Keine E-Mail, kein Passwort, keine Werbefirmen, die mitlesen."],
         ["schloss", "Fremde Adressen sind gesperrt", "Die App darf nur wenige fest eingetragene Adressen abrufen. Alles andere blockiert dein Browser."],
         ["compass", "Dein Standort wird nie gespeichert", "Läden in der Nähe sucht die App auf dem Gerät. Es entsteht kein Verlauf."],
@@ -12082,7 +12288,7 @@ root.RezeptKern = api;
         ["search", "Wenn du ein Produkt suchst oder scannst", "Suchwort oder Strichcode-Nummer gehen an Open Food Facts in Frankreich."],
         ["mikro", "Wenn du beim Kochen Sprache nutzt", "Dein Gerät wandelt sie in Text um. Der Ton kann dabei an Apple oder Google gehen. Die App fragt vorher."],
         ["share", "Wenn du selbst etwas teilst", "Ein geteilter Wochenplan oder eine Einkaufsliste enthält deinen Vornamen, falls du einen eingetragen hast."],
-        ["tap", "Wenn du „An Jakob schicken“ antippst", "Das gehört zum Test: Links und Texte der Rezepte, was die App erkannt hat, deine Korrekturen, gezählte Tipps und die Zahl der Personen in deinem Haushalt. Nicht dein Name, deine Fotos oder dein Standort. Mehr dazu auf der Seite „Teilnahme am Test“."]]) +
+        ["tap", "Wenn du „An Jakob schicken“ antippst", "Das gehört zum Test: Links und Texte der Rezepte, was die App erkannt hat, deine Korrekturen, gezählte Tipps und die Zahl der Erwachsenen in deinem Haushalt. Nicht dein Name, nichts über deine Kinder, nicht deine Fotos oder dein Standort. Mehr dazu auf der Seite „Teilnahme am Test“."]]) +
       '<p class="small muted">Später nachlesen: Einstellungen → „Datenschutz und Infos“.</p>'];
   }
   // ------------------------------------------------------------------ Ansicht: Kategorien
@@ -12239,7 +12445,7 @@ root.RezeptKern = api;
   }
   // „Gekocht“ getippt: einmal je Rezept und Tag. „Ausgewogen“ behält zwei Monate, „Mit Zahlen“ gut ein Jahr
   function kpKochen(id) {
-    if (!kpAn() || !S.recipes[id]) return; var k = kpDaten(), jetzt = Date.now(), heute = tagKey(new Date()), grenze = jetzt - (kpZahlen() ? 400 : 60) * 864e5;
+    if (!kpAn() || !S.recipes[id] || esser(id) === "kind" && !S.prefs.kindKompass) return; var k = kpDaten(), jetzt = Date.now(), heute = tagKey(new Date()), grenze = jetzt - (kpZahlen() ? 400 : 60) * 864e5;
     k.l = k.l.filter(function (x) { return x.t > grenze && !(x.k && x.id === id && tagKey(new Date(x.t)) === heute); }); k.l.push(kpEintrag(id, jetzt)); save("kompass");
   }
   function kpEntkochen(id) { var k = kpDaten(), n = k.l.length; k.l = k.l.filter(function (x) { return !(x.k && x.id === id); }); if (k.l.length !== n) save("kompass"); }
@@ -12255,7 +12461,7 @@ root.RezeptKern = api;
     return '<div class="group" role="radiogroup" aria-label="Nährwerte und Kompass">' + KP_STUFEN.map(function (x) { var an = s === x[0]; return '<button class="row" role="radio" aria-checked="' + an + '" data-a="' + (aktion || "kp-stufe") + '" data-v="' + x[0] + '" data-keep="1"><span class="main"><span class="title">' + x[1] + '</span><span class="sub">' + (ohne && KURZ[x[0]] || x[2]) + '</span></span>' + (an ? ic("check") : '') + '</button>'; }).join("") + '</div>';
   }
   function kpProfil() {
-    return '<section class="sec"><div class="sec-head"><h2>Nährwerte und Kompass</h2></div>' + kpStufen() + '<p class="small muted" style="padding-inline:4px">' + (kpAn() ? 'Was du kochst, merkt sich die App nur auf diesem Gerät.' : 'Gemerkt wird erst etwas, wenn der Kompass an ist. Es bleibt auf diesem Gerät.') + '</p><div class="kpschalter">' + funktionsFelder("pref-funktion", FUNKTIONEN.filter(function (f) { return f[0] === "kompass"; })) + '</div>' +
+    return '<section class="sec"><div class="sec-head"><h2>Nährwerte und Kompass</h2>' + erklaer("Was merkt sich der Kompass?", '<p>' + (kpAn() ? 'Was du kochst, merkt sich die App nur auf diesem Gerät.' : 'Gemerkt wird erst etwas, wenn der Kompass an ist. Es bleibt auf diesem Gerät.') + '</p>') + '</div>' + kpStufen() + '<div class="kpschalter">' + funktionsFelder("pref-funktion", FUNKTIONEN.filter(function (f) { return f[0] === "kompass"; })) + '</div>' +
       (kpAn() ? '<div class="group"><button class="row" data-a="kp-zeigen">' + ic("compass") + '<span class="main"><span class="title">Kompass öffnen</span><span class="sub">Vier Wochen im Blick, Mahlzeiten und deine Wünsche</span></span>' + ic("chev", "chev") + '</button></div>' : '') + '</section>';
   }
 
@@ -12279,9 +12485,9 @@ root.RezeptKern = api;
     if (!kpZahlen()) h += kpHeute(k);
     h += '<section class="sec"><div class="sec-head"><h2>Worauf willst du achten?</h2></div><div class="wrapchips">' + KP.ZIELE.map(function (z) { var an = k.ziele.indexOf(z[0]) !== -1; if (z[0] === "wfleisch" && /^veg/.test(S.prefs.diet) && !an) return ""; return '<button class="chip' + (an ? " on" : "") + '" data-a="kp-ziel" data-z="' + z[0] + '" aria-pressed="' + an + '">' + esc(z[1]) + '</button>'; }).join("") + '</div>' + kpZiele(k) + '</section>';
     h += '<section class="sec"><div class="sec-head"><h2>Gut zu wissen</h2><span class="small muted">jede Woche neu</span></div><div class="group kpk"><div class="kph"><b>' + esc(w.titel) + '</b><span>' + esc(w.text) + '</span>' + kpQuelle(w.q) + '</div></div></section>';
-    return '<header class="topbar"><h1>Kompass</h1></header><div class="kpseite"><p class="small muted">Ausgewogen essen. Ein einzelner Tag entscheidet nichts, die Mischung über Wochen zählt.</p>' + h +
+    return '<header class="topbar"><h1>Kompass</h1>' + erklaer("So funktioniert der Kompass", '<p>Ein einzelner Tag entscheidet nichts, die Mischung über Wochen zählt.</p><p>Die App sieht nur, was du hier kochst oder einträgst. Was du auswärts isst und nicht einträgst, fehlt. ' + (kinderListe().length ? 'Gerichte nur für Kinder zählen ' + (S.prefs.kindKompass ? 'mit' : 'nicht mit') + '. ' : '') + 'Die Empfehlungen gelten für gesunde Erwachsene und sagen nicht, ob dir etwas fehlt. Das kann nur eine Ärztin oder ein Arzt klären. Stand der Quellen: ' + KP.STAND + '.</p>') + '</header><div class="kpseite">' + h +
       (kpZahlen() ? kpVerlauf(k) : '') +
-      '<p class="small muted" style="padding-inline:4px">Die App sieht nur, was du hier kochst oder einträgst. Was du auswärts isst und nicht einträgst, fehlt. Die Empfehlungen gelten für gesunde Erwachsene und sagen nicht, ob dir etwas fehlt. Das kann nur eine Ärztin oder ein Arzt klären. Stand der Quellen: ' + KP.STAND + '.</p>' +
+      '<p class="small muted" style="padding-inline:4px">Für gesunde Erwachsene. Ersetzt keinen ärztlichen Rat.</p>' +
       (k.l.length && !kpZahlen() ? '<button class="btn ghost" data-a="kp-leeren">Verlauf löschen</button>' : '') + '</div>';
   }
   function kpZiele(k) {
@@ -12339,9 +12545,8 @@ root.RezeptKern = api;
   // ---- Im Rezept, vor den Zutaten: nur mit Wunsch „Schwangerschaft“, weg bei Stufe „Aus“
   function kpWarnung(r) {
     if (!kpAn() || kpDaten().ziele.indexOf("schwanger") === -1) return ""; var l = KP.warnungen(r);
-    return '<section class="note' + (l.length ? '' : ' info') + ' kpwarn" aria-label="Hinweise für die Schwangerschaft"><b>' + (l.length ? 'Schwangerschaft: darauf achten' : 'Schwangerschaft: nichts erkannt') + '</b>' +
-      (l.length ? '<ul>' + l.map(function (w) { return '<li><b>' + esc(w.name) + '</b><span class="small muted">' + esc(w.zutaten.join(", ")) + '</span><span>' + esc(w.text) + '</span>' + kpQuelle(w.q) + '</li>'; }).join("") + '</ul>' : '') +
-      '<span class="small">' + (l.length ? '' : 'Trotzdem gilt: Fleisch, Fisch und Ei ganz durchgaren, Obst und Gemüse gründlich waschen. ') + 'Die App liest nur Zutaten und Schritte und kann etwas übersehen. Im Zweifel frag deine Arztpraxis oder Hebamme.</span></section>';
+    var h = (l.length ? '<div class="kpwarn"><ul>' + l.map(function (w) { return '<li><b>' + esc(w.name) + '</b><span class="small muted">' + esc(w.zutaten.join(", ")) + '</span><span>' + esc(w.text) + '</span>' + kpQuelle(w.q) + '</li>'; }).join("") + '</ul></div>' : '<p>Trotzdem gilt: Fleisch, Fisch und Ei ganz durchgaren, Obst und Gemüse gründlich waschen.</p>') + '<p class="small muted">Die App liest nur Zutaten und Schritte und kann etwas übersehen. Im Zweifel frag deine Arztpraxis oder Hebamme.</p>';
+    return erklaerZeile("info", l.length ? "Schwangerschaft: darauf achten" : "Schwangerschaft: nichts erkannt", l.length ? l.map(function (w) { return w.name; }).join(", ") : "Trotzdem alles gut durchgaren", l.length ? "Schwangerschaft: darauf achten" : "Schwangerschaft: nichts erkannt", h, "ssw");
   }
 
   // ---- Im Rezept: Gruppen in Worten; Nährwerte zum Aufklappen, außer bei „Mit Zahlen“
@@ -12784,7 +12989,7 @@ root.RezeptKern = api;
     var n = r.nutrition;
     var m = missingOf(r, serv);
     var onList = S.shopping.list.some(function (x) { return x.id === id; });
-    var lastGroup = "", wegN = r.ingredients.filter(function (i) { return i.weg; }).length;
+    var kindH = orig ? [] : kindHinweise(id), lastGroup = "", wegN = r.ingredients.filter(function (i) { return i.weg; }).length;
     var ings = r.ingredients.map(function (i, ingN) {
       var q = i.qty != null ? (i.qtyEstimated ? "≈ " : "") + sq(i, i.qty, f) + (i.qtyMax != null ? "–" + sq(i, i.qtyMax, f) : "") : "";
       var name = orig && i.nameOriginal ? i.nameOriginal : i.name;
@@ -12794,7 +12999,7 @@ root.RezeptKern = api;
       var weg = !orig && i.weg;
       return gh + '<div class="row ing' + (weg ? ' erledigt' : '') + '"' + (orig ? '' : ' role="button" tabindex="0" aria-pressed="' + !!weg + '" aria-label="' + esc(name) + (weg ? ' – lässt du weg. Antippen, um es wieder zu nehmen' : ' – antippen, um es wegzulassen') + '" data-a="abhaken" data-id="' + esc(id) + '" data-n="' + ingN + '"') + '>' + (orig || !fnAn("vorrat") ? '<span class="dot' + (have ? " have" : "") + '"><span class="sr">' + (have ? "vorhanden" : "fehlt") + '</span></span>' :
         '<button class="dabtn" data-a="ing-da" data-id="' + esc(id) + '" data-n="' + ingN + '" aria-pressed="' + have + '" aria-label="' + esc(name) + (have ? ': hast du. Antippen, wenn es fehlt' : ': fehlt. Antippen, wenn du es hast') + '"><span class="dot' + (have ? " have" : "") + '">' + ic("check") + '</span></button>') +
-        '<span class="qty">' + esc(clean2(q + " " + unitText(i.unit, i.qty))) + '</span><span class="main"><span>' + esc(name) + (i.optional ? ' <span class="muted small">(optional)</span>' : '') + '</span>' +
+        '<span class="qty">' + esc(clean2(q + " " + unitText(i.unit, i.qty))) + '</span><span class="main"><span>' + esc(name) + (i.optional ? ' <span class="muted small">(optional)</span>' : '') + '</span>' + kindZutat(kindH, ingN) +
         ((K.notizZeigen(i) || i.qtyEstimated || i.ergaenzt || i.andereMenge) ? '<span class="sub">' + esc([orig ? i.note : K.notizZeigen(i), i.qtyEstimated ? "Menge geschätzt (im Rezept nicht angegeben)" : "", i.ergaenzt ? (i.ergaenzt === "Blog" ? "nur im Blog" : "nur in der " + i.ergaenzt) + " – ergänzt" : "", i.andereMenge ? "anders: " + i.andereMenge : ""].filter(Boolean).join(" · ")) + '</span>' : '') + (!orig && i.doppelt && !i.doppelt.gewaehlt ? '<span class="doppelt" role="group" aria-label="Im Original doppelt aufgeführt"><span class="small muted">doppelt im Original:</span><button class="chip" data-a="doppelt-wahl" data-id="' + esc(id) + '" data-n="' + ingN + '" data-q="' + i.doppelt.erste + '">' + esc(sq(i, i.doppelt.erste, f)) + '</button><button class="chip" data-a="doppelt-wahl" data-id="' + esc(id) + '" data-n="' + ingN + '" data-q="' + i.doppelt.summe + '">' + esc(sq(i, i.doppelt.summe, f)) + '</button></span>' : '') + '</span>' +
         (!orig && K.ersatzFuer && K.ersatzFuer(i).length ? '<button class="ibtn tausch" data-a="ersatz" data-id="' + esc(id) + '" data-n="' + ingN + '" aria-label="' + esc(i.name) + ' ersetzen" title="Ersetzen">⇄</button>' : '') + '</div>';
     }).join("");
@@ -12837,15 +13042,15 @@ root.RezeptKern = api;
     var blogLink = (r.links || [])[0] || (r.elsewhere && r.elsewhere.url) || "";
     var missing = !c.enough ? '<div class="note"><b>Noch unvollständig: ' + esc(c.missing.join(", ")) + '.</b><span>' + esc(r.schritteLueckenhaft ? "Die Zubereitung hört auf, bevor " + (r.logik.ohneSchritt || []).slice(0, 4).join(", ") + " vorkommen. Oft steht der Rest in den Kommentaren oder im Video. Text kopieren und „Fehlenden Text einfügen“ tippen." : nextHint(r, e)) + '</span>' +
       (blogLink && !r.source.blogUrl && !(r.elsewhere && r.elsewhere.wo === "bezahlseite") ? '<button class="btn accent" data-a="blog-fetch" data-t="' + esc(blogLink) + '">' + ic("share") + 'Rezept vom Blog holen</button>' : '') +
-      (r.elsewhere && r.elsewhere.wo === "nachricht" && r.source.url ? '<button class="btn accent" data-a="kommentar" data-t="' + esc(r.elsewhere.stichwort || "") + '" data-u="' + esc(r.source.url) + '">' + ic("share") + (r.elsewhere.stichwort ? '„' + esc(r.elsewhere.stichwort) + '“ kopieren und Beitrag öffnen' : 'Beitrag öffnen') + '</button><p class="small muted">' + (r.elsewhere.stichwort ? 'In Instagram als Kommentar einfügen und senden. ' : '') + 'Der Creator schickt dir das Rezept per Nachricht. Diese kopieren, hierher zurückkommen und „Fehlenden Text einfügen“ tippen.</p>' : '') +
-      (r.elsewhere && r.elsewhere.wo === "kommentar" && r.source.url ? '<a class="btn accent" href="' + esc(r.source.url) + '" target="_blank" rel="noopener">' + ic("share") + 'Kommentare in Instagram öffnen</a><p class="small muted">Den Kommentar mit dem Rezept (meist oben angepinnt) lange drücken, kopieren und hier mit „Fehlenden Text einfügen“ ergänzen.</p>' : '') +
+      (r.elsewhere && r.elsewhere.wo === "nachricht" && r.source.url ? '<button class="btn accent" data-a="kommentar" data-t="' + esc(r.elsewhere.stichwort || "") + '" data-u="' + esc(r.source.url) + '">' + ic("share") + (r.elsewhere.stichwort ? '„' + esc(r.elsewhere.stichwort) + '“ kopieren und Beitrag öffnen' : 'Beitrag öffnen') + '</button>' + erklaer("So geht’s", '<p>' + (r.elsewhere.stichwort ? 'In Instagram als Kommentar einfügen und senden. ' : '') + 'Der Creator schickt dir das Rezept per Nachricht. Diese kopieren, hierher zurückkommen und „Fehlenden Text einfügen“ tippen.</p>', "So geht’s") + '' : '') +
+      (r.elsewhere && r.elsewhere.wo === "kommentar" && r.source.url ? '<a class="btn accent" href="' + esc(r.source.url) + '" target="_blank" rel="noopener">' + ic("share") + 'Kommentare in Instagram öffnen</a>' + erklaer("So geht’s", '<p>Den Kommentar mit dem Rezept (meist oben angepinnt) lange drücken, kopieren und hier mit „Fehlenden Text einfügen“ ergänzen.</p>', "So geht’s") + '' : '') +
       (r.elsewhere && r.elsewhere.wo === "bezahlseite" ? (r.elsewhere.url ? '<a class="btn soft" href="' + esc(r.elsewhere.url) + '" target="_blank" rel="noopener">' + ic("link") + 'Blog öffnen</a>' : '<p class="small muted">Das Rezept gibt es nur gegen Bezahlung beim Creator (Mitgliedschaft). Im Beitrag selbst steht kein Rezept.</p>') : '') +
       (r.mehrere && r.mehrere.anzahl && !(r.mehrere.titel || []).length ? '<p class="small muted">In diesem Beitrag stecken ' + r.mehrere.anzahl + ' Rezepte. Sie stehen nicht in der Beschreibung, sondern meist in den Kommentaren.</p>' : '') +
-      (r.elsewhere && r.elsewhere.wo === "bio" ? '<p class="small muted">Das Rezept steht im Link im Profil. Am schnellsten: Profil in Instagram öffnen → Link antippen → oben „…“ → „Link kopieren“, dann den Beitrag noch einmal über „' + SC_NAME + '“ teilen. Der Kurzbefehl sucht das Rezept dann auf dem Blog. Oder: in Safari „Teilen“ → „' + SC_NAME + '“ → hier „Einfügen“.</p>' : '') +
-      (!r.source.blogUrl && !(r.elsewhere && /bezahlseite|nachricht|kommentar/.test(r.elsewhere.wo)) ? '<a class="btn soft" href="' + esc(netzSucheUrl(r, e)) + '" target="_blank" rel="noopener">' + ic("search") + 'Rezept im Netz suchen</a><p class="small muted">Sucht mit Qwant (Frankreich) nach „' + esc(titleOf(e)) + '“' + (r.source.account ? ' von @' + esc(r.source.account) : '') + '. Gefundene Seite in Safari teilen → „' + SC_NAME + '“, dann ordnet die App sie diesem Rezept zu.</p>' : '') +
+      (r.elsewhere && r.elsewhere.wo === "bio" ? '<span>Das Rezept steht im Link im Profil.</span>' + erklaer("So geht’s", '<p>Das Rezept steht im Link im Profil. Am schnellsten: Profil in Instagram öffnen → Link antippen → oben „…“ → „Link kopieren“, dann den Beitrag noch einmal über „' + SC_NAME + '“ teilen. Der Kurzbefehl sucht das Rezept dann auf dem Blog. Oder: in Safari „Teilen“ → „' + SC_NAME + '“ → hier „Einfügen“.</p>', "So geht’s") + '' : '') +
+      (!r.source.blogUrl && !(r.elsewhere && /bezahlseite|nachricht|kommentar/.test(r.elsewhere.wo)) ? '<a class="btn soft" href="' + esc(netzSucheUrl(r, e)) + '" target="_blank" rel="noopener">' + ic("search") + 'Rezept im Netz suchen</a>' + erklaer("So geht’s", '<p>Sucht mit Qwant (Frankreich) nach „' + esc(titleOf(e)) + '“' + (r.source.account ? ' von @' + esc(r.source.account) : '') + '. Gefundene Seite in Safari teilen → „' + SC_NAME + '“, dann ordnet die App sie diesem Rezept zu.</p>', "So geht’s") + '' : '') +
       (e.input ? '<button class="btn soft" data-a="add-text" data-id="' + esc(id) + '">' + ic("copy") + 'Fehlenden Text einfügen</button>' : '') + '</div>' : "";
-    var unitWord = r.servingsUnit && r.servingsUnit !== "Portionen" && r.servingsUnit !== "Portion" ? r.servingsUnit : (serv === 1 ? "Portion" : "Portionen");
-    var household = !UI.servings[id] && r.servings && serv !== r.servings && serv === S.prefs.persons;
+    var unitWord = r.servingsUnit && r.servingsUnit !== "Portionen" && r.servingsUnit !== "Portion" ? r.servingsUnit : (serv <= 1 ? "Portion" : "Portionen");
+    var household = !UI.servings[id] && r.servings && serv !== r.servings && serv === haushaltPortionen(esser(id));
     var meta = [];
     if (r.source.account) meta.push("@" + r.source.account);
     if (e.cooked) meta.push(e.cooked === 1 ? "1-mal gekocht" : e.cooked + "-mal gekocht");
@@ -12860,10 +13065,10 @@ root.RezeptKern = api;
         '<div class="fact"><b' + (String(r.difficulty || "").length > 8 ? ' class="lang"' : '') + '>' + esc(r.difficulty || "–") + '</b><span>Aufwand</span></div>') +
       '<div class="fact"><b class="num">' + (m.total ? (m.total - m.missing) + "/" + m.total : "–") + '</b><span>Zutaten da</span></div></div>' +
       (cookList(r).length && !hideSteps ? '<button class="btn accent" data-a="cook" data-id="' + esc(id) + '">' + ic("play") + 'Kochen starten</button>' : '') +
-      guide("detail") + (!orig && m.total ? guide("zutaten") : '') + missing + kpWarnung(r) +
+      guide("detail") + (!orig && m.total ? guide("zutaten") : '') + missing + kpWarnung(r) + (orig ? '' : kindKarte(id)) +
       (r.ausArtikel && c.enough ? '<div class="note"><b>Ohne Rezeptkarte gelesen.</b><span>Der Blog hat kein maschinenlesbares Rezept. Die App hat Zutaten und Schritte aus dem Artikeltext gelesen – bitte kurz prüfen und über „⋯ → Rezept bearbeiten“ korrigieren.</span></div>' : '') +
-      '<section class="sec"><div class="sec-head"><h2>Zutaten</h2><span class="stepper" role="group" aria-label="Portionen"><button data-a="serv" data-id="' + esc(id) + '" data-d="-1" aria-label="Weniger">−</button><output>' + serv + " " + esc(unitWord) + '</output><button data-a="serv" data-id="' + esc(id) + '" data-d="1" aria-label="Mehr">+</button></span></div>' +
-      (household ? '<p class="have-line">Auf deinen Haushalt umgerechnet (' + S.prefs.persons + ' Personen, im Rezept ' + r.servings + ').</p>' : '') +
+      '<section class="sec"><div class="sec-head"><h2>Zutaten</h2><span class="stepper" role="group" aria-label="Portionen"><button data-a="serv" data-id="' + esc(id) + '" data-d="-1" aria-label="Weniger">−</button><output>' + portionText(serv) + " " + esc(unitWord) + '</output><button data-a="serv" data-id="' + esc(id) + '" data-d="1" aria-label="Mehr">+</button></span></div>' + (kinderListe().length ? '<div class="field"><label>Wer isst mit?</label>' + esserFeld(id) + '</div>' : '') +
+      (household ? '<p class="have-line">Auf deinen Haushalt umgerechnet (' + haushaltText(esser(id)) + ', im Rezept ' + r.servings + ').</p>' : '') +
       (function () { var h = K.skalierHinweis(r, f); return h ? '<p class="have-line">' + esc(h) + '</p>' : ''; })() +
       (r.yieldText ? '<p class="have-line">' + esc(r.yieldText) + '</p>' : '') +
       (m.total ? '<p class="have-line">' + (m.missing ? m.missing + (m.missing === 1 ? " Zutat fehlt" : " Zutaten fehlen") : "Du hast alles zu Hause") + (wegN ? ' · ' + wegN + ' weggelassen' : '') + '</p>' : '') +
@@ -12947,7 +13152,8 @@ root.RezeptKern = api;
       '<div class="body"><div class="timers" id="timers" aria-live="polite"></div><div class="dots" aria-hidden="true">' + cl.map(function (_, j) { return '<i class="' + (j <= k ? "on" : "") + '"></i>'; }).join("") + '</div>' +
       guide("kochen") +
       (function () { var vh = K.vorheizHinweis(r); return vh && (vh.schritt === cl[k].k || cl[k].bereitlegen && cl[1] && vh.schritt === cl[1].k) ? '<div class="note info"><b>' + ic("flame") + ' ' + esc(vh.text) + '</b><span>Ein späterer Schritt braucht den Ofen.</span></div>' : ''; })() +
-      (cl[k].h ? '<p class="stephead">' + esc(cl[k].h) + '</p>' : '') + '<p class="steptext' + (cl[k].t.length > 220 ? ' viel' : '') + '">' + esc(schrittText(cl[k].t)) + '</p>' + (cl[k].bereitlegen ? '<p class="small muted">Alle Zutaten für ' + serv + ' ' + (serv === 1 ? 'Portion' : 'Portionen') + '. In den nächsten Schritten steht jeweils, was du gerade brauchst.</p>' : '') +
+      (cl[k].h ? '<p class="stephead">' + esc(cl[k].h) + '</p>' : '') + '<p class="steptext' + (cl[k].t.length > 220 ? ' viel' : '') + '">' + esc(schrittText(cl[k].t)) + '</p>' + (cl[k].bereitlegen ? '<p class="small muted">Alle Zutaten für ' + portionText(serv) + ' ' + (serv <= 1 ? 'Portion' : 'Portionen') + '. In den nächsten Schritten steht jeweils, was du gerade brauchst.</p>' : '') +
+      kindSchritt(c.id, cl, k) +
       (function () { var tm = K.schrittTimer(cl[k].t); return tm.length ? '<div class="timerrow">' + tm.map(function (t) { return '<button class="btn soft" data-a="timer-start" data-min="' + t.min + '" data-t="' + esc(t.text + " · Schritt " + (k + 1)) + '">' + ic("clock") + t.text + ' starten</button>'; }).join("") + '</div>' : ''; })() +
       (ings.length ? '<div class="group kochzutaten">' + ings.map(function (t) { return '<div class="row"><span class="main"><span>' + esc(t) + '</span></span></div>'; }).join("") + '</div>' : '') +
       (last ? '' : '<p class="danach"><b>Danach</b> ' + esc(schrittText(cl[k + 1].t)) + '</p>') + '</div>' +
@@ -13298,7 +13504,7 @@ root.RezeptKern = api;
     var progress = need.length ? '<div class="progress" aria-hidden="true"><i style="width:' + Math.round(cart.length / need.length * 100) + '%"></i></div>' : '';
     return head + progress + guide("einkauf") + (open.length ? '<button class="btn accent" data-a="laden-start">' + ic("bag") + 'Im Laden</button>' : '') + monatsKarte() + extraZeile() + oftChips(items) +
       '<div class="wrapchips">' + recs.map(function (x) {
-        return '<span class="rchip"><span>' + esc(titleOf(S.recipes[x.id])) + ' · ' + x.servings + '</span><button data-a="unlist" data-id="' + esc(x.id) + '" aria-label="' + esc(titleOf(S.recipes[x.id])) + ' von der Liste nehmen">' + ic("x") + '</button></span>';
+        return '<span class="rchip"><span>' + esc(titleOf(S.recipes[x.id])) + ' · ' + portionText(x.servings) + '</span><button data-a="unlist" data-id="' + esc(x.id) + '" aria-label="' + esc(titleOf(S.recipes[x.id])) + ' von der Liste nehmen">' + ic("x") + '</button></span>';
       }).join("") + '</div>' +
       (dz("eink") === "eine" ? (open.length ? '<div class="group">' + Object.keys(aisles).sort(gangReihe).map(function (a2) { return aisles[a2].map(shopRow).join(""); }).join("") + '</div>' : '') : Object.keys(aisles).sort(gangReihe).map(function (a2) {
         return '<section class="sec"><div class="sec-head"><h2>' + esc(a2) + '</h2><span class="small muted num">' + aisles[a2].length + '</span></div><div class="group">' + aisles[a2].map(shopRow).join("") + '</div></section>';
@@ -13730,7 +13936,7 @@ root.RezeptKern = api;
   function barcodeSheet() {
     sheet('<h2>Barcode scannen</h2><p>Fotografiere den Strichcode möglichst gerade und formatfüllend.</p><label class="btn accent" for="barfoto">' + ic("camera") + 'Strichcode fotografieren</label><input type="file" id="barfoto" accept="image/*" capture="environment" class="sr">' +
       '<div class="addrow" style="margin-top:12px"><input class="input" id="ean" inputmode="numeric" autocomplete="off" placeholder="Oder Ziffern eintippen" aria-label="Ziffern unter dem Strichcode"><button class="btn soft" data-a="barcode-nr">Suchen</button></div>' +
-      '<p class="small muted">Das Foto bleibt im Speicher der App und wird sofort verworfen. An Open Food Facts (gemeinnütziger Verein, Daten unter ODbL) geht nur die Nummer.</p><button class="btn soft" data-a="close-sheet">Abbrechen</button>');
+      '<p class="small muted">Verschickt wird nur die Nummer.</p>' + erklaer("Was passiert mit dem Foto?", '<p>Das Foto bleibt im Speicher der App und wird sofort verworfen. An Open Food Facts (gemeinnütziger Verein, Daten unter ODbL) geht nur die Nummer.</p>', "Mehr dazu") + '<button class="btn soft" data-a="close-sheet">Abbrechen</button>');
     $("#barfoto").addEventListener("change", function (ev) { var f = ev.target.files && ev.target.files[0]; if (f) barcodeFoto(f); });
   }
   function barcodeFoto(f) {
@@ -13929,8 +14135,8 @@ root.RezeptKern = api;
     aussehen: { t: "Aussehen", i: "bild", s: "Dein Design, hell oder dunkel, Rezepte ohne Foto", h: function () { var p = S.prefs; return designZeilen() +
       '<div class="field"><label>Darstellung</label><div class="seg" role="group" aria-label="Darstellung">' + [["system", "Wie iPhone"], ["hell", "Hell"], ["dunkel", "Dunkel"]].map(function (x) {
         return '<button data-a="pref-theme" data-v="' + x[0] + '" aria-pressed="' + (p.theme === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
-      '<div class="field"><label>Rezepte ohne Foto</label><div class="seg" role="group" aria-label="Rezepte ohne Foto">' + [["bild", "Beispielbild"], ["farbe", "Farbfläche"], ["symbol", "Symbol"]].map(function (x) {
-        return '<button data-a="pref-ohnefoto" data-v="' + x[0] + '" aria-pressed="' + ((p.ohneFoto || "bild") === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div><p class="small muted">Beispielbilder sind mit KI erstellt und erscheinen, wenn eines zum Gericht passt.</p></div>'; } },
+      '<div class="field"><label class="mitinfo">Rezepte ohne Foto' + erklaer("Beispielbilder", '<p>Beispielbilder sind mit KI erstellt und erscheinen, wenn eines zum Gericht passt.</p>') + '</label><div class="seg" role="group" aria-label="Rezepte ohne Foto">' + [["bild", "Beispielbild"], ["farbe", "Farbfläche"], ["symbol", "Symbol"]].map(function (x) {
+        return '<button data-a="pref-ohnefoto" data-v="' + x[0] + '" aria-pressed="' + ((p.ohneFoto || "bild") === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>'; } },
     funktionen: { t: "Funktionen", i: "sparkle", s: "Bereiche und Helfer an oder aus", h: function () {
       return '<p class="small muted" style="padding-inline:4px">Was du ausschaltest, verschwindet aus der App.</p>' + '<div class="sec-head"><h2>Bereiche</h2></div>' + funktionsFelder("pref-funktion") + (fnAn("vorrat") ? '<div class="sec-head"><h2>Vorrat schneller füllen</h2></div>' + funktionsFelder("pref-funktion", FUNKTIONEN_EXTRA) : '') + '<div class="sec-head"><h2>Im Rezept</h2></div>' + pruefRow(); } },
     holen: { t: "Rezepte holen", i: "share", s: "Kurzbefehl, Instagram-Export, nicht Gespeichertes", h: function () { return (
@@ -13941,13 +14147,12 @@ root.RezeptKern = api;
       '<section class="sec"><div class="group"><button class="row" data-a="translate">' + ic("lang") + '<span class="main"><span class="title">Zubereitung auf Deutsch übersetzen</span><span class="sub">' + englishEntries().length + (englishEntries().length === 1 ? ' Rezept' : ' Rezepte') + ' noch nicht auf Deutsch · Übersetzung auf dem iPhone (Bergamot)</span></span>' + ic("chev", "chev") + '</button></div></section>' +
       '<div class="field"><label>Titel englischer Rezepte</label><div class="seg" role="group" aria-label="Titel englischer Rezepte">' + [["fragen", "Fragen"], ["de", "Deutsch"], ["en", "Englisch"]].map(function (x) {
         return '<button data-a="pref-titelsprache" data-v="' + x[0] + '" aria-pressed="' + ((p.titelSprache || "fragen") === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
-      '<div class="field"><label>Tassen in den Schritten</label><div class="seg" role="group" aria-label="Tassen in den Schritten">' + [["gramm", "In g und ml"], ["original", "Wie im Original"]].map(function (x) { return '<button data-a="pref-tassen" data-v="' + x[0] + '" aria-pressed="' + ((p.tassenOriginal ? "original" : "gramm") === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div><p class="small muted">Die Zutatenliste rechnet Tassen immer um. Das Original steht klein dahinter.</p></div>' + origRow()); } },
+      '<div class="field"><label class="mitinfo">Tassen in den Schritten' + erklaer("Tassen in den Schritten", '<p>Die Zutatenliste rechnet Tassen immer um. Das Original steht klein dahinter.</p>') + '</label><div class="seg" role="group" aria-label="Tassen in den Schritten">' + [["gramm", "In g und ml"], ["original", "Wie im Original"]].map(function (x) { return '<button data-a="pref-tassen" data-v="' + x[0] + '" aria-pressed="' + ((p.tassenOriginal ? "original" : "gramm") === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' + origRow()); } },
     daten: { t: "Sicherung und Daten", i: "cloud", s: "", h: function () { var n = Object.keys(S.recipes).length; return (
-      '<section class="sec"><div class="sec-head"><h2>Sicherung</h2><span class="small muted">zuletzt ' + esc(dateDe(S.meta.lastBackup)) + '</span></div>' +
-      '<p class="small muted" style="padding-inline:4px">Eine einzige Datei mit allen ' + n + ' Rezepten, deinem Vorrat und der Einkaufsliste. Speichere sie in iCloud Drive und ersetze die alte. Auf einem zweiten Gerät lädst du sie mit „Sicherung laden“.</p>' +
+      '<section class="sec"><div class="sec-head"><h2>Sicherung</h2><span class="small muted">zuletzt ' + esc(dateDe(S.meta.lastBackup)) + '</span>' + erklaer("Sicherung", '<p>Eine einzige Datei mit allen ' + n + ' Rezepten, deinem Vorrat und der Einkaufsliste. Speichere sie in iCloud Drive und ersetze die alte. Auf einem zweiten Gerät lädst du sie mit „Sicherung laden“.</p>') + '</div>' +
       '<div class="btnrow"><button class="btn accent" data-a="backup">' + ic("cloud") + 'Jetzt sichern</button><label class="btn soft" for="restorefile">Sicherung laden</label></div>' +
       '<input type="file" id="restorefile" accept=".json,application/json" class="sr"></section>' +
-      '<div class="group"><div class="row">' + ic("person") + '<span class="main"><span class="title">Dein Kombüse-Profil · ' + esc(kontoNummer()) + '</span><span class="sub">Auf ein zweites Gerät kommt es mit „Sicherung laden“ – dann ist es dasselbe Profil.</span></span></div></div>' + speicherAnzeige()); } },
+      '<div class="group"><div class="row">' + ic("person") + '<span class="main"><span class="title">Dein Kombüse-Profil · ' + esc(kontoNummer()) + '</span><span class="sub">Aufs zweite Gerät mit „Sicherung laden“</span></span></div></div>' + speicherAnzeige()); } },
     hilfe: { t: "Hilfe und Infos", i: "info", s: "Anleitungen, Datenschutz, Quellen", h: function () { return (
       '<section class="sec"><div class="sec-head"><h2>Anleitungen</h2></div><div class="group"><button class="row" data-a="coach-start" data-k="teilen">' + ic("share") + '<span class="main"><span class="title">So holst du ein Rezept aus Instagram</span><span class="sub">Schritt für Schritt mit Bildern</span></span>' + ic("chev", "chev") + '</button>' +
         (imSafari() ? '<button class="row" data-a="coach-start" data-k="installieren">' + ic("home") + '<span class="main"><span class="title">Als App auf den Home-Bildschirm</span></span>' + ic("chev", "chev") + '</button>' : '') +
@@ -13963,7 +14168,7 @@ root.RezeptKern = api;
   }
   function settingsSheet() {
     var gruppe = function (l) { return '<div class="group">' + l.map(einstellZeile).join("") + '</div>'; };
-    sheet('<h2>Einstellungen</h2><p class="small muted">Wie die App arbeitet. Personen, Küche, Nährwerte und Design stehen unter „Ich & Haushalt“.</p>' +
+    sheet('<h2>Einstellungen</h2>' +
       '<input class="input" id="einst-q" type="search" placeholder="Einstellung suchen" autocomplete="off" enterkeyhint="search" aria-label="Einstellung suchen"><div id="einst-treffer" aria-live="polite"></div><div id="einst-alle">' +
       gruppe(fnAn("einkauf") ? ["funktionen", "holen", "einkauf", "sprache"] : ["funktionen", "holen", "sprache"]) +
       '<div class="group">' + einstellZeile("daten") + '<button class="row" data-a="lern-show">' + ic("sparkle") + '<span class="main"><span class="title">Was die App gelernt hat</span><span class="sub">' + lernZahl() + ' Regeln · ansehen, löschen, an Jakob schicken</span></span>' + ic("chev", "chev") + '</button></div>' + gruppe(["hilfe"]) +
@@ -14098,15 +14303,14 @@ root.RezeptKern = api;
   function ohneNeuZeigen() { if (UI.ob) onboardSheet(); else profilSheet(); }
   function profilSheet() {
     var p = S.prefs;
-    sheet('<h2>Ich & Haushalt</h2><p class="small muted">Kein Konto bei uns, keine E-Mail, kein Passwort – alles bleibt auf deinen Geräten.</p>' +
+    sheet('<div class="sec-head kopfinfo"><h2>Ich & Haushalt</h2>' + erklaer("Dein Profil", '<p>Kein Konto bei uns, keine E-Mail, kein Passwort. Alles bleibt auf deinen Geräten.</p>') + '</div>' +
       '<div class="field"><label for="pname">Vorname (für die Begrüßung, freiwillig)</label><input class="input" id="pname" value="' + esc(p.name) + '" autocomplete="given-name"></div>' +
       '<section class="sec"><div class="sec-head"><h2>Haushalt und Ernährung</h2></div>' +
-      '<div class="group"><div class="row"><span class="main"><span class="title">Personen im Haushalt</span><span class="sub">Rezepte werden darauf umgerechnet</span></span>' +
-      '<span class="stepper" role="group" aria-label="Personen"><button data-a="pref-persons" data-d="-1" aria-label="Weniger">−</button><output>' + p.persons + '</output><button data-a="pref-persons" data-d="1" aria-label="Mehr">+</button></span></div></div>' +
+      '<div class="group"><div class="row"><span class="main"><span class="title">' + (kinderListe().length ? 'Erwachsene' : 'Personen') + ' im Haushalt</span><span class="sub">Rezepte werden darauf umgerechnet</span></span>' +
+      '<span class="stepper" role="group" aria-label="Personen"><button data-a="pref-persons" data-d="-1" aria-label="Weniger">−</button><output>' + p.persons + '</output><button data-a="pref-persons" data-d="1" aria-label="Mehr">+</button></span></div></div>' + kinderFelder() +
       '<div class="field"><label>Ernährung</label><div class="seg" role="group" aria-label="Ernährung">' + [["alles", "Alles"], ["pescetarisch", "Pesce\u00adtarisch"], ["vegetarisch", "Vege\u00adtarisch"], ["vegan", "Vegan"]].map(function (x) {
         return '<button data-a="pref-diet" data-v="' + x[0] + '" aria-pressed="' + (p.diet === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div></section>' +
-      '<section class="sec"><div class="sec-head"><h2>Zutaten, die du nie willst</h2></div>' +
-      '<p class="small muted" style="padding-inline:4px">Rezepte mit diesen Zutaten blendet die App überall aus. Optionale Zutaten zählen nicht.</p>' +
+      '<section class="sec"><div class="sec-head"><h2>Zutaten, die du nie willst</h2>' + erklaer("Zutaten, die du nie willst", '<p>Rezepte mit diesen Zutaten blendet die App überall aus. Optionale Zutaten zählen nicht.</p>') + '</div>' +
       '<div class="addrow"><input class="input" id="ohne-immer-q" placeholder="z. B. Koriander" autocomplete="off" enterkeyhint="done"><button class="btn soft" data-a="ohne-immer-add">Hinzufügen</button></div>' +
       (S.prefs.ohne.length ? '<div class="wrapchips">' + S.prefs.ohne.map(function (w) { return '<button class="chip on" data-a="ohne-immer-weg" data-w="' + esc(w) + '" aria-label="' + esc(w) + ' wieder erlauben">' + esc(w) + ic("x") + '</button>'; }).join("") + '</div>' : '') +
       '</section>' +
@@ -14115,14 +14319,14 @@ root.RezeptKern = api;
         return '<button data-a="pref-zeit" data-v="' + x[0] + '" aria-pressed="' + ((p.zeitWoche || 0) === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
       '<div class="field"><label>Kochniveau</label><div class="seg" role="group" aria-label="Kochniveau">' + NIVEAUS.map(function (x) {
         return '<button data-a="pref-niveau" data-v="' + x[0] + '" aria-pressed="' + ((p.niveau || "") === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
-      '<p class="small muted" style="margin:10px 4px 6px">Küchengeräte, die du hast – fehlt einem Rezept ein Gerät, sagt die App Bescheid und schlägt Ersatz vor:</p>' + kuecheZeile() + '</section>' +
+      '<div class="field"><label class="mitinfo">Küchengeräte, die du hast' + erklaer("Küchengeräte", '<p>Fehlt dir für ein Rezept ein Gerät, sagt die App Bescheid und schlägt Ersatz vor.</p>') + '</label></div>' + kuecheZeile() + '</section>' +
       kpProfil() + '<div class="group">' + einstellZeile("aussehen") + '<button class="row" data-a="settings">' + ic("gear") + '<span class="main"><span class="title">Einstellungen</span><span class="sub">Funktionen, Rezepte holen, Sicherung, Hilfe</span></span>' + ic("chev", "chev") + '</button></div>' +
-      '<section class="sec"><div class="sec-head"><h2>Mit dem Haushalt teilen</h2></div><div class="group"><div class="row">' + ic("share") + '<span class="main"><span class="title">Rezepte, Einkaufsliste und Wochenplan schicken</span><span class="sub">Über „Teilen“ im Rezept, in der Einkaufsliste und bei „Diese Woche“. Die andere Person öffnet den Link in ihrer Kombüse – alles wird übernommen.</span></span></div></div></section>' +
+      '<section class="sec"><div class="sec-head"><h2>Mit dem Haushalt teilen</h2></div>' + erklaerZeile("share", "So teilst du", "Rezepte, Einkaufsliste und Wochenplan", "Mit dem Haushalt teilen", '<p>Tippe auf „Teilen“ im Rezept, in der Einkaufsliste oder bei „Diese Woche“.</p><p>Die andere Person öffnet den Link in ihrer Kombüse, dann wird alles übernommen.</p>') + '</section>' +
       '<button class="btn soft" data-a="close-sheet">Fertig</button>');
   }
   // Fragen beim ersten Start. Allergien (E2) kommen als eigene Seite mit dem Allergie-Update dazu.
   var OB_FRAGEN = {
-    persons: { titel: "Für wen kochst du?", text: "Mengen in den Rezepten werden darauf umgerechnet. Geteilte Einkaufslisten und Wochenpläne passen dann für alle.", feld: "persons",
+    persons: { titel: "Für wen kochst du?", text: "Zähl nur Erwachsene, Kinder ergänzt du später unter „Ich & Haushalt“. Mengen in den Rezepten werden darauf umgerechnet. Geteilte Einkaufslisten und Wochenpläne passen dann für alle.", feld: "persons",
       werte: [[1, "Nur für mich"], [2, "Zu zweit"], [3, "Zu dritt"], [4, "Zu viert"], [5, "5 oder mehr"]] },
     diet: { titel: "Wie ernährst du dich?", text: "Passt ein neues Rezept nicht dazu, fragt die App nach, bevor sie es speichert.", feld: "diet",
       werte: [["alles", "Ich esse alles"], ["pescetarisch", "Pescetarisch", "vegetarisch und Fisch"], ["vegetarisch", "Vegetarisch"], ["vegan", "Vegan"]] },
@@ -14447,6 +14651,7 @@ root.RezeptKern = api;
     if (!istObjekt(p)) return; var P = S.prefs, texte = function (l, n) { return Array.isArray(l) ? l.filter(function (x) { return typeof x === "string"; }).map(function (x) { return x.slice(0, 40); }).slice(0, n) : null; };
     if (typeof p.name === "string") P.name = p.name.slice(0, 60);
     if (p.persons >= 1 && p.persons <= 12) P.persons = Math.round(p.persons);
+    if (Array.isArray(p.kinder)) P.kinder = KI.sauber(p.kinder); if (istObjekt(p.kindAus)) { P.kindAus = {}; KI.WARNEN.forEach(function (w) { if (p.kindAus[w[0]] === true) P.kindAus[w[0]] = true; }); } if (typeof p.kindKompass === "boolean") P.kindKompass = p.kindKompass; var km = texte(p.kindMag, 30); if (km) P.kindMag = km;
     if (/^(alles|pescetarisch|vegetarisch|vegan)$/.test(p.diet)) P.diet = p.diet;
     if ([0, 20, 30, 45].indexOf(p.zeitWoche) !== -1) P.zeitWoche = p.zeitWoche;
     if (/^(einsteiger|geuebt|profi)$/.test(p.niveau)) P.niveau = p.niveau;
@@ -15259,11 +15464,14 @@ root.RezeptKern = api;
   document.addEventListener("click", function (ev) {
     var el = ev.target.closest("[data-a]");
     if (!el) return;
-    if (el.dataset.a === "close-sheet" && ev.target.closest("[data-stop]") && el.classList.contains("scrim")) return;
+    if (/^(close-sheet|tipp-zu)$/.test(el.dataset.a) && ev.target.closest("[data-stop]") && el.classList.contains("scrim")) return;
     var a = el.dataset.a, id = el.dataset.id;
     nutzungZaehlen(a, el);
+    if (a === "tipp-auf") { tippAuf(el.dataset.t, el.dataset.h, el); return; }
+    if (a === "tipp-zu") { tippZu(); return; }
     if (/^einf-/.test(a)) { einfKlick(a, el); return; }
     if (/^kp-|^nw-auf$/.test(a)) { kpKlick(a, el); return; }
+    if (/^kind-/.test(a)) { kindKlick(a, el); return; }
     if (/^rf-/.test(a)) { rfKlick(a, el); return; }
     if (/^stimme-/.test(a)) { stimmeKlick(a, el); return; }
     if (/^(laden-|gang-(reihe|hoch|runter)|oft-)/.test(a)) { ladenKlick(a, el); return; }
@@ -15332,7 +15540,7 @@ root.RezeptKern = api;
       case "bau-weiter": if (UI.bau.i < UI.bau.teile.length - 1) bauSchritt(UI.bau.i + 1); else designFertig("Dein Design ist gespeichert"); break;
       case "bau-fertig": designFertig("Dein Design ist gespeichert"); break;
       case "ob-wahl": var obk = el.dataset.k, obv = el.dataset.v, obf = OB_FRAGEN[obk].feld;
-        S.prefs[obf] = obk === "diet" || obk === "niveau" ? obv : +obv; if (obk === "persons") { UI.servings = {}; V.personen(S.prefs.persons); } save("prefs"); render();
+        S.prefs[obf] = obk === "diet" || obk === "niveau" ? obv : +obv; if (obk === "persons") { UI.servings = {}; V.personen(haushaltPortionen()); } save("prefs"); render();
         UI.ob.i++; if (UI.ob.i >= obSchritte().length) { obNachtragFertig(); break; } setTimeout(function () { onboardSheet(); }, 180); break;
       case "ob-weiter": UI.ob.i++; if (UI.ob.i >= obSchritte().length) { obNachtragFertig(); break; } onboardSheet(); break;
       case "ob-zurueck": UI.ob.i = Math.max(0, UI.ob.i - 1); onboardSheet(); break;
@@ -15344,13 +15552,13 @@ root.RezeptKern = api;
         if (!S.meta.exportHinweisWeg && !Object.keys(S.recipes).some(function (k) { return !S.recipes[k].example; })) { exportAnleitungSheet(el.dataset.sc ? "teilen" : ""); break; }
         if (el.dataset.sc) coachStarten("teilen"); // Schritt für Schritt mit Bildern, Schritt 1 lädt den Kurzbefehl
         break;
-      case "pref-persons": S.prefs.persons = Math.max(1, Math.min(12, (S.prefs.persons || 2) + (+el.dataset.d))); V.personen(S.prefs.persons); save("prefs"); el.parentNode.querySelector("output").textContent = S.prefs.persons; UI.servings = {}; render(); break;
+      case "pref-persons": S.prefs.persons = Math.max(1, Math.min(12, (S.prefs.persons || 2) + (+el.dataset.d))); V.personen(haushaltPortionen()); save("prefs"); el.parentNode.querySelector("output").textContent = S.prefs.persons; UI.servings = {}; render(); break;
       case "pref-diet": S.prefs.diet = el.dataset.v; save("prefs"); Array.prototype.forEach.call(el.parentNode.children, function (b) { b.setAttribute("aria-pressed", String(b === el)); }); render(); break;
       case "pref-ohnefoto": S.prefs.ohneFoto = el.dataset.v; save("prefs"); Array.prototype.forEach.call(el.parentNode.children, function (b) { b.setAttribute("aria-pressed", String(b === el)); }); render(); break;
       case "pref-theme": S.prefs.theme = el.dataset.v; save("prefs"); applyTheme(); Array.prototype.forEach.call(el.parentNode.children, function (b) { b.setAttribute("aria-pressed", String(b === el)); }); break;
       case "fav": S.recipes[id].fav = !S.recipes[id].fav; save("recipes"); render(); toast(S.recipes[id].fav ? "Zu Favoriten hinzugefügt" : "Aus Favoriten entfernt"); break;
       case "more": moreSheet(id); break;
-      case "cook": startCook(id); break;
+      case "cook": if (!kindErst(id, "kochen")) startCook(id); break;
       case "add-text":
         sheet('<h2>Fehlenden Text einfügen</h2><p class="small">Kopiere den Rest des Rezepts, zum Beispiel aus dem angepinnten Kommentar, der Nachricht oder vom Blog, und füge ihn hier ein. Die App liest Zutaten und Schritte daraus und ergänzt das Rezept.</p>' +
           '<div class="field"><label for="addtext">Text</label><textarea class="input" id="addtext" placeholder="Zutaten … / Zubereitung …"></textarea></div>' +
@@ -15370,7 +15578,7 @@ root.RezeptKern = api;
         var cmin = Math.round((Date.now() - (UI.cook.start || Date.now())) / 60000), cr = ce.recipe;
         var cpr = K.zeitAusreisser({ min: cmin, geschaetzt: cr.timeTotal && !cr.timeOvernight ? cr.timeTotal : null, schritte: cookList(cr).length, besucht: Object.keys(UI.cook.besucht || {}).length,
           aktionen: [UI.cook.start].concat(UI.cook.aktionen || []), ende: Date.now(), laengsterSchritt: Math.max.apply(null, [0].concat((cr.steps || []).map(function (st) { return K.schrittMinutenAngabe(st) || 0; }))) });
-        save("recipes"); kpKochen(cid); vorratKochen(cid); endCook(); render();
+        save("recipes"); kpKochen(cid); vorratKochen(cid); kindNeueRunde(cid); endCook(); render();
         if (cpr.ok) { zeitMerken(ce, cmin, "kochmodus"); fotoFrage(cid); }
         else if (cpr.grund === "kurz") { fotoFrage(cid); }
         else zeitFrageSheet(cid, cmin, cpr); break;
@@ -15379,13 +15587,13 @@ root.RezeptKern = api;
       case "nochmal-frage": nochmalSheet(id); break;
       case "nochmal": S.recipes[id].nochmal = el.dataset.v === "ja"; save("recipes"); closeSheet(); render(); toast(el.dataset.v === "ja" ? "Gemerkt: kommt wieder in die Vorschläge" : "Gemerkt: taucht in Vorschlägen nicht mehr auf"); break;
       case "plan": planSheet(id); break;
-      case "plan-tag": var pd = el.dataset.d, pl = S.plan[pd] = S.plan[pd] || [], pi = pl.indexOf(id); if (pi === -1) pl.push(id); else pl.splice(pi, 1); save("plan"); render(); planSheet(id); break;
+      case "plan-tag": var pd = el.dataset.d, pl = S.plan[pd] = S.plan[pd] || [], pi = pl.indexOf(id); if (pi === -1 && !planDieseWoche().some(function (t) { return t.ids.indexOf(id) !== -1; })) kindNeueRunde(id); if (pi === -1) pl.push(id); else { pl.splice(pi, 1); if (S.meta.esser) { delete S.meta.esser[pd + "|" + id]; save("meta"); } } planTermine.l = null; save("plan"); render(); if (pi !== -1 || !kindErst(id, "plan")) planSheet(id); break;
       case "plan-weg": var pwZ = standMerken(["plan"]); S.plan[el.dataset.d] = (S.plan[el.dataset.d] || []).filter(function (x) { return x !== id; }); save("plan"); render(); toastZurueck("Aus dem Wochenplan genommen", pwZ); break;
       case "plan-einkauf":
         var pn = 0, pz = {}; planTermine.l = null;
-        planDieseWoche().forEach(function (t) { t.ids.forEach(function (pid) { if (!(S.meta.planOk || {})[t.key + "|" + pid]) pz[pid] = (pz[pid] || 0) + 1; }); }); // zweimal geplant = doppelte Menge
+        planDieseWoche().forEach(function (t) { t.ids.forEach(function (pid) { if (!(S.meta.planOk || {})[t.key + "|" + pid]) pz[pid] = (pz[pid] || 0) + (UI.servings[pid] || defaultServings(S.recipes[pid].recipe, t.key)); }); }); // zweimal geplant = doppelte Menge
         Object.keys(pz).forEach(function (pid) {
-          var pr = S.recipes[pid].recipe, ps = pz[pid] * (UI.servings[pid] || defaultServings(pr)), px = S.shopping.list.filter(function (x) { return x.id === pid; })[0];
+          var pr = S.recipes[pid].recipe, ps = pz[pid], px = S.shopping.list.filter(function (x) { return x.id === pid; })[0];
           if (px && px.servings >= ps) return; listeNeuRechnen(pr); if (px) px.servings = ps; else S.shopping.list.push({ id: pid, servings: ps }); pn++; });
         UI.tab = "einkauf"; UI.detail = null; save("shopping"); render(); toast(pn ? pn + (pn === 1 ? " Rezept" : " Rezepte") + " auf der Einkaufsliste, ohne was du schon hast" : "Schon alles auf der Liste"); break;
       case "listen": listenSheet(id); break;
@@ -15457,7 +15665,7 @@ root.RezeptKern = api;
       case "mark-cooked":
         var mc = S.recipes[id];
         if (mc.lastCooked && relDay(mc.lastCooked) === "heute") { toast("Für heute schon eingetragen"); break; }
-        mc.cooked = (mc.cooked || 0) + 1; mc.lastCooked = Date.now(); save("recipes"); kpKochen(id); vorratKochen(id); render(); setTimeout(function () { if (!fotoFrage(id) && !document.querySelector(".toast.mitknopf")) toast("Als gekocht eingetragen"); }, 300); break;
+        mc.cooked = (mc.cooked || 0) + 1; mc.lastCooked = Date.now(); save("recipes"); kpKochen(id); vorratKochen(id); kindNeueRunde(id); render(); setTimeout(function () { if (!fotoFrage(id) && !document.querySelector(".toast.mitknopf")) toast("Als gekocht eingetragen"); }, 300); break;
       case "abhaken": // Zutat durchstreichen = „lasse ich weg“: bleibt gespeichert, gilt für Einkaufsliste, Vorrat und Nährwerte (Jakob, 25.12.2026)
         var abE = S.recipes[id], abI = abE && abE.recipe.ingredients[+el.dataset.n]; if (!abI) break;
         if (abI.weg) delete abI.weg; else abI.weg = true;
@@ -15544,7 +15752,7 @@ root.RezeptKern = api;
       case "timer-stop": UI.timers = UI.timers.filter(function (t) { return String(t.id) !== el.dataset.id; }); timerZeigen(); break;
       case "remove-examples": var reR = {}, reZ = standMerken(["shopping"]); Object.keys(S.recipes).forEach(function (k) { if (S.recipes[k].example) reR[k] = S.recipes[k]; }); Object.keys(S.recipes).forEach(function (k) { if (S.recipes[k].example) delete S.recipes[k]; }); S.shopping.list = S.shopping.list.filter(function (x) { return S.recipes[x.id]; }); save("recipes"); save("shopping"); render(); toastZurueck("Beispiele entfernt", function () { Object.assign(S.recipes, reR); save("recipes"); reZ(); }); break;
       case "orig": UI.showOrig[id] = !UI.showOrig[id]; closeSheet(); render(); break;
-      case "serv": var e = S.recipes[id], cur = UI.servings[id] || defaultServings(e.recipe); UI.servings[id] = Math.max(1, cur + (+el.dataset.d)); render(); break;
+      case "serv": var e = S.recipes[id], cur = UI.servings[id] || defaultServings(e.recipe); UI.servings[id] = +el.dataset.d > 0 ? Math.floor(cur + 1) : Math.max(kinderListe().length ? 0.5 : 1, Math.ceil(cur - 1)); render(); break; // 2,5 → 3 oder 2
       case "to-list":
         var e2 = S.recipes[id], sv = UI.servings[id] || defaultServings(e2.recipe);
         var ex = S.shopping.list.filter(function (x) { return x.id === id; })[0];
@@ -15755,6 +15963,7 @@ root.RezeptKern = api;
     if (ev.target.id === "restorefile" && ev.target.files[0]) ev.target.files[0].text().then(restore);
   });
   document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && $("#tipp").innerHTML) { tippZu(true); return; }
     if (UI.cook) { if (ev.key === "Escape") endCook(); if (ev.key === "ArrowRight" && UI.cook.step < cookList(S.recipes[UI.cook.id].recipe).length - 1) { UI.cook.step++; renderCook(); } if (ev.key === "ArrowLeft" && UI.cook.step > 0) { UI.cook.step--; renderCook(); } return; }
     if (ev.key === "Escape" && UI.laden) { if ($("#layer .laden")) ladenZu(); else ladenMalen(true); return; }
     if (ev.key === "Escape" && $("#layer").innerHTML) closeSheet(true); // Taste: ohne Bewegung
