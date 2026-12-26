@@ -679,3 +679,8 @@ button, summary { -webkit-user-select: none; user-select: none; -webkit-touch-ca
 .nahprivat ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; line-height: 1.45; }
 #nah { display: grid; gap: 14px; } #nah p { margin: 0; } .row[role="checkbox"] .check { pointer-events: none; } .row[role="checkbox"] .check svg { opacity: 0; } .row[aria-checked="true"] > .check { background: var(--accent); border-color: var(--accent); } .row[aria-checked="true"] > .check svg { opacity: 1; }
 .einfteil { display: grid; gap: 10px; } .einfteil h2 { font-size: 1.05rem; margin: 0; } .einfteil .wrapchips { margin: 0; } .farbpunkt { width: 16px; height: 16px; border-radius: 50%; flex: none; } .einfteil .chip { display: inline-flex; align-items: center; gap: 8px; }
+/* Kompass „Ausgewogen essen“ (26.12.2026) */
+.kph { padding: 16px 18px; display: grid; gap: 6px; } .kph + .kph { border-top: 1px solid var(--line); } .kph > b { font-size: 1.02rem; } .kph > span { color: var(--muted); line-height: 1.45; font-size: 0.95rem; }
+.kpk .tippliste { padding-block: 2px; }
+.kpf { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 4px; } .kpf .btn { width: auto; }
+.kpq { color: var(--brand-text); font-size: 0.86rem; min-height: 44px; display: inline-flex; align-items: center; text-underline-offset: 3px; }

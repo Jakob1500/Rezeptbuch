@@ -1,0 +1,168 @@
+/** Kompass-Kern (26.12.2026): Welche Lebensmittelgruppen kamen in vier Wochen vor? Nur Rechnen, kein Netz, keine Anzeige.
+ *  Grundsatz: Die App sieht nur, was hier gekocht oder eingetragen wurde. Sie sagt „kam selten vor“, nie „dir fehlt“ oder „Mangel“.
+ *  Jede Regel nennt ihre Quelle. Alle Seiten gelesen am 26.12.2026 (STAND). */
+(function (root) {
+  "use strict";
+  var STAND = "Dezember 2026", TAG = 864e5, WOCHEN4 = 28 * TAG, MIN_GERICHTE = 6;
+  var DGE = "https://www.dge.de/", QUELLEN = {
+    kreis: ["DGE, Ernährungskreis", DGE + "gesunde-ernaehrung/gut-essen-und-trinken/dge-ernaehrungskreis/"],
+    empfehlungen: ["DGE, Gut essen und trinken", DGE + "gesunde-ernaehrung/gut-essen-und-trinken/dge-empfehlungen/"],
+    fisch: ["DGE, Fisch jede Woche", DGE + "gesunde-ernaehrung/gut-essen-und-trinken/dge-empfehlungen/fisch/"],
+    fleisch: ["DGE, Fleisch und Wurst", DGE + "gesunde-ernaehrung/gut-essen-und-trinken/dge-empfehlungen/fleisch-und-wurst/"],
+    huelse: ["DGE, Hülsenfrüchte und Nüsse", DGE + "gesunde-ernaehrung/gut-essen-und-trinken/dge-empfehlungen/huelsenfruechte-und-nuesse/"],
+    oel: ["DGE, Pflanzliche Öle", DGE + "gesunde-ernaehrung/gut-essen-und-trinken/pflanzliche-oele/"],
+    obst: ["DGE, Obst und Gemüse", DGE + "gesunde-ernaehrung/gut-essen-und-trinken/obst-und-gemuese/"],
+    eisen: ["DGE, Referenzwert Eisen", DGE + "wissenschaft/referenzwerte/eisen/"],
+    calcium: ["DGE, Referenzwert Calcium", DGE + "wissenschaft/referenzwerte/calcium/"],
+    protein: ["DGE, Referenzwert Protein", DGE + "wissenschaft/referenzwerte/protein/"],
+    ballast: ["DGE, Fragen zu Ballaststoffen", DGE + "gesunde-ernaehrung/faq/ausgewaehlte-fragen-und-antworten-zu-ballaststoffen/"],
+    pflanze: ["DGE, Antientzündliche Ernährung", DGE + "gesunde-ernaehrung/diaetetik-und-kostformen/antientzuendliche-ernaehrung/"],
+    vegan: ["DGE, Fragen zur veganen Ernährung", DGE + "gesunde-ernaehrung/faq/faqs-vegane-ernaehrung/"],
+    schwanger: ["DGE, Schwangerschaft und Stillzeit", DGE + "gesunde-ernaehrung/gezielte-ernaehrung/ernaehrung-in-schwangerschaft-und-stillzeit/"],
+    sport: ["DGE, Fragen zu Protein (PDF)", DGE + "fileadmin/dok/gesunde-ernaehrung/faq/DGE-FAQ-Protein-2021.pdf"]
+  };
+  // Name in der App; ab wie viel Gramm je Portion die Gruppe zählt (ein Teelöffel Mandeln macht noch kein Nussgericht)
+  var GRUPPEN = { gemuese: ["Gemüse", 60], blatt: ["Grünes Gemüse", 40], obst: ["Obst", 50], huelse: ["Hülsenfrüchte und Tofu", 20], nuss: ["Nüsse und Samen", 8], getreide: ["Getreide", 25], vollkorn: ["Vollkorn", 25], kartoffel: ["Kartoffeln", 80],
+    milch: ["Milchprodukte", 30], ei: ["Ei", 25], fisch: ["Fisch", 50], fettfisch: ["Fettreicher Fisch", 50], fleisch: ["Fleisch", 30], wurst: ["Wurst", 15], omega: ["Pflanzliche Omega-3-Quellen", 3] };
+  // Reihenfolge zählt: Was zuerst passt, gilt. „“ = zählt zu keiner Gruppe
+  var ZUORDNUNG = [
+    [/zuckerschote|zuckermais/, ["gemuese"]],
+    [/granatapfel(?!sirup)|preiselbeere/, function (n) { return /saft/.test(n) ? [] : ["obst"]; }], [/saft\b|(trauben|kürbis)kernöl|(orangen|zitronen|limetten)schale|ersatz\b|esskastanie|kartoffelmehl/, []], [/honigmelone/, ["obst"]],
+    [/(vegan|pflanzlich|veggie|vegetarisch)\S*\s.*(würst|wurst|speck|bacon|schnitzel|filet|chicken|hähnchen|creme|crème|sahne)|seitan|hafer cuisine|hafer koch|hafer creme|soja[- ]?(skyr|cuisine|sahne|koch)/, []], [/soja[- ]?(mehl|schnetzel|hack|granulat|bohne)/, ["huelse"]], [/sojasprosse|mungbohnensprosse/, ["gemuese"]],
+    [/brühe|bouillon|fond\b|fischsauce|fischsoße|austernsauce|sojasauce|sojasoße|sojasoss|misopaste|\bmiso\b|gewürz|muskat|kokosmilch|kokosnuss|kokosraspel|kokosöl|kokosflocken|kokoscreme|backpulver|natron|hefe|vanille|zucker|sirup|honig|senf|essig|ketchup|mayonnaise|worcester|kakaobutter|erdnussöl|sesamöl|sonnenblumenöl|olivenöl|bratöl|mandelextrakt|currypaste|tamari|speisestärke|erbsenprotein|proteinpulver|eiweißpulver/, []],
+    [/leinöl|rapsöl|walnussöl|hanföl/, ["omega"]],
+    [/tofu|tempeh|edamame|vegan\S*\s.*hack/, ["huelse"]],
+    [/(hafer|soja|mandel|reis|dinkel|cashew|pflanzen|erbsen|haselnuss)-?(milch|drink|sahne|cuisine|joghurt|jogurt|quark|cream)|(vegan|pflanzlich)\S*\s.*(käse|joghurt|sahne|butter|frischkäse|quark|feta|parmesan|mozzarella|schmand|milch)/, []],
+    [/grüne bohne|buschbohne|stangenbohne|prinzessbohne|brechbohne/, ["gemuese"]],
+    [/linse|kichererbse|bohnen|bohne\b|hummus|erbse(?!nprotein)|lupine|falafel/, ["huelse"]],
+    [/leinsam|chia|hanfsam|walnuss|walnüsse|walnusskern/, ["nuss", "omega"]],
+    [/mandel|cashew|haselnuss|haselnüsse|erdnuss|erdnüsse|pistazie|pekan|paranuss|paranüsse|macadamia|pinienkern|sonnenblumenkern|kürbiskern|sesam|tahin|\bmohn\b|nussmus|\bnüsse\b|\bnuss\b/, ["nuss"]],
+    [/hafer|vollkorn|naturreis|wildreis|quinoa|roggenschrot|dinkelschrot|grünker|buchweizen|amaranth|freekeh|pumpernickel/, ["getreide", "vollkorn"]],
+    [/süßkartoffel/, ["gemuese"]], [/kartoffel|pommes|gnocchi/, ["kartoffel"]],
+    [/thunfisch|kabeljau|seelachs|forelle|lachs|hering|makrele|sardine|sardelle|matjes|bückling/, function (n) { return /lachs|forelle|hering|makrele|sardine|matjes|bückling/.test(n) && !/seelachs/.test(n) ? ["fisch", "fettfisch"] : ["fisch"]; }],
+    [/fisch|dorsch|zander|scholle|pangasius|rotbarsch|dorade|wolfsbarsch|garnele|shrimp|krabbe|muschel|tintenfisch|calamari|heilbutt|seehecht/, ["fisch"]],
+    [/wurst|würst|salami|chorizo|speck|bacon|schinken|mortadella|pancetta|guanciale|prosciutto|cabanossi|leberkäse|nduja|merguez|kasseler/, ["wurst"]],
+    [/hackfleisch|\bhack\b|rinder|\brind|schwein|hähnchen|huhn|hühner|pute|truthahn|lamm|kalb|\bente|gans\b|wild(schwein|ragout|gulasch)|\breh|hirsch|kaninchen|steak|gulasch|fleisch|geflügel|rouladen|kotelett|leber\b/, ["fleisch"]],
+    [/eiernudel/, ["getreide"]], [/^eier\b|^ei\b|\bei\b|\beier\b|eigelb|eiweiß|eiklar|wachtelei/, ["ei"]],
+    [/spinat|grünkohl|mangold|rucola|feldsalat|brokkoli|broccoli|pak ?choi|wirsing|kohlrabiblätter|cavolo|\bkale\b/, ["gemuese", "blatt"]],
+    [/milch|joghurt|jogurt|quark|skyr|käse|parmesan|mozzarella|feta|gouda|emmentaler|ricotta|mascarpone|schmand|saure sahne|crème fraîche|creme fraiche|halloumi|burrata|kefir|cheddar|gruyère|pecorino|camembert|gorgonzola|grana|manchego|paneer|\bbrie\b|greyerzer|appenzeller|edamer|tilsiter/, ["milch"]],
+    [/mehl|nudel|pasta|spaghetti|penne|fusilli|linguine|tagliatelle|lasagneplatte|farfalle|rigatoni|makkaroni|orzo|reis|brot|brötchen|baguette|toast|tortilla|wrap|couscous|bulgur|grieß|polenta|filoteig|blätterteig|pizzateig|semmel|ciabatta|naan|pita|udon|ramen|spätzle|maultasche|dinkel|graupen|panko|hirse|capellini|orecchiette|dürüm|ravioli|tortellini|kritharaki|gerste|weizenkleie|\brogge|zwieback|croissant|brezel|laugengebäck|brötche|rosinenbröt|burger bun|granola|müsli/, ["getreide"]],
+    [/rosinenbröt/, ["getreide"]], [/quitte|clementine|litschi|passionsfrucht|guave|\bkaki|kumquat|sternfrucht|physalis|apfel|äpfel|birne|banane|beere|mango|ananas|orange|mandarine|pfirsich|nektarine|aprikose|pflaume|zwetschge|kirsche|traube|kiwi|melone|granatapfel|papaya|feige|dattel|maracuja|grapefruit|rosine|rhabarber|cranberr/, ["obst"]],
+    [/tomate|passata|polpa|möhre|karotte|paprika(?!pulver)|zucchini|aubergine|gurke|zwiebel|schalotte|lauch|porree|kürbis|blumenkohl|kohl|sellerie|fenchel|spargel|mais(?!stärke|mehl|tortilla)|champignon|pilz|shiitake|pfifferling|seitling|salat|radieschen|rettich|rübe|rote bete|bete|artischocke|okra|pastinake|chicorée|endivie|avocado|gemüse|guacamole|sprosse|zuckerschote|morchel|enoki|radicchio|beete|daikon|suppengrün|petersilienwurzel|topinambur|schwarzwurzel|cornichon|palmherz|peperoni|jackfru|sauerampfer|chili|jalape|spitzkohl|sauerkraut|kimchi|olive|kraut\b/, ["gemuese"]]
+  ];
+  function gruppeVon(name) {
+    var n = String(name || "").toLowerCase(); if (/pulver\b|getrocknete kräuter/.test(n) && !/milchpulver/.test(n)) return [];
+    if (/butternut/.test(n)) return ["gemuese"];
+    if (/butter\b|butterschmalz|margarine/.test(n) && !/(erdnuss|mandel|cashew|nuss|sesam)butter|buttermilch/.test(n)) return [];
+    for (var i = 0; i < ZUORDNUNG.length; i++) if (ZUORDNUNG[i][0].test(n)) { var g = ZUORDNUNG[i][1]; return typeof g === "function" ? g(n) : g; }
+    return [];
+  }
+  /** Gramm je Portion und Gruppe. gramm(i) liefert das Gewicht einer Zutat oder null. */
+  function gramm(recipe, wiegen) {
+    var o = {}, p = recipe && recipe.servings > 0 ? recipe.servings : 2;
+    ((recipe && recipe.ingredients) || []).forEach(function (i) {
+      if (i.optional || i.weg) return; var g = gruppeVon(i.name); if (!g.length) return; var m = wiegen(i); if (!(m > 0)) return;
+      if (/(tomatenmark)/i.test(i.name)) m *= 4; // Mark ist eingekocht
+      g.forEach(function (k) { o[k] = (o[k] || 0) + m / p; });
+    });
+    Object.keys(o).forEach(function (k) { o[k] = Math.round(o[k]); }); return o;
+  }
+  function gruppen(g) { return Object.keys(GRUPPEN).filter(function (k) { return g && g[k] >= GRUPPEN[k][1]; }); }
+
+  // Wünsche: worauf jemand achten will. w = Nährwert, nach dem passende Rezepte sortiert werden; g = Gruppen, die dazu passen
+  var ZIELE = [
+    ["gemuese", "Mehr Gemüse", { g: ["gemuese"], text: "Fünf Portionen Obst und Gemüse am Tag, je etwa 110 Gramm.", q: "kreis" }],
+    ["eiweiss", "Mehr Eiweiß", { w: "protein", g: ["huelse", "fisch", "ei", "milch"], text: "Erwachsene brauchen 0,8 Gramm je Kilo Körpergewicht, ab 65 Jahren 1 Gramm. Wer mindestens fünf Stunden in der Woche trainiert, kann mehr brauchen.", q: "sport" }],
+    ["ballast", "Mehr Ballaststoffe", { w: "fiber", g: ["vollkorn", "huelse", "gemuese"], text: "Mindestens 30 Gramm am Tag. Im Schnitt sind es in Deutschland 18 bis 19. Langsam steigern und genug trinken.", q: "ballast" }],
+    ["eisen", "Mehr Eisen", { w: "iron", g: ["huelse", "blatt", "vollkorn"], text: "Vitamin C zum Essen hilft beim Aufnehmen, zum Beispiel Paprika oder Zitronensaft. Kaffee und Tee besser mit Abstand. Ob dir Eisen fehlt, zeigt nur eine Blutuntersuchung.", q: "eisen" }],
+    ["calcium", "Mehr Calcium", { w: "calcium", g: ["milch", "blatt"], text: "1000 Milligramm am Tag für Erwachsene. Gute Quellen sind Milchprodukte, Brokkoli, Grünkohl und calciumreiches Mineralwasser.", q: "calcium" }],
+    ["omega3", "Mehr Omega-3", { w: "omega3", g: ["fettfisch", "omega"], text: "Fettreicher Fisch wie Lachs oder Hering. Pflanzlich: Leinöl, Rapsöl und Walnussöl.", q: "fisch" }],
+    ["wfleisch", "Weniger Fleisch", { ohne: ["fleisch", "wurst"], g: ["huelse"], text: "Höchstens 300 Gramm Fleisch und Wurst in der Woche.", q: "fleisch" }],
+    ["darm", "Gut für den Darm", { w: "fiber", g: ["vollkorn", "huelse", "gemuese", "nuss"], text: "Ballaststoffe aus Vollkorn, Hülsenfrüchten, Gemüse und Nüssen. Langsam steigern und genug trinken.", q: "ballast" }],
+    ["pflanze", "Viel Pflanzliches und Omega-3", { g: ["gemuese", "blatt", "huelse", "nuss", "omega", "fettfisch"], text: "Oft „antientzündlich“ genannt. Die Studien sind vielversprechend, aber noch kein Beweis. Eine Behandlung ersetzt das nicht.", q: "pflanze" }],
+    ["schwanger", "Schwangerschaft", { text: "Zeigt Hinweise der Fachgesellschaft. Die App prüft deine Rezepte nicht darauf.", q: "schwanger" }]
+  ];
+  var ZIEL = {}; ZIELE.forEach(function (z) { ZIEL[z[0]] = z[2]; });
+  var SCHWANGER = ["Kein Alkohol, Kaffee nur in Maßen, nichts mit Chinin.", "Nichts Rohes vom Tier: kein rohes Fleisch, kein roher Fisch, keine Rohmilch, keine rohen Eier.", "Folsäure (400 µg am Tag) schon ab dem Kinderwunsch und bis zum Ende der 12. Woche. Jod (100 bis 150 µg am Tag), bei Schilddrüsenkrankheit erst nach Rücksprache.",
+    "Ein- bis zweimal in der Woche fettreicher Fisch. Ohne Fisch: DHA als Präparat (200 mg am Tag).", "Eisen zusätzlich nur, wenn ein Laborwert einen Mangel zeigt.", "Bei veganer Ernährung zusätzlich Vitamin B12 und DHA, ärztlich begleitet."];
+  var B12 = { titel: "Vegan: an Vitamin B12 denken", text: "Pflanzen liefern kein verlässliches Vitamin B12. Die DGE rät allen, die vegan leben, dauerhaft zu einem Präparat und dazu, die Versorgung ärztlich prüfen zu lassen.", q: "vegan" };
+
+  // Wissen in kleinen Stücken, jede Woche eins. nur = Ernährungsform oder Wunsch, zu dem es passt
+  var HAPPEN = [
+    ["Ein Tag entscheidet nichts", "Mal ein Tag ohne Gemüse ist nicht schlimm. Wichtig ist die Bilanz über die Woche.", "kreis"],
+    ["Einmal Linsen in der Woche", "Mindestens einmal in der Woche Hülsenfrüchte: Linsen, Bohnen, Erbsen oder Kichererbsen. Eine Portion sind etwa 125 Gramm, fertig gekocht.", "kreis"],
+    ["Eine kleine Handvoll Nüsse", "Etwa 25 Gramm am Tag. Auch Kerne und Samen zählen.", "kreis"],
+    ["Ein Drittel Vollkorn", "Mindestens ein Drittel von Brot, Nudeln, Reis und Mehl darf Vollkorn sein. Besser ist mehr. Fang mit einer Sorte an, die dir schmeckt.", "kreis"],
+    ["Öl statt Butter", "Pflanzliche Öle liefern ungesättigte Fettsäuren und Vitamin E. Rapsöl ist für die DGE das Öl der Wahl. Als Maß genügt etwa ein Esslöffel am Tag.", "oel"],
+    ["Fisch, ein- bis zweimal", "Fettreicher Fisch wie Lachs, Hering, Makrele oder Forelle bringt Omega-3 mit.", "fisch", { ohne: ["vegetarisch", "vegan"] }],
+    ["Fleisch in Maßen", "Höchstens 300 Gramm Fleisch und Wurst in der Woche. Weniger oder gar keins geht auch.", "fleisch", { ohne: ["vegetarisch", "vegan", "pescetarisch"] }],
+    ["Eisen und Vitamin C", "Paprika, Brokkoli oder ein Spritzer Zitrone zu Linsen und Vollkorn: So nimmt der Körper pflanzliches Eisen besser auf.", "eisen"],
+    ["Ballaststoffe: langsam mehr", "Steig nach und nach um und trink genug dazu. Dann macht der Bauch gut mit.", "ballast"],
+    ["Eiweiß: meist reicht es schon", "Wer sich etwa vier- bis fünfmal in der Woche eine halbe Stunde bewegt, braucht nicht mehr Eiweiß als andere.", "sport"],
+    ["Jod nicht vergessen", "Jodiertes Salz in der Küche ist eine einfache Quelle, gerade ohne Fisch und Milch.", "vegan", { nur: ["vegetarisch", "vegan"] }],
+    ["Vegan: worauf achten", "Neben Vitamin B12 lohnt ein Blick auf Eiweiß, Omega-3, Calcium, Eisen, Zink, Selen und Jod.", "vegan", { nur: ["vegan"] }]
+  ];
+  function happen(jetzt, diet) { var l = HAPPEN.filter(function (h) { var f = h[3] || {}; return !(f.nur && f.nur.indexOf(diet) === -1) && !(f.ohne && f.ohne.indexOf(diet) !== -1); }); var h = l[Math.floor(jetzt / (7 * TAG)) % l.length]; return { titel: h[0], text: h[1], q: h[2] }; }
+
+  /** eintraege: [{t: Zeit, g: {gruppe: Gramm je Portion}, m: "frueh|mittag|abend|snack"}]
+   *  Ergebnis: n Gerichte, genug, zahl je Gruppe, hinweise (sortiert, stark = darf auf die Startseite), gut */
+  function auswertung(eintraege, o) {
+    o = o || {}; var jetzt = o.jetzt || Date.now(), diet = o.diet || "alles", ziele = o.ziele || [], l = (eintraege || []).filter(function (e) { return e.t > jetzt - WOCHEN4 && e.t <= jetzt + TAG; });
+    var haupt = l.filter(function (e) { return e.m !== "snack" && e.m !== "frueh"; }), zahl = {}, summe = {}; Object.keys(GRUPPEN).forEach(function (k) { zahl[k] = 0; summe[k] = 0; });
+    l.forEach(function (e) { gruppen(e.g).forEach(function (k) { zahl[k]++; }); Object.keys(e.g || {}).forEach(function (k) { if (k in summe) summe[k] += e.g[k]; }); });
+    var n = l.length, aus = { n: n, genug: n >= MIN_GERICHTE, fehlen: Math.max(0, MIN_GERICHTE - n), zahl: zahl, hinweise: [], gut: [] }; if (!aus.genug) return aus;
+    var fleischlos = diet !== "alles", ohneFisch = diet === "vegetarisch" || diet === "vegan";
+    var soll = Math.max(1, Math.min(4, Math.round(n / 5))); // einmal in der Woche, aber nicht mehr, als bei so wenigen Gerichten zu erwarten ist
+    var selten = function (k, ist, titel, text, q, extra) { aus.hinweise.push(Object.assign({ k: k, art: "selten", stark: ist === 0 && n >= 10, titel: titel, text: text, q: q }, extra)); };
+    var wie = function (z) { return z === 0 ? "kein Mal" : z === 1 ? "einmal" : z + "-mal"; };
+    if (zahl.huelse < soll) selten("huelse", zahl.huelse, "Hülsenfrüchte kamen selten vor", "In " + n + " Gerichten " + wie(zahl.huelse) + ". Empfohlen ist mindestens einmal in der Woche.", "huelse", { sucht: ["huelse"] }); else aus.gut.push("huelse");
+    if (!ohneFisch) { if (zahl.fisch < soll) selten("fisch", zahl.fisch, "Fisch kam selten vor", "In " + n + " Gerichten " + wie(zahl.fisch) + ". Empfohlen ist ein- bis zweimal in der Woche. Magst du keinen Fisch: Leinöl, Rapsöl und Walnussöl liefern pflanzliches Omega-3.", "fisch", { sucht: ["fisch"] }); else aus.gut.push("fisch"); }
+    else if (zahl.omega < soll) selten("omega", zahl.omega, "Pflanzliches Omega-3 kam selten vor", "Leinöl, Rapsöl, Walnüsse, Lein- oder Hanfsamen: in " + n + " Gerichten " + wie(zahl.omega) + ".", "vegan", { sucht: ["omega"] }); else aus.gut.push("omega");
+    var mitG = haupt.filter(function (e) { return (e.g || {}).gemuese >= GRUPPEN.gemuese[1]; }).length;
+    if (haupt.length >= 5) { if (mitG < haupt.length / 2) selten("gemuese", mitG, "Gemüse darf öfter dabei sein", "In " + mitG + " von " + haupt.length + " Gerichten war eine gute Menge Gemüse. Empfohlen sind fünf Portionen Obst und Gemüse am Tag.", "kreis", { sucht: ["gemuese"], stark: haupt.length >= 10 && mitG < haupt.length / 5 }); else aus.gut.push("gemuese"); }
+    if (zahl.getreide >= 5) { if (zahl.vollkorn < zahl.getreide / 3) selten("vollkorn", zahl.vollkorn, "Vollkorn kam selten vor", "Bei " + zahl.vollkorn + " von " + zahl.getreide + " Gerichten mit Nudeln, Reis, Brot oder Mehl. Empfohlen ist mindestens ein Drittel.", "kreis", { sucht: ["vollkorn"], stark: false }); else aus.gut.push("vollkorn"); }
+    if (zahl.nuss < soll) selten("nuss", zahl.nuss, "Nüsse und Samen kamen selten vor", "Eine kleine Handvoll am Tag ist empfohlen. Vielleicht isst du sie nebenbei, das sieht die App nicht.", "huelse", { sucht: ["nuss"], stark: false }); else aus.gut.push("nuss");
+    if (fleischlos && zahl.blatt < soll) selten("blatt", zahl.blatt, "Grünes Gemüse kam selten vor", "Spinat, Brokkoli oder Grünkohl liefern Eisen und Calcium. Ohne Fleisch rät die DGE zu mehr davon.", "kreis", { sucht: ["blatt"], stark: false });
+    if (diet === "alles") { var fl = summe.fleisch + summe.wurst, wo = Math.round(fl / 4 / 10) * 10; // Untergrenze: Was außerhalb gegessen wird, kommt noch dazu
+      if (wo > 300) aus.hinweise.push({ k: "fleisch", art: "viel", stark: wo > 600, titel: "Fleisch und Wurst kamen oft vor", text: "Etwa " + wo + " Gramm je Person und Woche. Empfohlen sind höchstens 300 Gramm.", q: "fleisch", sucht: ["huelse"], ohne: ["fleisch", "wurst"] }); else aus.gut.push("fleisch"); }
+    var wunsch = {}; ziele.forEach(function (z) { var x = ZIEL[z]; if (x) { (x.g || []).forEach(function (k) { wunsch[k] = 1; }); (x.ohne || []).forEach(function () { wunsch.fleisch = 1; }); } });
+    aus.hinweise.forEach(function (h, i) { h.rang = (h.stark ? 0 : 10) + (wunsch[h.k] ? 0 : 5) + i / 10; }); aus.hinweise.sort(function (a, b) { return a.rang - b.rang; }); return aus;
+  }
+  /** Gruppen für die Anzeige: „Grünes Gemüse“ statt „Gemüse, Grünes Gemüse“ */
+  function anzeige(g) { var da = gruppen(g), hat = function (k) { return da.indexOf(k) !== -1; }; return da.filter(function (k) { return k !== "omega" && !(k === "gemuese" && hat("blatt")) && !(k === "getreide" && hat("vollkorn")) && !(k === "fisch" && hat("fettfisch")); }); }
+  /** Pluspunkte für den Wochenvorschlag: selten gegessene Gruppen und eigene Wünsche. Klein genug, dass Vorrat und Lieblinge weiter zählen */
+  function punkte(g, aus, ziele) {
+    var da = gruppen(g), p = 0; ((aus && aus.hinweise) || []).forEach(function (h) { if (h.sucht.some(function (k) { return da.indexOf(k) !== -1; }) && !(h.ohne || []).some(function (k) { return da.indexOf(k) !== -1; })) p += h.stark ? 2.5 : 1.5; });
+    (ziele || []).forEach(function (z) { var x = ZIEL[z]; if (!x) return; if ((x.g || []).some(function (k) { return da.indexOf(k) !== -1; })) p += 0.8; if ((x.ohne || []).some(function (k) { return da.indexOf(k) !== -1; })) p -= 1.5; }); return Math.max(-2, Math.min(5, p));
+  }
+  /** Eigene Rezepte zu einem Wunsch, das beste zuerst. liste: [{g, werte, …}] */
+  // Ab hier gilt ein Rezept als gute Quelle: etwa ein Viertel des Tageswerts der DGE je Portion
+  var AB = { protein: 15, fiber: 8, iron: 3.5, calcium: 250, omega3: 0.3 };
+  function passend(liste, ziel) {
+    var x = ZIEL[ziel]; if (!x || !(x.g || x.w)) return [];
+    return liste.map(function (r) { var da = gruppen(r.g), hat = (x.g || []).filter(function (k) { return da.indexOf(k) !== -1; }).length, weg = (x.ohne || []).some(function (k) { return da.indexOf(k) !== -1; }); return { r: r, p: weg ? -1 : x.w ? (r.werte && r.werte[x.w] >= AB[x.w] ? r.werte[x.w] : -1) : hat }; })
+      .filter(function (y) { return y.p > 0; }).sort(function (a, b) { return b.p - a.p; }).map(function (y) { return y.r; });
+  }
+  /** Startseite nur selten: höchstens alle 14 Tage, und nur wenn kaum gekocht wurde oder etwas über Wochen gar nicht vorkam */
+  function karte(eintraege, o) {
+    var jetzt = o.jetzt || Date.now(); if (!o.seit || jetzt - o.seit < 14 * TAG || o.gezeigt && jetzt - o.gezeigt < 14 * TAG) return null;
+    var letzte = (eintraege || []).filter(function (e) { return e.t > jetzt - 14 * TAG; }).length; if (letzte <= 2) return { art: "selten-gekocht", n: letzte };
+    var h = auswertung(eintraege, o).hinweise.filter(function (x) { return x.stark; })[0]; return h ? { art: "hinweis", h: h } : null;
+  }
+  /** Von außen (Sicherungsdatei): nur bekannte Felder in der erwarteten Form */
+  function sauber(l) {
+    return (Array.isArray(l) ? l : []).filter(function (e) { return e && typeof e === "object" && e.t > 1e12 && e.t < 1e13; }).slice(-3000).map(function (e) {
+      var x = { t: +e.t, g: {} }; if (typeof e.id === "string") x.id = e.id.slice(0, 80); if (typeof e.n === "string") x.n = e.n.slice(0, 120); if (/^(frueh|mittag|abend|snack)$/.test(e.m)) x.m = e.m; if (e.k === 1) x.k = 1;
+      Object.keys(GRUPPEN).forEach(function (k) { var v = e.g && +e.g[k]; if (v > 0 && v < 5000) x.g[k] = v; });
+      if (e.w && typeof e.w === "object") { x.w = {}; ["kcal", "protein", "carbs", "fat", "fiber", "iron", "calcium", "omega3"].forEach(function (k) { var v = +e.w[k]; if (e.w[k] != null && isFinite(v) && v >= 0 && v < 1e5) x.w[k] = v; }); } return x;
+    });
+  }
+  /** Tabelle zum Herunterladen. Felder, die eine Tabellen-App als Formel lesen würde, bekommen ein Hochkomma */
+  function tabelle(l) {
+    var f = function (x) { x = String(x == null ? "" : x).replace(/[\r\n]+/g, " "); if (/^[=+\-@\t]/.test(x)) x = "'" + x; return '"' + x.replace(/"/g, '""') + '"'; }, z = function (x) { return x == null ? "" : String(x).replace(".", ","); }, mm = { frueh: "Frühstück", mittag: "Mittag", abend: "Abend", snack: "Snack" };
+    return "\ufeff" + ["Datum;Mahlzeit;Gericht;Gruppen;kcal;Eiweiß g;Kohlenhydrate g;Fett g;Ballaststoffe g;Eisen mg;Calcium mg;Omega-3 g"].concat(l.slice().sort(function (a, b) { return a.t - b.t; }).map(function (e) {
+      var d = new Date(e.t), w = e.w || {}, p = function (n) { return (n < 10 ? "0" : "") + n; }; return [p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear(), mm[e.m] || "", f(e.n), f(gruppen(e.g).map(function (k) { return GRUPPEN[k][0]; }).join(", ")), z(w.kcal), z(w.protein), z(w.carbs), z(w.fat), z(w.fiber), z(w.iron), z(w.calcium), z(w.omega3)].join(";"); })).join("\r\n") + "\r\n";
+  }
+  var api = { STAND: STAND, QUELLEN: QUELLEN, GRUPPEN: GRUPPEN, ZIELE: ZIELE, ZIEL: ZIEL, SCHWANGER: SCHWANGER, B12: B12, HAPPEN: HAPPEN, MIN_GERICHTE: MIN_GERICHTE, gruppeVon: gruppeVon, gramm: gramm, gruppen: gruppen, anzeige: anzeige, auswertung: auswertung, punkte: punkte, passend: passend, karte: karte, happen: happen, sauber: sauber, tabelle: tabelle };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.AusgewogenKern = api;
+})(typeof window !== "undefined" ? window : this);

@@ -55,7 +55,7 @@
   function fuellenSetzen() {
     var F = UI.fuellen, P = S.prefs, M = S.meta, jetzt = Date.now(), verbrauch = {};
     Object.keys(S.pantry).forEach(function (k) { var e = S.pantry[k]; if (e.v) verbrauch[k] = { have: false, at: jetzt, g: 0, v: e.v, name: e.name, gang: e.gang }; }); // gelernter Verbrauch hängt an der Zutat
-    S.recipes = {}; S.fotos = {}; S.pantry = verbrauch; S.shopping = { list: [], done: {}, extra: [] }; S.follow = {}; S.plan = {}; S.listen = {};
+    S.recipes = {}; S.fotos = {}; S.pantry = verbrauch; S.shopping = { list: [], done: {}, extra: [] }; S.follow = {}; S.plan = {}; S.listen = {}; S.kompass = { l: [], ziele: [] };
     // Ohne testEinwilligung: Einführung und Einwilligung kommen wieder wie bei einem neuen Gerät
     S.prefs = { name: "", persons: 2, diet: "alles", theme: "system", onboarded: false, nutrition: true, showOriginal: false, ohne: [] };
     ["orte", "melden", "funktionen"].forEach(function (k) { if (P[k] != null) S.prefs[k] = P[k]; });

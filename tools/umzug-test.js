@@ -44,6 +44,7 @@ const TEXTE = [["AAA1", "Kichererbsen Curry\nFür 2 Portionen\nZutaten\n200 g Re
   check("Einkaufsliste bleibt (Rezepte und eigene Einträge)", JSON.stringify((A.shopping.list || []).map(x => x.id)) === JSON.stringify((N.shopping.list || []).map(x => x.id)) && (N.shopping.extra || []).some(x => x.t === "Spülmittel"), N.shopping);
   check("Wochenplan bleibt", JSON.stringify(A.plan) === JSON.stringify(N.plan) && Object.keys(N.plan).length > 0, [A.plan, N.plan]);
   check("Name, Personen, Ernährung, „ohne“ bleiben", ["name", "persons", "diet", "ohne"].every(k => JSON.stringify(A.prefs[k]) === JSON.stringify(N.prefs[k])), N.prefs);
+  check("Kompass: Nährwert-Wahl bleibt, ohne Wahl wird nichts gemerkt", N.prefs.nutrition === A.prefs.nutrition && !N.prefs.kompass && !((N.kompass || {}).l || []).length, [A.prefs.nutrition, N.prefs.kompass, N.kompass]);
   check("Geräte umgestellt", (N.prefs.geraete || []).includes("Backofen") && !(N.prefs.geraete || []).includes("Mixer oder Pürierstab"), N.prefs.geraete);
   check("Profilnummer und Gelerntes bleiben", A.konto.id === N.konto.id && (N.lernen.titel || []).length >= (A.lernen.titel || []).length, [A.konto, N.konto]);
   const bon = await p.evaluate(() => document.body.innerText.includes("TESTVERSION")); check("Kein Test-Hinweis in der echten App", !bon);

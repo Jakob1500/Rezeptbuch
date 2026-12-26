@@ -1,9 +1,5 @@
   // ------------------------------------------------------------------ Nährwerte ein-/ausblenden
   function showNutri() { return S.prefs.nutrition !== false; }
-  function nutriRow() {
-    return '<div class="group"><div class="row"><span class="main"><span class="title">Nährwerte und Kalorien anzeigen</span><span class="sub">Aus: keine Zahlen und keine Labels wie „proteinreich“</span></span>' +
-      '<button class="toggle" role="switch" aria-checked="' + showNutri() + '" aria-label="Nährwerte und Kalorien anzeigen" data-a="nutri-toggle"></button></div></div>';
-  }
   // Prüf-Ampel (Jakob, 11.12.): Hinweise, wenn das Rezept nicht zur Beschreibung passt – abschaltbar
   function pruefAn() { return S.prefs.pruefen !== false; }
   function pruefRow() {
@@ -41,10 +37,6 @@
   function origRow() {
     return '<div class="group"><div class="row"><span class="main"><span class="title">Originaltext zusätzlich anzeigen</span><span class="sub">Aus: Rezepte erscheinen nur auf Deutsch. An: Bei übersetzten Rezepten kannst du über „⋯“ die Originalfassung einblenden.</span></span>' +
       '<button class="toggle" role="switch" aria-checked="' + showOrigAllowed() + '" aria-label="Originaltext zusätzlich anzeigen" data-a="orig-toggle"></button></div></div>';
-  }
-  function nutriConfirmSheet() {
-    sheet('<h2>Nährwerte wieder anzeigen?</h2><p class="small">Dann siehst du bei jedem Rezept wieder kcal, Eiweiß, Fett und Kohlenhydrate sowie Labels wie „proteinreich“. Du kannst sie jederzeit wieder ausblenden.</p>' +
-      '<button class="btn" data-a="nutri-toggle" data-ok="1">Wieder anzeigen</button><button class="btn soft" data-a="close-sheet">Ausgeblendet lassen</button>');
   }
   function visibleLabels(r) { return (r.labels || []).filter(function (l) { return showNutri() || l.gruppe !== "Nährwert-Fokus"; }); }
 

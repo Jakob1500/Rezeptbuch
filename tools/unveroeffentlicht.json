@@ -232,6 +232,14 @@
   {
    "name": "Hintergrund bleibt stehen, wenn ein Fenster offen ist",
    "merkmal": "html.davor"
+  },
+  {
+   "name": "Kompass „Ausgewogen essen“: drei Stufen (Aus, Ausgewogen, Mit Zahlen), vier Wochen im Blick, Wünsche, Mahlzeiten und Tabelle nur bei „Mit Zahlen“; jede Empfehlung mit DGE-Quelle",
+   "merkmal": "AusgewogenKern"
+  },
+  {
+   "name": "Erkennung: Werbung und Erzählung fliegen aus den Schritten, Blogseiten ohne Rezeptdaten, freie Rede im Video, 1.200 g",
+   "merkmal": "ohneKochbezug"
   }
  ]
 }

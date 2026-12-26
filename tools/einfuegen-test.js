@@ -6,7 +6,7 @@
 const { chromium } = require("playwright"); const http = require("http"), fs = require("fs"), path = require("path"), zlib = require("zlib");
 const root = path.resolve(process.argv[2] || "docs");
 const typ = f => /\.html$/.test(f) ? "text/html" : /\.js$/.test(f) ? "text/javascript" : /\.json|webmanifest$/.test(f) ? "application/json" : "application/octet-stream";
-const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split("?")[0]).replace(/^\/Rezeptbuch/, ""); if (p.endsWith("/")) p += "index.html"; const f = path.join(root, p); fs.readFile(f, (e, d) => { if (e) { s.statusCode = 404; return s.end(); } s.setHeader("Content-Type", typ(f)); s.end(d); }); }).listen(8773);
+const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split("?")[0]).replace(/^\/Rezeptbuch/, ""); if (p.endsWith("/")) p += "index.html"; const f = path.join(root, p); fs.readFile(f, (e, d) => { if (e) { s.statusCode = 404; return s.end(); } s.setHeader("Content-Type", typ(f)); s.end(d); }); }).listen(8774);
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1";
 const gepackt = o => zlib.deflateRawSync(Buffer.from(JSON.stringify(o))).toString("base64url");
 const B = "https://jakob1500.github.io/Rezeptbuch/";
@@ -27,7 +27,7 @@ let ok = 0, bad = 0; const check = (n, c, i) => { if (c) { ok++; console.log("âœ
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: IPHONE, permissions: ["clipboard-read", "clipboard-write"] });
     await ctx.addInitScript((w) => { Object.defineProperty(navigator, "standalone", { get: () => true }); if (w !== "clip") { const c = navigator.clipboard; c.readText = () => Promise.reject(new Error("NotAllowedError")); } }, weg);
     const p = await ctx.newPage(); const fehler = []; p.on("pageerror", e => fehler.push(String(e)));
-    await p.goto("http://127.0.0.1:8773/Rezeptbuch/"); await p.waitForTimeout(1500);
+    await p.goto("http://127.0.0.1:8774/Rezeptbuch/"); await p.waitForTimeout(1500);
     const ew = (await require("./einfuehrung-weg")(p, true), await p.$('#layer [data-a="einwilligung-ok"]')); if (ew) { await ew.click(); await p.waitForTimeout(800); }
     await p.evaluate(() => { document.getElementById("layer").innerHTML = ""; const c = document.getElementById("coach"); if (c) c.innerHTML = ""; });
     if (weg === "neu") {

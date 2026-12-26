@@ -108,6 +108,7 @@
     var a = el.dataset.a, id = el.dataset.id;
     nutzungZaehlen(a, el);
     if (/^einf-/.test(a)) { einfKlick(a, el); return; }
+    if (/^kp-|^nw-auf$/.test(a)) { kpKlick(a, el); return; }
     if (/^stimme-/.test(a)) { stimmeKlick(a, el); return; }
     if (/^(laden-|gang-(reihe|hoch|runter)|oft-)/.test(a)) { ladenKlick(a, el); return; }
     switch (a) {
@@ -137,11 +138,6 @@
       case "alle-naehrwerte": alleNaehrwerteSheet(el.dataset.id); break;
       case "verworfen-doch": var vd = S.recipes[el.dataset.id]; if (vd) { delete vd.verworfen; vd.ernaehrungBewusst = true; vd.recipe.ernaehrungBewusst = true; vd.addedAt = Date.now(); save("recipes"); } render(); verworfenSheet(); toast("In der Kombüse gespeichert"); break;
       case "verworfen-weg": var vwI = el.dataset.id, vwR = S.recipes[vwI]; delete S.recipes[vwI]; save("recipes"); render(); verworfenSheet(); toastZurueck("Gelöscht", function () { S.recipes[vwI] = vwR; save("recipes"); if ($("#layer").innerHTML) verworfenSheet(); }); break;
-      case "nutri-toggle":
-        if (S.prefs.nutrition) { S.prefs.nutrition = false; delete UI.filter["Nährwert-Fokus"]; save("prefs"); el.setAttribute("aria-checked", "false"); render(); toast("Nährwerte ausgeblendet"); }
-        else if (!el.dataset.ok) { nutriConfirmSheet(); }
-        else { S.prefs.nutrition = true; save("prefs"); closeSheet(); render(); toast("Nährwerte werden angezeigt"); }
-        break;
       case "translate": startTranslate(el.dataset.id); break;
       case "orig-toggle": S.prefs.showOriginal = !showOrigAllowed(); if (!S.prefs.showOriginal) UI.showOrig = {}; save("prefs"); el.setAttribute("aria-checked", String(S.prefs.showOriginal)); render(); break;
       case "einwilligung-ok": S.prefs.testEinwilligung = { version: EINWILLIGUNG_VERSION, am: new Date().toISOString() }; if (S.prefs.designGefragt) designMerken(); save("prefs"); if (UI.einfNochmal === false && $("#layer .einf")) { S.meta.guides.start = S.meta.guides.rezepte = true; save("meta"); einfEinverstanden(); break; } closeSheet(); render(); setTimeout(coachZeigen, 300); setTimeout(wasNeuPruefen, 800); break;
@@ -218,7 +214,7 @@
         var cmin = Math.round((Date.now() - (UI.cook.start || Date.now())) / 60000), cr = ce.recipe;
         var cpr = K.zeitAusreisser({ min: cmin, geschaetzt: cr.timeTotal && !cr.timeOvernight ? cr.timeTotal : null, schritte: cookList(cr).length, besucht: Object.keys(UI.cook.besucht || {}).length,
           aktionen: [UI.cook.start].concat(UI.cook.aktionen || []), ende: Date.now(), laengsterSchritt: Math.max.apply(null, [0].concat((cr.steps || []).map(function (st) { return K.schrittMinutenAngabe(st) || 0; }))) });
-        save("recipes"); vorratKochen(cid); endCook(); render();
+        save("recipes"); kpKochen(cid); vorratKochen(cid); endCook(); render();
         if (cpr.ok) { zeitMerken(ce, cmin, "kochmodus"); fotoFrage(cid); }
         else if (cpr.grund === "kurz") { fotoFrage(cid); }
         else zeitFrageSheet(cid, cmin, cpr); break;
@@ -256,7 +252,7 @@
         var lname = (S.listen[el.dataset.k] || {}).name || "";
         if (!el.dataset.ok) { el.dataset.ok = "1"; el.textContent = "Wirklich löschen? Die Rezepte bleiben."; break; }
         var llZ = standMerken(["listen"]); delete S.listen[el.dataset.k]; save("listen"); UI.liste = null; render(); toastZurueck("Liste „" + lname + "“ gelöscht", llZ); break;
-      case "uncook": S.recipes[id].cooked = 0; S.recipes[id].lastCooked = 0; save("recipes"); closeSheet(); render(); break;
+      case "uncook": S.recipes[id].cooked = 0; S.recipes[id].lastCooked = 0; save("recipes"); kpEntkochen(id); closeSheet(); render(); break;
       case "back": UI.detail = null; render(); break;
       case "settings": settingsSheet(); break;
       case "einstell": einstellSeite(el.dataset.k); break;
@@ -304,7 +300,7 @@
       case "mark-cooked":
         var mc = S.recipes[id];
         if (mc.lastCooked && relDay(mc.lastCooked) === "heute") { toast("Für heute schon eingetragen"); break; }
-        mc.cooked = (mc.cooked || 0) + 1; mc.lastCooked = Date.now(); save("recipes"); vorratKochen(id); render(); setTimeout(function () { if (!fotoFrage(id) && !document.querySelector(".toast.mitknopf")) toast("Als gekocht eingetragen"); }, 300); break;
+        mc.cooked = (mc.cooked || 0) + 1; mc.lastCooked = Date.now(); save("recipes"); kpKochen(id); vorratKochen(id); render(); setTimeout(function () { if (!fotoFrage(id) && !document.querySelector(".toast.mitknopf")) toast("Als gekocht eingetragen"); }, 300); break;
       case "abhaken": // Zutat durchstreichen = „lasse ich weg“: bleibt gespeichert, gilt für Einkaufsliste, Vorrat und Nährwerte (Jakob, 25.12.2026)
         var abE = S.recipes[id], abI = abE && abE.recipe.ingredients[+el.dataset.n]; if (!abI) break;
         if (abI.weg) delete abI.weg; else abI.weg = true;

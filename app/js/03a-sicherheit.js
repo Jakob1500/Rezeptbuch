@@ -30,7 +30,7 @@
   }
   function sicherungPruefen(j) { // ganze Sicherungsdatei: jeder Bereich hat die erwartete Form, Unbrauchbares fällt weg
     if (!istObjekt(j) || j.app !== "rezeptbuch") return null;
-    ["recipes", "pantry", "zuord", "fotos", "follow", "plan", "listen", "lernen", "prefs", "shopping", "konto"].forEach(function (k) { if (!istObjekt(j[k])) j[k] = {}; });
+    ["recipes", "pantry", "zuord", "fotos", "follow", "plan", "listen", "lernen", "prefs", "shopping", "konto", "kompass"].forEach(function (k) { if (!istObjekt(j[k])) j[k] = {}; }); j.kompass = kompassSichern(j.kompass);
     var nur = function (o, gut) { Object.keys(o).forEach(function (k) { if (!gut(o[k], k)) delete o[k]; }); };
     nur(j.recipes, function (e, id) { return rezeptSichern(e, id); }); nur(j.fotos, sicheresBild); nur(j.pantry, istObjekt); zahlenPruefen(j.pantry); nur(j.zuord, istObjekt); zahlenPruefen(j.zuord);
     nur(j.plan, function (l, d) { return /^\d{4}-\d{2}-\d{2}$/.test(d) && Array.isArray(l); }); Object.keys(j.plan).forEach(function (d) { j.plan[d] = j.plan[d].filter(function (id) { return typeof id === "string"; }); });
@@ -39,8 +39,9 @@
     if (j.konto.id && !/^[\w-]{4,64}$/.test(j.konto.id)) j.konto = {};
     return j;
   }
+  function kompassSichern(k) { var z = function (x) { return x > 1e12 && x < 1e13 ? +x : 0; }; return { l: AusgewogenKern.sauber(k.l), ziele: (Array.isArray(k.ziele) ? k.ziele : []).filter(function (x, i, a) { return typeof x === "string" && AusgewogenKern.ZIELE.some(function (y) { return y[0] === x; }) && a.indexOf(x) === i; }), seit: z(k.seit), gezeigt: z(k.gezeigt), b12: z(k.b12) }; }
   function speicherHeilen() { // ein kaputter Eintrag (z. B. aus einer alten Sicherung) darf den Start nie verhindern
-    ["recipes", "fotos", "pantry", "plan", "listen", "follow", "zuord"].forEach(function (k) { if (!istObjekt(S[k])) S[k] = {}; });
+    ["recipes", "fotos", "pantry", "plan", "listen", "follow", "zuord", "kompass"].forEach(function (k) { if (!istObjekt(S[k])) S[k] = {}; }); if (!Array.isArray(S.kompass.l)) S.kompass.l = []; S.kompass.l = S.kompass.l.filter(istObjekt);
     Object.keys(S.recipes).forEach(function (id) { if (!rezeptSichern(S.recipes[id], id)) delete S.recipes[id]; });
     Object.keys(S.fotos).forEach(function (id) { if (!sicheresBild(S.fotos[id])) delete S.fotos[id]; });
     Object.keys(S.pantry).forEach(function (k) { if (!istObjekt(S.pantry[k])) delete S.pantry[k]; });

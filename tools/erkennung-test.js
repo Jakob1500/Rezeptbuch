@@ -49,6 +49,7 @@ R.forEach((r, ri) => { if (nurR != null && +nurR !== ri) return; Object.keys(STI
   r.zut.forEach(q => { z.zutaten++; const soll = norm(q[3] || q[2]).split(/[|]/), i = da.findIndex(d => { const n = norm(d.name), nk = norm(d.key || ""), nr = norm(d.nameOriginal || ""); return soll.some(w => { w = w.replace(/,.*| \(.*/, "").trim(); const w5 = w.split(" ").pop().slice(0, Math.max(4, w.split(" ").pop().length - 2)); return n.includes(w) || n.includes(w5) || nk.includes(w5) || (!q[3] && w.includes(n) && n.length > 3); }); });
     if (i < 0) { const roh = da.find(d => norm(d.nameOriginal || d.raw || "").includes(norm(q[2]).split(" ").pop())); return merk(roh && q[3] ? "deutsch" : "zutat", wo, zl(q) + (roh ? " → " + roh.name : " fehlt | da: " + da.map(d => d.name).join(", "))); }
     const d = da.splice(i, 1)[0]; if (q[0] != null && !(Math.abs((d.qty || 0) - q[0]) < 0.06 && (eh(d.unit) === eh(q[1]) || !eh(q[1]) && /zehe|stuck/.test(norm(d.unit || "")))) && !gleich(q, d)) merk("menge", wo, zl(q) + " → " + [d.qty, d.unit, d.name].join(" ")); });
+  if ((o.tipps || []).concat(o.steps).some(x => !x || !String(x).trim())) merk("fehler", wo, "leerer Tipp oder Schritt");
   da.forEach(d => { if (!r.erlaubt || !r.erlaubt.test(d.name)) merk("extra", wo, [d.qty, d.unit, d.name].join(" ") + " (" + d.raw + ")"); });
   const alle = norm(schr.join(" "));
   if (r.lang === "de") r.schritte.forEach(x => { z.schritte++; const w = worte(x), t = w.filter(y => alle.includes(y.slice(0, 5))).length; if (t / w.length < 0.7) merk("schritt", wo, x); });

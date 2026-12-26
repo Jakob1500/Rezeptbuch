@@ -126,7 +126,7 @@
     var seed = UI.wocheSeed || 0, schon = {}; planDieseWoche().forEach(function (t) { t.ids.forEach(function (id) { schon[id] = 1; }); });
     // „Anderer Vorschlag“: zuletzt vorgeschlagene Rezepte weglassen
     var weg = seed && UI.wocheLetzte ? UI.wocheLetzte : [];
-    return K.wochenVorschlag(mine.filter(function (e) { return !schon[e.id] && weg.indexOf(e.id) === -1; }), { anzahl: 4, hat: haveKey });
+    return K.wochenVorschlag(mine.filter(function (e) { return !schon[e.id] && weg.indexOf(e.id) === -1; }), { anzahl: 4, hat: haveKey, punkte: kpAn() ? (function () { var a = kpAuswertung(), z = kpDaten().ziele; return function (e) { return KP.punkte(kpGramm(e.recipe), a, z); }; })() : null });
   }
   function wocheSheet() {
     var v = wocheVorschlag(); UI.wocheAktuell = v.rezepte.map(function (e) { return e.id; });
@@ -135,7 +135,7 @@
       (v.rezepte.length ? '<div class="group">' + v.rezepte.map(function (e, k) {
         var m = missingOf(e.recipe);
         return '<button class="row" data-a="open" data-id="' + esc(e.id) + '"><span class="main"><span class="title">' + esc(titleOf(e)) + '</span><span class="sub">' + esc((frei[k] ? frei[k].name + " · " : "") + (m.total ? (m.missing ? m.missing + " fehlen" : "alles da") : "")) + '</span></span>' + ic("chev", "chev") + '</button>';
-      }).join("") + '</div>' + (v.geteilt.length ? '<p class="small">Gemeinsam: ' + esc(v.geteilt.slice(0, 8).join(", ")) + '</p>' : '') +
+      }).join("") + '</div>' + (v.geteilt.length ? '<p class="small">Gemeinsam: ' + esc(v.geteilt.slice(0, 8).join(", ")) + '</p>' : '') + kpWoche(v.rezepte) +
       '<div class="btnrow"><button class="btn accent" data-a="woche-nehmen">' + ic("clock") + 'Einplanen</button><button class="btn soft" data-a="woche-neu">Anderer Vorschlag</button></div>' : '') +
       '<button class="btn ghost" data-a="close-sheet">Schließen</button>');
   }
@@ -195,7 +195,7 @@
     var neuBlock = neu.length ? '<section class="sec"><div class="sec-head"><h2>Neu gespeichert</h2><button class="link" data-a="schnell" data-k="alle">Alle Rezepte</button></div><div class="group">' + neu.map(recipeRow).join("") + '</div></section>' : "";
     if (UI.bau) banner = "";
     var voll = dz("heute") === "voll" && heuteKarten(mine).length;
-    return (voll ? heuteBlock(mine, gruss) : head) + banner + guide("start") + vermutetKarte() + (voll ? "" : heuteBlock(mine)) + kurzBlock(mine) + wocheBlock(mine) + kacheln + neuBlock + ausblendHinweis(all);
+    return (voll ? heuteBlock(mine, gruss) : head) + banner + guide("start") + vermutetKarte() + (voll ? "" : heuteBlock(mine)) + (banner ? "" : kpKarte()) + kurzBlock(mine) + wocheBlock(mine) + kacheln + neuBlock + ausblendHinweis(all);
   }
   function relDay(ts) {
     if (!ts) return "";
