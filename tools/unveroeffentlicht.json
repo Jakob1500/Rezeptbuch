@@ -292,6 +292,22 @@
   {
    "name": "Erklärungen auf Tipp: Info-Knopf und Fenster statt Text auf der Seite",
    "merkmal": "erklaerZeile"
+  },
+  {
+   "name": "Kompass neu geordnet: Bild mit Nadel, Blätter antippen, eigene Seiten, ein Tipp am Tag",
+   "merkmal": "function kpUnterseite"
+  },
+  {
+   "name": "Mahlzeit eintragen: Satz schreiben oder sprechen, Spracherkennung nur auf dem Gerät und nur nach Ja",
+   "merkmal": "kombuese-sprache"
+  },
+  {
+   "name": "iPad und Tablet: Seitenleiste, zwei Spalten, passende Texte",
+   "merkmal": "function istIpad"
+  },
+  {
+   "name": "Einführung: „Selbst testen“ für Vorrat, Kompass und Kinder",
+   "merkmal": "var EINF_TEST"
   }
  ]
 }

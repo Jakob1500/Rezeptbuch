@@ -189,7 +189,8 @@
   }
   // Läuft die Kombüse als App vom Home-Bildschirm? Auf dem iPhone öffnen Links aus Nachrichten sonst Safari – mit eigenem Speicher.
   function alsApp() { return window.navigator.standalone === true || !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches); }
-  function iosSafari() { return /iPhone|iPad|iPod/.test(navigator.userAgent || "") && !alsApp(); }
+  function istIpad() { return /iPad/.test(navigator.userAgent || "") || /Macintosh/.test(navigator.userAgent || "") && navigator.maxTouchPoints > 1; } // iPadOS gibt sich als Mac aus
+  function iosSafari() { return (/iPhone|iPod/.test(navigator.userAgent || "") || istIpad()) && !alsApp(); }
   function teilEmpfangen(code, obj) {
     var p = obj ? K.teilPaketPruefen(obj) : K.teilPaketLesen(code);
     if (!p) { toast("Der geteilte Link ist unvollständig – bitte noch einmal schicken lassen"); return false; }
@@ -327,7 +328,8 @@
     var meta = [];
     if (r.source.account) meta.push("@" + r.source.account);
     if (e.cooked) meta.push(e.cooked === 1 ? "1-mal gekocht" : e.cooked + "-mal gekocht");
-    return '<div class="rkopf' + (bildUrl(e) ? ' det-' + dz("det") : '') + '"><header class="topbar"><button class="iconbtn" data-a="back" aria-label="Zurück">' + ic("back") + '</button>' +
+    // Zwei Teile: auf dem Handy untereinander, auf dem Tablet quer nebeneinander (stil.css, „Tablet“)
+    return '<div class="rteil"><div class="rkopf' + (bildUrl(e) ? ' det-' + dz("det") : '') + '"><header class="topbar"><button class="iconbtn" data-a="back" aria-label="Zurück">' + ic("back") + '</button>' +
       '<div style="display:flex;gap:8px"><button class="iconbtn heart" data-a="fav" data-id="' + esc(id) + '" aria-pressed="' + !!e.fav + '" aria-label="Favorit">' + ic("heart") + '</button>' +
       '<button class="iconbtn" data-a="more" data-id="' + esc(id) + '" aria-label="Mehr">' + ic("more") + '</button></div></header>' +
       '<section class="hero">' + (S.fotos && S.fotos[id] ? '<img class="titelbild" src="' + S.fotos[id] + '" alt="Dein Foto von ' + esc(titleOf(e)) + '">' : beispielBild(e) ? '<img class="titelbild beispiel" src="bilder/' + beispielBild(e) + '.jpg" alt="Beispielbild, mit KI erstellt"><p class="tiny muted kihinweis" style="margin:0 2px">Beispielbild (KI)</p>' : '') + '<div class="tags">' + (r.labels || []).filter(function (l) { return l.gruppe === "Gang"; }).map(function (l) { return '<span class="tag">' + esc(l.label) + '</span>'; }).join("") +
@@ -352,6 +354,7 @@
         return '<div style="display:flex;gap:8px">' + (fnAn("woche") ? '<button class="btn soft" style="flex:1" data-a="plan" data-id="' + esc(id) + '">' + ic("clock") + (tage.length ? 'Geplant: ' + esc(tage.join(", ")) : 'Einplanen') + '</button>' : '') +
           '<button class="btn soft" style="flex:1" data-a="mark-cooked" data-id="' + esc(id) + '"' + (heute ? ' aria-pressed="true"' : '') + '>' + ic("check") + (heute ? 'Heute gekocht' : 'Gekocht') + '</button></div>'; })() +
       (function () { var g = K.geraete(r); return g.length && !hideSteps ? '<p class="have-line">Du brauchst: ' + esc(g.join(" · ")) + '</p>' : ''; })() +
+      '</div><div class="rteil">' +
       (hideSteps ? '<section class="sec"><div class="sec-head"><h2>Zubereitung</h2></div><div class="note info"><b>Die Zubereitung erscheint hier, sobald sie auf Deutsch übersetzt ist.</b><span>Die App übersetzt sie auf deinem iPhone (Bergamot, Open Source) – privat und nach dem ersten Laden auch offline.</span><button class="btn accent" data-a="translate" data-id="' + esc(id) + '">' + ic("lang") + 'Jetzt übersetzen</button></div></section>' : '') +
       (steps && !hideSteps ? '<section class="sec"><div class="sec-head"><h2>Zubereitung</h2>' + (orig && r.stepsOriginal ? '<span class="small muted">Original</span>' : '') + '</div>' +
         (stepLang ? '<div class="note info"><b>Die Schritte sind noch auf ' + LANG_NAME[stepLang] + '.</b><span>Die App übersetzt sie auf deinem iPhone – privat, kostenlos, nach dem ersten Laden offline.</span><button class="btn accent" data-a="translate" data-id="' + esc(id) + '">' + ic("lang") + 'Auf Deutsch übersetzen</button></div>' : '') +
@@ -366,7 +369,7 @@
       (labels ? '<section class="sec"><div class="sec-head"><h2>Labels</h2></div><div class="group labels">' + labels + '</div></section>' : '') +
       rfOriginal(id) + ((src || blog || herkunftText(r, e)) ? '<section class="sec"><div class="sec-head"><h2>Quelle</h2></div><div class="group">' + src + blog +
         (herkunftText(r, e) ? '<div class="row"><span class="main"><span class="sub">' + esc(herkunftText(r, e)) + (e.geteilt ? ' Dir geschickt.' : '') + '</span></span></div>' : '') + '</div></section>' : '') +
-      (n && (kpZahlen() || showNutri() && UI.nwAuf === id) ? '<p class="foot">' + esc(BLS_HINWEIS) + '</p>' : '');
+      (n && (kpZahlen() || showNutri() && UI.nwAuf === id) ? '<p class="foot">' + esc(BLS_HINWEIS) + '</p>' : '') + '</div>';
   }
   function moreSheet(id) {
     var e = S.recipes[id], r = e.recipe;

@@ -45,37 +45,60 @@
       (kpAn() ? '<div class="group"><button class="row" data-a="kp-zeigen">' + ic("compass") + '<span class="main"><span class="title">Kompass öffnen</span><span class="sub">Vier Wochen im Blick, Mahlzeiten und deine Wünsche</span></span>' + ic("chev", "chev") + '</button></div>' : '') + '</section>';
   }
 
-  function kpHinweis(h, i) {
-    var pass = kpPassend(h).length; return '<div class="kph"><b>' + esc(h.titel) + '</b><span>' + esc(h.text) + '</span><div class="kpf">' + (pass ? '<button class="btn soft" data-a="kp-rezepte" data-n="' + i + '">Passende Rezepte</button>' : '<span class="small muted">Du hast noch kein Rezept dazu gespeichert.</span>') + kpQuelle(h.q) + '</div></div>';
-  }
   function kpPassend(h) { return kpListe().filter(function (x) { var da = KP.gruppen(x.g); return h.sucht.some(function (k) { return da.indexOf(k) !== -1; }) && !(h.ohne || []).some(function (k) { return da.indexOf(k) !== -1; }); }).sort(function (a, b) { return (a.e.lastCooked || 0) - (b.e.lastCooked || 0); }).slice(0, 12); }
   // Reiter „Kompass“; ist er aus, bietet ein kleines Fenster das Einschalten an (Suche in den Einstellungen)
-  function kpOeffnen() { if (!kpAn()) { kpAusSheet(); return; } closeSheet(); UI.tab = "kompass"; UI.detail = null; UI.ort = null; UI.homeSuche = false; UI.kpAlle = false; render(); window.scrollTo(0, 0); }
+  function kpOeffnen() { if (!kpAn()) { kpAusSheet(); return; } closeSheet(); UI.tab = "kompass"; UI.detail = null; UI.ort = null; UI.homeSuche = false; UI.kpSeite = ""; render(); window.scrollTo(0, 0); }
   function kpAusSheet() { sheet('<h2>Kompass</h2><p class="small muted">Er zeigt, was in deinen Gerichten der letzten vier Wochen selten vorkam, und findet passende Rezepte bei dir. Ohne Tagebuch und ohne Tagesziel. Gemerkt wird erst etwas, wenn er an ist, und nur auf diesem Gerät.</p><button class="btn accent" data-a="kp-an">Kompass einschalten</button><button class="btn soft" data-a="close-sheet">Schließen</button>'); }
-  function viewKompass() {
-    var k = kpDaten(), a = kpAuswertung(), h = "", w = KP.happen(Date.now(), S.prefs.diet); UI.kpHinweise = a.hinweise;
-    if (S.prefs.diet === "vegan") h += '<div class="note"><b>' + esc(KP.B12.titel) + '</b><span>' + esc(KP.B12.text) + '</span>' + kpQuelle(KP.B12.q) + '</div>';
-    if (kpZahlen()) h += kpHeute(k); // Bei „Ausgewogen“ steht der Vier-Wochen-Blick zuerst, Eintragen bleibt freiwillig
-    if (!a.genug) h += '<section class="sec"><div class="sec-head"><h2>Deine vier Wochen</h2></div><div class="group kpk"><div class="kph"><b>' + (a.n ? 'Noch ' + a.fehlen + (a.fehlen === 1 ? ' Gericht' : ' Gerichte') : 'Koch erst einmal los') + '</b><span>Ab ' + KP.MIN_GERICHTE + ' Gerichten in vier Wochen zeigt der Kompass eine Richtung. Tippe nach dem Kochen auf „Gekocht“, mehr brauchst du nicht zu tun.</span></div></div></section>';
-    else {
-      h += '<section class="sec"><div class="sec-head"><h2>' + (a.hinweise.length ? 'Darf öfter sein' : 'Schön gemischt') + '</h2><span class="small muted">' + a.n + ' Gerichte</span></div><div class="group kpk">' +
-        (a.hinweise.length ? a.hinweise.slice(0, UI.kpAlle ? 9 : 2).map(kpHinweis).join("") + (a.hinweise.length > 2 && !UI.kpAlle ? '<button class="row" data-a="kp-alle"><span class="main"><span class="title">' + (a.hinweise.length - 2) + ' weitere</span></span>' + ic("chev", "chev") + '</button>' : '') : '<div class="kph"><span>In deinen letzten Gerichten war von allem etwas dabei. Weiter so.</span></div>') + '</div>' +
-        (a.gut.length ? '<p class="small muted" style="padding-inline:4px">Kam gut vor: ' + esc(a.gut.map(function (x) { return x === "fleisch" ? "Fleisch in Maßen" : KP.GRUPPEN[x][0]; }).join(", ")) + '</p>' : '') + '</section>';
-    }
-    if (!kpZahlen()) h += kpHeute(k);
-    h += '<section class="sec"><div class="sec-head"><h2>Worauf willst du achten?</h2></div><div class="wrapchips">' + KP.ZIELE.map(function (z) { var an = k.ziele.indexOf(z[0]) !== -1; if (z[0] === "wfleisch" && /^veg/.test(S.prefs.diet) && !an) return ""; return '<button class="chip' + (an ? " on" : "") + '" data-a="kp-ziel" data-z="' + z[0] + '" aria-pressed="' + an + '">' + esc(z[1]) + '</button>'; }).join("") + '</div>' + kpZiele(k) + '</section>';
-    h += '<section class="sec"><div class="sec-head"><h2>Gut zu wissen</h2><span class="small muted">jede Woche neu</span></div><div class="group kpk"><div class="kph"><b>' + esc(w.titel) + '</b><span>' + esc(w.text) + '</span>' + kpQuelle(w.q) + '</div></div></section>';
-    return '<header class="topbar"><h1>Kompass</h1>' + erklaer("So funktioniert der Kompass", '<p>Ein einzelner Tag entscheidet nichts, die Mischung über Wochen zählt.</p><p>Die App sieht nur, was du hier kochst oder einträgst. Was du auswärts isst und nicht einträgst, fehlt. ' + (kinderListe().length ? 'Gerichte nur für Kinder zählen ' + (S.prefs.kindKompass ? 'mit' : 'nicht mit') + '. ' : '') + 'Die Empfehlungen gelten für gesunde Erwachsene und sagen nicht, ob dir etwas fehlt. Das kann nur eine Ärztin oder ein Arzt klären. Stand der Quellen: ' + KP.STAND + '.</p>') + '</header><div class="kpseite">' + h +
-      (kpZahlen() ? kpVerlauf(k) : '') +
-      '<p class="small muted" style="padding-inline:4px">Für gesunde Erwachsene. Ersetzt keinen ärztlichen Rat.</p>' +
-      (k.l.length && !kpZahlen() ? '<button class="btn ghost" data-a="kp-leeren">Verlauf löschen</button>' : '') + '</div>';
-  }
-  function kpZiele(k) {
-    if (!k.ziele.length) return '<p class="small muted" style="padding-inline:4px">Tippe an, was dir wichtig ist. Wochenvorschläge richten sich ein wenig danach.</p>'; var l = null;
-    return KP.ZIELE.filter(function (z) { return k.ziele.indexOf(z[0]) !== -1; }).map(function (z) {
-      if (z[0] === "schwanger") return '<div class="group kpk"><div class="kph"><b>In der Schwangerschaft</b><ul class="tippliste">' + KP.SCHWANGER.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join("") + '</ul><span>An jedem Rezept steht jetzt oben, worauf du achten solltest. Die App liest dafür nur Zutaten und Schritte und kann etwas übersehen. Besprich alles mit deiner Ärztin, deinem Arzt oder deiner Hebamme.</span>' + kpQuelle("schwanger") + kpQuelle("roh") + kpQuelle("gegart") + '</div></div>';
-      l = l || kpListe(); var p = KP.passend(l, z[0]).slice(0, 3); return '<div class="group kpk"><div class="kph"><b>' + esc(z[1]) + '</b><span>' + esc(z[2].text) + '</span>' + kpQuelle(z[2].q) + '</div></div>' + (p.length ? kpRezeptZeilen(p) : '<p class="small muted" style="padding-inline:4px">Dazu hast du noch kein passendes Rezept.</p>');
+  // Erste Seite nach Jakobs Artefakt „Kompass“ (27.12.2026): ein Bild, ein Hinweis, der Rest auf eigenen Seiten (UI.kpSeite). Erklärungen und Quellen stehen dort, nicht hier
+  var KP_WORT = ["selten", "ab und zu", "oft"], KP_BLATT = { huelse: "Hülsenfrüchte", gemuese: "Gemüse", vollkorn: "Vollkorn", nuss: "Nüsse", fisch: "Fisch", omega: "Omega-3" };
+  function kpBild(r) {
+    var W = [44, 70, 98], P = function (a, x) { return (170 + x * Math.cos(a)).toFixed(1) + " " + (140 + x * Math.sin(a)).toFixed(1); }, T = [[170, 26, "middle"], [286, 108, "start"], [240, 250, "start"], [100, 250, "end"], [54, 108, "end"]], n = 0;
+    var h = [30, 64, 98].map(function (x) { return '<circle class="ring" cx="170" cy="140" r="' + x + '"/>'; }).join("") + r.l.map(function (b, i) {
+      var a = -Math.PI / 2 + i * 2 * Math.PI / 5, w = W[b.s], t = T[i]; if (b.k === r.zeigt) n = i * 72;
+      return '<g data-a="kp-seite" data-v="' + b.k + '" role="button" tabindex="0" aria-label="' + KP_BLATT[b.k] + ': ' + KP_WORT[b.s] + '"><path fill="transparent" d="M170 140L' + P(a - .62, 126) + 'A126 126 0 0 1 ' + P(a + .62, 126) + 'Z"/><path class="blatt s' + b.s + '" d="M170 140L' + P(a - .5, w) + 'A' + w + ' ' + w + ' 0 0 1 ' + P(a + .5, w) + 'Z"/><text x="' + t[0] + '" y="' + t[1] + '" text-anchor="' + t[2] + '">' + KP_BLATT[b.k] + '</text></g>';
     }).join("");
+    return '<svg class="kpbild" viewBox="-30 6 400 256" role="group" aria-label="Deine vier Wochen als Kompass">' + h + (r.zeigt ? '<path class="nadel" transform="rotate(' + n + ' 170 140)" d="M170 58L178 140L170 160L162 140Z"/>' : '') + '<circle class="mitte" cx="170" cy="140" r="6"/></svg>';
+  }
+  function kpZeile(v, titel, sub, icon) { return '<button class="row" data-a="kp-seite" data-v="' + v + '">' + ic(icon) + '<span class="main"><span class="title">' + titel + '</span><span class="sub">' + esc(sub) + '</span></span>' + ic("chev", "chev") + '</button>'; }
+  function kpHeuteListe(k) { var heute = tagKey(new Date()); return k.l.filter(function (x) { return tagKey(new Date(x.t)) === heute; }); }
+  function viewKompass() {
+    if (UI.kpSeite) return kpUnterseite(UI.kpSeite); setTimeout(kpTipp, 350);
+    var k = kpDaten(), a = kpAuswertung(), r = KP.rose(a, S.prefs.diet), x = a.hinweise[0], h = "", heute = kpHeuteListe(k), ziele = k.ziele.filter(function (z) { return z !== "schwanger"; });
+    h += '<button class="btn accent" data-a="kp-mahl">' + ic("plus") + 'Mahlzeit eintragen</button>';
+    h += '<section class="group kpkopf"><div class="sec-head"><h2>Deine letzten vier Wochen</h2>' + erklaer("So liest du das Bild", '<p>Je länger ein Blatt, desto öfter war es dabei. Die Nadel zeigt auf das, was öfter sein darf. Tippe ein Blatt an, dann siehst du Empfehlung, Quelle und passende Rezepte.</p><p>Ein einzelner Tag entscheidet nichts, die Mischung über Wochen zählt.</p>') + '</div>' + kpBild(r) + '</section>';
+    if (!a.genug) h += '<section class="group kph"><b>' + (a.n ? 'Noch ' + a.fehlen + (a.fehlen === 1 ? ' Gericht' : ' Gerichte') : 'Koch erst einmal los') + '</b><span>Ab ' + KP.MIN_GERICHTE + ' Gerichten zeigt die Nadel eine Richtung.</span></section>';
+    else if (!x) h += '<section class="group kph"><b>Schön gemischt</b><span>Von allem war etwas dabei. Weiter so.</span></section>';
+    else { var p = kpPassend(x)[0]; h += '<section class="group kph"><b>' + esc(x.titel) + '</b><span>' + (p ? esc(titleOf(p.e)) + ' passt gut.' : 'Dazu hast du noch kein Rezept.') + '</span><button class="btn soft" data-a="kp-seite" data-v="' + x.k + '">' + (p ? 'Rezepte ansehen' : 'Mehr dazu') + '</button></section>'; }
+    h += '<div class="group">' + kpZeile("ziele", "Worauf ich achte", ziele.length ? ziele.map(function (z) { return KP.ZIELE.filter(function (y) { return y[0] === z; })[0][1]; }).join(", ") : "Noch nichts gewählt", "check") +
+      (k.ziele.indexOf("schwanger") !== -1 ? kpZeile("schwanger", "Schwangerschaft", "Offizielle Hinweise", "heart") : '') +
+      kpZeile("heute", "Heute", heute.length ? heute.map(kpName).join(", ") : "Noch nichts eingetragen", "clock") + kpZeile("wissen", "Gut zu wissen", "Kurze Tipps mit Quelle", "info") +
+      (kpZahlen() ? kpZeile("zahlen", "Zahlen und Tabelle", "Durchschnitt je Gericht", "scale") : '') + '</div>';
+    return '<header class="topbar"><h1>Kompass</h1>' + kpInfo() + '</header><div class="kpseite">' + h + '<p class="small muted kpfuss">Für gesunde Erwachsene. Ersetzt keinen ärztlichen Rat.</p></div>';
+  }
+  function kpInfo() { return erklaer("So funktioniert der Kompass", '<p>Er vergleicht deine letzten vier Wochen mit den Empfehlungen der Deutschen Gesellschaft für Ernährung (DGE).</p><p>Die App sieht nur, was du hier kochst oder einträgst. Was du auswärts isst und nicht einträgst, fehlt. ' + (kinderListe().length ? 'Gerichte nur für Kinder zählen ' + (S.prefs.kindKompass ? 'mit' : 'nicht mit') + '. ' : '') + 'Die Empfehlungen gelten für gesunde Erwachsene und sagen nicht, ob dir etwas fehlt. Das kann nur eine Ärztin oder ein Arzt klären. Stand der Quellen: ' + KP.STAND + '.</p>'); }
+  // Was die DGE je Gruppe rät: kurz, die Quelle steht darunter
+  var KP_RAT = { huelse: ["Mindestens einmal in der Woche Linsen, Bohnen, Erbsen oder Kichererbsen.", "huelse"], gemuese: ["Fünf Portionen Obst und Gemüse am Tag, je etwa 110 Gramm.", "kreis"], vollkorn: ["Mindestens ein Drittel von Brot, Nudeln, Reis und Mehl.", "kreis"], nuss: ["Etwa 25 Gramm am Tag, auch Kerne und Samen.", "huelse"], fisch: ["Ein- bis zweimal in der Woche. Ohne Fisch: Leinöl, Rapsöl und Walnussöl.", "fisch"], omega: ["Leinöl, Rapsöl, Walnüsse, Lein- oder Hanfsamen.", "vegan"], blatt: ["Spinat, Brokkoli oder Grünkohl liefern Eisen und Calcium.", "kreis"], fleisch: ["Höchstens 300 Gramm Fleisch und Wurst in der Woche.", "fleisch"] };
+  function kpSeiteKopf(t, info) { return '<header class="topbar kpunter"><button class="iconbtn" data-a="kp-seite-zu" aria-label="Zurück zum Kompass">' + ic("back") + '</button><h1>' + esc(t) + '</h1>' + (info || "") + '</header>'; }
+  function kpUnterseite(v) {
+    var k = kpDaten(), leer = '<p class="small muted">Dazu hast du noch kein passendes Rezept.</p>';
+    if (KP_RAT[v]) {
+      var a = kpAuswertung(), h = a.hinweise.filter(function (x) { return x.k === v; })[0], b = KP.rose(a, S.prefs.diet).l.filter(function (x) { return x.k === v; })[0], l = kpPassend(h || { sucht: [v] });
+      return kpSeiteKopf(KP_BLATT[v] || KP.GRUPPEN[v][0]) + '<div class="kpseite">' + (a.genug ? '<section class="group kph"><b>In vier Wochen: ' + (b ? KP_WORT[b.s] : h && h.art === "viel" ? "oft" : "selten") + '</b><span>' + esc(h ? h.text : "In " + a.n + " Gerichten " + (a.zahl[v] === 1 ? "einmal" : a.zahl[v] + "-mal") + ".") + '</span></section>' : '') +
+        '<section class="group kph"><b>Empfohlen</b><span>' + esc(KP_RAT[v][0]) + '</span>' + kpQuelle(KP_RAT[v][1]) + '</section><section class="sec"><div class="sec-head"><h2>Passt aus deinen Rezepten</h2></div>' + (l.length ? kpRezeptZeilen(l.slice(0, 8)) : leer) + '</section></div>';
+    }
+    if (v === "ziele") return kpSeiteKopf("Worauf ich achte") + '<div class="kpseite"><div class="wrapchips">' + KP.ZIELE.map(function (z) { var an = k.ziele.indexOf(z[0]) !== -1; if (z[0] === "wfleisch" && /^veg/.test(S.prefs.diet) && !an) return ""; return '<button class="chip' + (an ? " on" : "") + '" data-a="kp-ziel" data-z="' + z[0] + '" aria-pressed="' + an + '">' + esc(z[1]) + '</button>'; }).join("") + '</div>' +
+      (k.ziele.length ? '<div class="group">' + KP.ZIELE.filter(function (z) { return k.ziele.indexOf(z[0]) !== -1; }).map(function (z) { return kpZeile(z[0] === "schwanger" ? "schwanger" : "ziel:" + z[0], esc(z[1]), z[0] === "schwanger" ? "Offizielle Hinweise" : "Erklärung und Rezepte", z[0] === "schwanger" ? "heart" : "check"); }).join("") + '</div>' : '<p class="small muted">Wochenvorschläge richten sich ein wenig danach.</p>') + '</div>';
+    if (v === "schwanger") return kpSeiteKopf("Schwangerschaft") + '<div class="kpseite"><section class="group kpk"><ul class="tippliste">' + KP.SCHWANGER.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join("") + '</ul></section><p class="small">An jedem Rezept steht jetzt oben, worauf du achten solltest.</p>' + erklaer("Was die App dabei nicht kann", '<p>Die App liest dafür nur Zutaten und Schritte und kann etwas übersehen. Besprich alles mit deiner Ärztin, deinem Arzt oder deiner Hebamme.</p>', "Grenzen") + '<div class="kpquellen">' + kpQuelle("schwanger") + kpQuelle("roh") + kpQuelle("gegart") + '</div></div>';
+    if (v.indexOf("ziel:") === 0 && KP.ZIEL[v.slice(5)]) { var z = KP.ZIELE.filter(function (y) { return y[0] === v.slice(5); })[0], p = KP.passend(kpListe(), z[0]).slice(0, 8); return kpSeiteKopf(z[1]) + '<div class="kpseite"><section class="group kph"><span>' + esc(z[2].text) + '</span>' + kpQuelle(z[2].q) + '</section><section class="sec"><div class="sec-head"><h2>Passt aus deinen Rezepten</h2></div>' + (p.length ? kpRezeptZeilen(p) : leer) + '</section></div>'; }
+    if (v === "heute") return kpSeiteKopf("Heute") + '<div class="kpseite">' + kpHeute(k) + (k.l.length && !kpZahlen() ? '<button class="btn ghost" data-a="kp-leeren">Verlauf löschen</button>' : '') + '</div>';
+    if (v === "zahlen" && kpZahlen()) return kpSeiteKopf("Zahlen") + '<div class="kpseite">' + kpVerlauf(k) + '</div>';
+    if (v === "wissen") { var an = S.prefs.kompassTipp !== false; return kpSeiteKopf("Gut zu wissen") + '<div class="kpseite"><div class="group">' + (S.prefs.diet === "vegan" ? [[KP.B12.titel, KP.B12.text, KP.B12.q]] : []).concat(KP.wissen(S.prefs.diet)).map(function (w) { return '<button class="row" data-a="tipp-auf" data-t="' + esc(w[0]) + '" data-h="' + esc('<p>' + esc(w[1]) + '</p>' + kpQuelle(w[2])) + '" aria-haspopup="dialog"><span class="main"><span class="title">' + esc(w[0]) + '</span></span>' + ic("chev", "chev") + '</button>'; }).join("") + '</div><div class="group"><div class="row"><span class="main"><span class="title">Tipp beim Öffnen</span><span class="sub">Einmal am Tag, nur im Kompass</span></span><button class="toggle" role="switch" aria-checked="' + an + '" aria-label="Tipp beim Öffnen" data-a="kp-tipp" data-keep="1"></button></div></div></div>'; }
+    UI.kpSeite = ""; return viewKompass();
+  }
+  // Wissens-Tipp: nur beim Öffnen des Kompasses, höchstens einmal am Tag, abschaltbar (Jakob, 26.12.2026)
+  function kpTipp() {
+    var k = kpDaten(), heute = tagKey(new Date()); if (UI.tab !== "kompass" || UI.detail || UI.kpSeite || !kpAn() || S.prefs.kompassTipp === false || k.tipp === heute || $("#layer").innerHTML || $("#tipp").innerHTML || UI.einf) return;
+    k.tipp = heute; save("kompass"); var w = KP.happen(Date.now() * 7, S.prefs.diet); tippAuf(w.titel, '<p>' + esc(w.text) + '</p>' + kpQuelle(w.q) + '<button class="btn ghost" data-a="kp-tipp-aus">Nicht mehr zeigen</button>'); var b = $("#tipp .btn.soft"); if (b) b.textContent = "Alles klar";
   }
 
   // ---- Stufe „Mit Zahlen“: Mahlzeiten, Durchschnitt, Tabelle
@@ -92,16 +115,6 @@
       (k.l.length ? '<button class="row" data-a="kp-leeren">' + ic("trash") + '<span class="main"><span class="title">Verlauf löschen</span></span></button>' : '') + '</div></section>';
   }
   function zahlDe(n, ein, mehr) { return n + " " + (n === 1 ? ein : mehr); }
-  function kpMahlSheet() {
-    var m = UI.kpMahl = UI.kpMahl || { m: (function (h) { return h < 11 ? "frueh" : h < 15 ? "mittag" : h < 17 ? "snack" : "abend"; })(new Date().getHours()), g: {}, q: "" }, q = m.q.toLowerCase().trim(), l = entries().filter(function (e) { return !e.example && (!q || titleOf(e).toLowerCase().indexOf(q) !== -1); }).sort(function (a, b) { return (b.lastCooked || 0) - (a.lastCooked || 0); }).slice(0, q ? 5 : 3);
-    sheet('<h2>Mahlzeit eintragen</h2><div class="seg" role="group" aria-label="Mahlzeit">' + KP_MAHL.map(function (x) { return '<button data-a="kp-mahl-m" data-v="' + x[0] + '" aria-pressed="' + (m.m === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>' +
-      '<div class="field"><label for="kp-was">Was gab es?</label><input class="input" id="kp-was" value="' + esc(m.q) + '" placeholder="z. B. Haferflocken mit Apfel" maxlength="120" autocomplete="off" enterkeyhint="search"></div><div id="kp-treffer">' + kpTreffer(l) + '</div>' +
-      '<section class="sec"><div class="sec-head"><h2>Oder: Was war drin?</h2></div><div class="wrapchips">' + KP_WAHL.map(function (g) { return '<button class="chip' + (m.g[g] ? " on" : "") + '" data-a="kp-mahl-g" data-g="' + g + '" aria-pressed="' + !!m.g[g] + '">' + esc(KP.GRUPPEN[g][0]) + '</button>'; }).join("") + '</div><p class="small muted" style="padding-inline:4px">Ohne Gramm und ohne Kalorien. Für den Vier-Wochen-Blick reicht das.</p></section>' +
-      '<button class="btn accent" data-a="kp-mahl-ok">Eintragen</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>');
-  }
-  function kpTreffer(l) { return l.length ? '<div class="group">' + l.map(function (e) { return '<button class="row" data-a="kp-mahl-r" data-id="' + esc(e.id) + '"><span class="main"><span class="title">' + esc(titleOf(e)) + '</span><span class="sub">Eine Portion aus deinen Rezepten</span></span>' + ic("plus") + '</button>'; }).join("") + '</div>' : ""; }
-  document.addEventListener("input", function (ev) { if (ev.target.id !== "kp-was" || !UI.kpMahl) return; var q = (UI.kpMahl.q = ev.target.value.slice(0, 120)).toLowerCase().trim(), z = $("#kp-treffer"); if (z) z.innerHTML = kpTreffer(entries().filter(function (e) { return !e.example && titleOf(e).toLowerCase().indexOf(q) !== -1; }).slice(0, 5)); });
-
   // ---- Startseite: höchstens ein Hinweis, höchstens alle zwei Wochen (Jakob: „soll nicht oft erscheinen“); B12 bei vegan genau einmal
   function kpKarte() {
     if (!kpAn() || UI.bau) return ""; var k = kpDaten(), jetzt = Date.now();
@@ -143,28 +156,21 @@
     if (a === "kp-stufe") { kpStufeSetzen(el.dataset.v); render(); kpBleib(function () { if (UI.ob) onboardSheet(); else profilSheet(); }); toast(el.dataset.v === "aus" ? "Nährwerte ausgeblendet" : !kpAn() ? (el.dataset.v === "zahlen" ? "Nährwerte offen" : "Nährwerte zum Aufklappen") : el.dataset.v === "zahlen" ? "Kompass an, mit Zahlen" : "Kompass an"); }
     else if (a === "kp-zeigen") kpOeffnen();
     else if (a === "kp-an") { kpSchalten(true); kpOeffnen(); }
-    else if (a === "kp-alle") { UI.kpAlle = true; render(); }
+    else if (a === "kp-seite") { UI.kpVon = UI.kpSeite || ""; UI.kpSeite = el.dataset.v; render(); window.scrollTo(0, 0); }
+    else if (a === "kp-seite-zu") { UI.kpSeite = UI.kpVon === "ziele" && UI.kpSeite !== "ziele" ? "ziele" : ""; UI.kpVon = ""; render(); window.scrollTo(0, 0); }
+    else if (a === "kp-tipp") { S.prefs.kompassTipp = S.prefs.kompassTipp === false; save("prefs"); render(); }
+    else if (a === "kp-tipp-aus") { S.prefs.kompassTipp = false; save("prefs"); tippZu(); toast("Tipps findest du weiter unter „Gut zu wissen“"); }
     else if (a === "kp-ziel") { var z = el.dataset.z, i = k.ziele.indexOf(z); if (!KP.ZIEL[z]) return; if (i === -1) k.ziele.push(z); else k.ziele.splice(i, 1); save("kompass"); render(); }
-    else if (a === "kp-rezepte") kpRezepteSheet((UI.kpHinweise || [])[+el.dataset.n]);
     else if (a === "kp-karte-rezepte") kpRezepteSheet(kpAuswertung().hinweise.filter(function (h) { return k.karte && h.k === k.karte.k; })[0]);
     else if (a === "kp-schnell") { UI.homeSuche = true; UI.chip = "schnell"; render(); }
     else if (a === "kp-karte-weg") { if (k.karte) k.karte.weg = 1; save("kompass"); render(); }
     else if (a === "kp-b12") { k.b12 = Date.now(); save("kompass"); render(); }
     else if (a === "nw-auf") { UI.nwAuf = UI.nwAuf === id ? null : id; render(); }
-    else if (a === "kp-mahl") { UI.kpMahl = null; kpMahlSheet(); }
-    else if (a === "kp-mahl-m") { UI.kpMahl.m = el.dataset.v; kpBleib(kpMahlSheet); }
-    else if (a === "kp-mahl-g") { var g = el.dataset.g; if (UI.kpMahl.g[g]) delete UI.kpMahl.g[g]; else UI.kpMahl.g[g] = 1; kpBleib(kpMahlSheet); }
-    else if (a === "kp-mahl-r") { var x = kpEintrag(id, Date.now()); delete x.k; x.m = UI.kpMahl.m; kpFertig(k, x); }
-    else if (a === "kp-mahl-ok") {
-      var m = UI.kpMahl, gr = Object.keys(m.g), o = {}; if (!gr.length && !m.q.trim()) { toast("Schreib kurz, was es gab, oder tippe an, was drin war"); return; }
-      gr.forEach(function (y) { o[y] = KP_PORTION[y] || KP.GRUPPEN[y][1]; if (y === "vollkorn") o.getreide = KP.GRUPPEN.getreide[1]; }); if (!gr.length) m.q.split(/,|\bmit\b|\bund\b|\s\+\s/i).forEach(function (t) { KP.gruppeVon(t).forEach(function (y) { o[y] = KP_PORTION[y] || KP.GRUPPEN[y][1]; }); });
-      kpFertig(k, { t: Date.now(), n: m.q.trim() || gr.map(function (y) { return KP.GRUPPEN[y][0]; }).join(", "), m: m.m, g: o });
-    }
+    else if (/^kp-mahl/.test(a)) kpMahlKlick(a, el, k, id);
     else if (a === "kp-weg") { var zur = standMerken(["kompass"]), t = +el.dataset.t; k.l = k.l.filter(function (y) { return y.t !== t; }); save("kompass"); render(); toastZurueck("Entfernt", zur); }
     else if (a === "kp-leeren") { if (!el.dataset.ok) { el.dataset.ok = "1"; (el.querySelector(".title") || el).textContent = "Wirklich löschen? Noch einmal tippen"; return; } var alt = standMerken(["kompass"]); k.l = []; delete k.karte; save("kompass"); render(); toastZurueck("Verlauf gelöscht", alt); }
     else if (a === "kp-tabelle") kpTabelle(k);
   }
-  function kpFertig(k, x) { while (k.l.some(function (y) { return y.t === x.t; })) x.t++; k.l.push(x); k.l = k.l.filter(function (y) { return y.t > Date.now() - (kpZahlen() ? 400 : 60) * 864e5; }); save("kompass"); UI.kpMahl = null; closeSheet(); render(); toast("Eingetragen"); }
   function kpTabelle(k) {
     var text = KP.tabelle(k.l.map(function (x) { return Object.assign({}, x, { n: kpName(x) }); })), name = "Kombuese-Kompass.csv"; if (/claude|claudeusercontent/.test(location.hostname)) { toast("Herunterladen funktioniert in der installierten App"); return; }
     var weg = function () { try { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast("Tabelle gespeichert"); } catch (e) { toast("Herunterladen ist hier nicht möglich"); } };

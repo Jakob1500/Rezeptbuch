@@ -56,7 +56,7 @@ h2 { margin: 0; font-family: var(--font-display); font-size: 1.2rem; font-weight
 .wisch-hinter.links.nochda { background: var(--wisch-ok, #2E7D4F); }
 .wohl { color: var(--warn, #9A5B00); font-weight: 600; }
 .schilder { display: flex; flex-wrap: wrap; gap: 8px; }
-.app > p, .app .hero p, .app .sec > p, .sheet > p, .note p, .cook .body > p { margin-block: 0; } .app > p.hello { margin-top: -14px; }
+.app > p, .rteil > p, .app .hero p, .app .sec > p, .sheet > p, .note p, .cook .body > p { margin-block: 0; } .app > p.hello { margin-top: -14px; }
 .feld { flex: 1; min-width: 0; display: flex; align-items: center; min-height: 52px; background: var(--surface); border-radius: var(--r-ctl); }
 .feld:focus-within { box-shadow: 0 0 0 2px var(--accent); }
 .feld .plus { width: 50px; height: 52px; border: 0; background: none; display: grid; place-items: center; color: var(--brand-text); flex: none; } .feld .plus svg { width: 22px; height: 22px; }
@@ -721,3 +721,39 @@ html:has(#layer > :is(.dstart, .kueche, .cook)) :is(#app, .tabbar, #fab) { visib
 #tipp > .scrim { z-index: 60; } .erkl { color: var(--brand-text); } .erkl svg { width: 20px; height: 20px; flex: none; } .ibtn.erkl { margin-block: -10px; min-width: 44px; min-height: 44px; } .link.erkl { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; background: none; border: 0; padding: 0 4px; font: inherit; font-weight: 600; font-size: 0.95rem; justify-self: start; }
 .mitinfo { display: flex; align-items: center; justify-content: space-between; } .sec-head:has(> .ibtn.erkl) { align-items: center; } .erkltext { display: grid; gap: 12px; overflow-wrap: anywhere; } .erkltext p { margin: 0; } .kindschritt > span + b { margin-top: 10px; }
 .sheet .kopfinfo { padding-inline: 0; } .sheet .kopfinfo h2 { font-size: 1.4rem; }
+
+.kpseite > .btn { justify-self: stretch; } .kpkopf { padding: 16px 18px 8px; display: grid; gap: 4px; } .kpfuss { padding-inline: 4px; } .kpunter { justify-content: flex-start; } .kpquellen { display: grid; justify-items: start; } .kph .btn { margin-top: 6px; }
+.kpbild { display: block; width: 100%; max-height: 330px; } .kpbild .ring { fill: none; stroke: var(--line); } .kpbild .blatt { fill: var(--brand); stroke: var(--surface); stroke-width: 3; } .kpbild .blatt.s0 { fill: var(--brand-soft); } .kpbild text { fill: var(--ink); font: 600 14px var(--font-sys); } .kpbild .nadel { fill: var(--ink); stroke: var(--surface); stroke-width: 2; pointer-events: none; } .kpbild .mitte { fill: var(--surface); pointer-events: none; }
+.kpbild g { cursor: pointer; outline: none; } .kpbild g:focus-visible .blatt { stroke: var(--ink); } .kpbild g:active .blatt { opacity: .75; }
+.kpwas { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; } .kpwas .iconbtn { width: 52px; height: 52px; background: var(--brand); color: var(--brand-ink); } #kp-treffer { display: grid; gap: 10px; } #kp-treffer:empty { display: none; } #kp-treffer .chip svg { width: 14px; height: 14px; margin-left: 6px; } #kp-treffer .row .btn { width: auto; }
+.einfpegel { width: 14px; height: 34px; border-radius: 7px; background: var(--line); display: flex; align-items: flex-end; overflow: hidden; flex: none; } .einfpegel i { display: block; width: 100%; height: 0; background: var(--brand); transition: height .25s ease; } .einfpegel[data-s="1"] i { height: 50%; } .einfpegel[data-s="2"] i { height: 100%; } #tipp .kpbild { max-height: 260px; }
+.sprhoer { display: grid; justify-items: center; gap: 14px; padding: 12px 0; text-align: center; } .sprknopf { width: 96px; height: 96px; border: 0; border-radius: 50%; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; } .sprknopf svg { width: 38px; height: 38px; } .sprknopf.denkt { opacity: .5; } #spr-stand progress { width: 100%; height: 8px; accent-color: var(--brand); }
+
+/* Tablet (Jakob, 27.12.2026): entscheidet die Fensterbreite, nicht der Gerätename. So passt es auch in Split View und nach dem Drehen.
+   Die Mindesthöhe hält quer gehaltene Handys draußen. Hoch: breitere Spalte, mehr Kacheln. Quer (ab 1024): Seitenleiste und zwei Spalten */
+.rteil { display: contents; }
+@media (min-width: 700px) and (min-height: 600px) {
+  .app { max-width: 900px; padding-inline: max(32px, env(safe-area-inset-left, 0px)) max(32px, env(safe-area-inset-right, 0px)); gap: 24px; }
+  .tabbar { left: calc(50vw - 260px); right: calc(50vw - 260px); } #fab { right: max(32px, calc(50vw - 418px)); }
+  .kacheln { grid-template-columns: repeat(3, minmax(0, 1fr)); } .faecher, .catgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .neuwahl { grid-template-columns: repeat(3, minmax(0, 1fr)); } .neuwahl button.breit { grid-column: auto; flex-direction: column; justify-content: space-between; align-items: flex-start; min-height: 150px; }
+  .hk .inhalt { min-height: 420px; } .hk.voll, .det-oben .titelbild { margin-inline: -32px; } .det-oben .titelbild { width: calc(100% + 64px); height: 420px; }
+  .wkarten { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scrim { align-items: center; padding: 24px; } .scrim > .sheet { max-width: 600px; border-radius: var(--r-group); padding: 14px 28px 28px; max-height: 84vh; max-height: 84dvh; } .sheet .grab { top: -14px; margin: -14px -28px -12px; }
+  .cook .bar, .cook .body, .cook .foot2, .stimme { max-width: 780px; } .cook .steptext { font-size: 2.6rem; } .cook .steptext.viel { font-size: 2.1rem; }
+  .cook .kochzutaten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+}
+@media (min-width: 1000px) and (min-height: 600px) {
+  :root, :root[data-menu="fest"], :root[data-menu="text"] { --tabbar-h: 0px; --rand: 104px; }
+  body { padding-left: calc(var(--rand) + env(safe-area-inset-left, 0px)); } .app { max-width: 1120px; }
+  .tabbar, [data-menu="fest"] .tabbar, [data-menu="text"] .tabbar { left: calc(12px + env(safe-area-inset-left, 0px)); right: auto; width: 84px; top: 0; bottom: var(--panel); margin-block: auto; height: max-content; border: 1px solid var(--glasrand); border-radius: var(--r-leiste); padding: 6px; }
+  .tabbar nav { grid-auto-flow: row; gap: 6px; } .tab { min-height: 68px; }
+  #fab { right: max(32px, calc((100vw - var(--rand)) / 2 - 528px)); bottom: calc(24px + var(--unten)); }
+  .toast { left: calc(50% + var(--rand) / 2); }
+  .catgrid, .faecher { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .app:has(> .hk) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-auto-flow: dense; align-items: start; } .app:has(> .hk) > * { grid-column: 1 / -1; }
+  .app > .hk:not(.voll) { grid-column: 1; grid-row: span 2; } .app > .hk:not(.voll) .inhalt { min-height: 520px; } .app:has(> .hk:not(.voll)) > .kurz, .app:has(> .hk:not(.voll)) > .sec:has(> .kacheln) { grid-column: 2; } .app:has(> .hk:not(.voll)) .kacheln { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app:has(> .rteil) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: 40px; align-items: start; } .rteil { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; min-width: 0; } .rteil + .rteil { padding-top: 8px; }
+  .rteil .det-oben .titelbild { width: 100%; margin-inline: 0; height: 320px; border-radius: var(--r-group); }
+  .cook .bar, .cook .body, .cook .foot2, .stimme { max-width: 960px; }
+  .kpseite:has(> .kpkopf) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; } .kpseite:has(> .kpkopf) > * { grid-column: 2; } .kpseite > .kpkopf { grid-column: 1; grid-row: 1 / span 4; } .kpkopf .kpbild { max-height: 460px; }
+}

@@ -7,7 +7,7 @@
     function zurueckZiel() {
       if ($("#layer .cook") || $("#layer .kueche")) return null;
       if ($("#layer .sheet")) return "sheet";
-      var sel = ['[data-a="back"]', '[data-a="cat-back"]', '[data-a="liste-zurueck"]', '[data-a="suche-zu"]'];
+      var sel = ['[data-a="back"]', '[data-a="cat-back"]', '[data-a="liste-zurueck"]', '[data-a="suche-zu"]', '[data-a="kp-seite-zu"]'];
       for (var k = 0; k < sel.length; k++) { var b = $("#app " + sel[k]); if (b) return b; }
       return null;
     }
@@ -110,13 +110,13 @@
     if (a === "tipp-auf") { tippAuf(el.dataset.t, el.dataset.h, el); return; }
     if (a === "tipp-zu") { tippZu(); return; }
     if (/^einf-/.test(a)) { einfKlick(a, el); return; }
-    if (/^kp-|^nw-auf$/.test(a)) { kpKlick(a, el); return; }
+    if (/^kp-|^nw-auf$/.test(a)) { kpKlick(a, el); return; } if (/^spr-/.test(a)) { sprKlick(a, el); return; }
     if (/^kind-/.test(a)) { kindKlick(a, el); return; }
     if (/^rf-/.test(a)) { rfKlick(a, el); return; }
     if (/^stimme-/.test(a)) { stimmeKlick(a, el); return; }
     if (/^(laden-|gang-(reihe|hoch|runter)|oft-)/.test(a)) { ladenKlick(a, el); return; }
     switch (a) {
-      case "tab": UI.tab = el.dataset.t; UI.detail = null; UI.ort = null; UI.vkam = false; UI.neigeMehr = false; if (UI.tab === "kategorien" && el.closest(".tabbar")) { UI.cat = null; UI.liste = null; }
+      case "tab": UI.tab = el.dataset.t; UI.detail = null; UI.ort = null; UI.vkam = false; UI.neigeMehr = false; UI.kpSeite = ""; if (UI.tab === "kategorien" && el.closest(".tabbar")) { UI.cat = null; UI.liste = null; }
         if (el.closest(".tabbar")) { UI.homeSuche = false; UI.q = ""; UI.chip = null; }
         render(); window.scrollTo(0, 0); break;
       case "fab": UI.fab = !UI.fab; renderFab(); break;

@@ -27,10 +27,10 @@ function kernSchlank(src) {
 }
 if (/<\/script/i.test(kern)) throw new Error("Kern enthält </script>");
 const kleinerKern = (datei) => { const t = fs.readFileSync(path.join(root, "kern", datei), "utf8").replace(/^\s*\/\/.*$/gm, "").replace(/^\/\*\*[\s\S]*?\*\//, "").replace(/\n\s*\n/g, "\n"); if (/<\/script/i.test(t)) throw new Error(datei + " enthält </script>"); return t; };
-const vorrat = kleinerKern("vorrat-kern.js"), stimme = kleinerKern("stimme-kern.js"), romanisch = kleinerKern("romanisch-kern.js"), laeden = kleinerKern("laeden-kern.js"), ausgewogen = kleinerKern("ausgewogen-kern.js"), kinder = kleinerKern("kinder-kern.js"), foto = kleinerKern("foto-kern.js");
+const vorrat = kleinerKern("vorrat-kern.js"), stimme = kleinerKern("stimme-kern.js"), romanisch = kleinerKern("romanisch-kern.js"), laeden = kleinerKern("laeden-kern.js"), ausgewogen = kleinerKern("ausgewogen-kern.js"), kinder = kleinerKern("kinder-kern.js"), foto = kleinerKern("foto-kern.js"), mahlzeit = kleinerKern("mahlzeit-kern.js");
 const nw = fs.readFileSync(path.join(root, "daten/naehrwerte.json"), "utf8");
 const zentral = fs.readFileSync(path.join(root, "daten/gelernt-zentral.json"), "utf8");
-const body = tpl.replace("/*KERN*/", () => kern).replace("/*VORRAT*/", () => vorrat).replace("/*STIMME*/", () => stimme).replace("/*ROMANISCH*/", () => romanisch).replace("/*LAEDEN*/", () => laeden).replace("/*AUSGEWOGEN*/", () => ausgewogen).replace("/*KINDER*/", () => kinder).replace("/*FOTO*/", () => foto).replace("/*NAEHRWERTE*/", () => nw).replace("/*ZENTRAL*/", () => zentral);
+const body = tpl.replace("/*KERN*/", () => kern).replace("/*VORRAT*/", () => vorrat).replace("/*STIMME*/", () => stimme).replace("/*ROMANISCH*/", () => romanisch).replace("/*LAEDEN*/", () => laeden).replace("/*AUSGEWOGEN*/", () => ausgewogen).replace("/*KINDER*/", () => kinder).replace("/*FOTO*/", () => foto).replace("/*MAHLZEIT*/", () => mahlzeit).replace("/*NAEHRWERTE*/", () => nw).replace("/*ZENTRAL*/", () => zentral);
 
 const docs = path.join(root, "docs");
 fs.mkdirSync(docs, { recursive: true });
@@ -56,6 +56,7 @@ fs.cpSync(path.join(root, "app/bilder"), path.join(docs, "bilder"), { recursive:
 fs.cpSync(path.join(root, "app/kueche"), path.join(docs, "kueche"), { recursive: true }); // 3D-Küche und Gerätebilder für den Rundgang (25.12.2026)
 fs.cpSync(path.join(root, "app/video"), path.join(docs, "video"), { recursive: true }); // Video der Einführung (26.12.2026)
 fs.cpSync(path.join(root, "app/schriften"), path.join(docs, "schriften"), { recursive: true }); // Schriften der App (OFL)
+fs.cpSync(path.join(root, "app/sprache"), path.join(docs, "sprache"), { recursive: true }); // Spracherkennung (Whisper), geladen erst nach einem Ja
 fs.mkdirSync(path.join(docs, "lesen"), { recursive: true }); fs.copyFileSync(path.join(root, "app/bon-leser.js"), path.join(docs, "lesen/bon-leser.js")); // übrige Dateien in docs/lesen sind fest (Tesseract)
 fs.writeFileSync(path.join(docs, "manifest.webmanifest"), JSON.stringify({
   name: "Kombüse – Rezepte aus Instagram", short_name: "Kombüse", lang: "de", start_url: "./", scope: "./", display: "standalone",
@@ -89,7 +90,7 @@ self.addEventListener("fetch", e => {
     }).catch(() => caches.match("index.html").then(hit => hit || caches.match("./"))));
     return;
   }
-  const gross = /(bls-suche|zutaten-welt|kuechen-modell|laeden-de)\\.json$/.test(u.pathname) || /\\/(bergamot|lesen|bilder|kueche|schriften)\\//.test(u.pathname);
+  const gross = /(bls-suche|zutaten-welt|kuechen-modell|laeden-de)\\.json$/.test(u.pathname) || /\\/(bergamot|lesen|bilder|kueche|schriften)\\/|\\/sprache\\/[^/]+js$/.test(u.pathname);
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
     if (res.ok && gross) { const copy = res.clone(); caches.open(DATEN).then(c => c.put(e.request, copy)); }
     return res;

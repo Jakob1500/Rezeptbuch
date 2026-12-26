@@ -10,7 +10,7 @@ Ziel: neue Fassungen erst am eigenen iPhone prüfen, die echte App bleibt unver�
 
 Aufruf: python3 tools/test-app-bauen.py <ziel-ordner>   (z. B. docs/test auf main)
 """
-import json, os, sys, time, hashlib
+import json, os, sys, time, hashlib, shutil
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -76,6 +76,7 @@ else:
 <p>Nach dem Teilen immer <b>Kombüse TEST</b> öffnen, nicht die normale App.</p></body></html>""")
 seite = seite.replace("__KB__", kb)
 open(os.path.join(ziel, "index.html"), "w", encoding="utf-8").write(seite)
+shutil.copytree(os.path.join(ROOT, "app", "sprache"), os.path.join(ziel, "sprache"), dirs_exist_ok=True)  # Spracherkennung, geladen erst nach einem Ja
 reg = open(os.path.join(DOCS, "bergamot", "registry.json"), encoding="utf-8").read()
 open(os.path.join(ziel, "bergamot-registry.json"), "w", encoding="utf-8").write(__import__("re").sub(r'"name": "bergamot/(?!v2/(?:fren|esen)/)', '"name": "../bergamot/', reg))
 # Französisch und Spanisch liegen bis zur Übertragung nur bei der Test-App
@@ -159,7 +160,7 @@ self.addEventListener("fetch", e => {
     }).catch(() => caches.match("index.html").then(hit => hit || caches.match("./"))));
     return;
   }
-  const gross = /(bls-suche|zutaten-welt|kuechen-modell|laeden-de)\\.json$/.test(u.pathname) || /\\/(bergamot|lesen|bilder|kueche|schriften)\\//.test(u.pathname);
+  const gross = /(bls-suche|zutaten-welt|kuechen-modell|laeden-de)\\.json$/.test(u.pathname) || /\\/(bergamot|lesen|bilder|kueche|schriften)\\/|\\/sprache\\/[^/]+js$/.test(u.pathname);
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
     if (res.ok && gross) { const copy = res.clone(); caches.open(DATEN).then(c => c.put(e.request, copy)); }
     return res;

@@ -26,7 +26,7 @@
     renderFab(); planTermine.l = null; planAufraeumen(); renderTabs();
     if (!UI.detail && UI.tab === "kategorien") coachMerken("kategorien");
     var html = UI.detail ? viewDetail(UI.detail) : ({ rezepte: viewRezepte, kategorien: viewKategorien, einkauf: viewEinkauf, vorrat: viewVorrat, kompass: viewKompass, neu: viewNeu })[UI.tab]();
-    $("#app").innerHTML = html;
+    $("#app").innerHTML = geraetWort(html);
     setTimeout(teilenVorbereiten, 0);
     if (COACH.key) setTimeout(coachPos, 0);
     if (UI.detail && !$("#layer").innerHTML) setTimeout(function () { if (UI.detail && !$("#layer").innerHTML) originalHinweis(UI.detail); }, 400);

@@ -1,0 +1,21 @@
+  // ------------------------------------------------------------------ Einführung: „Selbst testen“ (Jakob, 26.12.2026: lieber ein Knopf zum Ausprobieren als noch eine Aufnahme)
+  // Kleine Beispiele im Erklär-Fenster. Alles hier ist erfunden und wird nicht gespeichert. Neues Beispiel: ein Eintrag in EINF_TEST und einfTest("name") auf der Seite.
+  var EINF_T = null, EINF_STAND = ["leer", "halb voll", "voll"];
+  function einfTest(k) { return '<button class="btn soft" data-a="einf-test" data-k="' + k + '">' + ic("tap") + 'Selbst testen</button>'; }
+  var EINF_TEST = {
+    vorrat: { titel: "Vorrat ausprobieren", neu: function () { return { l: [["Linsen", 2], ["Karotten", 1], ["Kokosmilch", 1]], gekocht: false }; },
+      zeig: function (t) { var leer = t.l.filter(function (x) { return !x[1]; }).map(function (x) { return x[0]; });
+        return '<p>Tippe auf eine Zutat oder koche das Curry.</p><div class="group">' + t.l.map(function (x, n) { return '<button class="row" data-a="einf-t" data-n="' + n + '"><span class="main"><span class="title">' + x[0] + '</span><span class="sub">' + EINF_STAND[x[1]] + '</span></span><span class="einfpegel" data-s="' + x[1] + '" aria-hidden="true"><i></i></span></button>'; }).join("") + '</div>' +
+          '<button class="btn accent" data-a="einf-t" data-n="kochen">' + (t.gekocht ? 'Von vorn' : 'Linsen-Curry kochen') + '</button><p class="small" role="status">' + (leer.length ? '<b>Auf der Einkaufsliste:</b> ' + leer.join(", ") : 'Nichts fehlt. Die Einkaufsliste ist leer.') + '</p>'; },
+      tipp: function (t, n) { if (n !== "kochen") { t.l[n][1] = (t.l[n][1] + 2) % 3; return t; } if (t.gekocht) return this.neu(); t.l.forEach(function (x) { x[1] = Math.max(0, x[1] - 1); }); t.gekocht = true; return t; } },
+    kompass: { titel: "Kompass ausprobieren", neu: function () { return { g: { huelse: 0, gemuese: 2, vollkorn: 1, nuss: 1, fisch: 2 }, z: "huelse", t: "Die Nadel zeigt auf Hülsenfrüchte: Die waren selten dabei." }; },
+      zeig: function (t) { return '<p>Koch etwas mit Linsen und schau auf die Nadel.</p>' + kpBild({ l: Object.keys(t.g).map(function (k) { return { k: k, s: t.g[k] }; }), zeigt: t.z }).replace(/data-a="kp-seite" data-v=/g, 'data-a="einf-t" data-n=') + '<p class="small" role="status">' + t.t + '</p><button class="btn accent" data-a="einf-t" data-n="linsen">' + (t.g.huelse < 2 ? 'Linsensuppe kochen' : 'Von vorn') + '</button>'; },
+      tipp: function (t, n) {
+        if (n !== "linsen") { t.t = '<b>' + KP_BLATT[n] + ':</b> ' + esc(KP_RAT[n][0]); return t; } if (t.g.huelse === 2) return this.neu(); t.g.huelse++; if (t.g.huelse === 2) { t.z = "vollkorn"; t.t = "Hülsenfrüchte sind jetzt oft dabei. Die Nadel dreht sich zum Vollkorn."; } else t.t = "Das Blatt wächst. Noch einmal Linsen in der nächsten Woche?"; return t; } },
+    kinder: { titel: "Mit Kind ausprobieren", neu: function () { return { k: "" }; },
+      zeig: function (t) { var f = KinderKern.portionen(2, t.k ? [{ s: t.k }] : []), z = function (g) { return Math.round(g * f / 10) * 10 + " g "; };
+        return '<p>Wer isst mit?</p><div class="seg" role="group" aria-label="Wer isst mit">' + [["", "Zwei Große"], ["klein", "mit Kleinkind"], ["schule", "mit Schulkind"]].map(function (x) { return '<button data-a="einf-t" data-n="' + x[0] + '" aria-pressed="' + (t.k === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div><div class="group">' + [[100, "Nudeln"], [150, "Tomaten"], [50, "Möhren"]].map(function (x) { return '<div class="row"><span class="qty">' + z(x[0]) + '</span><span class="main">' + x[1] + '</span></div>'; }).join("") + '</div><p class="small" role="status">' + (t.k ? 'Die Mengen passen sich an. Am Rezept steht, worauf du fürs Kind achten solltest.' : 'Die Mengen reichen für zwei Erwachsene.') + '</p>'; },
+      tipp: function (t, n) { t.k = n; return t; } }
+  };
+  function einfTestAuf(k) { var x = EINF_TEST[k]; if (!x) return; EINF_T = { k: k, t: x.neu() }; (EINF.zahl = EINF.zahl || {})[k + " selbst getestet"] = 1; tippAuf(x.titel, x.zeig(EINF_T.t)); var b = $("#tipp .sheet > .btn.soft"); if (b) b.textContent = "Fertig"; }
+  function einfTestTipp(n) { var x = EINF_T && EINF_TEST[EINF_T.k], z = $("#tipp .erkltext"); if (!x || !z) return; EINF_T.t = x.tipp(EINF_T.t, n); z.innerHTML = x.zeig(EINF_T.t); }

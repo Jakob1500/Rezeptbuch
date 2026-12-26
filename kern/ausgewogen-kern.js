@@ -78,9 +78,9 @@
   // Wünsche: worauf jemand achten will. w = Nährwert, nach dem passende Rezepte sortiert werden; g = Gruppen, die dazu passen
   var ZIELE = [
     ["gemuese", "Mehr Gemüse", { g: ["gemuese"], text: "Fünf Portionen Obst und Gemüse am Tag, je etwa 110 Gramm.", q: "kreis" }],
-    ["eiweiss", "Mehr Eiweiß", { w: "protein", g: ["huelse", "fisch", "ei", "milch"], text: "Erwachsene brauchen 0,8 Gramm je Kilo Körpergewicht, ab 65 Jahren 1 Gramm. Wer mindestens fünf Stunden in der Woche trainiert, kann mehr brauchen.", q: "sport" }],
+    ["eiweiss", "Mehr Eiweiß", { w: "protein", g: ["huelse", "fisch", "ei", "milch"], auch: ["fleisch"], text: "Erwachsene brauchen 0,8 Gramm je Kilo Körpergewicht, ab 65 Jahren 1 Gramm. Wer mindestens fünf Stunden in der Woche trainiert, kann mehr brauchen.", q: "sport" }],
     ["ballast", "Mehr Ballaststoffe", { w: "fiber", g: ["vollkorn", "huelse", "gemuese"], text: "Mindestens 30 Gramm am Tag. Im Schnitt sind es in Deutschland 18 bis 19. Langsam steigern und genug trinken.", q: "ballast" }],
-    ["eisen", "Mehr Eisen", { w: "iron", g: ["huelse", "blatt", "vollkorn"], text: "Vitamin C zum Essen hilft beim Aufnehmen, zum Beispiel Paprika oder Zitronensaft. Kaffee und Tee besser mit Abstand. Ob dir Eisen fehlt, zeigt nur eine Blutuntersuchung.", q: "eisen" }],
+    ["eisen", "Mehr Eisen", { w: "iron", g: ["huelse", "blatt", "vollkorn"], auch: ["fleisch"], text: "Vitamin C zum Essen hilft beim Aufnehmen, zum Beispiel Paprika oder Zitronensaft. Kaffee und Tee besser mit Abstand. Ob dir Eisen fehlt, zeigt nur eine Blutuntersuchung.", q: "eisen" }],
     ["calcium", "Mehr Calcium", { w: "calcium", g: ["milch", "blatt"], text: "1000 Milligramm am Tag für Erwachsene. Gute Quellen sind Milchprodukte, Brokkoli, Grünkohl und calciumreiches Mineralwasser.", q: "calcium" }],
     ["omega3", "Mehr Omega-3", { w: "omega3", g: ["fettfisch", "omega"], text: "Fettreicher Fisch wie Lachs oder Hering. Pflanzlich: Leinöl, Rapsöl und Walnussöl.", q: "fisch" }],
     ["wfleisch", "Weniger Fleisch", { ohne: ["fleisch", "wurst"], g: ["huelse"], text: "Höchstens 300 Gramm Fleisch und Wurst in der Woche.", q: "fleisch" }],
@@ -136,7 +136,8 @@
     ["Jod nicht vergessen", "Jodiertes Salz in der Küche ist eine einfache Quelle, gerade ohne Fisch und Milch.", "vegan", { nur: ["vegetarisch", "vegan"] }],
     ["Vegan: worauf achten", "Neben Vitamin B12 lohnt ein Blick auf Eiweiß, Omega-3, Calcium, Eisen, Zink, Selen und Jod.", "vegan", { nur: ["vegan"] }]
   ];
-  function happen(jetzt, diet) { var l = HAPPEN.filter(function (h) { var f = h[3] || {}; return !(f.nur && f.nur.indexOf(diet) === -1) && !(f.ohne && f.ohne.indexOf(diet) !== -1); }); var h = l[Math.floor(jetzt / (7 * TAG)) % l.length]; return { titel: h[0], text: h[1], q: h[2] }; }
+  function wissen(diet) { return HAPPEN.filter(function (h) { var f = h[3] || {}; return !(f.nur && f.nur.indexOf(diet) === -1) && !(f.ohne && f.ohne.indexOf(diet) !== -1); }); }
+  function happen(jetzt, diet) { var l = wissen(diet), h = l[Math.floor(jetzt / (7 * TAG)) % l.length]; return { titel: h[0], text: h[1], q: h[2] }; }
 
   /** eintraege: [{t: Zeit, g: {gruppe: Gramm je Portion}, m: "frueh|mittag|abend|snack"}]
    *  Ergebnis: n Gerichte, genug, zahl je Gruppe, hinweise (sortiert, stark = darf auf die Startseite), gut */
@@ -162,6 +163,11 @@
     var wunsch = {}; ziele.forEach(function (z) { var x = ZIEL[z]; if (x) { (x.g || []).forEach(function (k) { wunsch[k] = 1; }); (x.ohne || []).forEach(function () { wunsch.fleisch = 1; }); } });
     aus.hinweise.forEach(function (h, i) { h.rang = (h.stark ? 0 : 10) + (wunsch[h.k] ? 0 : 5) + i / 10; }); aus.hinweise.sort(function (a, b) { return a.rang - b.rang; }); return aus;
   }
+  /** Fünf Blätter für das Kompass-Bild: 0 selten, 1 ab und zu, 2 oft. zeigt = Blatt, auf das die Nadel zeigt, oder "" */
+  function rose(aus, diet) {
+    var l = ["huelse", "gemuese", "vollkorn", "nuss", diet === "vegetarisch" || diet === "vegan" ? "omega" : "fisch"], erste = (aus.hinweise || []).filter(function (h) { return l.indexOf(h.k) !== -1 || h.sucht.some(function (k) { return l.indexOf(k) !== -1; }); })[0];
+    return { l: l.map(function (k) { var z = aus.zahl[k] || 0, h = (aus.hinweise || []).filter(function (x) { return x.k === k; })[0]; return { k: k, s: !aus.genug || !z ? 0 : (aus.gut || []).indexOf(k) !== -1 ? 2 : h && h.stark ? 0 : 1, z: z }; }), zeigt: !aus.genug || !erste ? "" : l.indexOf(erste.k) !== -1 ? erste.k : erste.sucht.filter(function (k) { return l.indexOf(k) !== -1; })[0] };
+  }
   /** Gruppen für die Anzeige: „Grünes Gemüse“ statt „Gemüse, Grünes Gemüse“ */
   function anzeige(g) { var da = gruppen(g), hat = function (k) { return da.indexOf(k) !== -1; }; return da.filter(function (k) { return k !== "omega" && !(k === "gemuese" && hat("blatt")) && !(k === "getreide" && hat("vollkorn")) && !(k === "fisch" && hat("fettfisch")); }); }
   /** Pluspunkte für den Wochenvorschlag: selten gegessene Gruppen und eigene Wünsche. Klein genug, dass Vorrat und Lieblinge weiter zählen */
@@ -169,12 +175,12 @@
     var da = gruppen(g), p = 0; ((aus && aus.hinweise) || []).forEach(function (h) { if (h.sucht.some(function (k) { return da.indexOf(k) !== -1; }) && !(h.ohne || []).some(function (k) { return da.indexOf(k) !== -1; })) p += h.stark ? 2.5 : 1.5; });
     (ziele || []).forEach(function (z) { var x = ZIEL[z]; if (!x) return; if ((x.g || []).some(function (k) { return da.indexOf(k) !== -1; })) p += 0.8; if ((x.ohne || []).some(function (k) { return da.indexOf(k) !== -1; })) p -= 1.5; }); return Math.max(-2, Math.min(5, p));
   }
-  /** Eigene Rezepte zu einem Wunsch, das beste zuerst. liste: [{g, werte, …}] */
+  /** Eigene Rezepte zu einem Wunsch, das beste zuerst. liste: [{g, werte, …}]. Der Nährwert allein reicht nicht: Es muss auch eine der genannten Quellen drin sein (sonst zählten Käsenudeln als „Mehr Eisen“) */
   // Ab hier gilt ein Rezept als gute Quelle: etwa ein Viertel des Tageswerts der DGE je Portion
   var AB = { protein: 15, fiber: 8, iron: 3.5, calcium: 250, omega3: 0.3 };
   function passend(liste, ziel) {
     var x = ZIEL[ziel]; if (!x || !(x.g || x.w)) return [];
-    return liste.map(function (r) { var da = gruppen(r.g), hat = (x.g || []).filter(function (k) { return da.indexOf(k) !== -1; }).length, weg = (x.ohne || []).some(function (k) { return da.indexOf(k) !== -1; }); return { r: r, p: weg ? -1 : x.w ? (r.werte && r.werte[x.w] >= AB[x.w] ? r.werte[x.w] : -1) : hat }; })
+    return liste.map(function (r) { var da = gruppen(r.g), hat = (x.g || []).filter(function (k) { return da.indexOf(k) !== -1; }).length, weg = (x.ohne || []).some(function (k) { return da.indexOf(k) !== -1; }); return { r: r, p: weg ? -1 : x.w ? (r.werte && r.werte[x.w] >= AB[x.w] && (hat || (x.auch || []).some(function (k) { return da.indexOf(k) !== -1; })) ? r.werte[x.w] : -1) : hat }; })
       .filter(function (y) { return y.p > 0; }).sort(function (a, b) { return b.p - a.p; }).map(function (y) { return y.r; });
   }
   /** Startseite nur selten: höchstens alle 14 Tage, und nur wenn kaum gekocht wurde oder etwas über Wochen gar nicht vorkam */
@@ -197,6 +203,6 @@
     return "\ufeff" + ["Datum;Mahlzeit;Gericht;Gruppen;kcal;Eiweiß g;Kohlenhydrate g;Fett g;Ballaststoffe g;Eisen mg;Calcium mg;Omega-3 g"].concat(l.slice().sort(function (a, b) { return a.t - b.t; }).map(function (e) {
       var d = new Date(e.t), w = e.w || {}, p = function (n) { return (n < 10 ? "0" : "") + n; }; return [p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear(), mm[e.m] || "", f(e.n), f(gruppen(e.g).map(function (k) { return GRUPPEN[k][0]; }).join(", ")), z(w.kcal), z(w.protein), z(w.carbs), z(w.fat), z(w.fiber), z(w.iron), z(w.calcium), z(w.omega3)].join(";"); })).join("\r\n") + "\r\n";
   }
-  var api = { STAND: STAND, QUELLEN: QUELLEN, GRUPPEN: GRUPPEN, ZIELE: ZIELE, ZIEL: ZIEL, SCHWANGER: SCHWANGER, warnungen: warnungen, B12: B12, HAPPEN: HAPPEN, MIN_GERICHTE: MIN_GERICHTE, gruppeVon: gruppeVon, gramm: gramm, gruppen: gruppen, anzeige: anzeige, auswertung: auswertung, punkte: punkte, passend: passend, karte: karte, happen: happen, sauber: sauber, tabelle: tabelle };
+  var api = { STAND: STAND, QUELLEN: QUELLEN, GRUPPEN: GRUPPEN, ZIELE: ZIELE, ZIEL: ZIEL, SCHWANGER: SCHWANGER, warnungen: warnungen, B12: B12, HAPPEN: HAPPEN, MIN_GERICHTE: MIN_GERICHTE, gruppeVon: gruppeVon, gramm: gramm, gruppen: gruppen, anzeige: anzeige, auswertung: auswertung, punkte: punkte, passend: passend, karte: karte, happen: happen, wissen: wissen, sauber: sauber, tabelle: tabelle, rose: rose };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.AusgewogenKern = api;
 })(typeof window !== "undefined" ? window : this);
