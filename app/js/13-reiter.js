@@ -1,5 +1,5 @@
   // ------------------------------------------------------------------ Tabs
-  var TABS = [["rezepte", "Rezepte", "book"], ["kategorien", "Kategorien", "grid"], ["einkauf", "Einkauf", "bag"], ["vorrat", "Vorrat", "jar"]]; // „Neu“ ist seit 0.20.34 der +-Knopf oben bei „Rezepte“ (Jakob, 11.12.)
+  var TABS = [["rezepte", "Rezepte", "book"], ["kategorien", "Kategorien", "grid"], ["einkauf", "Einkauf", "bag"], ["vorrat", "Vorrat", "jar"], ["kompass", "Kompass", "compass"]]; // „Neu“ ist seit 0.20.34 der +-Knopf oben bei „Rezepte“ (Jakob, 11.12.)
   function renderTabs() {
     var shopCount = S.shopping.list.length ? shoppingItems().filter(function (i) { return !i.have && !S.shopping.done[i.key]; }).length : 0;
     $("#tabs").innerHTML = TABS.filter(function (t) { return fnAn(t[0]); }).map(function (t) {
@@ -22,9 +22,10 @@
   }
   function render() {
     V.personen(S.prefs.persons);
+    if (UI.tab === "kompass" && !kpAn()) UI.tab = "rezepte";
     renderFab(); planTermine.l = null; planAufraeumen(); renderTabs();
     if (!UI.detail && UI.tab === "kategorien") coachMerken("kategorien");
-    var html = UI.detail ? viewDetail(UI.detail) : ({ rezepte: viewRezepte, kategorien: viewKategorien, einkauf: viewEinkauf, vorrat: viewVorrat, neu: viewNeu })[UI.tab]();
+    var html = UI.detail ? viewDetail(UI.detail) : ({ rezepte: viewRezepte, kategorien: viewKategorien, einkauf: viewEinkauf, vorrat: viewVorrat, kompass: viewKompass, neu: viewNeu })[UI.tab]();
     $("#app").innerHTML = html;
     setTimeout(teilenVorbereiten, 0);
     if (COACH.key) setTimeout(coachPos, 0);

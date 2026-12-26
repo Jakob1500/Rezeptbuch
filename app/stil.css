@@ -206,7 +206,7 @@ body.mitfab .app { padding-bottom: calc(var(--tabbar-h) + 92px + env(safe-area-i
 /* Tab-Leiste */
 .tabbar { position: fixed; left: max(14px, calc(50vw - 306px)); right: max(14px, calc(50vw - 306px)); bottom: calc(var(--panel) + max(12px, var(--unten) - 12px)); z-index: 20; transform: translate3d(0, 0, 0); will-change: transform; background: var(--glas); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4);
   border: 1px solid var(--glasrand); border-radius: var(--r-leiste); padding: 5px; box-shadow: 0 8px 28px rgba(0,0,0,.14); }
-.tabbar nav { max-width: 640px; margin: 0 auto; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; min-height: 56px; }
+.tabbar nav { max-width: 640px; margin: 0 auto; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: 56px; }
 .tab { border: 0; border-radius: var(--r-ctl); padding: 0; background: none; display: grid; justify-items: center; align-content: center; gap: 3px; color: var(--muted); font-size: 0.7rem; font-weight: 600; position: relative; }
 .tab svg { width: 24px; height: 24px; }
 .tab[aria-current="page"] { color: var(--auf-soft); background: var(--brand-soft); font-weight: 700; }
@@ -553,7 +553,7 @@ a { color: var(--accent); }
 :root[data-menu="fest"], :root[data-menu="text"] { --tabbar-h: 62px; }
 [data-menu="fest"] .tabbar, [data-menu="text"] .tabbar { left: 0; right: 0; bottom: var(--panel); border-radius: 0; border: 0; border-top: 1px solid var(--line); box-shadow: none; background: color-mix(in srgb, var(--bg) 90%, transparent); padding: 3px max(8px, env(safe-area-inset-right, 0px)) var(--unten) max(8px, env(safe-area-inset-left, 0px)); }
 [data-menu="fest"] .tab[aria-current="page"], [data-menu="text"] .tab[aria-current="page"] { background: none; color: var(--brand-text); }
-[data-menu="text"] .tab svg { display: none; } [data-menu="text"] .tab { font-size: 0.86rem; } [data-menu="text"] .tab .pill { position: static; order: 2; }
+[data-menu="text"] .tab svg { display: none; } [data-menu="text"] .tab { font-size: clamp(0.66rem, 3.3vw, 0.86rem); } [data-menu="text"] .tab .pill { position: static; order: 2; }
 /* Baukasten: Leiste unten, die App dahinter ist die Vorschau */
 #bau[hidden] { display: none; }
 #bau { position: fixed; left: 0; right: 0; bottom: 0; z-index: 36; height: var(--panel); background: #1B1B1B; color: #fff; font-family: var(--font-sys); padding: 14px 14px var(--unten); display: flex; flex-direction: column; gap: 12px; }
@@ -690,8 +690,16 @@ button, summary { -webkit-user-select: none; user-select: none; -webkit-touch-ca
 #nah { display: grid; gap: 14px; } #nah p { margin: 0; } .row[role="checkbox"] .check { pointer-events: none; } .row[role="checkbox"] .check svg { opacity: 0; } .row[aria-checked="true"] > .check { background: var(--accent); border-color: var(--accent); } .row[aria-checked="true"] > .check svg { opacity: 1; }
 .einfteil { display: grid; gap: 10px; } .einfteil h2 { font-size: 1.05rem; margin: 0; } .einfteil .wrapchips { margin: 0; } .farbpunkt { width: 16px; height: 16px; border-radius: 50%; flex: none; } .einfteil .chip { display: inline-flex; align-items: center; gap: 8px; }
 /* Kompass „Ausgewogen essen“ (26.12.2026) */
+.kpseite { display: grid; gap: 22px; min-width: 0; } .kpseite > * { min-width: 0; margin-block: 0; } .kpschalter { display: grid; }
 .kph { padding: 16px 18px; display: grid; gap: 6px; } .kph + .kph { border-top: 1px solid var(--line); } .kph > b { font-size: 1.02rem; } .kph > span { color: var(--muted); line-height: 1.45; font-size: 0.95rem; }
 .kpk .tippliste { padding-block: 2px; }
 .kpf { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 4px; } .kpf .btn { width: auto; }
 .kpwarn ul { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; gap: 12px; } .kpwarn li { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; } .kpwarn li + li { border-top: 1px solid var(--line); padding-top: 12px; }
 .kpq { color: var(--brand-text); font-size: 0.86rem; min-height: 44px; display: inline-flex; align-items: center; text-underline-offset: 3px; }
+/* Tastatur offen (05a-tastatur.js): was davor liegt, füllt genau den sichtbaren Teil; Leiste und Plus sind solange weg */
+html.tastatur :is(.dstart, .kueche, .cook, .scrim, .coach) { top: var(--vv-t); bottom: auto; height: var(--vv-h); }
+html.tastatur .scrim > .sheet { max-height: calc(var(--vv-h) - 12px); padding-bottom: 14px; } html.tastatur .scrim > .schleier { inset: -100vh 0; }
+html.tastatur .dstart.einf > .einffuss { padding-block: 8px 10px; } html.tastatur .dstart.einf > .einfkopf { padding-top: max(8px, calc(env(safe-area-inset-top, 0px) - var(--vv-t))); }
+html.tastatur :is(.tabbar, #fab) { visibility: hidden; }
+/* Hinter ganzen Seiten (Einführung, Küche, Kochen) ist die App nicht zu sehen, auch nicht für einen Augenblick */
+html:has(#layer > :is(.dstart, .kueche, .cook)) :is(#app, .tabbar, #fab) { visibility: hidden; } html:has(#layer > :is(.dstart, .kueche, .cook)) body { background: var(--bg); }

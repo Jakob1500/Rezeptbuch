@@ -89,7 +89,7 @@
   }
   // Suche über alle Einstellungen: [Name, Suchwörter, Aktion, Seite]. Neue Option → hier eine Zeile
   var EINST_INDEX = [["Fertige Designs, Farben, Schrift", "aussehen design farbe thema baukasten menü ecken theme", "einstell", "aussehen"], ["Hell oder dunkel", "darstellung dunkelmodus nacht dark", "einstell", "aussehen"], ["Rezepte ohne Foto", "bild beispielbild symbol", "einstell", "aussehen"],
-    ["Bereiche an oder aus", "funktionen vorrat wochenplan einkaufsliste ausschalten", "einstell", "funktionen"], ["Kassenbon und Barcode", "scannen kamera bon", "einstell", "funktionen"], ["Kurzbefehl einrichten", "instagram teilen shortcut", "setup", ""], ["Alle aus Instagram holen", "export import zip", "export-anleitung", ""], ["Nicht gespeicherte Rezepte", "verworfen papierkorb gelöscht", "einstell", "holen"],
+    ["Bereiche an oder aus", "funktionen vorrat wochenplan einkaufsliste kompass reiter ausschalten", "einstell", "funktionen"], ["Kassenbon und Barcode", "scannen kamera bon", "einstell", "funktionen"], ["Kurzbefehl einrichten", "instagram teilen shortcut", "setup", ""], ["Alle aus Instagram holen", "export import zip", "export-anleitung", ""], ["Nicht gespeicherte Rezepte", "verworfen papierkorb gelöscht", "einstell", "holen"],
     ["Abteilungen sortieren", "gang reihenfolge laden supermarkt einkauf", "einstell", "einkauf"], ["Meine Läden", "ort standort supermarkt laden-modus gps nähe rewe edeka aldi lidl postleitzahl", "einstell", "einkauf"], ["Übersetzen", "sprache englisch niederländisch französisch spanisch deutsch bergamot", "einstell", "sprache"], ["Titel auf Deutsch oder Englisch", "sprache", "einstell", "sprache"], ["Tassen in Gramm", "einheiten cups ml umrechnen mengen", "einstell", "sprache"], ["Originaltext zeigen", "sprache englisch", "einstell", "sprache"],
     ["Sicherung", "backup icloud neues iphone gerät wiederherstellen laden", "einstell", "daten"], ["Speicherplatz", "belegt speicher größe mb", "einstell", "daten"], ["Was die App gelernt hat", "regeln löschen schicken", "lern-show", ""], ["Einführung ansehen", "start tour rundgang", "einf-ansehen", ""], ["Anleitungen", "hilfe tipps erklärung", "einstell", "hilfe"], ["Datenschutz und Quellen", "info einwilligung daten", "info", ""],
     ["Name, Personen, Ernährung", "haushalt profil vegan vegetarisch portionen", "profil", ""], ["Zutaten, die du nicht isst", "allergie ausschließen ohne", "profil", ""], ["Deine Küche", "geräte ofen mixer", "profil", ""], ["Nährwerte und Kompass", "nährwerte anzeigen ausschalten kalorien eiweiß protein ausgewogen mahlzeit eintragen antientzündlich", "profil", ""], ["Hinweise für die Schwangerschaft", "schwanger warnung kompass wunsch", "kp-zeigen", ""]];
@@ -108,9 +108,9 @@
   }
   // „Ich & Haushalt“ (Jakob, 12.12.): alles, was die Person und ihren Haushalt betrifft – bleibt auf ihren Geräten
   var NIVEAUS = [["einsteiger", "Einsteiger", "einfache Rezepte, mehr Hinweise"], ["geuebt", "Geübt", "koche regelmäßig"], ["profi", "Profi", "darf gern aufwendig sein"]];
-  var FUNKTIONEN = [["einkauf", "Einkaufsliste", "bag", "Was dir für Rezepte fehlt"], ["vorrat", "Vorrat", "jar", "Was du zu Hause hast"], ["woche", "Wochenplan", "clock", "Was du wann kochst"]];
+  var FUNKTIONEN = [["einkauf", "Einkaufsliste", "bag", "Was dir für Rezepte fehlt"], ["vorrat", "Vorrat", "jar", "Was du zu Hause hast"], ["woche", "Wochenplan", "clock", "Was du wann kochst"], ["kompass", "Kompass", "compass", "Was in deinen Gerichten selten vorkam"]];
   var FUNKTIONEN_EXTRA = [["bon", "Kassenbon einlesen", "file", "Foto genügt. Bleibt auf dem Gerät"], ["barcode", "Barcode scannen", "camera", "Nur die Nummer geht an Open Food Facts"]]; // erst einschalten (Jakob, 24.12.); in der Test-App von Anfang an da (Jakob, 25.12.)
-  function fnAn(k) { var f = S.prefs.funktionen || {}; if (k === "bon" || k === "barcode") return (f[k] == null ? TESTPROTOKOLL : f[k] === true) && f.vorrat !== false; return f[k] !== false; }
+  function fnAn(k) { if (k === "kompass") return kpAn(); var f = S.prefs.funktionen || {}; if (k === "bon" || k === "barcode") return (f[k] == null ? TESTPROTOKOLL : f[k] === true) && f.vorrat !== false; return f[k] !== false; }
   // Küchen-Rundgang: eigene 3D-Küche, sechs Bereiche, 54 Geräte. Beim Einrichten und unter „Ich & Haushalt“ → „Deine Küche“ (Jakob, 25.12.2026)
   var KUECHE = [
 ["Arbeitsplatte","Mixen, rühren, zerkleinern",["Pürierstab","Handrührgerät","Küchenmaschine","Standmixer","Zerkleinerer","Thermomix","Mörser","Gewürzmühle","Passiermühle"]],
@@ -255,7 +255,7 @@
     if (k === "ohne") return '<div class="wrapchips">' + OHNE_VORSCHLAG.concat(S.prefs.ohne.filter(function (w) { return OHNE_VORSCHLAG.indexOf(w) === -1; })).map(function (w) { var on = S.prefs.ohne.indexOf(w) !== -1;
         return '<button class="chip' + (on ? " on" : "") + '" data-a="ob-ohne" data-w="' + esc(w) + '" aria-pressed="' + on + '" data-keep="1">' + esc(w) + '</button>'; }).join("") + '</div>' +
       '<div class="addrow"><input class="input" id="ohne-immer-q" placeholder="Andere Zutat" autocomplete="off" enterkeyhint="done"><button class="btn soft" data-a="ohne-immer-add" data-keep="1">Hinzufügen</button></div>';
-    return funktionsFelder("ob-funktion");
+    return funktionsFelder("ob-funktion", FUNKTIONEN.filter(function (f) { return f[0] !== "kompass"; })); // nach dem Kompass fragt die letzte Seite
   }
   function onboardStart() { if (S.prefs.designGefragt) onboardSheet(false); else { UI.nachDesign = true; designStart(); } }
   function onboardSheet(nachtrag) {
@@ -347,7 +347,7 @@
       (showNutri() ? sec("scale", "Woher die Nährwerte kommen",
         '<p>Die Werte berechnet die App aus dem Bundeslebensmittelschlüssel, der amtlichen deutschen Nährwertdatenbank (Max Rubner-Institut, 2025).</p>' +
         '<ul><li>Stück- und Löffelgewichte sind Richtwerte. Die Ergebnisse sind Näherungen, keine Laborwerte.</li><li>„proteinreich“ und „ballaststoffreich“ folgen den EU-Regeln für nährwertbezogene Angaben (Europäisches Parlament &amp; Rat der Europäischen Union, 2006). Labels wie „eisenreich“ gelten je Portion: Eine Portion liefert mindestens 30 % des Tagesbedarfs. Die EU-Regel für Verpackungen gilt je 100 g – die Erklärung beim Antippen zeigt beides.</li>' +
-        '<li>Die Werte sind keine Ernährungs- oder Gesundheitsberatung.</li><li>Im Profil unter „Nährwerte und Kompass“ schaltest du alles ab oder die Zahlen offen dazu.</li></ul>' +
+        '<li>Die Werte sind keine Ernährungs- oder Gesundheitsberatung.</li><li>Im Profil unter „Nährwerte und Kompass“ schaltest du alles ab oder die Zahlen offen dazu. Nur den Kompass schaltest du auch unter Einstellungen → „Funktionen“ an oder aus.</li></ul>' +
         '<p class="small muted">' + esc(BLS_HINWEIS) + '</p>', false,
         '<p><b>Schwellen pro Portion:</b> proteinreich ab 20 % der Energie aus Eiweiß · ballaststoffreich ab 3 g je 100 kcal · „…reich“ ab 30 % des Tagesbezugswerts: Eisen 4,2 mg · Calcium 240 mg · Magnesium 112,5 mg · Zink 3 mg · Jod 45 µg · Vitamin B12 0,75 µg · Vitamin D 1,5 µg · Folat 60 µg · Vitamin C 24 mg (Nährstoffbezugswerte nach Europäisches Parlament &amp; Rat der Europäischen Union, 2011, Anhang XIII) · omega-3-reich ab 0,6 g je 100 kcal.</p>' +
         '<p><b>Wann Werte als verlässlich gelten:</b> wenn mindestens 80 % der Zutaten (ohne Gewürze) zugeordnet sind. Sonst steht „teilweise berechnet“ dabei, und die App vergibt keine Labels. Die App unterscheidet roh, gekocht und abgetropft (z. B. Reis, Kichererbsen aus der Dose). Fehlt eine Zutat, ergänzt du sie mit einem Tipp: aus dem BLS oder mit den Werten von der Verpackung.</p>' +

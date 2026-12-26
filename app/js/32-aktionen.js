@@ -275,7 +275,7 @@
       case "kueche-eigen-add": kuecheEigenAdd(); break;
       case "kueche-eigen-weg": S.prefs.geraeteEigen.splice(+el.dataset.i, 1); kuecheSpeichern(); if (UI.kueche.ende) kuecheMalen(); else $("#keigen").innerHTML = kuecheEigen(); break;
       case "pref-funktion": case "ob-funktion":
-        var fu = S.prefs.funktionen || {}, fk = el.dataset.f; fu[fk] = !fnAn(fk); S.prefs.funktionen = fu; save("prefs");
+        var fu = S.prefs.funktionen || {}, fk = el.dataset.f; if (fk === "kompass") { kpSchalten(!kpAn(), el); break; } fu[fk] = !fnAn(fk); S.prefs.funktionen = fu; save("prefs");
         el.setAttribute("aria-checked", String(fnAn(fk))); if (!fnAn(UI.tab)) UI.tab = "rezepte"; render(); break;
       case "geraet-hab-ich": var gl2 = S.prefs.geraete || []; if (gl2.indexOf(el.dataset.g) === -1) gl2.push(el.dataset.g); S.prefs.geraete = gl2; save("prefs"); render(); toast(el.dataset.g + " ist jetzt in deiner Küche"); break;
       case "geraet-ok": if (S.recipes[id]) { S.recipes[id].geraetOk = true; save("recipes"); render(); } break;
