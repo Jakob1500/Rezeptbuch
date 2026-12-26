@@ -280,6 +280,10 @@
   {
    "name": "Blogs und Videos: Bezahlschranke wird erkannt, keine verlorenen oder erfundenen Zutaten, bessere Übersetzung",
    "merkmal": "ohneVerlust"
+  },
+  {
+   "name": "Einführung: Seite, was mit deinen Daten passiert",
+   "merkmal": "datenSeite"
   }
  ]
 }
