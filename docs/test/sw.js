@@ -1,5 +1,5 @@
 // Offline-Speicher der TEST-App – löscht nur eigene Speicher, nie die der echten App
-const CACHE = "kombuese-test-07d9f709d6-6b2f8e65";
+const CACHE = "kombuese-test-9cc799a9a8-6b2fa097";
 const DATEN = "kombuese-test-daten-bd74ba80";
 const FILES = ["./", "index.html", "manifest.webmanifest", "logo-k-180.png", "logo-k-192.png", "schriften/jakarta.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
@@ -8,6 +8,7 @@ self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (u.origin !== location.origin || e.request.method !== "GET") return;
   if (/\/(teilen\.html|t\/(index\.html)?)$/.test(u.pathname)) return; // Zwischenseite fürs Teilen: nie als App-Seite speichern
+  if (/\.mp4$/.test(u.pathname)) return; // Safari lädt Videos stückweise (Range), das kann der Offline-Speicher nicht beantworten
   if (/\/(symbol|logo-test)\/|\/webapp-test\.html$|\/kurzbefehl(\.html$|\/)/.test(u.pathname)) return; // Symbol holt iOS direkt aus dem Netz; Nebenseiten nie als App-Seite speichern
   if (e.request.mode === "navigate" || /\/test\/(index\.html)?$/.test(u.pathname)) {
     e.respondWith(fetch(e.request, { cache: "no-cache" }).then(res => {
