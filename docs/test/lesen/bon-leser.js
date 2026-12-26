@@ -1,4 +1,4 @@
-// Texterkennung für den Kassenbon – läuft als eigener Hintergrundprozess komplett auf dem Gerät (24.12.2026).
+// Texterkennung für Kassenbon und Rezeptfoto – läuft als eigener Hintergrundprozess komplett auf dem Gerät (24.12.2026).
 // Tesseract (Apache-2.0) als WebAssembly aus tesseract.js-core 7.0.0, deutsche Daten aus tessdata_fast. Keine fremden Abrufe.
 "use strict";
 let api = null, Kern = null;
@@ -26,6 +26,6 @@ self.onmessage = async ev => {
     await start(); self.postMessage({ stand: "lesen" });
     Kern.FS.writeFile("/input", new Uint8Array(ev.data.bild)); api.SetVariable("tessedit_pageseg_mode", String(ev.data.psm || 6)); api.SetVariable("preserve_interword_spaces", "1");
     if (api.SetImageFile(1, 0) === 1) throw new Error("Bild nicht lesbar");
-    api.Recognize(null); self.postMessage({ text: sauber(api.GetTSVText(0)) });
+    api.Recognize(null); self.postMessage(ev.data.art === "rezept" ? { tsv: api.GetTSVText(0) } : { text: sauber(api.GetTSVText(0)) }); // Rezeptseiten brauchen die Lage der Wörter: Titel, Spalten, Absätze (kern/foto-kern.js)
   } catch (e) { self.postMessage({ fehler: String(e && e.message || e) }); }
 };
