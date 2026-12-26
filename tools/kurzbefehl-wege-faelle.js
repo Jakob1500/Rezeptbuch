@@ -70,3 +70,14 @@ const wdh = reel(TCAP + WERB); module.exports.push(
   { n: "Blog nennt HTML in den Zutaten", ein: reel(BCAP + ": " + u, { web: { [u]: seite("Bananenbrot", BZ, BS, { ld: { "@type": "Recipe", name: "Bananenbrot<img src=x onerror=alert(1)>", recipeIngredient: BZ.map(x => "<b>" + x + "</b>"), recipeInstructions: BS.map(x => ({ "@type": "HowToStep", text: "<p>" + x + "</p>" })) } }) } }), soll: BSOLL },
   { n: "Zuerst ohne Ton geteilt", ein: wdh, soll: { zut: TZ, titel: /Zucchini-Pasta/i }, spur: 1 },
   { n: "Danach mit Ton nochmal geteilt", ein: { ...wdh, video: { vorMin: 1, ton: TONP } }, soll: { neu: 0, vorhanden: wdh.id, zut: TZ, schritte: 3, titel: /Zucchini-Pasta/i }, spur: 1 });
+// Beiträge, in denen nur der Blog-Link steht (26.12.2026: 79 echte Blogseiten nachgespielt, hier die Fehlerarten mit eigenen Texten)
+const NUR = (text, blog) => reel(text, { web: { [u]: blog || seite("Bananenbrot", BZ, BS, { ld: true }) } }), kurz = u.replace("https://www.", "");
+const ABO = { html: `<html><head><title>Bananenbrot - Testblog</title></head><body><a>Direkt zum Inhalt</a><div>Suche/</div>${RAND}<div>Rezepte</div><h1>Bananenbrot</h1><div>50 Min · 4 Portionen</div><h2>Zutaten</h2><h2>Zubereitung</h2><h2>Nährwerte</h2><div>Portionen − 4 +</div><ul><li>3 reife Bananen</li><li>250 g Mehl</li></ul><h3>Premium-Rezept</h3><p>Mit Premium weiterkochen</p><p>7 Tage fertig geplant. Tausch einfach aus, worauf du keine Lust hast.</p><p>7 Tage gratis testen, danach 60 € pro Jahr.</p><h3>Ähnliche Rezepte</h3><div>Müsli 21 g Protein 10 Min</div></body></html>` };
+module.exports.push(
+  { n: "Nur Link: Adresse allein", ein: NUR(u), soll: BSOLL },
+  { n: "Nur Link: nach einem Pfeil", ein: NUR("Rezept 👉 " + u), soll: BSOLL },
+  { n: "Nur Link: www ohne https", naechste: true, ein: NUR("Rezept auf dem Blog:\nwww." + kurz), soll: BSOLL },
+  { n: "Nur Link: Adresse ohne https und ohne www", naechste: true, ein: reel("Bananenbrot\n\nRezept auf dem Blog:\n" + kurz, { web: { ["https://" + kurz]: seite("Bananenbrot", BZ, BS, { ld: true }) } }), soll: BSOLL },
+  { n: "E-Mail-Adresse ist kein Blog-Link", naechste: true, ein: reel(LINSEN + "\n\nFragen? hallo@testblog-kochen.de/kontakt"), soll: L },
+  { n: "Nur Link: Blog hinter Bezahlschranke", ein: NUR("Bananenbrot 😍\n\nDas ganze Rezept findest du hier: " + u, ABO), soll: { neu: 1, zut: [], titel: /^Bananenbrot$/ } },
+  { n: "Nur Link: Seite ohne Rezept", ein: NUR(u, { html: "<html><body><a>Direkt zum Inhalt</a><h1>Gewinnspiel zum Jahresabo</h1><p>Gewinne einen Platz im Wochenplan. Teilnahme bis Sonntag.</p></body></html>" }), soll: { neu: 0 } });

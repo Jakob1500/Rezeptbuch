@@ -276,6 +276,10 @@
   {
    "name": "Einführung: klarere Texte, Küchen-Rundgang immer dabei, Video startet sofort",
    "merkmal": "einfart"
+  },
+  {
+   "name": "Blogs und Videos: Bezahlschranke wird erkannt, keine verlorenen oder erfundenen Zutaten, bessere Übersetzung",
+   "merkmal": "ohneVerlust"
   }
  ]
 }

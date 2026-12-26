@@ -105,6 +105,7 @@
       if (kandidaten.length) { UI.blogPending = { url: url, text: text, isHtml: isHtml }; setTimeout(function () { blogWahlSheet(kandidaten); }, 250); UI.tab = "rezepte"; UI.detail = null; return true; }
       var bInput = isHtml ? { caption: "", blogHtml: text, blogUrl: url, url: url } : { caption: "", commentText: text, blogUrl: url, url: url };
       startDraft(bInput);
+      if (UI.draft && (UI.draft.res.recipe.elsewhere || {}).wo === "bezahlseite") { UI.draft = null; UI.tab = "rezepte"; UI.detail = null; setTimeout(function () { sheet('<h2>Nur mit Abo lesbar</h2><p class="small">Diese Seite zeigt das ganze Rezept nur zahlenden Mitgliedern. Hast du dort ein Abo, kopiere Zutaten und Zubereitung und füge sie unter „Hinzufügen“ ein.</p><button class="btn soft" data-a="close-sheet">Schließen</button>'); }, 300); return true; }
       if (UI.draft && UI.draft.res.recipe.ingredients.length >= 2) {
         var bOut = addRecipe(UI.draft.res, { input: bInput }); UI.draft = null; UI.tab = "rezepte"; UI.detail = bOut.id;
         setTimeout(function () { toast("Rezept vom Blog gespeichert"); }, 300); return true;
@@ -165,12 +166,13 @@
     if (same) { UI.tab = "rezepte"; UI.detail = same.id; setTimeout(function () { toast("Schon in der Kombüse"); }, 300); var accS = (same.recipe.source && same.recipe.source.account) || account; if (accS) setTimeout(function () { folgenPruefen(accS); }, 1800); return true; }
     startDraft(input);
     // Weder Zutaten noch Schritte und kein Hinweis auf ein Rezept (Café-Tipp, Reisevideo): nachfragen statt ein leeres Rezept anlegen
-    if (forceSave !== "sicher" && UI.draft && !(UI.draft.like && UI.draft.like.recipe) && !UI.draft.res.recipe.ingredients.length && !UI.draft.res.recipe.steps.length && caption) {
+    var nurAbo = !!UI.draft && (UI.draft.res.recipe.elsewhere || {}).wo === "bezahlseite" && !!UI.draft.res.recipe.title; // Name speichern und sagen, woran es liegt
+    if (forceSave !== "sicher" && !nurAbo && UI.draft && !(UI.draft.like && UI.draft.like.recipe) && !UI.draft.res.recipe.ingredients.length && !UI.draft.res.recipe.steps.length && caption) {
       UI.keinRezept = p; UI.draft = null; UI.tab = "rezepte"; UI.detail = null; setTimeout(function () { sheet('<h2>Kein Rezept gefunden</h2><p class="small">In diesem Beitrag stehen keine Zutaten und keine Zubereitung. Gibt es das Rezept im Video, speichere das Video und teile den Beitrag noch einmal.</p><button class="btn accent" data-a="close-sheet">Nicht speichern</button><button class="btn soft" data-a="trotzdem-speichern">Trotzdem speichern</button>'); }, 300);
       return true;
     }
     // Rezept erkannt (oder bewusst geteilt und Text vorhanden): sofort speichern, ohne weiteren Tipp
-    if (UI.draft && ((UI.draft.like && UI.draft.like.recipe) || (forceSave && caption && caption.length > 40))) {
+    if (UI.draft && ((UI.draft.like && UI.draft.like.recipe) || nurAbo || (forceSave && caption && caption.length > 40))) {
       var out = addRecipe(UI.draft.res, { input: input, typ: UI.draft.like ? UI.draft.like.typ : null });
       UI.draft = null; UI.tab = "rezepte"; UI.detail = out.id;
       if (!out.dupe) { var accF = (S.recipes[out.id].recipe.source && S.recipes[out.id].recipe.source.account) || account; if (accF) setTimeout(function () { folgenPruefen(accF); }, 1800); }

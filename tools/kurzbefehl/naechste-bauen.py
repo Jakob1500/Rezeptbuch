@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Nächste Fassung des Kurzbefehls „In die Kombüse“ (26.12.2026), gebaut aus der ausgelieferten Fassung.
   1  Blog-Link ohne Satzzeichen am Ende: „https://blog.de/rezept.“ und „(https://blog.de/rezept/)“ luden bisher eine falsche Adresse.
-  2  „www.blog.de/rezept“ bekommt https:// davor, sonst wurde der Blog nicht geladen.
+  2  „www.blog.de/rezept“ und „blog.de/rezept“ bekommen https:// davor, sonst wurde der Blog nicht geladen.
   3  Shop-, Video- und Sammel-Links (Amazon, YouTube, TikTok, Linktree …) zählen nicht als Blog; der nächste Link kommt dran.
   4  Videos in Fotos bleiben unberührt, wenn Zutaten und Schritte schon im Beitrag oder als Rezeptblock im Blog stehen
      (Aufnahme von Jakob, 26.12.2026: sonst nahm der Kurzbefehl irgendein Video der letzten 10 Minuten und löschte es).
@@ -17,9 +17,12 @@ i = next(n for n, a in enumerate(A) if "fbcdn" in str(a["WFWorkflowActionParamet
 alt = P(i)["WFMatchTextPattern"]
 assert alt.endswith(r'|ogp\.me))[^\s"<>\p{Cf}]+'), alt
 P(i)["WFMatchTextPattern"] = alt.replace(r'|ogp\.me))[^\s"<>\p{Cf}]+', r"""|ogp\.me|youtube\.com|youtu\.be|tiktok\.com|amazon\.|amzn\.|linktr\.ee|beacons\.ai|stan\.store|pinterest\.|pin\.it|threads\.net|spotify\.|apple\.com|paypal\.|shopltk\.|ltk\.app))[^\s"<>\p{Cf}]*[^\s"<>\p{Cf}.,;:!?)\]}'“”…]""")
+# 7  „blog.de/rezept“ ganz ohne https:// und www. ist auch ein Blog-Link (nur mit etwas hinter dem Schrägstrich; E-Mail-Adressen nicht)
+start = r"(https?://|www\.)"; assert P(i)["WFMatchTextPattern"].startswith(start)
+P(i)["WFMatchTextPattern"] = r"(https?://|www\.|(?<![\p{L}\p{N}@./_-])(?=[a-z0-9][a-z0-9-]{1,60}(?:\.[a-z0-9-]{2,60}){0,2}\.(?:com|de|net|org|blog|at|ch|co\.uk|io|eu|info|me|app|nl|fr|es|it)/[^\s/]))" + P(i)["WFMatchTextPattern"][len(start):]
 s = next(n for n in range(i, len(A)) if P(n).get("WFVariableName") == "BlogLink")
 muster = next(copy.deepcopy(a) for a in A if a["WFWorkflowActionIdentifier"].endswith("text.replace")); setzen = copy.deepcopy(A[s]); u = str(uuid.uuid5(uuid.NAMESPACE_URL, "kombuese-www")).upper()
-muster["WFWorkflowActionParameters"].update(UUID=u, WFInput={"Value": {"attachmentsByRange": {"{0, 1}": {"Type": "Variable", "VariableName": "BlogLink"}}, "string": "\ufffc"}, "WFSerializationType": "WFTextTokenString"}, WFReplaceTextFind=r"^www\.", WFReplaceTextReplace="https://www.")
+muster["WFWorkflowActionParameters"].update(UUID=u, WFInput={"Value": {"attachmentsByRange": {"{0, 1}": {"Type": "Variable", "VariableName": "BlogLink"}}, "string": "\ufffc"}, "WFSerializationType": "WFTextTokenString"}, WFReplaceTextFind=r"^(?!https?://)", WFReplaceTextReplace="https://")
 setzen["WFWorkflowActionParameters"]["WFInput"] = {"Value": {"Type": "ActionOutput", "OutputUUID": u, "OutputName": "Updated Text"}, "WFSerializationType": "WFTextTokenAttachment"}
 if "UUID" in setzen["WFWorkflowActionParameters"]: setzen["WFWorkflowActionParameters"]["UUID"] = str(uuid.uuid5(uuid.NAMESPACE_URL, "kombuese-www-setzen")).upper()
 A[s + 1:s + 1] = [muster, setzen]
