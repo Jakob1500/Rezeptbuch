@@ -116,13 +116,6 @@
   function dornStufe(tage) { return Math.min(DORN.length, 1 + Math.floor(1.8 * Math.sqrt(Math.max(0, tage)))); }
   function dornTage() { if (!S.meta.dornSeit) { S.meta.dornSeit = Date.now(); save("meta"); } return Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(S.meta.dornSeit).setHours(0, 0, 0, 0)) / 86400000 + 0.05); }
   function dornBlatt(l) { var d = l * 0.29; return 'M0 0C' + l * 0.22 + ' ' + -d + ' ' + l * 0.66 + ' ' + -d + ' ' + l + ' 0C' + l * 0.66 + ' ' + d + ' ' + l * 0.22 + ' ' + d + ' 0 0Z'; }
-  // Derselbe Zweig ausgewachsen und aufgerichtet für die Willkommensseite: Er wächst in gut 2 Sekunden vom unteren Rand hoch, Blätter und Beeren erscheinen dort, wo die Spitze gerade vorbeikommt.
-  function dornWaechst() {
-    var an = function (x) { return Math.round(300 + 1500 * (1 - Math.sqrt(1 - Math.min(1, (110 + (x - 40) * 1.035) / 340)))); }, warte = function (ms) { return ' style="animation-delay:' + ms + 'ms"'; };
-    return '<svg class="sanddorn waechst" viewBox="0 0 168 264" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g transform="translate(23 254) rotate(-48) translate(-40 -108)"><path class="zw" pathLength="100"' + warte(300) + ' d="M-60 150C-20 125 10 110 40 108C96 104 160 92 262 50"/><path class="zw kurz" pathLength="100"' + warte(an(118)) + ' d="M118 100C140 112 160 116 184 114"/>' +
-      DORN.filter(function (t) { return t[0] !== "b"; }).map(function (t) { return '<g transform="translate(' + t[1] + ' ' + t[2] + ') rotate(' + t[3] + ')"><path class="teil b' + t[0] + '"' + warte(an(t[1]) + 80) + ' d="' + dornBlatt(t[4]) + '"/></g>'; }).join("") +
-      '<g class="be">' + DORN.filter(function (t) { return t[0] === "b"; }).map(function (t) { return '<g transform="translate(' + t[1] + ' ' + t[2] + ')"><circle class="teil" r="' + t[3] + '"' + warte(an(t[1]) + 420) + '/></g>'; }).join("") + '</g></g></svg>';
-  }
   function sanddornBild() {
     var n = Math.max(dornStufe(dornTage()), S.meta.dornStufe || 1), teile = DORN.slice(0, n), beeren = teile.filter(function (t) { return t[0] === "b"; }).length;
     if (n !== S.meta.dornStufe) { S.meta.dornStufe = n; save("meta"); }

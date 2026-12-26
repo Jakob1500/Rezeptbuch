@@ -18,7 +18,7 @@ Prüfen: `node tools/bewegung-test.js docs`
 | Meldung | Slide in, Swipe to dismiss | 400 / 200 ms `ease`; weg ab 45 px oder 0,11 px/ms | `toast()`, `toastZurueck()` |
 | Plus-Menü | Origin-aware pop in | aus dem Knopf, `scale(.95)`, 180 / 120 ms | `renderFab()` |
 | Eingeblendetes | Pop in | `rein(el, "scale(.97)", 160)` | `rein()` |
-| Willkommen: Sanddorn wächst | Line drawing, Stagger | einmal, gut 2 s; Zweig 1500 ms (`stroke-dashoffset`, einzige Ausnahme von Regel 1), Blätter und Beeren 520 ms `--raus` aus `scale(.4)`; „Los geht’s“ geht sofort | `dornWaechst()` |
+| Willkommen: Sanddorn wächst | Zeitraffer, Idle sway | auf Wunsch von Jakob: 5,6 s Wachsen, danach Wind mit Böen, nur solange die Seite offen ist; „Los geht’s“ geht sofort; bei „Bewegung reduzieren“ gleich ausgewachsen | `dornLos()` in `16b-willkommen.js` |
 | Zeile wischen | Swipe action | ab 70 px, oder 45 px mit Schwung; Innehalten löst nicht aus | `weit()` |
 
 `--raus` = `cubic-bezier(.23,1,.32,1)`, `--fenster` = `cubic-bezier(.32,.72,0,1)`

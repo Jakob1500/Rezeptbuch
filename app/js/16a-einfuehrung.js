@@ -66,7 +66,7 @@
       '<div class="einffuss">' + (einfFilmAn(k) ? '<button class="btn soft" data-a="einf-film">Abspielen</button>' : '') + (schluss ? '<button class="btn soft" data-a="einf-spaeter">Später</button><button class="btn accent" data-a="einf-kurz">Jetzt einrichten</button>' : (EINF.i && !einfFilmAn(k) ? '<button class="btn soft" data-a="einf-zurueck">Zurück</button>' : '') + (letzte ? '<button class="btn accent" data-a="einwilligung-ok">Einverstanden</button>' : '<button class="btn accent" data-a="einf-weiter">' + (k === "willkommen" ? 'Los geht’s' : 'Weiter') + '</button>')) + '</div>';
     if (alt) alt.innerHTML = html; else { $("#layer").innerHTML = '<div class="dstart einf" role="dialog" aria-modal="true" aria-label="Einführung" tabindex="-1">' + html + '</div>'; ebeneRein("dstart"); }
     $("#layer .einf").classList.toggle("film", einfFilmAn(k)); $("#layer .einf").classList.toggle("hallo", k === "willkommen");
-    var b = $("#layer .einfbody"); b.scrollTop = y; if (neu) { try { $("#layer .einf").focus({ preventScroll: true }); } catch (e) { /* egal */ } if (alt) rein(b, "translateY(8px)", 200); } if (k === "clip") einfUhr();
+    var b = $("#layer .einfbody"); b.scrollTop = y; if (neu) { try { $("#layer .einf").focus({ preventScroll: true }); } catch (e) { /* egal */ } if (alt) rein(b, "translateY(8px)", 200); } if (k === "clip") einfUhr(); if (k === "willkommen") dornLos();
   }
   // Nach der Einwilligung: wie oft welche Seite angesehen wurde (nur Anzahl)
   function einfZaehlen() { var N = nutzungSpeicher(); if (!N || !EINF.zahl) return; Object.keys(EINF.zahl).forEach(function (k) { N.an["Einführung: " + k] = (N.an["Einführung: " + k] || 0) + EINF.zahl[k]; }); EINF.zahl = null; save("lernen"); }
