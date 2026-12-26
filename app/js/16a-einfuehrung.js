@@ -39,8 +39,8 @@
       (EINF.alles ? '<p class="small muted">Diese Teile siehst du später in der App.</p>' + rest.map(teil).join("") : '<button class="btn soft" data-a="einf-alles">' + rest.length + ' weitere Teile zeigen</button>') + '<p class="small muted">Alles lässt sich jederzeit ändern: „Ich & Haushalt“ → „Aussehen“.</p>';
   }
   // Echtes Video (Jakob, 26.12.2026; Reel mit Zustimmung, Name steht im Video). Ohne Netz oder wenn das Gerät es nicht abspielt: die gezeichnete Fassung darunter
-  var EINF_VIDEO = "video/rezept-aus-instagram-1.mp4";
-  function einfFilm() { return '<div class="einffilm"><video src="' + EINF_VIDEO + '" poster="video/rezept-aus-instagram-1.jpg" width="720" height="1280" muted playsinline preload="auto" aria-label="Video ohne Ton: In Instagram auf den Papierflieger tippen, „Teilen“, „Mehr anzeigen“, „In die Kombüse“. Danach in der Kombüse auf das Plus, „Geteiltes einfügen“ und „Einsetzen“."></video></div><button class="btn soft" data-a="einf-film">Abspielen</button>'; }
+  var EINF_VIDEO = "video/rezept-aus-instagram-2.mp4";
+  function einfFilm() { return '<div class="einffilm"><video src="' + EINF_VIDEO + '" poster="video/rezept-aus-instagram-2.jpg" width="720" height="1280" muted playsinline preload="auto" aria-label="Video ohne Ton: In Instagram auf den Papierflieger tippen, „Teilen“, „Mehr anzeigen“, „In die Kombüse“. Danach in der Kombüse auf das Plus, „Geteiltes einfügen“ und „Einsetzen“."></video></div><button class="btn soft" data-a="einf-film">Abspielen</button>'; }
   function einfFilmStart() {
     var v = $("#layer .einffilm video"), knopf = function () { var b = $('#layer [data-a="einf-film"]'); if (b) b.textContent = v.ended ? "Noch einmal ansehen" : v.paused ? "Abspielen" : "Anhalten"; }; if (!v) return;
     var ersatz = function () { if (!v.isConnected || EINF.ohneFilm) return; EINF.ohneFilm = true; EINF.clip = 0; einfZeigen(false); };
