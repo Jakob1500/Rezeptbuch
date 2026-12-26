@@ -39,17 +39,18 @@
       (EINF.alles ? '<p class="small muted">Diese Teile siehst du später in der App.</p>' + rest.map(teil).join("") : '<button class="btn soft" data-a="einf-alles">' + rest.length + ' weitere Teile zeigen</button>') + '<p class="small muted">Alles lässt sich jederzeit ändern: „Ich & Haushalt“ → „Aussehen“.</p>';
   }
   // Echtes Video (Jakob, 26.12.2026; Reel mit Zustimmung, Name steht im Video). Ohne Netz oder wenn das Gerät es nicht abspielt: die gezeichnete Fassung darunter
-  var EINF_VIDEO = "video/rezept-aus-instagram-2.mp4";
-  function einfFilm() { return '<div class="einffilm"><video src="' + EINF_VIDEO + '" poster="video/rezept-aus-instagram-2.jpg" width="720" height="1280" muted playsinline preload="auto" aria-label="Video ohne Ton: In Instagram auf den Papierflieger tippen, „Teilen“, „Mehr anzeigen“, „In die Kombüse“. Danach in der Kombüse auf das Plus, „Geteiltes einfügen“ und „Einsetzen“."></video></div><button class="btn soft" data-a="einf-film">Abspielen</button>'; }
+  var EINF_VIDEO = "video/rezept-aus-instagram-3.mp4";
+  function einfFilm() { return '<div class="einffilm"><video src="' + EINF_VIDEO + '" poster="video/rezept-aus-instagram-3.jpg" width="1080" height="1760" muted playsinline preload="auto" aria-label="Video ohne Ton: In Instagram auf den Papierflieger tippen, „Teilen“, „Mehr anzeigen“, „In die Kombüse“. Danach in der Kombüse auf das Plus, „Geteiltes einfügen“ und „Einsetzen“."></video></div>'; }
+  function einfFilmAn(k) { return k === "clip" && !EINF.ohneFilm && navigator.onLine !== false; } // Das Video füllt die ganze Seite, Anhalten steht unten neben „Weiter“
   function einfFilmStart() {
-    var v = $("#layer .einffilm video"), knopf = function () { var b = $('#layer [data-a="einf-film"]'); if (b) b.textContent = v.ended ? "Noch einmal ansehen" : v.paused ? "Abspielen" : "Anhalten"; }; if (!v) return;
+    var v = $("#layer .einffilm video"), knopf = function () { var b = $('#layer [data-a="einf-film"]'); if (b) b.textContent = v.ended ? "Noch einmal" : v.paused ? "Abspielen" : "Anhalten"; }; if (!v) return;
     var ersatz = function () { if (!v.isConnected || EINF.ohneFilm) return; EINF.ohneFilm = true; EINF.clip = 0; einfZeigen(false); };
     v.muted = true; v.addEventListener("error", ersatz); ["play", "pause", "ended"].forEach(function (e) { v.addEventListener(e, knopf); });
     EINF.uhr = setTimeout(function () { if (v.readyState < 2 && !v.paused) ersatz(); }, 8000); // Netz zu langsam
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { var p = v.play(); if (p && p.catch) p.catch(knopf); } // Stromsparmodus: startet erst auf Tippen
   }
   function einfClip() {
-    if (!EINF.ohneFilm && navigator.onLine !== false) return einfFilm();
+    if (einfFilmAn("clip")) return einfFilm();
     return '<div class="einfclip" data-s="' + EINF.clip + '" aria-hidden="true"><div class="ehandy"><div class="epost"><span class="ekopf"><i></i><u></u></span><span class="ebild"></span><span class="eleiste">' + ic("heart") + '<b>' + ic("share") + '</b></span><u></u><u></u></div><div class="emenu"><u></u><span>' + ic("copy") + 'Kopieren</span><span class="eziel">' + ic("bolt") + 'In die Kombüse</span></div>' +
       '<div class="erezept"><span class="ebild"></span><b>Kichererbsen-Curry</b><span>400 g Kichererbsen</span><span>200 ml Kokosmilch</span><span>1 Zwiebel</span></div><em></em></div></div><p class="einftext" role="status">' + EINF_CLIP[EINF.clip][0] + '</p>' + (EINF.clip === 3 ? '<button class="btn soft" data-a="einf-nochmal">Noch einmal ansehen</button>' : '<button class="btn soft" data-a="einf-clip-weiter">Weiter im Clip</button>');
   }
@@ -61,8 +62,9 @@
     var alt = $("#layer .einf"), y = alt && !neu ? alt.querySelector(".einfbody").scrollTop : 0; if (!alt) ebeneMerken();
     var html = '<div class="einfkopf"><span class="einfwo"><span class="small">' + (EINF_TEIL[k] || "Deine Funktionen") + '</span><span class="dots" aria-label="Seite ' + (EINF.i + 1) + ' von ' + l.length + '" role="img">' + l.map(function (q, n) { return '<i' + (n <= EINF.i ? ' class="on"' : '') + '></i>'; }).join("") + '</span></span>' + (letzte || schluss && !UI.einfNochmal ? '' : '<button class="link" data-a="einf-ende">' + (UI.einfNochmal ? 'Schließen' : 'Alles überspringen') + '</button>') + '</div>' +
       '<div class="einfbody" data-k="' + k + '"><h1>' + x[0] + '</h1>' + (x[1] ? '<p class="muted">' + x[1] + '</p>' : '') + x[2] + '</div>' +
-      '<div class="einffuss">' + (schluss ? '<button class="btn soft" data-a="einf-spaeter">Später</button><button class="btn accent" data-a="einf-kurz">Jetzt einrichten</button>' : (EINF.i ? '<button class="btn soft" data-a="einf-zurueck">Zurück</button>' : '') + (letzte ? '<button class="btn accent" data-a="einwilligung-ok">Einverstanden</button>' : '<button class="btn accent" data-a="einf-weiter">Weiter</button>')) + '</div>';
+      '<div class="einffuss">' + (einfFilmAn(k) ? '<button class="btn soft" data-a="einf-film">Abspielen</button>' : '') + (schluss ? '<button class="btn soft" data-a="einf-spaeter">Später</button><button class="btn accent" data-a="einf-kurz">Jetzt einrichten</button>' : (EINF.i ? '<button class="btn soft" data-a="einf-zurueck">Zurück</button>' : '') + (letzte ? '<button class="btn accent" data-a="einwilligung-ok">Einverstanden</button>' : '<button class="btn accent" data-a="einf-weiter">Weiter</button>')) + '</div>';
     if (alt) alt.innerHTML = html; else { $("#layer").innerHTML = '<div class="dstart einf" role="dialog" aria-modal="true" aria-label="Einführung" tabindex="-1">' + html + '</div>'; ebeneRein("dstart"); }
+    $("#layer .einf").classList.toggle("film", einfFilmAn(k));
     var b = $("#layer .einfbody"); b.scrollTop = y; if (neu) { try { $("#layer .einf").focus({ preventScroll: true }); } catch (e) { /* egal */ } if (alt) rein(b, "translateY(8px)", 200); } if (k === "clip") einfUhr();
   }
   // Nach der Einwilligung: wie oft welche Seite angesehen wurde (nur Anzahl)
