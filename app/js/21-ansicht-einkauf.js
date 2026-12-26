@@ -111,7 +111,7 @@
     var progress = need.length ? '<div class="progress" aria-hidden="true"><i style="width:' + Math.round(cart.length / need.length * 100) + '%"></i></div>' : '';
     return head + progress + guide("einkauf") + (open.length ? '<button class="btn accent" data-a="laden-start">' + ic("bag") + 'Im Laden</button>' : '') + monatsKarte() + extraZeile() + oftChips(items) +
       '<div class="wrapchips">' + recs.map(function (x) {
-        return '<span class="rchip"><span>' + esc(titleOf(S.recipes[x.id])) + ' · ' + x.servings + '</span><button data-a="unlist" data-id="' + esc(x.id) + '" aria-label="' + esc(titleOf(S.recipes[x.id])) + ' von der Liste nehmen">' + ic("x") + '</button></span>';
+        return '<span class="rchip"><span>' + esc(titleOf(S.recipes[x.id])) + ' · ' + portionText(x.servings) + '</span><button data-a="unlist" data-id="' + esc(x.id) + '" aria-label="' + esc(titleOf(S.recipes[x.id])) + ' von der Liste nehmen">' + ic("x") + '</button></span>';
       }).join("") + '</div>' +
       (dz("eink") === "eine" ? (open.length ? '<div class="group">' + Object.keys(aisles).sort(gangReihe).map(function (a2) { return aisles[a2].map(shopRow).join(""); }).join("") + '</div>' : '') : Object.keys(aisles).sort(gangReihe).map(function (a2) {
         return '<section class="sec"><div class="sec-head"><h2>' + esc(a2) + '</h2><span class="small muted num">' + aisles[a2].length + '</span></div><div class="group">' + aisles[a2].map(shopRow).join("") + '</div></section>';

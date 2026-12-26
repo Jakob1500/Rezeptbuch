@@ -78,8 +78,8 @@
   }
   function wocheStand(k) { return k.d ? planFehlt(k.id, k.d) : missingOf(S.recipes[k.id].recipe); }
   function gerichtInfo(k) {
-    if (k.ok) return "Gekocht"; var z = zeitAnzeige(S.recipes[k.id]).min, m = wocheStand(k);
-    return [z ? fmtMin(z) + " " + minUnit(z) : "", m.total ? (m.missing ? (m.missing === 1 ? "1 Zutat fehlt" : m.missing + " Zutaten fehlen") : "alles da") : ""].filter(Boolean).join(", ");
+    if (k.ok) return "Gekocht"; var z = zeitAnzeige(S.recipes[k.id]).min, m = wocheStand(k), w = k.d ? esser(k.id, k.d) : "alle";
+    return [w === "kind" ? "Nur Kinder" : w === "gross" ? "Ohne Kinder" : "", z ? fmtMin(z) + " " + minUnit(z) : "", m.total ? (m.missing ? (m.missing === 1 ? "1 Zutat fehlt" : m.missing + " Zutaten fehlen") : "alles da") : ""].filter(Boolean).join(", ");
   }
   // Oben auf der Startseite: das nächste geplante Gericht, sonst eine Idee, für die viel da ist (einen Tag lang dieselbe)
   function heuteKarten(mine) {
@@ -112,7 +112,7 @@
   // Reste-Suche „Ich habe …“ (C8)
   function resteSheet() {
     var q = UI.reste || "", res = q ? K.resteSuche(entries().filter(function (e) { return dietOk(e.recipe); }), q, { hat: haveKey }).slice(0, 12) : [];
-    sheet('<h2>Was hast du noch?</h2><p class="small muted">Zutaten mit Komma trennen. Die App zeigt Rezepte, die möglichst viele davon verwenden.</p>' +
+    sheet('<h2>Was hast du noch?</h2><p class="small muted">Zutaten mit Komma trennen.</p>' +
       '<div class="addrow"><input class="input" id="reste-q" placeholder="z. B. Zucchini, Feta, Reis" value="' + esc(q) + '" autocomplete="off" enterkeyhint="search" aria-label="Zutaten, die du hast"><button class="btn accent" style="width:auto" data-a="reste-suchen">Suchen</button></div>' +
       (q ? (res.length ? '<div class="group">' + res.map(function (x) {
         return '<button class="row" data-a="open" data-id="' + esc(x.e.id) + '"><span class="main"><span class="title">' + esc(titleOf(x.e)) + '</span><span class="sub">Mit ' + esc(x.treffer.join(", ")) + (x.fehlt.length ? ' · es fehlt: ' + esc(x.fehlt.slice(0, 4).join(", ")) + (x.fehlt.length > 4 ? " …" : "") : ' · sonst alles da') + '</span></span>' + ic("chev", "chev") + '</button>';
@@ -142,7 +142,7 @@
   function wocheNehmen() {
     var frei = planDieseWoche().filter(function (t) { return !t.ids.length; }), ids = UI.wocheAktuell || [], n = 0;
     ids.forEach(function (id, k) { var t = frei[k]; if (!t) return; (S.plan[t.key] = S.plan[t.key] || []).push(id); n++; });
-    UI.wocheLetzte = ids; save("plan"); closeSheet(); render(); toast(n ? n + " Rezepte eingeplant · „Alles einkaufen“ steht bei „Diese Woche“" : "Diese Woche ist schon voll");
+    UI.wocheLetzte = ids; ids.slice(0, n).forEach(kindNeueRunde); save("plan"); render(); if (!kindWocheSheet(ids.slice(0, n))) closeSheet(); toast(n ? n + " Rezepte eingeplant · „Alles einkaufen“ steht bei „Diese Woche“" : "Diese Woche ist schon voll");
   }
   // Kacheln auf der Startseite: Auswahl per langem Drücken anpassen (wie auf dem iPhone-Home-Bildschirm)
   var KACHEL_EXTRA = [["reste", "Ich habe …", "search", "Reste verwerten", "reste"], ["woche", "Woche vorschlagen", "clock", "mit gemeinsamen Zutaten", "woche-vorschlag"]];

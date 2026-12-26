@@ -1,6 +1,7 @@
 # Kombüse
 - Neue Funktionen zuerst nur in der Test-App (`docs/test` auf `main`); die echte App erst nach ausdrücklicher Freigabe von Jakob.
 - Laufende Tests und Stand: `UEBERGABE.md`. Aufbau und Bau: `README.md`. Sicherheit: `SICHERHEIT.md` (vor jeder Funktion mit Daten von außen lesen). Bewegung, Drücken, Wischen, Fenster: `BEWEGUNG.md`.
+- Wenig Text auf Seiten (Jakob, 26.12.2026): höchstens ein kurzer Satz, alles Längere hinter `erklaer()` oder `erklaerZeile()` (`app/js/05c-erklaeren.js`, Fenster im gleichen Stil). `tools/textmenge-test.js` misst das; neue Seiten dort eintragen.
 - Farben kommen aus `FARBWELT`, wählbare Bausteine aus `app/js/06-aussehen.js`; keine eigenen Farben oder festen Werte erfinden.
 - Neuer Bereich = neue Datei in `app/js/` (Nummer bestimmt die Reihenfolge) + Rechenteil ohne Oberfläche und Netz in `kern/`.
 - Muss in Safari, Ecosia, Chrome und Firefox laufen (`tools/browser-test.js`).

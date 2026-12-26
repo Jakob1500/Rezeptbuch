@@ -33,6 +33,7 @@
     if (!istObjekt(p)) return; var P = S.prefs, texte = function (l, n) { return Array.isArray(l) ? l.filter(function (x) { return typeof x === "string"; }).map(function (x) { return x.slice(0, 40); }).slice(0, n) : null; };
     if (typeof p.name === "string") P.name = p.name.slice(0, 60);
     if (p.persons >= 1 && p.persons <= 12) P.persons = Math.round(p.persons);
+    if (Array.isArray(p.kinder)) P.kinder = KI.sauber(p.kinder); if (istObjekt(p.kindAus)) { P.kindAus = {}; KI.WARNEN.forEach(function (w) { if (p.kindAus[w[0]] === true) P.kindAus[w[0]] = true; }); } if (typeof p.kindKompass === "boolean") P.kindKompass = p.kindKompass; var km = texte(p.kindMag, 30); if (km) P.kindMag = km;
     if (/^(alles|pescetarisch|vegetarisch|vegan)$/.test(p.diet)) P.diet = p.diet;
     if ([0, 20, 30, 45].indexOf(p.zeitWoche) !== -1) P.zeitWoche = p.zeitWoche;
     if (/^(einsteiger|geuebt|profi)$/.test(p.niveau)) P.niveau = p.niveau;

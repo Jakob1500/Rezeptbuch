@@ -37,12 +37,12 @@
   function planAufraeumen() {
     mahlPruefen(); var heute = tagKey(new Date()), weg = false;
     Object.keys(S.plan).forEach(function (d) { if (d < heute || !S.plan[d].length) { delete S.plan[d]; weg = true; } });
-    if (weg) save("plan");
+    if (weg) save("plan"); kinderAufraeumen(heute);
     Object.keys(S.meta.planOk || {}).forEach(function (k) { if (k.slice(0, 10) < heute) { delete S.meta.planOk[k]; save("meta"); } });
   }
   // Was fehlt für genau diesen Termin, wenn die Gerichte davor schon gekocht sind?
   function planFehlt(id, d) {
-    var r = S.recipes[id].recipe, f = r.servings ? (UI.servings[id] || defaultServings(r)) / r.servings : 1, res = {};
+    var r = S.recipes[id].recipe, f = r.servings ? (UI.servings[id] || defaultServings(r, d)) / r.servings : 1, res = {};
     planTermine().some(function (t) { if (t.id === id && t.d === d) return true; Object.keys(t.g).forEach(function (k) { res[k] = (res[k] || 0) + t.g[k]; }); return false; });
     var need = r.ingredients.filter(function (i) { return !i.optional && !i.teilrezept && !i.weg; });
     return { total: need.length, missing: need.filter(function (i) { return !vorratStand(i, function () { var g = K.zutatGramm(i, NW); return g == null ? null : g * f; }, res[V.schluessel(i)] || 0).da; }).length };
@@ -51,6 +51,7 @@
     var tage = planDieseWoche();
     sheet('<h2>Einplanen</h2><p class="small muted">' + esc(titleOf(S.recipes[id])) + '</p>' + guide("woche") +
       '<div class="wrapchips">' + tage.map(function (t) { var on = t.ids.indexOf(id) !== -1; return '<button class="chip' + (on ? " on" : "") + '" data-a="plan-tag" data-id="' + esc(id) + '" data-d="' + t.key + '" aria-pressed="' + on + '">' + esc(t.name) + '</button>'; }).join("") + '</div>' +
+      (kinderListe().length && tage.some(function (t) { return t.ids.indexOf(id) !== -1; }) ? '<section class="sec"><div class="sec-head"><h2>Wer isst mit?</h2></div>' + tage.filter(function (t) { return t.ids.indexOf(id) !== -1; }).map(function (t) { return '<div class="field"><label>' + esc(t.name) + '</label>' + esserFeld(id, t.key, "plan") + '</div>'; }).join("") + '</section>' : '') +
       '<button class="btn soft" data-a="close-sheet">Fertig</button>');
   }
   function listenSheet(id) {

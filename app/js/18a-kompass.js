@@ -25,7 +25,7 @@
   }
   // „Gekocht“ getippt: einmal je Rezept und Tag. „Ausgewogen“ behält zwei Monate, „Mit Zahlen“ gut ein Jahr
   function kpKochen(id) {
-    if (!kpAn() || !S.recipes[id]) return; var k = kpDaten(), jetzt = Date.now(), heute = tagKey(new Date()), grenze = jetzt - (kpZahlen() ? 400 : 60) * 864e5;
+    if (!kpAn() || !S.recipes[id] || esser(id) === "kind" && !S.prefs.kindKompass) return; var k = kpDaten(), jetzt = Date.now(), heute = tagKey(new Date()), grenze = jetzt - (kpZahlen() ? 400 : 60) * 864e5;
     k.l = k.l.filter(function (x) { return x.t > grenze && !(x.k && x.id === id && tagKey(new Date(x.t)) === heute); }); k.l.push(kpEintrag(id, jetzt)); save("kompass");
   }
   function kpEntkochen(id) { var k = kpDaten(), n = k.l.length; k.l = k.l.filter(function (x) { return !(x.k && x.id === id); }); if (k.l.length !== n) save("kompass"); }
@@ -41,7 +41,7 @@
     return '<div class="group" role="radiogroup" aria-label="Nährwerte und Kompass">' + KP_STUFEN.map(function (x) { var an = s === x[0]; return '<button class="row" role="radio" aria-checked="' + an + '" data-a="' + (aktion || "kp-stufe") + '" data-v="' + x[0] + '" data-keep="1"><span class="main"><span class="title">' + x[1] + '</span><span class="sub">' + (ohne && KURZ[x[0]] || x[2]) + '</span></span>' + (an ? ic("check") : '') + '</button>'; }).join("") + '</div>';
   }
   function kpProfil() {
-    return '<section class="sec"><div class="sec-head"><h2>Nährwerte und Kompass</h2></div>' + kpStufen() + '<p class="small muted" style="padding-inline:4px">' + (kpAn() ? 'Was du kochst, merkt sich die App nur auf diesem Gerät.' : 'Gemerkt wird erst etwas, wenn der Kompass an ist. Es bleibt auf diesem Gerät.') + '</p><div class="kpschalter">' + funktionsFelder("pref-funktion", FUNKTIONEN.filter(function (f) { return f[0] === "kompass"; })) + '</div>' +
+    return '<section class="sec"><div class="sec-head"><h2>Nährwerte und Kompass</h2>' + erklaer("Was merkt sich der Kompass?", '<p>' + (kpAn() ? 'Was du kochst, merkt sich die App nur auf diesem Gerät.' : 'Gemerkt wird erst etwas, wenn der Kompass an ist. Es bleibt auf diesem Gerät.') + '</p>') + '</div>' + kpStufen() + '<div class="kpschalter">' + funktionsFelder("pref-funktion", FUNKTIONEN.filter(function (f) { return f[0] === "kompass"; })) + '</div>' +
       (kpAn() ? '<div class="group"><button class="row" data-a="kp-zeigen">' + ic("compass") + '<span class="main"><span class="title">Kompass öffnen</span><span class="sub">Vier Wochen im Blick, Mahlzeiten und deine Wünsche</span></span>' + ic("chev", "chev") + '</button></div>' : '') + '</section>';
   }
 
@@ -65,9 +65,9 @@
     if (!kpZahlen()) h += kpHeute(k);
     h += '<section class="sec"><div class="sec-head"><h2>Worauf willst du achten?</h2></div><div class="wrapchips">' + KP.ZIELE.map(function (z) { var an = k.ziele.indexOf(z[0]) !== -1; if (z[0] === "wfleisch" && /^veg/.test(S.prefs.diet) && !an) return ""; return '<button class="chip' + (an ? " on" : "") + '" data-a="kp-ziel" data-z="' + z[0] + '" aria-pressed="' + an + '">' + esc(z[1]) + '</button>'; }).join("") + '</div>' + kpZiele(k) + '</section>';
     h += '<section class="sec"><div class="sec-head"><h2>Gut zu wissen</h2><span class="small muted">jede Woche neu</span></div><div class="group kpk"><div class="kph"><b>' + esc(w.titel) + '</b><span>' + esc(w.text) + '</span>' + kpQuelle(w.q) + '</div></div></section>';
-    return '<header class="topbar"><h1>Kompass</h1></header><div class="kpseite"><p class="small muted">Ausgewogen essen. Ein einzelner Tag entscheidet nichts, die Mischung über Wochen zählt.</p>' + h +
+    return '<header class="topbar"><h1>Kompass</h1>' + erklaer("So funktioniert der Kompass", '<p>Ein einzelner Tag entscheidet nichts, die Mischung über Wochen zählt.</p><p>Die App sieht nur, was du hier kochst oder einträgst. Was du auswärts isst und nicht einträgst, fehlt. ' + (kinderListe().length ? 'Gerichte nur für Kinder zählen ' + (S.prefs.kindKompass ? 'mit' : 'nicht mit') + '. ' : '') + 'Die Empfehlungen gelten für gesunde Erwachsene und sagen nicht, ob dir etwas fehlt. Das kann nur eine Ärztin oder ein Arzt klären. Stand der Quellen: ' + KP.STAND + '.</p>') + '</header><div class="kpseite">' + h +
       (kpZahlen() ? kpVerlauf(k) : '') +
-      '<p class="small muted" style="padding-inline:4px">Die App sieht nur, was du hier kochst oder einträgst. Was du auswärts isst und nicht einträgst, fehlt. Die Empfehlungen gelten für gesunde Erwachsene und sagen nicht, ob dir etwas fehlt. Das kann nur eine Ärztin oder ein Arzt klären. Stand der Quellen: ' + KP.STAND + '.</p>' +
+      '<p class="small muted" style="padding-inline:4px">Für gesunde Erwachsene. Ersetzt keinen ärztlichen Rat.</p>' +
       (k.l.length && !kpZahlen() ? '<button class="btn ghost" data-a="kp-leeren">Verlauf löschen</button>' : '') + '</div>';
   }
   function kpZiele(k) {
@@ -125,9 +125,8 @@
   // ---- Im Rezept, vor den Zutaten: nur mit Wunsch „Schwangerschaft“, weg bei Stufe „Aus“
   function kpWarnung(r) {
     if (!kpAn() || kpDaten().ziele.indexOf("schwanger") === -1) return ""; var l = KP.warnungen(r);
-    return '<section class="note' + (l.length ? '' : ' info') + ' kpwarn" aria-label="Hinweise für die Schwangerschaft"><b>' + (l.length ? 'Schwangerschaft: darauf achten' : 'Schwangerschaft: nichts erkannt') + '</b>' +
-      (l.length ? '<ul>' + l.map(function (w) { return '<li><b>' + esc(w.name) + '</b><span class="small muted">' + esc(w.zutaten.join(", ")) + '</span><span>' + esc(w.text) + '</span>' + kpQuelle(w.q) + '</li>'; }).join("") + '</ul>' : '') +
-      '<span class="small">' + (l.length ? '' : 'Trotzdem gilt: Fleisch, Fisch und Ei ganz durchgaren, Obst und Gemüse gründlich waschen. ') + 'Die App liest nur Zutaten und Schritte und kann etwas übersehen. Im Zweifel frag deine Arztpraxis oder Hebamme.</span></section>';
+    var h = (l.length ? '<div class="kpwarn"><ul>' + l.map(function (w) { return '<li><b>' + esc(w.name) + '</b><span class="small muted">' + esc(w.zutaten.join(", ")) + '</span><span>' + esc(w.text) + '</span>' + kpQuelle(w.q) + '</li>'; }).join("") + '</ul></div>' : '<p>Trotzdem gilt: Fleisch, Fisch und Ei ganz durchgaren, Obst und Gemüse gründlich waschen.</p>') + '<p class="small muted">Die App liest nur Zutaten und Schritte und kann etwas übersehen. Im Zweifel frag deine Arztpraxis oder Hebamme.</p>';
+    return erklaerZeile("info", l.length ? "Schwangerschaft: darauf achten" : "Schwangerschaft: nichts erkannt", l.length ? l.map(function (w) { return w.name; }).join(", ") : "Trotzdem alles gut durchgaren", l.length ? "Schwangerschaft: darauf achten" : "Schwangerschaft: nichts erkannt", h, "ssw");
   }
 
   // ---- Im Rezept: Gruppen in Worten; Nährwerte zum Aufklappen, außer bei „Mit Zahlen“

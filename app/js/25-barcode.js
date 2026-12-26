@@ -2,7 +2,7 @@
   function barcodeSheet() {
     sheet('<h2>Barcode scannen</h2><p>Fotografiere den Strichcode möglichst gerade und formatfüllend.</p><label class="btn accent" for="barfoto">' + ic("camera") + 'Strichcode fotografieren</label><input type="file" id="barfoto" accept="image/*" capture="environment" class="sr">' +
       '<div class="addrow" style="margin-top:12px"><input class="input" id="ean" inputmode="numeric" autocomplete="off" placeholder="Oder Ziffern eintippen" aria-label="Ziffern unter dem Strichcode"><button class="btn soft" data-a="barcode-nr">Suchen</button></div>' +
-      '<p class="small muted">Das Foto bleibt im Speicher der App und wird sofort verworfen. An Open Food Facts (gemeinnütziger Verein, Daten unter ODbL) geht nur die Nummer.</p><button class="btn soft" data-a="close-sheet">Abbrechen</button>');
+      '<p class="small muted">Verschickt wird nur die Nummer.</p>' + erklaer("Was passiert mit dem Foto?", '<p>Das Foto bleibt im Speicher der App und wird sofort verworfen. An Open Food Facts (gemeinnütziger Verein, Daten unter ODbL) geht nur die Nummer.</p>', "Mehr dazu") + '<button class="btn soft" data-a="close-sheet">Abbrechen</button>');
     $("#barfoto").addEventListener("change", function (ev) { var f = ev.target.files && ev.target.files[0]; if (f) barcodeFoto(f); });
   }
   function barcodeFoto(f) {

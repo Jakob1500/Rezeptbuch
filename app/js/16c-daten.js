@@ -4,7 +4,7 @@
     var zeilen = function (l) { return '<div class="group datenliste">' + l.map(function (z) { return '<div class="row">' + ic(z[0]) + '<span class="main"><span class="title">' + z[1] + '</span><span class="sub">' + z[2] + '</span></span></div>'; }).join("") + '</div>'; };
     return ['Deine Daten bleiben bei dir', 'Gleich stellt dir die App ein paar Fragen. Vorher sollst du wissen, was mit deinen Antworten passiert.',
       zeilen([
-        ["jar", "Gespeichert nur auf deinem Gerät", "Rezepte, Vorrat, Einkaufsliste, dein Name und was du nicht isst. Es gibt keinen Kombüse-Server, auf dem sie liegen könnten."],
+        ["jar", "Gespeichert nur auf deinem Gerät", "Rezepte, Vorrat, Einkaufsliste, dein Name, Angaben zu deinen Kindern und was du nicht isst. Es gibt keinen Kombüse-Server, auf dem sie liegen könnten."],
         ["person", "Kein Konto, keine Werbung", "Keine E-Mail, kein Passwort, keine Werbefirmen, die mitlesen."],
         ["schloss", "Fremde Adressen sind gesperrt", "Die App darf nur wenige fest eingetragene Adressen abrufen. Alles andere blockiert dein Browser."],
         ["compass", "Dein Standort wird nie gespeichert", "Läden in der Nähe sucht die App auf dem Gerät. Es entsteht kein Verlauf."],
@@ -16,6 +16,6 @@
         ["search", "Wenn du ein Produkt suchst oder scannst", "Suchwort oder Strichcode-Nummer gehen an Open Food Facts in Frankreich."],
         ["mikro", "Wenn du beim Kochen Sprache nutzt", "Dein Gerät wandelt sie in Text um. Der Ton kann dabei an Apple oder Google gehen. Die App fragt vorher."],
         ["share", "Wenn du selbst etwas teilst", "Ein geteilter Wochenplan oder eine Einkaufsliste enthält deinen Vornamen, falls du einen eingetragen hast."],
-        ["tap", "Wenn du „An Jakob schicken“ antippst", "Das gehört zum Test: Links und Texte der Rezepte, was die App erkannt hat, deine Korrekturen, gezählte Tipps und die Zahl der Personen in deinem Haushalt. Nicht dein Name, deine Fotos oder dein Standort. Mehr dazu auf der Seite „Teilnahme am Test“."]]) +
+        ["tap", "Wenn du „An Jakob schicken“ antippst", "Das gehört zum Test: Links und Texte der Rezepte, was die App erkannt hat, deine Korrekturen, gezählte Tipps und die Zahl der Erwachsenen in deinem Haushalt. Nicht dein Name, nichts über deine Kinder, nicht deine Fotos oder dein Standort. Mehr dazu auf der Seite „Teilnahme am Test“."]]) +
       '<p class="small muted">Später nachlesen: Einstellungen → „Datenschutz und Infos“.</p>'];
   }

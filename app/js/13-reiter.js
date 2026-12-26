@@ -21,7 +21,7 @@
     alt = f.querySelector(".fab"); alt.setAttribute("aria-expanded", UI.fab ? "true" : "false"); alt.setAttribute("aria-label", UI.fab ? "Schließen" : "Rezept hinzufügen");
   }
   function render() {
-    V.personen(S.prefs.persons);
+    V.personen(haushaltPortionen());
     if (UI.tab === "kompass" && !kpAn()) UI.tab = "rezepte";
     renderFab(); planTermine.l = null; planAufraeumen(); renderTabs();
     if (!UI.detail && UI.tab === "kategorien") coachMerken("kategorien");

@@ -104,11 +104,14 @@
   document.addEventListener("click", function (ev) {
     var el = ev.target.closest("[data-a]");
     if (!el) return;
-    if (el.dataset.a === "close-sheet" && ev.target.closest("[data-stop]") && el.classList.contains("scrim")) return;
+    if (/^(close-sheet|tipp-zu)$/.test(el.dataset.a) && ev.target.closest("[data-stop]") && el.classList.contains("scrim")) return;
     var a = el.dataset.a, id = el.dataset.id;
     nutzungZaehlen(a, el);
+    if (a === "tipp-auf") { tippAuf(el.dataset.t, el.dataset.h, el); return; }
+    if (a === "tipp-zu") { tippZu(); return; }
     if (/^einf-/.test(a)) { einfKlick(a, el); return; }
     if (/^kp-|^nw-auf$/.test(a)) { kpKlick(a, el); return; }
+    if (/^kind-/.test(a)) { kindKlick(a, el); return; }
     if (/^rf-/.test(a)) { rfKlick(a, el); return; }
     if (/^stimme-/.test(a)) { stimmeKlick(a, el); return; }
     if (/^(laden-|gang-(reihe|hoch|runter)|oft-)/.test(a)) { ladenKlick(a, el); return; }
@@ -177,7 +180,7 @@
       case "bau-weiter": if (UI.bau.i < UI.bau.teile.length - 1) bauSchritt(UI.bau.i + 1); else designFertig("Dein Design ist gespeichert"); break;
       case "bau-fertig": designFertig("Dein Design ist gespeichert"); break;
       case "ob-wahl": var obk = el.dataset.k, obv = el.dataset.v, obf = OB_FRAGEN[obk].feld;
-        S.prefs[obf] = obk === "diet" || obk === "niveau" ? obv : +obv; if (obk === "persons") { UI.servings = {}; V.personen(S.prefs.persons); } save("prefs"); render();
+        S.prefs[obf] = obk === "diet" || obk === "niveau" ? obv : +obv; if (obk === "persons") { UI.servings = {}; V.personen(haushaltPortionen()); } save("prefs"); render();
         UI.ob.i++; if (UI.ob.i >= obSchritte().length) { obNachtragFertig(); break; } setTimeout(function () { onboardSheet(); }, 180); break;
       case "ob-weiter": UI.ob.i++; if (UI.ob.i >= obSchritte().length) { obNachtragFertig(); break; } onboardSheet(); break;
       case "ob-zurueck": UI.ob.i = Math.max(0, UI.ob.i - 1); onboardSheet(); break;
@@ -189,13 +192,13 @@
         if (!S.meta.exportHinweisWeg && !Object.keys(S.recipes).some(function (k) { return !S.recipes[k].example; })) { exportAnleitungSheet(el.dataset.sc ? "teilen" : ""); break; }
         if (el.dataset.sc) coachStarten("teilen"); // Schritt für Schritt mit Bildern, Schritt 1 lädt den Kurzbefehl
         break;
-      case "pref-persons": S.prefs.persons = Math.max(1, Math.min(12, (S.prefs.persons || 2) + (+el.dataset.d))); V.personen(S.prefs.persons); save("prefs"); el.parentNode.querySelector("output").textContent = S.prefs.persons; UI.servings = {}; render(); break;
+      case "pref-persons": S.prefs.persons = Math.max(1, Math.min(12, (S.prefs.persons || 2) + (+el.dataset.d))); V.personen(haushaltPortionen()); save("prefs"); el.parentNode.querySelector("output").textContent = S.prefs.persons; UI.servings = {}; render(); break;
       case "pref-diet": S.prefs.diet = el.dataset.v; save("prefs"); Array.prototype.forEach.call(el.parentNode.children, function (b) { b.setAttribute("aria-pressed", String(b === el)); }); render(); break;
       case "pref-ohnefoto": S.prefs.ohneFoto = el.dataset.v; save("prefs"); Array.prototype.forEach.call(el.parentNode.children, function (b) { b.setAttribute("aria-pressed", String(b === el)); }); render(); break;
       case "pref-theme": S.prefs.theme = el.dataset.v; save("prefs"); applyTheme(); Array.prototype.forEach.call(el.parentNode.children, function (b) { b.setAttribute("aria-pressed", String(b === el)); }); break;
       case "fav": S.recipes[id].fav = !S.recipes[id].fav; save("recipes"); render(); toast(S.recipes[id].fav ? "Zu Favoriten hinzugefügt" : "Aus Favoriten entfernt"); break;
       case "more": moreSheet(id); break;
-      case "cook": startCook(id); break;
+      case "cook": if (!kindErst(id, "kochen")) startCook(id); break;
       case "add-text":
         sheet('<h2>Fehlenden Text einfügen</h2><p class="small">Kopiere den Rest des Rezepts, zum Beispiel aus dem angepinnten Kommentar, der Nachricht oder vom Blog, und füge ihn hier ein. Die App liest Zutaten und Schritte daraus und ergänzt das Rezept.</p>' +
           '<div class="field"><label for="addtext">Text</label><textarea class="input" id="addtext" placeholder="Zutaten … / Zubereitung …"></textarea></div>' +
@@ -215,7 +218,7 @@
         var cmin = Math.round((Date.now() - (UI.cook.start || Date.now())) / 60000), cr = ce.recipe;
         var cpr = K.zeitAusreisser({ min: cmin, geschaetzt: cr.timeTotal && !cr.timeOvernight ? cr.timeTotal : null, schritte: cookList(cr).length, besucht: Object.keys(UI.cook.besucht || {}).length,
           aktionen: [UI.cook.start].concat(UI.cook.aktionen || []), ende: Date.now(), laengsterSchritt: Math.max.apply(null, [0].concat((cr.steps || []).map(function (st) { return K.schrittMinutenAngabe(st) || 0; }))) });
-        save("recipes"); kpKochen(cid); vorratKochen(cid); endCook(); render();
+        save("recipes"); kpKochen(cid); vorratKochen(cid); kindNeueRunde(cid); endCook(); render();
         if (cpr.ok) { zeitMerken(ce, cmin, "kochmodus"); fotoFrage(cid); }
         else if (cpr.grund === "kurz") { fotoFrage(cid); }
         else zeitFrageSheet(cid, cmin, cpr); break;
@@ -224,13 +227,13 @@
       case "nochmal-frage": nochmalSheet(id); break;
       case "nochmal": S.recipes[id].nochmal = el.dataset.v === "ja"; save("recipes"); closeSheet(); render(); toast(el.dataset.v === "ja" ? "Gemerkt: kommt wieder in die Vorschläge" : "Gemerkt: taucht in Vorschlägen nicht mehr auf"); break;
       case "plan": planSheet(id); break;
-      case "plan-tag": var pd = el.dataset.d, pl = S.plan[pd] = S.plan[pd] || [], pi = pl.indexOf(id); if (pi === -1) pl.push(id); else pl.splice(pi, 1); save("plan"); render(); planSheet(id); break;
+      case "plan-tag": var pd = el.dataset.d, pl = S.plan[pd] = S.plan[pd] || [], pi = pl.indexOf(id); if (pi === -1 && !planDieseWoche().some(function (t) { return t.ids.indexOf(id) !== -1; })) kindNeueRunde(id); if (pi === -1) pl.push(id); else { pl.splice(pi, 1); if (S.meta.esser) { delete S.meta.esser[pd + "|" + id]; save("meta"); } } planTermine.l = null; save("plan"); render(); if (pi !== -1 || !kindErst(id, "plan")) planSheet(id); break;
       case "plan-weg": var pwZ = standMerken(["plan"]); S.plan[el.dataset.d] = (S.plan[el.dataset.d] || []).filter(function (x) { return x !== id; }); save("plan"); render(); toastZurueck("Aus dem Wochenplan genommen", pwZ); break;
       case "plan-einkauf":
         var pn = 0, pz = {}; planTermine.l = null;
-        planDieseWoche().forEach(function (t) { t.ids.forEach(function (pid) { if (!(S.meta.planOk || {})[t.key + "|" + pid]) pz[pid] = (pz[pid] || 0) + 1; }); }); // zweimal geplant = doppelte Menge
+        planDieseWoche().forEach(function (t) { t.ids.forEach(function (pid) { if (!(S.meta.planOk || {})[t.key + "|" + pid]) pz[pid] = (pz[pid] || 0) + (UI.servings[pid] || defaultServings(S.recipes[pid].recipe, t.key)); }); }); // zweimal geplant = doppelte Menge
         Object.keys(pz).forEach(function (pid) {
-          var pr = S.recipes[pid].recipe, ps = pz[pid] * (UI.servings[pid] || defaultServings(pr)), px = S.shopping.list.filter(function (x) { return x.id === pid; })[0];
+          var pr = S.recipes[pid].recipe, ps = pz[pid], px = S.shopping.list.filter(function (x) { return x.id === pid; })[0];
           if (px && px.servings >= ps) return; listeNeuRechnen(pr); if (px) px.servings = ps; else S.shopping.list.push({ id: pid, servings: ps }); pn++; });
         UI.tab = "einkauf"; UI.detail = null; save("shopping"); render(); toast(pn ? pn + (pn === 1 ? " Rezept" : " Rezepte") + " auf der Einkaufsliste, ohne was du schon hast" : "Schon alles auf der Liste"); break;
       case "listen": listenSheet(id); break;
@@ -302,7 +305,7 @@
       case "mark-cooked":
         var mc = S.recipes[id];
         if (mc.lastCooked && relDay(mc.lastCooked) === "heute") { toast("Für heute schon eingetragen"); break; }
-        mc.cooked = (mc.cooked || 0) + 1; mc.lastCooked = Date.now(); save("recipes"); kpKochen(id); vorratKochen(id); render(); setTimeout(function () { if (!fotoFrage(id) && !document.querySelector(".toast.mitknopf")) toast("Als gekocht eingetragen"); }, 300); break;
+        mc.cooked = (mc.cooked || 0) + 1; mc.lastCooked = Date.now(); save("recipes"); kpKochen(id); vorratKochen(id); kindNeueRunde(id); render(); setTimeout(function () { if (!fotoFrage(id) && !document.querySelector(".toast.mitknopf")) toast("Als gekocht eingetragen"); }, 300); break;
       case "abhaken": // Zutat durchstreichen = „lasse ich weg“: bleibt gespeichert, gilt für Einkaufsliste, Vorrat und Nährwerte (Jakob, 25.12.2026)
         var abE = S.recipes[id], abI = abE && abE.recipe.ingredients[+el.dataset.n]; if (!abI) break;
         if (abI.weg) delete abI.weg; else abI.weg = true;
@@ -389,7 +392,7 @@
       case "timer-stop": UI.timers = UI.timers.filter(function (t) { return String(t.id) !== el.dataset.id; }); timerZeigen(); break;
       case "remove-examples": var reR = {}, reZ = standMerken(["shopping"]); Object.keys(S.recipes).forEach(function (k) { if (S.recipes[k].example) reR[k] = S.recipes[k]; }); Object.keys(S.recipes).forEach(function (k) { if (S.recipes[k].example) delete S.recipes[k]; }); S.shopping.list = S.shopping.list.filter(function (x) { return S.recipes[x.id]; }); save("recipes"); save("shopping"); render(); toastZurueck("Beispiele entfernt", function () { Object.assign(S.recipes, reR); save("recipes"); reZ(); }); break;
       case "orig": UI.showOrig[id] = !UI.showOrig[id]; closeSheet(); render(); break;
-      case "serv": var e = S.recipes[id], cur = UI.servings[id] || defaultServings(e.recipe); UI.servings[id] = Math.max(1, cur + (+el.dataset.d)); render(); break;
+      case "serv": var e = S.recipes[id], cur = UI.servings[id] || defaultServings(e.recipe); UI.servings[id] = +el.dataset.d > 0 ? Math.floor(cur + 1) : Math.max(kinderListe().length ? 0.5 : 1, Math.ceil(cur - 1)); render(); break; // 2,5 → 3 oder 2
       case "to-list":
         var e2 = S.recipes[id], sv = UI.servings[id] || defaultServings(e2.recipe);
         var ex = S.shopping.list.filter(function (x) { return x.id === id; })[0];
@@ -600,6 +603,7 @@
     if (ev.target.id === "restorefile" && ev.target.files[0]) ev.target.files[0].text().then(restore);
   });
   document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && $("#tipp").innerHTML) { tippZu(true); return; }
     if (UI.cook) { if (ev.key === "Escape") endCook(); if (ev.key === "ArrowRight" && UI.cook.step < cookList(S.recipes[UI.cook.id].recipe).length - 1) { UI.cook.step++; renderCook(); } if (ev.key === "ArrowLeft" && UI.cook.step > 0) { UI.cook.step--; renderCook(); } return; }
     if (ev.key === "Escape" && UI.laden) { if ($("#layer .laden")) ladenZu(); else ladenMalen(true); return; }
     if (ev.key === "Escape" && $("#layer").innerHTML) closeSheet(true); // Taste: ohne Bewegung

@@ -714,3 +714,10 @@ html:has(#layer > :is(.dstart, .kueche, .cook)) :is(#app, .tabbar, #fab) { visib
 .kueche .kvoll .einfwo { margin-bottom: 18px; } .kueche .kvoll .einfwo .dots { max-width: 220px; gap: 3px; } .kueche .kvoll .dots i.on { background: var(--accent); } .kueche .blatt .kwas { margin: 0 4px 12px; font-weight: 600; line-height: 1.4; }
 /* Datenseite der Einführung (26.12.2026) */
 .datenliste .row { align-items: flex-start; } .datenliste .row > svg { margin-top: 2px; color: var(--accent); flex: none; } .datenliste .row .sub { white-space: normal; overflow: visible; }
+/* Kind und Baby (26.12.2026) */
+.kinder { display: grid; gap: 10px; } .kindauf { display: grid; gap: 10px; padding: 14px; border-radius: var(--r-karte, 16px); background: var(--surface-2); } .kindz { color: var(--accent); font-weight: 600; } .kindwarn .row .sub { white-space: normal; overflow: visible; } .kinder .row .sub { white-space: normal; overflow: visible; } .kindwarn .row { align-items: flex-start; }
+.kpwarn > h2 { margin: 0 0 4px; } .esser { width: 100%; } a.chip, .sheet a.row { text-decoration: none; color: inherit; }
+/* Erklärungen auf Tipp */
+#tipp > .scrim { z-index: 60; } .erkl { color: var(--brand-text); } .erkl svg { width: 20px; height: 20px; flex: none; } .ibtn.erkl { margin-block: -10px; min-width: 44px; min-height: 44px; } .link.erkl { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; background: none; border: 0; padding: 0 4px; font: inherit; font-weight: 600; font-size: 0.95rem; justify-self: start; }
+.mitinfo { display: flex; align-items: center; justify-content: space-between; } .sec-head:has(> .ibtn.erkl) { align-items: center; } .erkltext { display: grid; gap: 12px; overflow-wrap: anywhere; } .erkltext p { margin: 0; } .kindschritt > span + b { margin-top: 10px; }
+.sheet .kopfinfo { padding-inline: 0; } .sheet .kopfinfo h2 { font-size: 1.4rem; }

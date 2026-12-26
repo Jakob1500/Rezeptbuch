@@ -52,7 +52,7 @@
   // Solange etwas davor liegt, bleibt der Hintergrund stehen (Jakob, 25.12.2026). Safari reicht das Wischen sonst weiter, wenn das Fenster
   // nicht rollt oder am Ende ist – „overscroll-behavior“ und „overflow: hidden“ allein reichen dort nicht. Neue Ebenen brauchen nichts weiter.
   (function () {
-    var DAVOR = "#layer > *, #coach > *, .fabzu", x0 = 0, y0 = 0, frei = null;
+    var DAVOR = "#layer > *, #coach > *, #tipp > *, .fabzu", x0 = 0, y0 = 0, frei = null;
     function kann(el, dy, dx) { // rollt hier noch etwas in Wischrichtung?
       for (var p = el; p && p !== document.body; p = p.parentElement) {
         if (p.type === "range") return true; var s = getComputedStyle(p);
@@ -66,12 +66,12 @@
       if (frei === null) { if (e.touches.length > 1) { frei = true; return; } if (!dx && !dy) return; frei = kann(e.target, dy, Math.abs(dx) > Math.abs(dy)); }
       if (!frei && e.cancelable) e.preventDefault();
     }, { passive: false, capture: true });
-    var los = function () { document.documentElement.classList.toggle("davor", !!document.querySelector("#layer > *, #coach > *")); };
-    ["layer", "coach"].forEach(function (id) { var el = document.getElementById(id); if (el) new MutationObserver(los).observe(el, { childList: true }); });
+    var los = function () { document.documentElement.classList.toggle("davor", !!document.querySelector("#layer > *, #coach > *, #tipp > *")); };
+    ["layer", "coach", "tipp"].forEach(function (id) { var el = document.getElementById(id); if (el) new MutationObserver(los).observe(el, { childList: true }); });
   })();
   // Hinweise, die von selbst kommen, warten: nichts offen und seit dem letzten Schließen 2,5 s Ruhe –
   // und ohne Frist, sonst ersetzt ein Hinweis nach einer Minute ein offenes Fenster; sonst sieht es aus, als ließe sich ein Fenster nicht wegwischen (Jakob, 25.12.2026)
-  function ebeneFrei() { return !$("#layer").innerHTML && !$("#coach").innerHTML && Date.now() - (EBENE.zu || 0) > 2500; }
+  function ebeneFrei() { return !$("#layer").innerHTML && !$("#coach").innerHTML && !$("#tipp").innerHTML && Date.now() - (EBENE.zu || 0) > 2500; }
   function ebeneWeg(sofort, schwung) {
     EBENE.zu = Date.now();
     var L = $("#layer"), G = $("#layer-aus"), alt = L.firstElementChild; G.innerHTML = "";
@@ -118,7 +118,7 @@
     var geplant = {}; if (fnAn("woche")) Object.keys(S.plan).forEach(function (d) { if (d >= heute) (S.plan[d] || []).forEach(function (id) { if (!ok[d + "|" + id]) geplant[id] = 1; }); });
     if (fnAn("vorrat")) (S.meta.mahl || []).forEach(function (m) { var e = S.recipes[m.id]; if (e && !geplant[m.id]) l.push({ id: m.id, d: "0", m: m, r: e.recipe, g: mahlMengen(e.recipe, m.s) }); });
     if (fnAn("vorrat") && fnAn("woche")) Object.keys(S.plan).sort().forEach(function (d) { if (d < heute) return; (S.plan[d] || []).forEach(function (id) {
-      var e = S.recipes[id]; if (!e || ok[d + "|" + id]) return; l.push({ id: id, d: d, r: e.recipe, g: mahlMengen(e.recipe, UI.servings[id]) });
+      var e = S.recipes[id]; if (!e || ok[d + "|" + id]) return; l.push({ id: id, d: d, r: e.recipe, g: mahlMengen(e.recipe, UI.servings[id] || defaultServings(e.recipe, d)) });
     }); });
     return planTermine.l = l;
   }
@@ -269,8 +269,8 @@
     var e = S.recipes[id], g = e ? ausblendGrund(e.recipe) : "";
     return g && !UI.alleZeigen ? basis + " – auf Startseite und in Kategorien ausgeblendet: " + g : basis;
   }
-  function defaultServings(r) {
-    if (!r.servings) return S.prefs.persons || 2;
+  function defaultServings(r, d) { // d = Tag im Wochenplan, sonst der nächste geplante oder heute
+    if (!r.servings) return haushaltPortionen(esserVon(r, d));
     if (r.servingsUnit === "Stück" || r.servingsUnit === "Scheiben" || r.servingsBasis === "Einzelportion") return r.servings;
-    return S.prefs.persons || r.servings;
+    return haushaltPortionen(esserVon(r, d));
   }

@@ -43,7 +43,7 @@
   }
   function lernSheet() {
     var L = S.lernen || {}, list = lernListe(), unb = Object.keys(L.unbekannt || {}).sort(function (a, b) { return L.unbekannt[b] - L.unbekannt[a]; });
-    sheet('<h2>Was die App gelernt hat</h2><p class="small">Alles bleibt auf diesem iPhone. Die App lernt aus deinen Rezepten (Floskeln, die ein Creator immer wieder schreibt) und aus deinen Korrekturen an Rezepten, Produkten und Vorrat. Du kannst jede Regel löschen.</p>' +
+    sheet('<h2>Was die App gelernt hat</h2><p class="small">Alles bleibt auf diesem iPhone.</p>' + erklaer("Wie die App lernt", '<p>Die App lernt aus deinen Rezepten (Floskeln, die ein Creator immer wieder schreibt) und aus deinen Korrekturen an Rezepten, Produkten und Vorrat. Du kannst jede Regel löschen.</p>', "Wie die App lernt") + '' +
       '<div class="group">' + (list.length ? list.map(function (x, n) {
         return '<div class="row"><span class="main"><span class="title">' + esc(x.t) + '</span><span class="sub">' + esc(x.d.slice(0, 120)) + '</span></span><button class="iconbtn" data-a="lern-del" data-n="' + n + '" aria-label="Regel löschen">' + ic("trash") + '</button></div>';
       }).join("") : '<div class="row"><span class="main"><span class="sub">Noch keine Regeln. Ab dem dritten Rezept eines Creators und nach deinen ersten Korrekturen erscheinen sie hier.</span></span></div>') + '</div>' +
@@ -62,7 +62,7 @@
       '<div class="group" style="padding:14px 16px">' + lernFuellstand(lernStand()) + '</div>' +
       '<p class="small muted" style="padding-inline:4px">' + (L.rezepte || 0) + ' Rezepte ausgewertet · seit dem letzten Senden ' + (L.rezepteSeitSenden || 0) + (L.gesendetAm ? ' · zuletzt gesendet ' + esc(dateDe(L.gesendetAm)) : '') + '</p>' +
       '<button class="btn accent" data-a="lern-send">' + ic("share") + 'An Jakob schicken</button>' +
-      '<p class="small muted" style="padding-inline:4px">Geschickt wird eine kleine Datei mit den Regeln, der gezählten Nutzung (nur Anzahl), deinen Produkt-Zuordnungen und Korrekturen, dem gelernten Verbrauch mit der Personenzahl, deinen Nährwert-Angaben, deinen geänderten Titeln (mit Link zum Beitrag), unbekannten Zutatennamen, einem Protokoll je Rezept (Link, Beschreibung des Beitrags, was erkannt wurde) und Problemen beim Teilen. Während der Testphase gehen die öffentlichen Instagram-Texte immer mit, damit Fehler schnell behoben werden. Keine Fotos, nichts über dich. Du wählst selbst, wie (z. B. WhatsApp oder Mail an Jakob).</p>' +
+      '<p class="small muted" style="padding-inline:4px">Keine Fotos, nichts über dich.</p>' + erklaer("Das wird geschickt", '<p>Geschickt wird eine kleine Datei mit den Regeln, der gezählten Nutzung (nur Anzahl), deinen Produkt-Zuordnungen und Korrekturen, dem gelernten Verbrauch mit der Zahl der Erwachsenen, deinen Nährwert-Angaben, deinen geänderten Titeln (mit Link zum Beitrag), unbekannten Zutatennamen, einem Protokoll je Rezept (Link, Beschreibung des Beitrags, was erkannt wurde) und Problemen beim Teilen. Während der Testphase gehen die öffentlichen Instagram-Texte immer mit, damit Fehler schnell behoben werden. Keine Fotos, nichts über dich. Du wählst selbst, wie (z. B. WhatsApp oder Mail an Jakob).</p>', "Was genau wird geschickt?") + '' +
       '<div class="btnrow"><button class="btn soft" data-a="lern-reset">Alles zurücksetzen</button><button class="btn soft" data-a="close-sheet">Schließen</button></div>');
   }
   // Lernspeicher: wie voll, wann erinnern (Regeln im Kern: K.lernStand, Vorschlag M)
