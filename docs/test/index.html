@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-O2E4Z4AroUfTgxjnuwJIw1f8pqKCdTq5rwV21zzny5Q=' 'sha256-bvqwmtZdoKmLVfSMh4vwOsU2FGOd0GvJiApSDotfuZc=' 'sha256-sHzXSFUg8MIzNALQwT4mBC8+jPaoLp8g4BR5WaSfZV0=' 'sha256-NFCZaCgOLWvXbYOgx8JcphuTLFG9uMXs5k+aK48drNw=' 'sha256-ihUvTGgtuLQY/gLRFxP/NkZMU0xzR1jK4hRWC1ElNA4=' 'sha256-9jbJ3oKGCgGO9XgB0YeG95XankFz0GrMUn2gpGKcLwg=' 'sha256-xPZ1kKmPzuGMkt+lNsuFPZxsCLABWnfD2aVmaG5Wla8=' 'sha256-q7tc9xmDEPJVTtbRXZ7tA57j+VQ5jkRKjFFUgB36EUQ=' 'sha256-CTfWnBBQN+Z7qK2E5zU2G4kmo/ycBeU0JwEK8Uak3Qs=' 'sha256-YQQa6Azylvuk5O5akSE3fJru7yBVI4D/AKVmNica3r4=' 'sha256-xCn0qZKtlsHdA1pVDNyrV5/gHUK/M3W6gNDz9k8lzYo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://de.openfoodfacts.org https://world.openfoodfacts.org https://www.eat-this.org https://biancazapatka.com https://drveganblog.com https://www.noracooks.com https://elavegan.com; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-O2E4Z4AroUfTgxjnuwJIw1f8pqKCdTq5rwV21zzny5Q=' 'sha256-bvqwmtZdoKmLVfSMh4vwOsU2FGOd0GvJiApSDotfuZc=' 'sha256-sHzXSFUg8MIzNALQwT4mBC8+jPaoLp8g4BR5WaSfZV0=' 'sha256-NFCZaCgOLWvXbYOgx8JcphuTLFG9uMXs5k+aK48drNw=' 'sha256-ihUvTGgtuLQY/gLRFxP/NkZMU0xzR1jK4hRWC1ElNA4=' 'sha256-9jbJ3oKGCgGO9XgB0YeG95XankFz0GrMUn2gpGKcLwg=' 'sha256-xPZ1kKmPzuGMkt+lNsuFPZxsCLABWnfD2aVmaG5Wla8=' 'sha256-q7tc9xmDEPJVTtbRXZ7tA57j+VQ5jkRKjFFUgB36EUQ=' 'sha256-CTfWnBBQN+Z7qK2E5zU2G4kmo/ycBeU0JwEK8Uak3Qs=' 'sha256-YQQa6Azylvuk5O5akSE3fJru7yBVI4D/AKVmNica3r4=' 'sha256-xQWx9aFYXIb9CMFpKDNR5j5vudLSwVFLRC0RfVwzH2U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://de.openfoodfacts.org https://world.openfoodfacts.org https://www.eat-this.org https://biancazapatka.com https://drveganblog.com https://www.noracooks.com https://elavegan.com; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -702,9 +702,8 @@ button, summary { -webkit-user-select: none; user-select: none; -webkit-touch-ca
 /* Willkommen: ganze Seite in der Farbwelt, der Sanddorn wächst hinter dem Knopf hervor */
 .dstart.einf.hallo, .einf.hallo .einfwo .small, .einf.hallo .einfkopf .link, .einf.hallo .einfbody .muted { color: var(--auf-soft); } .dstart.einf.hallo { background: var(--brand-soft); } .einf.hallo .dots i:not(.on) { background: color-mix(in srgb, var(--auf-soft) 24%, transparent); }
 .dstart.einf.hallo > .einfbody { display: flex; flex-direction: column; gap: 12px; overflow: visible; padding-bottom: 0; } .einf.hallo .einfbody h1 { font-size: clamp(2rem, 10.5vw, 2.7rem); line-height: 1.08; } .einf.hallo .einfbody .muted { font-size: 1.1rem; line-height: 1.4; max-width: 30ch; margin-inline: 0; text-wrap: balance; }
-.dornbuehne { flex: 1 1 0; min-height: 0; position: relative; } .dornan { position: absolute; right: 0; bottom: 12px; width: auto; min-height: 44px; } .dornbuehne .gemalt { position: absolute; left: -20px; top: 0; width: calc(100% + 40px); height: calc(100% + 76px + env(safe-area-inset-bottom, 0px)); object-fit: contain; object-position: 40% 100%; } .dornbuehne .still { animation: dornda 300ms ease backwards; }
+.dornbuehne { flex: 1 1 0; min-height: 0; position: relative; } .dornbuehne .gemalt { position: absolute; left: -20px; top: 0; width: calc(100% + 40px); height: calc(100% + 76px + env(safe-area-inset-bottom, 0px)); object-fit: contain; object-position: 40% 100%; }
 .sanddorn.waechst { display: block; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; overflow: visible; } .waechst .holz { fill: var(--auf-soft); } .waechst .ader { fill: none; stroke: var(--brand-soft); stroke-opacity: .45; stroke-width: 1; stroke-linecap: round; } .waechst .punkt { fill: #4A250C; fill-opacity: .55; }
-@media (prefers-reduced-motion: reduce) { .sanddorn.waechst { animation: dornda 300ms ease backwards; } } @keyframes dornda { from { opacity: 0; } to { opacity: 1; } }
 .einfclip { display: grid; place-items: center; } .ehandy { position: relative; width: 212px; height: 372px; border-radius: 30px; border: 6px solid var(--ink); background: var(--surface); overflow: hidden; font-size: .78rem; }
 .ehandy u { display: block; height: 7px; border-radius: 4px; background: var(--surface-2); margin: 8px 12px 0; } .ehandy .ebild { display: block; height: 168px; background: url(bilder/curry.jpg) center / cover; } .ekopf { display: flex; align-items: center; padding: 10px 12px; } .ekopf i { width: 22px; height: 22px; border-radius: 50%; background: var(--accent-soft); } .ekopf u { width: 90px; margin: 0 8px; } .eleiste { display: flex; gap: 14px; padding: 10px 12px 2px; } .eleiste svg { width: 20px; height: 20px; } .eleiste b { display: grid; border-radius: 50%; }
 .emenu, .erezept { position: absolute; left: 0; right: 0; bottom: 0; background: var(--bg); transition: transform 400ms var(--fenster), opacity 200ms ease; } .emenu { border-radius: 18px 18px 0 0; padding: 6px 12px 16px; display: grid; gap: 8px; transform: translateY(105%); box-shadow: 0 -6px 24px rgba(0,0,0,.18); } .emenu span { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 10px; background: var(--surface); } .emenu svg { width: 16px; height: 16px; } .emenu u { width: 36px; margin: 2px auto 4px; }
@@ -9948,7 +9947,7 @@ root.RezeptKern = api;
   V.mitProfil(function () { V.personen(S.prefs.persons); return [ZENTRAL, S.lernen]; });
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.81";
+  var APP_VERSION = "0.20.82";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = true;
@@ -11674,7 +11673,6 @@ root.RezeptKern = api;
     else if (a === "einf-selbst") { EINF.selbst = true; einfZeigen(); }
     else if (a === "einf-alles") { EINF.alles = true; einfZeigen(); }
     else if (a === "einf-teil") { UI.vorlageNeu = true; dzSetzen(el.dataset.k, el.dataset.v); render(); einfZeigen(); }
-    else if (a === "einf-dorn") dornAn();
     else if (a === "einf-film") { var film = $("#layer .einffilm video"); if (film) { if (film.paused) { var fp = film.play(); if (fp && fp.catch) fp.catch(function () {}); } else film.pause(); } }
     else if (a === "einf-clip-weiter") { if (EINF.clip < 3) EINF.clip++; einfClipSetzen(); }
     else if (a === "einf-nochmal") { EINF.clip = 0; einfZeigen(true); }
@@ -11737,13 +11735,12 @@ root.RezeptKern = api;
     });
     svg.classList.toggle("fertig", ms >= DORN_FERTIG);
   }
-  function dornZeichnung(ort, bewegt) { // gezeichnete Fassung: ohne Netz oder wenn das Gerät das Video nicht kann
-    if (!ort.isConnected || ort.querySelector("svg")) return; ort.innerHTML = dornSvg(); var svg = ort.firstChild, an = null; if (ruhig.matches && !bewegt) { dornMalen(svg, 1e5, true); return; }
-    var bild = function (jetzt) { if (!svg.isConnected) return; if (an === null) an = jetzt; dornMalen(svg, jetzt - an, false); requestAnimationFrame(bild); }; dornMalen(svg, 0, false); requestAnimationFrame(bild);
+  function dornZeichnung(ort) { // gezeichnete Fassung: ohne Netz oder wenn das Gerät das Video nicht kann
+    if (!ort.isConnected || ort.querySelector("svg")) return; ort.innerHTML = dornSvg(); var svg = ort.firstChild, an = null; 
+    var bild = function (jetzt) { if (!svg.isConnected) return; if (an === null) an = jetzt; dornMalen(svg, jetzt - an, false); if (!ruhig.matches || jetzt - an < 13000) requestAnimationFrame(bild); }; dornMalen(svg, 0, false); requestAnimationFrame(bild);
   }
   // Gemalte Fassung aus Blender (eigenes Modell, tools/sanddorn/): links im Bild die Farbe, rechts die Deckkraft. Zusammengesetzt auf der Leinwand, so passt sie auf jede Farbwelt, hell und dunkel.
   // Kein <video>: iOS startet unsichtbare Videos nicht und im Stromsparmodus gar keins (Jakobs iPhone, 26.12.2026). Die App entpackt die Bilder selbst (WebCodecs) und zeigt sie im eigenen Takt; der Wind ab „wind“ läuft in Schleife.
-  var DORN_BILD = "video/sanddorn-2.webp";
   function dornWaechst() { return '<div class="dornbuehne" aria-hidden="true"></div>'; }
   function dornGl(cv) { // gibt eine Funktion zurück, die das aktuelle Videobild malt; null = geht nicht
     var g = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false }); if (!g) return null;
@@ -11779,7 +11776,7 @@ root.RezeptKern = api;
           if (start === null) start = jetzt - fertig[0].timestamp / 1000; if ((jetzt - start) * 1000 - fertig[0].timestamp > 250000) start = jetzt - fertig[0].timestamp / 1000; // nach einer Pause oder Netzlücke dort weiter, wo es war
           var soll = (jetzt - start) * 1000, f = null;
           while (fertig.length && fertig[0].timestamp <= soll + 2000) { if (f) f.close(); f = fertig.shift(); }
-          if (f) { malen(f); cv.dataset.n = Math.round(f.timestamp * kopf.fps / 1e6); f.close(); if (!cv.isConnected) { clearTimeout(uhr); ort.innerHTML = ""; ort.appendChild(cv); } }
+          if (f) { malen(f); cv.dataset.n = Math.round(f.timestamp * kopf.fps / 1e6); f.close(); if (!cv.isConnected) { clearTimeout(uhr); ort.innerHTML = ""; ort.appendChild(cv); } if (ruhig.matches && +cv.dataset.n >= kopf.g.length) { ende(); return; } }
         }
       } catch (e) { pech(); return; }
       requestAnimationFrame(bild);
@@ -11798,13 +11795,8 @@ root.RezeptKern = api;
       return l.read().then(weiter);
     }).catch(pech);
   }
-  function dornLos() {
-    var ort = $("#layer .dornbuehne"); if (!ort) return; var gezeichnet = function () { dornZeichnung(ort); };
-    if (!ruhig.matches) { if (navigator.onLine === false) gezeichnet(); else dornStrom(ort, gezeichnet); return; }
-    // „Bewegung reduzieren“: fertiges Bild, wachsen nur auf Wunsch
-    var b = new Image(), an = document.createElement("button"); b.onerror = gezeichnet; b.className = "gemalt still"; b.alt = ""; b.src = DORN_BILD; ort.removeAttribute("aria-hidden"); ort.appendChild(b); an.className = "btn soft dornan"; an.dataset.a = "einf-dorn"; an.textContent = "Wachsen lassen"; ort.appendChild(an);
-  }
-  function dornAn() { var ort = $("#layer .dornbuehne"); if (!ort) return; var an = ort.querySelector(".dornan"); if (an) an.remove(); dornStrom(ort, function () { ort.innerHTML = ""; dornZeichnung(ort, true); }); }
+  // Wächst immer sofort, auch bei „Bewegung reduzieren“ (Jakob, 26.12.2026): Wachsen auf der Stelle ist ruhig genug. Dort hört aber der Wind nach einer Runde auf.
+  function dornLos() { var ort = $("#layer .dornbuehne"), gezeichnet = function () { dornZeichnung(ort); }; if (!ort) return; if (navigator.onLine === false) gezeichnet(); else dornStrom(ort, gezeichnet); }
   // ------------------------------------------------------------------ Ansicht: Kategorien
   var KAT_ORDER = ["Hauptgericht", "Frühstück", "Salat & Bowl", "Suppe & Eintopf", "Snack", "Beilage", "Dessert", "Backen", "Getränk", "Sauce & Dip"];
   var KAT_BILD = { "Hauptgericht": "curry", "Frühstück": "fruehstueck", "Salat & Bowl": "salat", "Suppe & Eintopf": "suppe", "Snack": "snack", "Beilage": "kartoffeln", "Dessert": "dessert", "Backen": "kuchen", "Getränk": "getraenk", "Sauce & Dip": "dip" };
