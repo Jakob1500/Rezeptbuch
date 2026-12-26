@@ -79,6 +79,11 @@
     UI.geteiltNext = !!(p && p.g); // kommt von einem geteilten Kombüse-Link (B6)
     S.meta.lastImport = { at: Date.now(), u: (p.u || "").length, t: (p.t || "").length, d: (p.d || "").length, o: (p.o || "").length, s: (p.s || "").length }; save("meta");
     var text = p.t || "", url = p.u || "";
+    // Profil oder Startseite statt eines Beitrags geteilt: kein leeres Rezept „Instagram“ anlegen
+    if (/instagram\.com/.test(url) && !/instagram\.com\/(?:[\w.]+\/)?(?:p|reel|reels|tv|share)\//.test(url)) {
+      setTimeout(function () { diagSheet("Das war ein Profil und kein Beitrag. Öffne in Instagram den Beitrag mit dem Rezept und tippe dort auf „Teilen“ → „" + SC_NAME + "“.", text, "kein-beitrag", { link: url }); }, 250);
+      return true;
+    }
     // Blog-Seite (Kurzbefehl mit einem Nicht-Instagram-Link): zum passenden Rezept hinzufügen
     if (url && !/instagram\.com/.test(url) && text) {
       var norm = function (x) { return String(x || "").replace(/^https?:\/\/(www\.)?/, "").replace(/[?#].*$/, "").replace(/\/$/, "").toLowerCase(); };
@@ -93,6 +98,10 @@
       }
       // Link noch keinem Rezept zugeordnet („Link in Bio“): fragen, zu welchem unvollständigen Rezept der Blog gehört
       var kandidaten = entries().filter(function (e) { return e.input && !e.example && !K.completeness(e.recipe).enough; }).sort(function (a, b) { return b.addedAt - a.addedAt; }).slice(0, 4);
+      if (kandidaten.length) { // Vollständiges Rezept, dessen Name zu keinem offenen passt: das ist ein neues, keine Frage nötig
+        var bPr = A(isHtml ? { caption: "", blogHtml: text, blogUrl: url, url: url } : { caption: "", commentText: text, blogUrl: url, url: url }), bW = String(bPr.recipe.title || "").toLowerCase().match(/[a-zäöüß]{4,}/g) || [];
+        if (bPr.completeness.enough && bW.length && !kandidaten.some(function (e) { var t = (titleOf(e) + " " + (e.recipe.titleOriginal || "")).toLowerCase(); return !t.trim() || bW.some(function (w) { return t.indexOf(w.slice(0, 6)) !== -1; }); })) kandidaten = [];
+      }
       if (kandidaten.length) { UI.blogPending = { url: url, text: text, isHtml: isHtml }; setTimeout(function () { blogWahlSheet(kandidaten); }, 250); UI.tab = "rezepte"; UI.detail = null; return true; }
       var bInput = isHtml ? { caption: "", blogHtml: text, blogUrl: url, url: url } : { caption: "", commentText: text, blogUrl: url, url: url };
       startDraft(bInput);
@@ -155,6 +164,11 @@
     }
     if (same) { UI.tab = "rezepte"; UI.detail = same.id; setTimeout(function () { toast("Schon in der Kombüse"); }, 300); var accS = (same.recipe.source && same.recipe.source.account) || account; if (accS) setTimeout(function () { folgenPruefen(accS); }, 1800); return true; }
     startDraft(input);
+    // Weder Zutaten noch Schritte und kein Hinweis auf ein Rezept (Café-Tipp, Reisevideo): nachfragen statt ein leeres Rezept anlegen
+    if (forceSave !== "sicher" && UI.draft && !(UI.draft.like && UI.draft.like.recipe) && !UI.draft.res.recipe.ingredients.length && !UI.draft.res.recipe.steps.length && caption) {
+      UI.keinRezept = p; UI.draft = null; UI.tab = "rezepte"; UI.detail = null; setTimeout(function () { sheet('<h2>Kein Rezept gefunden</h2><p class="small">In diesem Beitrag stehen keine Zutaten und keine Zubereitung. Gibt es das Rezept im Video, speichere das Video und teile den Beitrag noch einmal.</p><button class="btn accent" data-a="close-sheet">Nicht speichern</button><button class="btn soft" data-a="trotzdem-speichern">Trotzdem speichern</button>'); }, 300);
+      return true;
+    }
     // Rezept erkannt (oder bewusst geteilt und Text vorhanden): sofort speichern, ohne weiteren Tipp
     if (UI.draft && ((UI.draft.like && UI.draft.like.recipe) || (forceSave && caption && caption.length > 40))) {
       var out = addRecipe(UI.draft.res, { input: input, typ: UI.draft.like ? UI.draft.like.typ : null });

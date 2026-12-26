@@ -240,6 +240,18 @@
   {
    "name": "Erkennung: Werbung und Erzählung fliegen aus den Schritten, Blogseiten ohne Rezeptdaten, freie Rede im Video, 1.200 g",
    "merkmal": "ohneKochbezug"
+  },
+  {
+   "name": "Kompass: Warnung am Rezept bei Wunsch „Schwangerschaft“ mit Quellen von DGE, BZfE und BfR",
+   "merkmal": "kpwarn"
+  },
+  {
+   "name": "Kompass: Mahlzeiten eintragen auch bei „Ausgewogen“, ohne Zahlen; „Antientzündlich essen“ mit Erklärung",
+   "merkmal": "Antientzündlich essen"
+  },
+  {
+   "name": "Teilen: Profil oder Café-Tipp legt kein leeres Rezept mehr an; falsches Blogrezept wird erkannt; Schlusszeilen des Beitrags fliegen raus",
+   "merkmal": "trotzdem-speichern"
   }
  ]
 }

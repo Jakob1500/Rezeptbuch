@@ -2012,7 +2012,16 @@
     // Seitenreste
     /^(?:newsletter|kommentare?|comments?|startseite|datenschutz|impressum|drucken|print|cookies?|anmelden|registrieren|teilen|share)\b.{0,40}$/i
   ];
+  // Schlusszeilen eines Beitrags: Link, Gruß, Bitte um Like. Gilt für Schritte und (ohne Menge) für Zutaten
+  var SCHLUSS_LINK = /https?:\/\/|\bwww\.|\b[a-z0-9][a-z0-9-]{2,}\.(?:de|com|net|org|blog|at|ch|eu|io)\b/i;
+  var SCHLUSS = /^(?:markier\w*|tagg(?:e|t|en)\b|verlink\w*|teil(?:e|t)? (?:es |gern\w* )*(?:mit (?:deine|eure|freund|jemand|famil|allen)\w*|(?:das|den|dies\w*) (?:video|reel|rezept|beitrag|post|link))|hinterl(?:ass|asse|asst|ässt)|lass(?:t|e)? (?:(?:mir|uns|gern\w*|doch|mal|einfach) )*(?:ein(?:en)? )?(?:like|herz\w*|kommentar|abo|follow|feedback|daumen)|speicher(?:e|t|n)?(?: (?:dir|euch|das|den|dies\w*|es|gern\w*|jetzt|unbedingt|für)\b.*|\W*)$|(?:unbedingt )?(?:ab)?speichern\b|schreib(?:t|e)? (?:(?:mir|uns|gern\w*|es|doch|mal|einfach) )*(?:in|unten|ob|wie|was|das wort|["„“]?[A-ZÄÖÜ]{3,}["„“]?)|(?:einen )?(?:guten?|recht guten?) appetit|(?:lass(?:t|e)? es (?:dir|euch)|lasst's euch) (?:gut )?schmecken|viel (?:spaß|freude) (?:beim|damit|euch)|(?:alles )?liebe grü(?:ß|ss)e|(?:eure?|deine) [A-ZÄÖÜ][a-zäöüß]+\s*$|bon app[eé]tit|enjoy\b\W*$|tag (?:a|your|someone|a friend)|save (?:this|it|for)|share (?:this|it) with|double tap|drop a|let me know|(?:noch )?mehr (?:rezepte|ideen|davon|inspiration|leckere\w*|einfache\w*|solche\w*|infos?)\b(?!.*\b(?:g|ml|el|tl)\b)|more (?:recipes|ideas)|(?:wer|welche[rs]?|was|wie|habt|hast|kennst|magst|liebst|liebt|mögt)\b[^.!]*\?\s*$)/i;
+  function schlussZeile(st) {
+    var t = clean(stripEmoji(st)).replace(/^[\s•*–—-]+/, ""); if (!t || t.length > 160) return false;
+    if (SCHLUSS.test(t)) return true;
+    return SCHLUSS_LINK.test(t) && !(DE_VERBS.test(t.replace(SCHLUSS_LINK, "")) && /\d/.test(t.replace(/\S*(?:https?:|www\.)\S*/gi, "")));
+  }
   function fremderSatz(st) {
+    if (schlussZeile(st)) return true;
     var t = clean(stripEmoji(st)); if (!t || /^## /.test(t)) return false;
     if (TEIG_WORT.test(t) && !/\b(?:reel|bio|link|newsletter|instagram|kochbuch|cookbook)\b/i.test(t)) return false;
     if (/\d+\s*(?:min|minuten|minutes|minuten|°|grad|stunden?|hours?)\b/i.test(t) && (STEP_VERBS.test(t) || DE_VERBS.test(t) || EN_IMP.test(t)) && !/\bkcal|calories\b/i.test(t)) return false; // „mit dem Rezept … 20 Minuten backen“
@@ -3802,6 +3811,15 @@
       blogKarte = blogKarteAusText(input.commentText, input.blogUrl);
       if (!blogKarte) input = Object.assign({}, input, { commentText: ohneKommentare(input.commentText) });
     }
+    // Die Suche im Blog kann ein anderes Rezept treffen. Steht das Rezept schon ganz in der Beschreibung und teilt es fast keine Zutat mit der Seite, gilt die Beschreibung
+    if (input.caption && input.caption.length > 80 && (input.blogHtml || input.blogJson || blogKarte)) {
+      var bVor = null, cVor = textLesen(input.caption, "caption"); try { bVor = blogKarte ? textLesen(blogKarte.text, "comment") : input.blogJson ? parseSchemaOrg(input.blogJson, input.blogUrl) : parseRecipeHtml(input.blogHtml, input.blogUrl); } catch (x) { bVor = null; }
+      var wort = function (l) { return l.ingredients.filter(function (i) { return i.qty != null; }).map(function (i) { return lower(i.key || i.name); }); }, cW = wort(cVor), bW = bVor ? wort(bVor) : [];
+      if (cW.length >= 3 && bW.length >= 3 && cVor.steps.length && !cVor.fremd && !(bVor && bVor.fremd) && cW.filter(function (x) { return bW.some(function (y) { return x === y || x.length > 3 && y.length > 3 && (x.indexOf(y) !== -1 || y.indexOf(x) !== -1); }); }).length < Math.min(cW.length, bW.length) * 0.25) {
+        input = Object.assign({}, input, { blogHtml: "", blogJson: null, blogUrl: "", commentText: blogKarte ? "" : input.commentText }); blogKarte = null;
+        trace.push({ step: "blog", label: STEP_NAMES.blog, status: "anderes Rezept, nicht verwendet" });
+      }
+    }
     step("blog", !!(input.blogHtml || input.blogJson || blogKarte), function () {
       if (blogKarte) { var pk = fremdMerken(textLesen(blogKarte.text, "comment")); if (blogKarte.title) pk.title = blogKarte.title; pk.source = pk.source || {}; pk.source.blogUrl = input.blogUrl; return pk; }
       return fremdMerken(input.blogJson ? parseSchemaOrg(input.blogJson, input.blogUrl) : parseRecipeHtml(input.blogHtml, input.blogUrl));
@@ -3837,6 +3855,11 @@
       r.ingredients.forEach(function (i) { var a = LERN.zutatAlias[i.key]; if (a) { i.nameOriginal = i.nameOriginal || i.name; i.name = a; i.key = normName(a); i.aisle = guessAisle(a); i.gelernt = true; } });
     }
     // Letzte Prüfung für alle Wege, auch Blog-Daten: Werbung und Erzählung sind keine Schritte
+    // Ein Blog schreibt die ganze Zubereitung als einen Absatz: in Sätze trennen, nicht nach Abkürzungen („ca.“, „Min.“)
+    if (r.steps.length === 1 && r.steps[0].length > 60) { var saetze = r.steps[0].split(/(?<=[a-zäöüß)]{3}[.!])\s+(?=[A-ZÄÖÜ][a-zäöü])/); if (saetze.length >= 3 && !/\b(?:ca|min|std|evtl|bzw|ggf|inkl|geh|gestr|gr)\.\s*$/i.test(saetze.slice(0, -1).join("\n"))) r.steps = saetze.map(function (x) { return x.trim(); }).filter(Boolean); }
+    // Schlusszeilen ohne Menge sind keine Zutat („Speicher dir den Beitrag ab“, „Mein Topf: https://…“)
+    r.ingredients = r.ingredients.filter(function (i) { var roh = String(i.raw || i.name);
+      return i.qty != null || !(schlussZeile(roh) || schlussZeile(i.name) || (!i.aisle || i.aisle === "Sonstiges") && !hasFoodWord(i.name) && /[!?@€]|\b(?:ihr|euch|mir|dir|uns|eure?|meine?[rnms]?|dies\w*|beitrag|follower|danke|jemand\w*|bald|video|rezeptidee|kochen|nachkochen)\b/i.test(roh + " " + i.name)); });
     // „Tipp: …“, „Dazu passt …“: zu den Tipps statt zu den Schritten
     var tippS = []; r.steps = r.steps.filter(function (st) { if (/^(?:tipps?|tip|hinweis|note|info|gut zu wissen)\s*:|^dazu (?:pass(?:t|en)|schmeckt)\b|^(?:das )?passt (?:gut |super |perfekt )?(?:zu|mit)\b/i.test(st)) { tippS.push(st.replace(/^(?:tipps?|tip)\s*:\s*/i, "")); return false; } return true; });
     var tp = uniq(tippsAus(input.caption).concat((r.blogTipps || "").split("\n"), blogKarte ? tippsAus(blogKarte.text) : [], tippS)).filter(Boolean).slice(0, 10); if (tp.length) r.tipps = tp; delete r.blogTipps;
@@ -4110,7 +4133,8 @@
   function translateTitle(title) {
     var tr = translateTitle1(title);
     if (!tr && /[a-z]-[a-z]/i.test(title || "")) tr = translateTitle1(String(title).replace(/([a-z])-([a-z])/gi, "$1 $2"));
-    return tr;
+    // „Cremige Tomaten-Suppe“ → „Tomatensuppe“, wie man es schreibt; Mehrfachnamen („Kichererbsen-Spinat-Eintopf“) behalten die Striche
+    return tr && tr.replace(/(^|\s)(Tomaten|Kartoffel|Nudel|Gemüse|Zwiebel|Kürbis|Erbsen|Bohnen|Möhren|Karotten|Gurken|Apfel|Bananen|Zucchini|Brokkoli|Pilz|Käse|Hühner|Spargel)-(Suppe|Salat|Kuchen|Auflauf|Brot|Sauce|Soße)(?![-\wäöü])/g, function (_, a, b, c) { return a + b + c.toLowerCase(); });
   }
   var TITEL_NL = { linzensoep: "Linsensuppe", tomatensoep: "Tomatensuppe", uiensoep: "Zwiebelsuppe", pompoensoep: "Kürbissuppe", erwtensoep: "Erbsensuppe", kippensoep: "Hühnersuppe", groentesoep: "Gemüsesuppe", courgettesoep: "Zucchinisuppe", broccolisoep: "Brokkolisuppe", wortelsoep: "Möhrensuppe",
     pannenkoeken: "Pfannkuchen", appeltaart: "Apfelkuchen", bananenbrood: "Bananenbrot", gehaktballen: "Hackbällchen", aardappelsalade: "Kartoffelsalat", pastasalade: "Nudelsalat", havermoutpap: "Haferbrei", groentecurry: "Gemüsecurry", kipcurry: "Hähnchencurry", linzencurry: "Linsencurry", kikkererwtencurry: "Kichererbsencurry" };

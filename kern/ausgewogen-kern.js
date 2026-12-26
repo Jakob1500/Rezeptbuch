@@ -4,7 +4,7 @@
 (function (root) {
   "use strict";
   var STAND = "Dezember 2026", TAG = 864e5, WOCHEN4 = 28 * TAG, MIN_GERICHTE = 6;
-  var DGE = "https://www.dge.de/", QUELLEN = {
+  var DGE = "https://www.dge.de/", BZFE = "https://www.bzfe.de/", BFR = "https://www.bfr.bund.de/", QUELLEN = {
     kreis: ["DGE, Ernährungskreis", DGE + "gesunde-ernaehrung/gut-essen-und-trinken/dge-ernaehrungskreis/"],
     empfehlungen: ["DGE, Gut essen und trinken", DGE + "gesunde-ernaehrung/gut-essen-und-trinken/dge-empfehlungen/"],
     fisch: ["DGE, Fisch jede Woche", DGE + "gesunde-ernaehrung/gut-essen-und-trinken/dge-empfehlungen/fisch/"],
@@ -19,6 +19,12 @@
     pflanze: ["DGE, Antientzündliche Ernährung", DGE + "gesunde-ernaehrung/diaetetik-und-kostformen/antientzuendliche-ernaehrung/"],
     vegan: ["DGE, Fragen zur veganen Ernährung", DGE + "gesunde-ernaehrung/faq/faqs-vegane-ernaehrung/"],
     schwanger: ["DGE, Schwangerschaft und Stillzeit", DGE + "gesunde-ernaehrung/gezielte-ernaehrung/ernaehrung-in-schwangerschaft-und-stillzeit/"],
+    roh: ["BfR, Schutz vor Listerien (PDF)", BFR + "cm/350/verbrauchertipps-schutz-vor-lebensmittelinfektionen-mit-listerien.pdf"],
+    gegart: ["BZfE, Listeriose und Toxoplasmose", BZFE + "presse/pressemeldungen-archiv/listeriose-und-toxoplasmose-in-der-schwangerschaft"],
+    essen: ["BZfE, Essen in der Schwangerschaft", BZFE + "einfache-sprache/familie/essen-in-der-schwangerschaft"],
+    leber: ["DGE, Fragen zu Vitamin A", DGE + "gesunde-ernaehrung/faq/ausgewaehlte-fragen-und-antworten-zu-vitamin-a/"],
+    quecksilber: ["BfR, Methylquecksilber in Fisch (PDF)", BFR + "assets/01_Ver%C3%B6ffentlichungen/FAQ_deutsch/methylquecksilber-warum-schwangere-und-stillende-manche-arten-von-fisch-meiden-sollten.pdf"],
+    algen: ["BfR, Jod und Algen (PDF)", BFR + "assets/01_Ver%C3%B6ffentlichungen/FAQ_deutsch/jodversorgung-in-deutschland-nicht-optimal-tipps-fuer-eine-gute-jodversorgung.pdf"],
     sport: ["DGE, Fragen zu Protein (PDF)", DGE + "fileadmin/dok/gesunde-ernaehrung/faq/DGE-FAQ-Protein-2021.pdf"]
   };
   // Name in der App; ab wie viel Gramm je Portion die Gruppe zählt (ein Teelöffel Mandeln macht noch kein Nussgericht)
@@ -79,12 +85,40 @@
     ["omega3", "Mehr Omega-3", { w: "omega3", g: ["fettfisch", "omega"], text: "Fettreicher Fisch wie Lachs oder Hering. Pflanzlich: Leinöl, Rapsöl und Walnussöl.", q: "fisch" }],
     ["wfleisch", "Weniger Fleisch", { ohne: ["fleisch", "wurst"], g: ["huelse"], text: "Höchstens 300 Gramm Fleisch und Wurst in der Woche.", q: "fleisch" }],
     ["darm", "Gut für den Darm", { w: "fiber", g: ["vollkorn", "huelse", "gemuese", "nuss"], text: "Ballaststoffe aus Vollkorn, Hülsenfrüchten, Gemüse und Nüssen. Langsam steigern und genug trinken.", q: "ballast" }],
-    ["pflanze", "Viel Pflanzliches und Omega-3", { g: ["gemuese", "blatt", "huelse", "nuss", "omega", "fettfisch"], text: "Oft „antientzündlich“ genannt. Die Studien sind vielversprechend, aber noch kein Beweis. Eine Behandlung ersetzt das nicht.", q: "pflanze" }],
-    ["schwanger", "Schwangerschaft", { text: "Zeigt Hinweise der Fachgesellschaft. Die App prüft deine Rezepte nicht darauf.", q: "schwanger" }]
+    ["pflanze", "Antientzündlich essen", { g: ["gemuese", "blatt", "huelse", "nuss", "vollkorn", "omega", "fettfisch"], text: "Damit ist gemeint: viel Pflanzliches mit Ballaststoffen und ungesättigten Fetten, also Gemüse, Hülsenfrüchte, Nüsse, Vollkorn und pflanzliche Öle. Seltener stark Verarbeitetes wie Fast Food, Fertigprodukte und süße Getränke. Die DGE nennt die Studien dazu vielversprechend. Eine Behandlung ersetzt das nicht.", q: "pflanze" }],
+    ["schwanger", "Schwangerschaft", { text: "Zeigt offizielle Hinweise und warnt am Rezept vor Zutaten, die Fachstellen in der Schwangerschaft nicht empfehlen.", q: "schwanger" }]
   ];
   var ZIEL = {}; ZIELE.forEach(function (z) { ZIEL[z[0]] = z[2]; });
   var SCHWANGER = ["Kein Alkohol, Kaffee nur in Maßen, nichts mit Chinin.", "Nichts Rohes vom Tier: kein rohes Fleisch, kein roher Fisch, keine Rohmilch, keine rohen Eier.", "Folsäure (400 µg am Tag) schon ab dem Kinderwunsch und bis zum Ende der 12. Woche. Jod (100 bis 150 µg am Tag), bei Schilddrüsenkrankheit erst nach Rücksprache.",
     "Ein- bis zweimal in der Woche fettreicher Fisch. Ohne Fisch: DHA als Präparat (200 mg am Tag).", "Eisen zusätzlich nur, wenn ein Laborwert einen Mangel zeigt.", "Bei veganer Ernährung zusätzlich Vitamin B12 und DHA, ärztlich begleitet."];
+  // Warnung am Rezept bei Wunsch „Schwangerschaft“ (Jakob, 26.12.2026). Nur was DGE, BZfE oder BfR selbst nennen. [Name, Muster, Ausnahme, Text, Quelle]
+  // Kann etwas übersehen: Die Karte sagt das immer dazu und behauptet nie, ein Gericht sei unbedenklich
+  var WARN = [
+    ["Alkohol", /(?:^|[^h])wein\b|\bwine\b|\brum\b|bier\b|\bbeer\b|likör|liqueur|\bsekt\b|prosecco|champagner|champagne|cognac|weinbrand|brandy|sherry|marsala|wodka|vodka|whisk(?:e?y)|\bgin\b|amaretto|portwein|madeira|wermut|\bsake\b|mirin|\bouzo\b|grappa|tequila|aperol|campari|calvados|kirschwasser|obstler|rumtopf|schnaps/, /alkoholfrei|malzbier|alcohol[- ]free|non-alcoholic|essig|vinegar|weinblätter|weinstein|weintraube|rumpsteak|aroma\b|ginger/, "Kein Alkohol in der Schwangerschaft. Nimm zum Beispiel Brühe oder Traubensaft.", "schwanger"],
+    ["Geräucherter oder roher Fisch", /räucherlachs|smoked (?:salmon|trout|mackerel|fish)|geräuchert\w* (?:lachs|forelle|makrele|fisch|aal|heilbutt)|räucher(?:forelle|makrele|fisch|aal)|stremellachs|graved|gravlax|gebeizt\w* (?:lachs|fisch)|sashimi|sushi[- ]?(?:lachs|thunfisch|fisch)|austern|oysters?\b|matjes|kaviar|caviar/, /austernpilz|austernsauce|austernsoße|austernseitling|oyster (?:sauce|mushroom)|vegan/, "Nur ganz durcherhitzt: mindestens 2 Minuten bei 70 °C im Kern. Sonst weglassen.", "roh"],
+    ["Rohes Fleisch oder Rohwurst", /\bmett\b|mettwurst|tatar\b|tartare?\b|carpaccio|salami|teewurst|braunschweiger|chorizo|\bsucuk|landjäger|parmaschinken|serrano|prosciutto|rohschinken|roher schinken|schwarzwälder schinken|bresaola|pancetta|\bnduja|pepperoni/, /vegan|vegetar|gewürz|sauce tartare?|tatarsauce|seasoning/, "Nur ganz durchgegart: mindestens 2 Minuten bei 70 °C im Kern. Kalt oder als Topping nach dem Backen weglassen.", "gegart"],
+    ["Rohmilch, Schimmel- oder Schmierkäse", /rohmilch|raw milk|gorgonzola|roquefort|blauschimmel|blue cheese|stilton|bavaria blu|cambozola|limburger|harzer|handkäse|korbkäse|romadur|münsterkäse|munster|esrom|tilsiter|taleggio|reblochon|vacherin/, /vegan/, "Meiden, außer der Käse wird im Gericht ganz durcherhitzt (70 °C).", "roh"],
+    ["Camembert oder Brie", /camembert|\bbrie\b/, /vegan/, "Keiner aus Rohmilch, und immer ohne Rinde. Ganz durcherhitzt geht er.", "roh"],
+    ["Sprossen und Keimlinge", /sprossen|keimlinge|bean ?sprouts?|alfalfa|kresse\b.*spross/, /kohlsprossen|brussels|bambus|glas|dose\b/, "Nur gekocht oder gut durchgebraten.", "roh"],
+    ["Tiefgekühltes Obst, Gemüse oder Kräuter", /\btk\b|tk-|tiefkühl|tiefgekühlt|tiefgefroren|gefroren|\bfrozen\b/, /blätterteig|pizzateig|pastry|puff|garnele|shrimp|prawn|fisch|lachs|hähnchen|pommes/, "Nur durcherhitzt essen, nicht roh in Smoothie, Quark oder Dessert.", "roh"],
+    ["Fertig geschnittener Salat", /salatmix|salatmischung|schnittsalat|fertigsalat|krautsalat|bagged salad|salad mix|coleslaw/, null, "Lieber einen ganzen Salat nehmen, gründlich waschen und frisch schneiden.", "roh"],
+    ["Leber", /leber\b|leberwurst|leberpastete|foie gras|\blivers?\b/, /vegan/, "Sehr viel Vitamin A. Besonders in den ersten drei Monaten nicht regelmäßig und nicht viel.", "leber"],
+    ["Thunfisch und andere Raubfische", /thunfisch|\btuna\b|schwertfisch|swordfish|heilbutt|halibut|\bhai\b|haifisch|schillerlocke/, /vegan/, "Kann viel Quecksilber enthalten, deshalb nur selten. Lachs oder Hering, ganz durchgegart, passen besser.", "quecksilber"],
+    ["Meeresalgen", /\balgen?\b|seetang|seaweed|kombu|wakame|\bnori\b|\bkelp\b|hijiki/, /agar/, "Der Jodgehalt schwankt stark und kann zu hoch sein, vor allem bei Kombu.", "algen"],
+    ["Kaffee und Energydrinks", /espresso|kaffee|coffee|energy ?drink|cold brew/, /kaffeelöffel|entkoffeiniert|decaf|kaffeesahne/, "Höchstens zwei Tassen Kaffee am Tag, das hier zählt mit. Keine Energydrinks.", "essen"],
+    ["Chinin", /tonic|bitter lemon|chinin/, null, "Getränke mit Chinin meiden.", "schwanger"]
+  ];
+  var GAR = /koch|brat|back|gar(?:en|t|zieh)|grill|dünst|schmor|röst|frittier|überback|erhitz|sieden|simmer|\bbak|\bcook|\bboil|\bfry|\broast|\bheat|ofen|pfanne|dämpf|stock/i;
+  function warnungen(r) {
+    if (!r) return []; var raus = [], klein = function (x) { return String(x || "").toLowerCase(); }, zut = (r.ingredients || []).map(function (i) { return { n: i.name || i.raw || "", t: klein([i.name, i.nameOriginal, i.raw].join(" | ")) }; }), schritte = klein((r.steps || []).join(" ")), titel = klein([r.title, r.titleOriginal].join(" "));
+    var dazu = function (name, treffer, text, q) { raus.push({ name: name, zutaten: treffer.filter(function (x, n) { return x && treffer.indexOf(x) === n; }), text: text, q: q }); };
+    WARN.forEach(function (w) { var l = zut.filter(function (z) { return z.t.split(" | ").some(function (t) { return w[1].test(t); }) && !(w[2] && w[2].test(z.t)); }).map(function (z) { return z.n; }); if (l.length) dazu(w[0], l, w[3], w[4]); });
+    var hat = function (g) { return zut.filter(function (z) { return gruppeVon(z.n).indexOf(g) !== -1; }).map(function (z) { return z.n; }); }, kalt = !GAR.test(schritte.replace(/back(?:papier|form|pulver|blech)|kochlöffel|gekühlt|gar nicht/g, ""));
+    var ei = hat("ei"); if (ei.length && (kalt || /tiramisu|mousse|mayonnaise|\bmayo\b|aioli|carbonara|hollandaise|béarnaise|zabaione|eierlikör|eggnog/.test(titel) || /eischnee[^.]*unterheben|wachsweich|weich(?:es|e)? (?:gekochte\w* )?ei|flüssige\w* (?:dotter|eigelb)|poch(?:iert|ier)|runny|soft[- ]boiled|poach|rohe\w* ei/.test(schritte) && !/\bback(?:en|t)\b|\bbake\b/.test(schritte))) dazu("Rohes oder weiches Ei", ei, "Eier nur ganz durchgegart essen, Eigelb und Eiweiß fest.", "essen");
+    var tier = hat("fleisch").concat(hat("fisch")).filter(function (n) { return !raus.some(function (x) { return x.zutaten.indexOf(n) !== -1 && x.q !== "quecksilber"; }) && !/dose|konserve|vegan/i.test(n); });
+    if (tier.length && (kalt || /\bmedium\b|\brosa\b|\brare\b|blutig|glasig|innen (?:noch )?roh/.test(schritte) || /\bsteak|roastbeef|entenbrust|ceviche|poke/.test(titel + " " + klein(tier.join(" "))))) dazu("Fleisch und Fisch durchgaren", tier, "Nicht rosa, medium oder glasig: mindestens 2 Minuten bei 70 °C im Kern.", "gegart");
+    return raus;
+  }
   var B12 = { titel: "Vegan: an Vitamin B12 denken", text: "Pflanzen liefern kein verlässliches Vitamin B12. Die DGE rät allen, die vegan leben, dauerhaft zu einem Präparat und dazu, die Versorgung ärztlich prüfen zu lassen.", q: "vegan" };
 
   // Wissen in kleinen Stücken, jede Woche eins. nur = Ernährungsform oder Wunsch, zu dem es passt
@@ -163,6 +197,6 @@
     return "\ufeff" + ["Datum;Mahlzeit;Gericht;Gruppen;kcal;Eiweiß g;Kohlenhydrate g;Fett g;Ballaststoffe g;Eisen mg;Calcium mg;Omega-3 g"].concat(l.slice().sort(function (a, b) { return a.t - b.t; }).map(function (e) {
       var d = new Date(e.t), w = e.w || {}, p = function (n) { return (n < 10 ? "0" : "") + n; }; return [p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear(), mm[e.m] || "", f(e.n), f(gruppen(e.g).map(function (k) { return GRUPPEN[k][0]; }).join(", ")), z(w.kcal), z(w.protein), z(w.carbs), z(w.fat), z(w.fiber), z(w.iron), z(w.calcium), z(w.omega3)].join(";"); })).join("\r\n") + "\r\n";
   }
-  var api = { STAND: STAND, QUELLEN: QUELLEN, GRUPPEN: GRUPPEN, ZIELE: ZIELE, ZIEL: ZIEL, SCHWANGER: SCHWANGER, B12: B12, HAPPEN: HAPPEN, MIN_GERICHTE: MIN_GERICHTE, gruppeVon: gruppeVon, gramm: gramm, gruppen: gruppen, anzeige: anzeige, auswertung: auswertung, punkte: punkte, passend: passend, karte: karte, happen: happen, sauber: sauber, tabelle: tabelle };
+  var api = { STAND: STAND, QUELLEN: QUELLEN, GRUPPEN: GRUPPEN, ZIELE: ZIELE, ZIEL: ZIEL, SCHWANGER: SCHWANGER, warnungen: warnungen, B12: B12, HAPPEN: HAPPEN, MIN_GERICHTE: MIN_GERICHTE, gruppeVon: gruppeVon, gramm: gramm, gruppen: gruppen, anzeige: anzeige, auswertung: auswertung, punkte: punkte, passend: passend, karte: karte, happen: happen, sauber: sauber, tabelle: tabelle };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.AusgewogenKern = api;
 })(typeof window !== "undefined" ? window : this);

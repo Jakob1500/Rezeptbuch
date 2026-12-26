@@ -337,7 +337,7 @@
         '<div class="fact"><b' + (String(r.difficulty || "").length > 8 ? ' class="lang"' : '') + '>' + esc(r.difficulty || "–") + '</b><span>Aufwand</span></div>') +
       '<div class="fact"><b class="num">' + (m.total ? (m.total - m.missing) + "/" + m.total : "–") + '</b><span>Zutaten da</span></div></div>' +
       (cookList(r).length && !hideSteps ? '<button class="btn accent" data-a="cook" data-id="' + esc(id) + '">' + ic("play") + 'Kochen starten</button>' : '') +
-      guide("detail") + (!orig && m.total ? guide("zutaten") : '') + missing +
+      guide("detail") + (!orig && m.total ? guide("zutaten") : '') + missing + kpWarnung(r) +
       (r.ausArtikel && c.enough ? '<div class="note"><b>Ohne Rezeptkarte gelesen.</b><span>Der Blog hat kein maschinenlesbares Rezept. Die App hat Zutaten und Schritte aus dem Artikeltext gelesen – bitte kurz prüfen und über „⋯ → Rezept bearbeiten“ korrigieren.</span></div>' : '') +
       '<section class="sec"><div class="sec-head"><h2>Zutaten</h2><span class="stepper" role="group" aria-label="Portionen"><button data-a="serv" data-id="' + esc(id) + '" data-d="-1" aria-label="Weniger">−</button><output>' + serv + " " + esc(unitWord) + '</output><button data-a="serv" data-id="' + esc(id) + '" data-d="1" aria-label="Mehr">+</button></span></div>' +
       (household ? '<p class="have-line">Auf deinen Haushalt umgerechnet (' + S.prefs.persons + ' Personen, im Rezept ' + r.servings + ').</p>' : '') +
