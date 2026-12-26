@@ -55,13 +55,12 @@
     });
     svg.classList.toggle("fertig", ms >= DORN_FERTIG);
   }
-  function dornZeichnung(ort, bewegt) { // gezeichnete Fassung: ohne Netz oder wenn das Gerät das Video nicht kann
-    if (!ort.isConnected || ort.querySelector("svg")) return; ort.innerHTML = dornSvg(); var svg = ort.firstChild, an = null; if (ruhig.matches && !bewegt) { dornMalen(svg, 1e5, true); return; }
-    var bild = function (jetzt) { if (!svg.isConnected) return; if (an === null) an = jetzt; dornMalen(svg, jetzt - an, false); requestAnimationFrame(bild); }; dornMalen(svg, 0, false); requestAnimationFrame(bild);
+  function dornZeichnung(ort) { // gezeichnete Fassung: ohne Netz oder wenn das Gerät das Video nicht kann
+    if (!ort.isConnected || ort.querySelector("svg")) return; ort.innerHTML = dornSvg(); var svg = ort.firstChild, an = null; 
+    var bild = function (jetzt) { if (!svg.isConnected) return; if (an === null) an = jetzt; dornMalen(svg, jetzt - an, false); if (!ruhig.matches || jetzt - an < 13000) requestAnimationFrame(bild); }; dornMalen(svg, 0, false); requestAnimationFrame(bild);
   }
   // Gemalte Fassung aus Blender (eigenes Modell, tools/sanddorn/): links im Bild die Farbe, rechts die Deckkraft. Zusammengesetzt auf der Leinwand, so passt sie auf jede Farbwelt, hell und dunkel.
   // Kein <video>: iOS startet unsichtbare Videos nicht und im Stromsparmodus gar keins (Jakobs iPhone, 26.12.2026). Die App entpackt die Bilder selbst (WebCodecs) und zeigt sie im eigenen Takt; der Wind ab „wind“ läuft in Schleife.
-  var DORN_BILD = "video/sanddorn-2.webp";
   function dornWaechst() { return '<div class="dornbuehne" aria-hidden="true"></div>'; }
   function dornGl(cv) { // gibt eine Funktion zurück, die das aktuelle Videobild malt; null = geht nicht
     var g = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false }); if (!g) return null;
@@ -97,7 +96,7 @@
           if (start === null) start = jetzt - fertig[0].timestamp / 1000; if ((jetzt - start) * 1000 - fertig[0].timestamp > 250000) start = jetzt - fertig[0].timestamp / 1000; // nach einer Pause oder Netzlücke dort weiter, wo es war
           var soll = (jetzt - start) * 1000, f = null;
           while (fertig.length && fertig[0].timestamp <= soll + 2000) { if (f) f.close(); f = fertig.shift(); }
-          if (f) { malen(f); cv.dataset.n = Math.round(f.timestamp * kopf.fps / 1e6); f.close(); if (!cv.isConnected) { clearTimeout(uhr); ort.innerHTML = ""; ort.appendChild(cv); } }
+          if (f) { malen(f); cv.dataset.n = Math.round(f.timestamp * kopf.fps / 1e6); f.close(); if (!cv.isConnected) { clearTimeout(uhr); ort.innerHTML = ""; ort.appendChild(cv); } if (ruhig.matches && +cv.dataset.n >= kopf.g.length) { ende(); return; } }
         }
       } catch (e) { pech(); return; }
       requestAnimationFrame(bild);
@@ -116,10 +115,5 @@
       return l.read().then(weiter);
     }).catch(pech);
   }
-  function dornLos() {
-    var ort = $("#layer .dornbuehne"); if (!ort) return; var gezeichnet = function () { dornZeichnung(ort); };
-    if (!ruhig.matches) { if (navigator.onLine === false) gezeichnet(); else dornStrom(ort, gezeichnet); return; }
-    // „Bewegung reduzieren“: fertiges Bild, wachsen nur auf Wunsch
-    var b = new Image(), an = document.createElement("button"); b.onerror = gezeichnet; b.className = "gemalt still"; b.alt = ""; b.src = DORN_BILD; ort.removeAttribute("aria-hidden"); ort.appendChild(b); an.className = "btn soft dornan"; an.dataset.a = "einf-dorn"; an.textContent = "Wachsen lassen"; ort.appendChild(an);
-  }
-  function dornAn() { var ort = $("#layer .dornbuehne"); if (!ort) return; var an = ort.querySelector(".dornan"); if (an) an.remove(); dornStrom(ort, function () { ort.innerHTML = ""; dornZeichnung(ort, true); }); }
+  // Wächst immer sofort, auch bei „Bewegung reduzieren“ (Jakob, 26.12.2026): Wachsen auf der Stelle ist ruhig genug. Dort hört aber der Wind nach einer Runde auf.
+  function dornLos() { var ort = $("#layer .dornbuehne"), gezeichnet = function () { dornZeichnung(ort); }; if (!ort) return; if (navigator.onLine === false) gezeichnet(); else dornStrom(ort, gezeichnet); }
