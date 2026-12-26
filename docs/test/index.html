@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-O2E4Z4AroUfTgxjnuwJIw1f8pqKCdTq5rwV21zzny5Q=' 'sha256-bvqwmtZdoKmLVfSMh4vwOsU2FGOd0GvJiApSDotfuZc=' 'sha256-sHzXSFUg8MIzNALQwT4mBC8+jPaoLp8g4BR5WaSfZV0=' 'sha256-NFCZaCgOLWvXbYOgx8JcphuTLFG9uMXs5k+aK48drNw=' 'sha256-ihUvTGgtuLQY/gLRFxP/NkZMU0xzR1jK4hRWC1ElNA4=' 'sha256-9jbJ3oKGCgGO9XgB0YeG95XankFz0GrMUn2gpGKcLwg=' 'sha256-xPZ1kKmPzuGMkt+lNsuFPZxsCLABWnfD2aVmaG5Wla8=' 'sha256-q7tc9xmDEPJVTtbRXZ7tA57j+VQ5jkRKjFFUgB36EUQ=' 'sha256-CTfWnBBQN+Z7qK2E5zU2G4kmo/ycBeU0JwEK8Uak3Qs=' 'sha256-YQQa6Azylvuk5O5akSE3fJru7yBVI4D/AKVmNica3r4=' 'sha256-3xHHm4GKZQYFvoGpLwkU3FoxuhxMn+XQatXudlug/AE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://de.openfoodfacts.org https://world.openfoodfacts.org https://www.eat-this.org https://biancazapatka.com https://drveganblog.com https://www.noracooks.com https://elavegan.com; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-O2E4Z4AroUfTgxjnuwJIw1f8pqKCdTq5rwV21zzny5Q=' 'sha256-bvqwmtZdoKmLVfSMh4vwOsU2FGOd0GvJiApSDotfuZc=' 'sha256-sHzXSFUg8MIzNALQwT4mBC8+jPaoLp8g4BR5WaSfZV0=' 'sha256-NFCZaCgOLWvXbYOgx8JcphuTLFG9uMXs5k+aK48drNw=' 'sha256-ihUvTGgtuLQY/gLRFxP/NkZMU0xzR1jK4hRWC1ElNA4=' 'sha256-9jbJ3oKGCgGO9XgB0YeG95XankFz0GrMUn2gpGKcLwg=' 'sha256-xPZ1kKmPzuGMkt+lNsuFPZxsCLABWnfD2aVmaG5Wla8=' 'sha256-q7tc9xmDEPJVTtbRXZ7tA57j+VQ5jkRKjFFUgB36EUQ=' 'sha256-CTfWnBBQN+Z7qK2E5zU2G4kmo/ycBeU0JwEK8Uak3Qs=' 'sha256-YQQa6Azylvuk5O5akSE3fJru7yBVI4D/AKVmNica3r4=' 'sha256-UQ/4lrrWzNgc+6Rjy4faYYNPVaQkM1Keox4I49LrZVg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://de.openfoodfacts.org https://world.openfoodfacts.org https://www.eat-this.org https://biancazapatka.com https://drveganblog.com https://www.noracooks.com https://elavegan.com; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -9938,7 +9938,7 @@ root.RezeptKern = api;
   V.mitProfil(function () { V.personen(S.prefs.persons); return [ZENTRAL, S.lernen]; });
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.75";
+  var APP_VERSION = "0.20.76";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = true;
@@ -11593,8 +11593,8 @@ root.RezeptKern = api;
       (EINF.alles ? '<p class="small muted">Diese Teile siehst du später in der App.</p>' + rest.map(teil).join("") : '<button class="btn soft" data-a="einf-alles">' + rest.length + ' weitere Teile zeigen</button>') + '<p class="small muted">Alles lässt sich jederzeit ändern: „Ich & Haushalt“ → „Aussehen“.</p>';
   }
   // Echtes Video (Jakob, 26.12.2026; Reel mit Zustimmung, Name steht im Video). Ohne Netz oder wenn das Gerät es nicht abspielt: die gezeichnete Fassung darunter
-  var EINF_VIDEO = "video/rezept-aus-instagram-1.mp4";
-  function einfFilm() { return '<div class="einffilm"><video src="' + EINF_VIDEO + '" poster="video/rezept-aus-instagram-1.jpg" width="720" height="1280" muted playsinline preload="auto" aria-label="Video ohne Ton: In Instagram auf den Papierflieger tippen, „Teilen“, „Mehr anzeigen“, „In die Kombüse“. Danach in der Kombüse auf das Plus, „Geteiltes einfügen“ und „Einsetzen“."></video></div><button class="btn soft" data-a="einf-film">Abspielen</button>'; }
+  var EINF_VIDEO = "video/rezept-aus-instagram-2.mp4";
+  function einfFilm() { return '<div class="einffilm"><video src="' + EINF_VIDEO + '" poster="video/rezept-aus-instagram-2.jpg" width="720" height="1280" muted playsinline preload="auto" aria-label="Video ohne Ton: In Instagram auf den Papierflieger tippen, „Teilen“, „Mehr anzeigen“, „In die Kombüse“. Danach in der Kombüse auf das Plus, „Geteiltes einfügen“ und „Einsetzen“."></video></div><button class="btn soft" data-a="einf-film">Abspielen</button>'; }
   function einfFilmStart() {
     var v = $("#layer .einffilm video"), knopf = function () { var b = $('#layer [data-a="einf-film"]'); if (b) b.textContent = v.ended ? "Noch einmal ansehen" : v.paused ? "Abspielen" : "Anhalten"; }; if (!v) return;
     var ersatz = function () { if (!v.isConnected || EINF.ohneFilm) return; EINF.ohneFilm = true; EINF.clip = 0; einfZeigen(false); };
