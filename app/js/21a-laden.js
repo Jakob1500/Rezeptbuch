@@ -13,7 +13,7 @@
   }
   function gangFolge() { var l = UI.laden && UI.laden.ort, e = ((l && l.reihe) || S.shopping.reihe || []).filter(function (g) { return K.AISLES.indexOf(g) !== -1; }); return e.concat(K.AISLES.filter(function (g) { return e.indexOf(g) === -1; })); }
   function gangReihe(a, b) { var F = gangReihe.f = gangReihe.f || gangFolge(), ia = F.indexOf(a), ib = F.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); }
-  function ladenStart(l) { UI.laden = { ort: l || null }; ladenMalen(true); wachAn(); }
+  function ladenStart(l) { UI.laden = { ort: l || null }; ladenBesuch(l); ladenMalen(true); wachAn(); }
   function ladenZu() { UI.laden = null; ebeneWeg(); wachAus(); render(); }
   function ladenZeile(i) {
     var d = !!S.shopping.done[i.key];
@@ -35,8 +35,8 @@
   }
   function ladenFuss(n) { return n ? '<button class="btn soft" style="grid-column:1/-1" data-a="laden-zu">Zur Einkaufsliste</button>' : '<button class="btn soft" data-a="laden-zu">Zurück</button><button class="btn accent" data-a="laden-fertig">Einkauf abschließen</button>'; }
   function ladenMerkenSheet() {
-    sheet('<h2>Diesen Laden merken</h2><p class="small muted">Die App merkt sich, wo du gerade stehst. Öffnest du sie das nächste Mal hier, startet der Laden-Modus von selbst. Das klappt nur bei geöffneter App.</p><div class="field"><label for="laden-name">Name</label><input class="input" id="laden-name" maxlength="30" placeholder="zum Beispiel Rewe" autocomplete="off"></div>' +
-      '<p class="small muted">Der Standort bleibt auf diesem Gerät. Er kommt nicht in die Sicherung und Jakob bekommt ihn nicht.</p><button class="btn accent" data-a="laden-merken-ok">Merken</button><button class="btn soft" data-a="laden-weiter">Abbrechen</button>');
+    sheet('<h2>Diesen Laden merken</h2><p class="small muted">Die App merkt sich diesen Punkt als Ort des Ladens. Öffnest du sie das nächste Mal hier, startet der Laden-Modus von selbst. Das klappt nur bei geöffneter App.</p><div class="field"><label for="laden-name">Name</label><input class="input" id="laden-name" maxlength="30" placeholder="zum Beispiel Rewe" autocomplete="off"></div>' +
+      '<p class="small muted">Der Punkt steht nur auf diesem Gerät. Er kommt nicht in die Sicherung und wird nie verschickt. Mach das nur im Laden, nicht zu Hause.</p><button class="btn accent" data-a="laden-merken-ok">Merken</button><button class="btn soft" data-a="laden-weiter">Abbrechen</button>');
   }
   function ladenMerken(el) {
     var n = (($("#laden-name") || {}).value || "").replace(/\s+/g, " ").trim().slice(0, 30) || "Mein Laden"; el.disabled = true; el.textContent = "Standort wird gesucht …";
@@ -63,9 +63,9 @@
   }
   function reiheMerken() { var r = Array.prototype.map.call(document.querySelectorAll("#sortliste .row"), function (x) { return x.dataset.g; }), l = UI.laden && UI.laden.ort; if (l) { l.reihe = r; save("meta"); } else { S.shopping.reihe = r; save("shopping"); } gangReihe.f = null; }
   function ladenEinstell() {
-    var l = laeden(); return '<div class="group"><button class="row" data-a="gang-reihe">' + ic("sliders") + '<span class="main"><span class="title">Abteilungen sortieren</span><span class="sub">In der Reihenfolge deines Ladens</span></span>' + ic("chev", "chev") + '</button></div>' +
-      '<div class="sec-head"><h2>Meine Läden</h2></div>' + (l.length ? '<label class="row checkrow"><input type="checkbox" id="laden-ort"' + (S.meta.ladenOrt ? ' checked' : '') + '><span class="main"><span class="title">Laden am Standort erkennen</span><span class="sub">Beim Öffnen der App startet dort der Laden-Modus</span></span></label><div class="group">' + l.map(function (x) { return '<div class="row">' + ic("home") + '<span class="main"><span class="title">' + esc(x.name) + '</span><span class="sub">' + (x.reihe ? "Eigene Reihenfolge" : "Allgemeine Reihenfolge") + '</span></span><button class="ibtn" data-a="laden-weg" data-k="' + esc(x.id) + '" aria-label="' + esc(x.name) + ' löschen">' + ic("trash") + '</button></div>'; }).join("") + '</div>' : '') +
-      '<button class="btn soft" data-a="laden-merken">' + ic("plus") + 'Laden merken, in dem ich gerade bin</button><p class="small muted">Standort und Läden bleiben auf diesem Gerät. Sie kommen nicht in die Sicherung und werden nie verschickt.</p>';
+    var l = laedenOft(); return '<div class="group"><button class="row" data-a="gang-reihe">' + ic("sliders") + '<span class="main"><span class="title">Abteilungen sortieren</span><span class="sub">In der Reihenfolge deines Ladens</span></span>' + ic("chev", "chev") + '</button></div>' +
+      '<div class="sec-head"><h2>Meine Läden</h2></div>' + (l.length ? '<label class="row checkrow"><input type="checkbox" id="laden-ort"' + (S.meta.ladenOrt ? ' checked' : '') + '><span class="main"><span class="title">Laden am Standort erkennen</span><span class="sub">Beim Öffnen der App startet dort der Laden-Modus</span></span></label><div class="group">' + l.map(function (x) { return '<div class="row">' + ic("home") + '<span class="main"><span class="title">' + esc(x.name) + '</span><span class="sub">' + (x.strasse ? esc(x.strasse) + ' · ' : '') + (x.n ? (x.n === 1 ? 'einmal' : x.n + '-mal') + ' dort eingekauft' : x.reihe ? "Eigene Reihenfolge" : "Allgemeine Reihenfolge") + '</span></span><button class="ibtn" data-a="laden-weg" data-k="' + esc(x.id) + '" aria-label="' + esc(x.name) + ' löschen">' + ic("trash") + '</button></div>'; }).join("") + '</div>' : '') +
+      '<button class="btn soft" data-a="laden-finden">' + ic("plus") + (l.length ? 'Weitere Läden suchen' : 'Läden in der Nähe suchen') + '</button><p class="small muted">Dein Standort wird nicht gespeichert. Gemerkte Läden stehen nur auf diesem Gerät, kommen nicht in die Sicherung und werden nie verschickt.</p>';
   }
   // Häufig gekauft: zählt beim Abschließen mit, ab zweimal erscheint es zum Antippen; frisch Gekauftes, das noch da ist, erst nach vier Tagen wieder
   function oftZaehlen(l) {
@@ -78,10 +78,12 @@
     return l.length ? '<section class="oft"><p class="small muted">Häufig gekauft</p><div class="wrapchips">' + l.map(function (k) { return '<button class="chip" data-a="oft-dazu" data-t="' + esc(o[k].t.slice(0, 60)) + '">' + ic("plus") + esc(o[k].t.slice(0, 60)) + '</button>'; }).join("") + '</div></section>' : "";
   }
   function ladenKlick(a, el) {
-    if (a === "laden-start") ladenStart(null), S.meta.ladenOrt && laeden().length && standort(function (p) { var l = ladenBei(p); if (l && UI.laden && !UI.laden.ort) { UI.laden.ort = l; if ($("#layer .laden")) ladenMalen(); } }, function () { /* ohne Standort geht es auch */ });
+    if (nahKlick(a, el)) return;
+    if (a === "laden-start") ladenStart(null), S.meta.ladenOrt && laeden().length && standort(function (p) { var l = ladenBei(p); if (l && UI.laden && !UI.laden.ort) { UI.laden.ort = l; ladenBesuch(l); if ($("#layer .laden")) ladenMalen(); } }, function () { /* ohne Standort geht es auch */ });
     else if (a === "laden-zu") ladenZu();
     else if (a === "laden-fertig") { if (!offeneAnzahl()) { UI.laden = null; ebeneWeg(); wachAus(); var c = document.querySelector('#app [data-a="clear-list"]'); if (c) c.click(); else render(); } else ladenZu(); }
-    else if (a === "laden-merken") ladenMerkenSheet();
+    else if (a === "laden-merken") { ladenFinden(); if (NAH.stand !== "da" || NAH.wo !== "gps") nahSuchen(); }
+    else if (a === "laden-selbst") ladenMerkenSheet();
     else if (a === "laden-merken-ok") ladenMerken(el);
     else if (a === "laden-weiter") { if (UI.laden) ladenMalen(true); else einstellSeite("einkauf"); render(); }
     else if (a === "laden-weg") { S.meta.laeden = laeden().filter(function (x) { return x.id !== el.dataset.k; }); save("meta"); einstellSeite("einkauf"); toast("Laden gelöscht"); }

@@ -52,7 +52,7 @@
     holen: { t: "Rezepte holen", i: "share", s: "Kurzbefehl, Instagram-Export, nicht Gespeichertes", h: function () { return (
       '<section class="sec"><div class="sec-head"><h2>Instagram</h2></div>' + '<div class="group"><button class="row" data-a="export-anleitung">' + ic("file") + '<span class="main"><span class="title">Alle aus Instagram holen</span><span class="sub">Instagram-Export (ZIP oder JSON) einlesen – nur neue Rezepte kommen dazu</span></span>' + ic("chev", "chev") + '</button></div>' + '<div class="group"><button class="row" data-a="setup">' + ic("share") + '<span class="main"><span class="title">Kurzbefehl einrichten</span><span class="sub">„In die Kombüse“ im Teilen-Menü' + (scVersion() ? ' · Version ' + (scVersion() === "komplett" ? "Komplett" : "Einfach") : '') + '</span></span>' + ic("chev", "chev") + '</button></div></section>' +
       (verworfene().length ? '<section class="sec"><div class="group"><button class="row" data-a="verworfen-zeigen">' + ic("x") + '<span class="main"><span class="title">Nicht gespeichert</span><span class="sub">' + verworfene().length + ' Rezept' + (verworfene().length === 1 ? '' : 'e') + ', 30 Tage aufgehoben</span></span></button></div></section>' : '') + ''); } },
-    einkauf: { t: "Einkauf", i: "bag", s: "Abteilungen sortieren, Laden am Standort erkennen", h: ladenEinstell },
+    einkauf: { t: "Einkauf", i: "bag", s: "Meine Läden, Abteilungen sortieren", h: ladenEinstell },
     sprache: { t: "Sprache und Einheiten", i: "lang", s: "Übersetzen, Titel, Tassen in Gramm", h: function () { var p = S.prefs; return (
       '<section class="sec"><div class="group"><button class="row" data-a="translate">' + ic("lang") + '<span class="main"><span class="title">Zubereitung auf Deutsch übersetzen</span><span class="sub">' + englishEntries().length + (englishEntries().length === 1 ? ' Rezept' : ' Rezepte') + ' noch nicht auf Deutsch · Übersetzung auf dem iPhone (Bergamot)</span></span>' + ic("chev", "chev") + '</button></div></section>' +
       '<div class="field"><label>Titel englischer Rezepte</label><div class="seg" role="group" aria-label="Titel englischer Rezepte">' + [["fragen", "Fragen"], ["de", "Deutsch"], ["en", "Englisch"]].map(function (x) {
@@ -67,7 +67,7 @@
     hilfe: { t: "Hilfe und Infos", i: "info", s: "Anleitungen, Datenschutz, Quellen", h: function () { return (
       '<section class="sec"><div class="sec-head"><h2>Anleitungen</h2></div><div class="group"><button class="row" data-a="coach-start" data-k="teilen">' + ic("share") + '<span class="main"><span class="title">So holst du ein Rezept aus Instagram</span><span class="sub">Schritt für Schritt mit Bildern</span></span>' + ic("chev", "chev") + '</button>' +
         (imSafari() ? '<button class="row" data-a="coach-start" data-k="installieren">' + ic("home") + '<span class="main"><span class="title">Als App auf den Home-Bildschirm</span></span>' + ic("chev", "chev") + '</button>' : '') +
-        '<button class="row" data-a="einf-ansehen">' + ic("sparkle") + '<span class="main"><span class="title">Einführung ansehen</span><span class="sub">Sieben kurze Seiten zum Ausprobieren</span></span>' + ic("chev", "chev") + '</button><button class="row" data-a="guides-reset"><span class="main"><span class="title">Anleitungen wieder zeigen</span></span></button></div></section>' +
+        '<button class="row" data-a="einf-ansehen">' + ic("sparkle") + '<span class="main"><span class="title">Einführung ansehen</span><span class="sub">Ausprobieren, Profil und Funktionen einstellen</span></span>' + ic("chev", "chev") + '</button><button class="row" data-a="guides-reset"><span class="main"><span class="title">Anleitungen wieder zeigen</span></span></button></div></section>' +
       '<section class="sec"><div class="sec-head"><h2>Datenschutz und Infos</h2></div><div class="group"><button class="row" data-a="info">' + ic("info") + '<span class="main"><span class="title">So funktioniert die App</span><span class="sub">Datenschutz, Quellen, Regeln von Instagram, Grenzen der Erkennung</span></span>' + ic("chev", "chev") + '</button></div></section>' +
       ''); } }
   };
@@ -90,7 +90,7 @@
   // Suche über alle Einstellungen: [Name, Suchwörter, Aktion, Seite]. Neue Option → hier eine Zeile
   var EINST_INDEX = [["Fertige Designs, Farben, Schrift", "aussehen design farbe thema baukasten menü ecken theme", "einstell", "aussehen"], ["Hell oder dunkel", "darstellung dunkelmodus nacht dark", "einstell", "aussehen"], ["Rezepte ohne Foto", "bild beispielbild symbol", "einstell", "aussehen"],
     ["Bereiche an oder aus", "funktionen vorrat wochenplan einkaufsliste ausschalten", "einstell", "funktionen"], ["Kassenbon und Barcode", "scannen kamera bon", "einstell", "funktionen"], ["Kurzbefehl einrichten", "instagram teilen shortcut", "setup", ""], ["Alle aus Instagram holen", "export import zip", "export-anleitung", ""], ["Nicht gespeicherte Rezepte", "verworfen papierkorb gelöscht", "einstell", "holen"],
-    ["Abteilungen sortieren", "gang reihenfolge laden supermarkt einkauf", "einstell", "einkauf"], ["Laden am Standort erkennen", "ort standort supermarkt laden-modus gps", "einstell", "einkauf"], ["Übersetzen", "sprache englisch niederländisch französisch spanisch deutsch bergamot", "einstell", "sprache"], ["Titel auf Deutsch oder Englisch", "sprache", "einstell", "sprache"], ["Tassen in Gramm", "einheiten cups ml umrechnen mengen", "einstell", "sprache"], ["Originaltext zeigen", "sprache englisch", "einstell", "sprache"],
+    ["Abteilungen sortieren", "gang reihenfolge laden supermarkt einkauf", "einstell", "einkauf"], ["Meine Läden", "ort standort supermarkt laden-modus gps nähe rewe edeka aldi lidl postleitzahl", "einstell", "einkauf"], ["Übersetzen", "sprache englisch niederländisch französisch spanisch deutsch bergamot", "einstell", "sprache"], ["Titel auf Deutsch oder Englisch", "sprache", "einstell", "sprache"], ["Tassen in Gramm", "einheiten cups ml umrechnen mengen", "einstell", "sprache"], ["Originaltext zeigen", "sprache englisch", "einstell", "sprache"],
     ["Sicherung", "backup icloud neues iphone gerät wiederherstellen laden", "einstell", "daten"], ["Speicherplatz", "belegt speicher größe mb", "einstell", "daten"], ["Was die App gelernt hat", "regeln löschen schicken", "lern-show", ""], ["Einführung ansehen", "start tour rundgang", "einf-ansehen", ""], ["Anleitungen", "hilfe tipps erklärung", "einstell", "hilfe"], ["Datenschutz und Quellen", "info einwilligung daten", "info", ""],
     ["Name, Personen, Ernährung", "haushalt profil vegan vegetarisch portionen", "profil", ""], ["Zutaten, die du nicht isst", "allergie ausschließen ohne", "profil", ""], ["Deine Küche", "geräte ofen mixer", "profil", ""], ["Nährwerte anzeigen", "kalorien eiweiß protein", "profil", ""]];
   function einstellSuche(q) {
@@ -121,7 +121,7 @@
 ["Schrank","Was nur ab und zu gebraucht wird",["Entsafter","Fleischwolf","Spiralschneider","Nudelmaschine","Kartoffelpresse","Getreidemühle","Eismaschine","Joghurtbereiter","Dörrautomat","Einkochtopf","Popcornmaschine","Milchaufschäumer"]]];
   // je Bereich: Bildausschnitt [Mitte x, Mitte y, Breite] und Lage des Knopfs [x, y], als Anteil des Bildes
   var KUECHE_SICHT = [[.33,.53,.36,.29,.44],[.545,.52,.38,.545,.555],[.81,.44,.40,.80,.36],[.80,.66,.38,.83,.655],[.505,.74,.66,.45,.76],[.13,.42,.36,.125,.33]], KUECHE_FORM = 1800 / 1900;
-  var KUECHE_TRENNEN = {"Getreidemühle":"Getreide&shy;mühle","Vakuumierer":"Vakuu&shy;mierer","Handrührgerät":"Handrühr&shy;gerät","Gewürzmühle":"Gewürz&shy;mühle","Passiermühle":"Passier&shy;mühle","Dampfgarer":"Dampf&shy;garer","Dörrautomat":"Dörr&shy;automat","Eismaschine":"Eis&shy;maschine","Zerkleinerer":"Zerklei&shy;nerer","Gusseisentopf":"Gusseisen&shy;topf","Küchenmaschine":"Küchen&shy;maschine","Heißluftfritteuse":"Heißluft&shy;fritteuse","Gusseisenpfanne":"Gusseisen&shy;pfanne","Schnellkochtopf":"Schnell&shy;kochtopf","Brotbackautomat":"Brotback&shy;automat","Bratenthermometer":"Braten&shy;thermometer","Popcornmaschine":"Popcorn&shy;maschine","Milchaufschäumer":"Milch&shy;aufschäumer","Joghurtbereiter":"Joghurt&shy;bereiter","Spiralschneider":"Spiral&shy;schneider","Kartoffelpresse":"Kartoffel&shy;presse","Gugelhupfform":"Gugelhupf&shy;form","Nudelmaschine":"Nudel&shy;maschine","Sous-vide-Gerät":"Sous-vide-Gerät"};
+  var KUECHE_TRENNEN = {"Standmixer":"Stand&shy;mixer","Getreidemühle":"Getreide&shy;mühle","Vakuumierer":"Vakuu&shy;mierer","Handrührgerät":"Handrühr&shy;gerät","Gewürzmühle":"Gewürz&shy;mühle","Passiermühle":"Passier&shy;mühle","Dampfgarer":"Dampf&shy;garer","Dörrautomat":"Dörr&shy;automat","Eismaschine":"Eis&shy;maschine","Zerkleinerer":"Zerklei&shy;nerer","Gusseisentopf":"Gusseisen&shy;topf","Küchenmaschine":"Küchen&shy;maschine","Heißluftfritteuse":"Heißluft&shy;fritteuse","Gusseisenpfanne":"Gusseisen&shy;pfanne","Schnellkochtopf":"Schnell&shy;kochtopf","Brotbackautomat":"Brotback&shy;automat","Bratenthermometer":"Braten&shy;thermometer","Popcornmaschine":"Popcorn&shy;maschine","Milchaufschäumer":"Milch&shy;aufschäumer","Joghurtbereiter":"Joghurt&shy;bereiter","Spiralschneider":"Spiral&shy;schneider","Kartoffelpresse":"Kartoffel&shy;presse","Gugelhupfform":"Gugelhupf&shy;form","Nudelmaschine":"Nudel&shy;maschine","Sous-vide-Gerät":"Sous-vide-Gerät"};
   var KUECHE_FOTO = ["puerierstab", "handruehrgeraet", "kuechenmaschine", "standmixer", "zerkleinerer", "thermomix", "moerser", "gewuerzmuehle", "passiermuehle", "mini-backofen", "mikrowelle", "heissluftfritteuse", "gusseisenpfanne", "gusseisentopf", "wok", "schnellkochtopf", "braeter", "roemertopf", "auflaufform", "nudelholz", "springform", "kastenform", "muffinblech", "tarteform", "gugelhupfform", "pizzastein", "brotbackautomat"]; // Geräte mit Foto, alle anderen haben (noch) eine Zeichnung
   var KUECHE_START = ["Backofen", "Pürierstab", "Handrührgerät"]; // vorausgewählt, abwählbar
   function geraeteHat(g) { return (S.prefs.geraete || []).indexOf(g) !== -1; }
@@ -134,7 +134,9 @@
   function kuecheStart(ort) {
     UI.kueche = { ort: ort, st: -1, pan: 0.5, ende: false, vorher: (S.prefs.geraete || []).slice(), neu: !geraeteZahl() && !S.prefs.kuecheGefragt };
     if (UI.kueche.neu) S.prefs.geraete = KUECHE_START.slice();
+    if (ort === "einf" && (S.prefs.einf || {}).kueche && geraeteZahl()) UI.kueche.ende = true;
     kuecheMalen();
+    if (ort === "einf" && !UI.kueche.ende) { var Q = UI.kueche; setTimeout(function () { if (UI.kueche === Q && Q.st < 0 && !Q.ende && !Q.gezogen && !Q.war) kuecheGehe(0); }, 1100); } // kurz die ganze Küche, dann von selbst in den ersten Bereich
   }
   function kuecheKachel(g, fest) {
     var k = K.GERAET_KENNUNG[g], foto = KUECHE_FOTO.indexOf(k) !== -1, innen = '<b><img src="kueche/' + k + (foto ? '.jpg" alt="">' : '.svg" class="zeichnung" alt="">') + (fest ? '' : '<i></i>') + '</b>' + (KUECHE_TRENNEN[g] || esc(g));
@@ -146,23 +148,23 @@
     if (Q.ende) html = '<div class="kvoll"><div><h1>Deine Küche</h1><p class="muted">' + geraeteZahl() + (geraeteZahl() === 1 ? ' Gerät' : ' Geräte') + '. Fehlt einem Rezept etwas, schlägt die App einen Ersatz vor. Topf, Pfanne und Backblech setzt sie voraus.</p></div>' +
       (geraeteZahl() ? '<div class="karte"><div class="kraster">' + [].concat.apply([], KUECHE.map(function (b) { return b[2]; })).filter(geraeteHat).map(function (g) { return kuecheKachel(g, true); }).join("") + '</div><div class="wrapchips" id="keigen"' + ((S.prefs.geraeteEigen || []).length ? ' style="margin-top:14px"' : '') + '>' + kuecheEigen() + '</div></div>' : '') + '</div>';
     else html = '<div class="buehne"><div class="welt"><img src="kueche/kueche.jpg" alt="Küche mit Arbeitsplatte, Herd, Regal, Schrank und Esstisch" draggable="false">' + KUECHE_SICHT.map(function (r, i) { return '<button class="punkt" data-a="kueche-punkt" data-i="' + i + '" style="left:' + r[3] * 100 + '%;top:' + r[4] * 100 + '%" aria-label="' + KUECHE[i][0] + '"><span></span></button>'; }).join("") + '</div>' +
-      '<div class="koben"><button class="glas" data-a="kueche-zurueck"></button><span class="glas" id="kwo"></span></div><div class="ktitel"><h2></h2><p></p></div></div><div class="blatt"></div>';
+      '<div class="koben"><button class="glas" data-a="kueche-zurueck"></button><span class="glas" id="kwo"></span>' + (Q.ort === "einf" ? '<button class="glas" data-a="kueche-skip">Überspringen</button>' : '') + '</div><div class="ktitel"><h2></h2><p></p></div></div><div class="blatt"></div>';
     ebeneMerken();
     $("#layer").innerHTML = '<div class="kueche" role="dialog" aria-modal="true" aria-label="Deine Küche" tabindex="-1">' + html + '<div class="kleiste"><div></div></div></div>';
     ebeneRein("kueche"); var d = $("#layer .kueche"); try { d.focus({ preventScroll: true }); } catch (e) { /* egal */ }
-    Q.frage = ob ? "Frage " + (UI.ob.i + 1) + " von " + (st.length - (UI.ob.nachtrag ? 0 : 1)) : "";
-    ziehbar(d, { weg: 140, darf: function () { return UI.kueche && (UI.kueche.st >= 0 || UI.kueche.ort !== "ob"); }, zu: function () { if (UI.kueche.ende || UI.kueche.st < 0) kuecheZu(false); else kuecheGehe(-1); } });
+    Q.frage = Q.ort === "einf" ? "Dein Profil" : ob ? "Frage " + (UI.ob.i + 1) + " von " + (st.length - (UI.ob.nachtrag ? 0 : 1)) : "";
+    ziehbar(d, { weg: 140, darf: function () { return UI.kueche && (UI.kueche.st >= 0 || UI.kueche.ort === "profil"); }, zu: function () { if (UI.kueche.ende || UI.kueche.st < 0) kuecheZu(false); else kuecheGehe(-1); } });
     if (!Q.ende) { kuecheBlatt(); kuecheBlick(true); kuecheZiehen(); } else kuecheLeiste();
   }
   function kuecheLeiste() {
     var Q = UI.kueche, b = function (a, t, go) { return '<button class="' + (go ? "go" : "leise") + '" data-a="' + a + '">' + t + '</button>'; };
-    $("#layer .kleiste > div").innerHTML = Q.ende ? b("kueche-aendern", "Etwas ändern") + b("kueche-schluss", Q.ort === "ob" ? "Weiter" : "Fertig", 1) :
-      Q.st < 0 ? (Q.ort === "ob" ? b("kueche-skip", "Überspringen") : b("kueche-fertig", "Übersicht")) + b("kueche-weiter", "Rundgang starten", 1) :
+    $("#layer .kleiste > div").innerHTML = Q.ende ? b("kueche-aendern", "Etwas ändern") + b("kueche-schluss", Q.ort === "profil" ? "Fertig" : "Weiter", 1) :
+      Q.st < 0 ? (Q.ort === "ob" ? b("kueche-skip", "Überspringen") : Q.ort === "einf" ? b("kueche-zurueck", "Zurück") : b("kueche-fertig", "Übersicht")) + b("kueche-weiter", "Rundgang starten", 1) :
       b("kueche-vor", "Zurück") + (Q.st < 5 ? b("kueche-weiter", "Weiter: " + KUECHE[Q.st + 1][0], 1) : b("kueche-fertig", "Fertig", 1));
   }
   function kuecheBlatt() {
     var Q = UI.kueche, i = Q.st, d = $("#layer .kueche"); d.classList.toggle("nah", i >= 0);
-    d.querySelector('[data-a="kueche-zurueck"]').textContent = i >= 0 ? "Ganze Küche" : Q.ort === "ob" && UI.ob.i ? "Zurück" : "Schließen";
+    d.querySelector('[data-a="kueche-zurueck"]').textContent = i >= 0 ? "Ganze Küche" : Q.ort === "einf" || Q.ort === "ob" && UI.ob.i ? "Zurück" : "Schließen"; if (Q.ort === "einf") { d.querySelector('[data-a="kueche-zurueck"]').hidden = true; if (i >= 0) Q.war = true; }
     $("#kwo").textContent = i >= 0 ? (i + 1) + " von 6" : Q.frage; $("#kwo").hidden = !$("#kwo").textContent;
     if (i < 0) d.querySelector(".blatt").innerHTML = '<div><h1>Was hast du in der Küche?</h1><p class="muted">Schau dich um und tippe auf einen Bereich. Oder lass dich einmal durch die Küche führen.</p></div>';
     else {
@@ -194,7 +196,7 @@
   function kuecheSpeichern() { if (UI.kueche) UI.kueche.neu = false; S.prefs.kuecheGefragt = true; save("prefs"); }
   // Schließen: Wer nichts angetippt hat, bekommt die Vorauswahl nicht untergeschoben
   function kuecheZu(weiter) {
-    var Q = UI.kueche; if (!Q) return; if (Q.neu) S.prefs.geraete = Q.vorher; UI.kueche = null; closeSheet(); render();
+    var Q = UI.kueche; if (!Q) return; if (Q.neu) S.prefs.geraete = Q.vorher; UI.kueche = null; if (Q.ort === "einf") { render(); einfNachKueche(weiter); return; } closeSheet(); render();
     if (Q.ort === "ob") { UI.ob.i += weiter ? 1 : -1; if (UI.ob.i >= obSchritte().length) obNachtragFertig(); else { UI.ob.i = Math.max(0, UI.ob.i); onboardSheet(); } } else profilSheet();
   }
   function kuecheEigenAdd() {
@@ -248,7 +250,7 @@
     funktionen: { titel: "Was willst du nutzen?", text: "Was du ausschaltest, verschwindet aus der App. Rezepte sammeln und kochen geht immer.", multi: true }
   };
   var OHNE_VORSCHLAG = ["Koriander", "Pilze", "Oliven", "Rosinen", "Nüsse", "Kapern", "Fenchel", "Rosenkohl", "Sellerie", "Ingwer", "Chili", "Fisch"];
-  function obSchritte() { return UI.ob && UI.ob.nachtrag ? ["niveau", "geraete", "funktionen"] : ["persons", "diet", "ohne", "zeit", "niveau", "geraete", "funktionen", "ende"].filter(function (k) { var e = S.prefs.einf || {}; return !(k === "persons" && e.personen || (k === "diet" || k === "ohne") && e.ohne); }); }
+  function obSchritte() { return UI.ob && UI.ob.nachtrag ? ["niveau", "geraete", "funktionen"] : ["persons", "diet", "ohne", "zeit", "niveau", "geraete", "funktionen", "ende"].filter(function (k) { var e = S.prefs.einf || {}; return !(k === "persons" && e.personen || (k === "diet" || k === "ohne") && e.ohne || (k === "niveau" || k === "zeit") && e.niveau || k === "geraete" && e.kueche || k === "funktionen" && e.woche); }); }
   function obMulti(k) {
     if (k === "ohne") return '<div class="wrapchips">' + OHNE_VORSCHLAG.concat(S.prefs.ohne.filter(function (w) { return OHNE_VORSCHLAG.indexOf(w) === -1; })).map(function (w) { var on = S.prefs.ohne.indexOf(w) !== -1;
         return '<button class="chip' + (on ? " on" : "") + '" data-a="ob-ohne" data-w="' + esc(w) + '" aria-pressed="' + on + '" data-keep="1">' + esc(w) + '</button>'; }).join("") + '</div>' +
@@ -389,6 +391,7 @@
     ["Max Rubner-Institut. (2025). <i>Bundeslebensmittelschlüssel (BLS)</i> (Version 4.0) [Datensatz, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; Werte unverändert übernommen, Stück- und Löffelgewichte sind eigene Richtwerte der App].", "https://doi.org/10.25826/Data20251217-134202-0"],
     ["Meta Platforms. (o. J.). <i>oEmbed – Instagram Platform</i>. Abgerufen am 18. Oktober 2026, von", "https://developers.facebook.com/documentation/instagram-platform/oembed"],
     ["Ministerium für Ernährung, Ländlichen Raum und Verbraucherschutz Baden-Württemberg. (2026). <i>Portionsplaner: Tipps zur Mengenplanung für ein Essen ohne Reste</i>.", "https://mlr.baden-wuerttemberg.de/fileadmin/redaktion/m-mlr/intern/dateien/PDFs/Essen_und_Trinken/2026_02_Portionsplaner.pdf"],
+    ["Overture Maps Foundation. (2026, 16. Dezember). <i>Places</i> [Datensatz, CDLA-Permissive 2.0, Teile Apache 2.0 und CC0; übernommen sind Kette, Lage, Straße und Postleitzahl von Supermärkten und Drogerien]. Abgerufen am 25. Dezember 2026, von", "https://overturemaps.org"],
     ["Statistisches Bundesamt. (o. J.). <i>Wirtschaftsrechnungen: Einkommens- und Verbrauchsstichprobe 2013. Aufwendungen privater Haushalte für Nahrungsmittel, Getränke und Tabakwaren</i> (Fachserie 15, Heft 3, Tab. 1.1.2).", ""],
     ["Statistisches Bundesamt. (o. J.). <i>Ausstattung privater Haushalte mit Haushaltsgeräten: Einkommens- und Verbrauchsstichprobe 2023</i>. Abgerufen am 24. Dezember 2026, von", "https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Einkommen-Konsum-Lebensbedingungen/Ausstattung-Gebrauchsgueter/Tabellen/a-evs-haushaltsgeraete-d.html"],
     ["Universität Wien & Arbeiterkammer Wien. (o. J.). <i>Konsummonitor: Küchengeräte</i> [Befragung in Österreich, vermutlich 2019, 528 Befragte]. Abgerufen am 24. Dezember 2026, von", "https://www.konsummonitor.at/ergebnisse/endbericht/kuechengeraete.html"]

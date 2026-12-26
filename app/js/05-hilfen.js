@@ -49,6 +49,26 @@
     EBENE.vorher = sh ? "sheet" : a ? (a.classList.contains("cook") ? "cook" : a.classList.contains("kueche") ? "kueche" : a.classList.contains("dstart") ? "dstart" : "") : null; EBENE.y = sh ? hoeheJetzt(sh) : 0;
     if (!sh && EBENE.frisch === 1) { EBENE.vorher = "sheet"; $("#layer-aus").innerHTML = ""; }
   }
+  // Solange etwas davor liegt, bleibt der Hintergrund stehen (Jakob, 25.12.2026). Safari reicht das Wischen sonst weiter, wenn das Fenster
+  // nicht rollt oder am Ende ist – „overscroll-behavior“ und „overflow: hidden“ allein reichen dort nicht. Neue Ebenen brauchen nichts weiter.
+  (function () {
+    var DAVOR = "#layer > *, #coach > *, .fabzu", x0 = 0, y0 = 0, frei = null;
+    function kann(el, dy, dx) { // rollt hier noch etwas in Wischrichtung?
+      for (var p = el; p && p !== document.body; p = p.parentElement) {
+        if (p.type === "range") return true; var s = getComputedStyle(p);
+        if (dx) { if (p.scrollWidth > p.clientWidth + 1 && /auto|scroll/.test(s.overflowX)) return true; }
+        else if (p.scrollHeight > p.clientHeight + 1 && /auto|scroll/.test(s.overflowY) && (dy < 0 ? p.scrollTop + p.clientHeight < p.scrollHeight - 1 : p.scrollTop > 0)) return true;
+      } return false;
+    }
+    document.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; frei = document.querySelector(DAVOR) ? null : true; }, { passive: true, capture: true });
+    document.addEventListener("touchmove", function (e) {
+      if (frei) return; var dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
+      if (frei === null) { if (e.touches.length > 1) { frei = true; return; } if (!dx && !dy) return; frei = kann(e.target, dy, Math.abs(dx) > Math.abs(dy)); }
+      if (!frei && e.cancelable) e.preventDefault();
+    }, { passive: false, capture: true });
+    var los = function () { document.documentElement.classList.toggle("davor", !!document.querySelector("#layer > *, #coach > *")); };
+    ["layer", "coach"].forEach(function (id) { var el = document.getElementById(id); if (el) new MutationObserver(los).observe(el, { childList: true }); });
+  })();
   // Hinweise, die von selbst kommen, warten: nichts offen und seit dem letzten Schließen 2,5 s Ruhe –
   // und ohne Frist, sonst ersetzt ein Hinweis nach einer Minute ein offenes Fenster; sonst sieht es aus, als ließe sich ein Fenster nicht wegwischen (Jakob, 25.12.2026)
   function ebeneFrei() { return !$("#layer").innerHTML && !$("#coach").innerHTML && Date.now() - (EBENE.zu || 0) > 2500; }

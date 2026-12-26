@@ -40,7 +40,7 @@
     if (/^(system|hell|dunkel)$/.test(p.theme)) P.theme = p.theme;
     ["nutrition", "pruefen", "showOriginal", "onboarded"].forEach(function (k) { if (typeof p[k] === "boolean") P[k] = p[k]; });
     ["tassenOriginal", "vorlesen"].forEach(function (k) { if (typeof p[k] === "boolean") P[k] = p[k]; }); if ([0, 1, 2, 3].indexOf(p.stimmeTempo) !== -1) P.stimmeTempo = p.stimmeTempo;
-    if (typeof p.erstbefragung === "number") P.erstbefragung = p.erstbefragung; if (istObjekt(p.einf)) P.einf = { personen: p.einf.personen === true, ohne: p.einf.ohne === true };
+    if (typeof p.erstbefragung === "number") P.erstbefragung = p.erstbefragung; if (istObjekt(p.einf)) { P.einf = {}; EINF_FRAGEN.forEach(function (k) { if (p.einf[k] === true) P.einf[k] = true; }); }
     var g = texte(p.geraete, 80), e = texte(p.geraeteEigen, 30); if (g) P.geraete = K.geraeteUmstellen(g); if (e) P.geraeteEigen = e;
     if (istObjekt(p.funktionen)) { P.funktionen = {}; FUNKTIONEN.concat(FUNKTIONEN_EXTRA).forEach(function (f) { if (typeof p.funktionen[f[0]] === "boolean") P.funktionen[f[0]] = p.funktionen[f[0]]; }); }
     if (istObjekt(p.orte)) { P.orte = {}; Object.keys(p.orte).slice(0, 2000).forEach(function (k) { if (typeof p.orte[k] === "string") P.orte[k] = p.orte[k].slice(0, 40); }); }

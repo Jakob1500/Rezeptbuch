@@ -24,6 +24,7 @@ cp -r haupt/docs gebaut
 - Nur die Test-App ändern. Die echte App (0.20.38) erst nach ausdrücklicher Freigabe.
 - Übersetzer, Bon-Leser und alle alten Zweige bleiben.
 - Private Aufnahmen, Bons, Testprotokolle und fremde Instagram-Texte kommen nie ins öffentliche Projekt.
+- Ladenverzeichnis: `daten/laeden-de.json` aus Overture Maps, neu bauen mit `tools/laeden-bauen.py`. Nicht lückenlos.
 - Standort: bleibt auf dem Gerät. Meldung nur in Ladennähe, nie beim Verlassen des Hauses.
 - Vorrat: nur echte, warme Fotos. Keine gezeichneten Symbole, keine KI-Bilder.
 

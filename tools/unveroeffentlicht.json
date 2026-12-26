@@ -218,12 +218,20 @@
    "merkmal": "cuilleres"
   },
   {
-   "name": "Neue Einführung: nachgebauter Clip, ausprobieren, Design einzeln wählen, zwei Fragen, Einwilligung, Kurzbefehl zum Schluss",
+   "name": "Neue Einführung: ausprobieren, Design, ganzes Profil mit Küchen-Rundgang, jede Funktion erklärt und einzeln wählbar, Kurzbefehl zum Schluss",
    "merkmal": "einfuehrungStart"
   },
   {
    "name": "Vorrat: warme Fotos statt Symbole",
    "merkmal": "ORTFOTO"
+  },
+  {
+   "name": "Meine Läden: Supermärkte, kleine Märkte und Großmärkte in der Nähe antippen statt einzeln merken",
+   "merkmal": "nahSuchen"
+  },
+  {
+   "name": "Hintergrund bleibt stehen, wenn ein Fenster offen ist",
+   "merkmal": "html.davor"
   }
  ]
 }

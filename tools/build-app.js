@@ -27,10 +27,10 @@ function kernSchlank(src) {
 }
 if (/<\/script/i.test(kern)) throw new Error("Kern enthält </script>");
 const kleinerKern = (datei) => { const t = fs.readFileSync(path.join(root, "kern", datei), "utf8").replace(/^\s*\/\/.*$/gm, "").replace(/^\/\*\*[\s\S]*?\*\//, "").replace(/\n\s*\n/g, "\n"); if (/<\/script/i.test(t)) throw new Error(datei + " enthält </script>"); return t; };
-const vorrat = kleinerKern("vorrat-kern.js"), stimme = kleinerKern("stimme-kern.js"), romanisch = kleinerKern("romanisch-kern.js");
+const vorrat = kleinerKern("vorrat-kern.js"), stimme = kleinerKern("stimme-kern.js"), romanisch = kleinerKern("romanisch-kern.js"), laeden = kleinerKern("laeden-kern.js");
 const nw = fs.readFileSync(path.join(root, "daten/naehrwerte.json"), "utf8");
 const zentral = fs.readFileSync(path.join(root, "daten/gelernt-zentral.json"), "utf8");
-const body = tpl.replace("/*KERN*/", () => kern).replace("/*VORRAT*/", () => vorrat).replace("/*STIMME*/", () => stimme).replace("/*ROMANISCH*/", () => romanisch).replace("/*NAEHRWERTE*/", () => nw).replace("/*ZENTRAL*/", () => zentral);
+const body = tpl.replace("/*KERN*/", () => kern).replace("/*VORRAT*/", () => vorrat).replace("/*STIMME*/", () => stimme).replace("/*ROMANISCH*/", () => romanisch).replace("/*LAEDEN*/", () => laeden).replace("/*NAEHRWERTE*/", () => nw).replace("/*ZENTRAL*/", () => zentral);
 
 const docs = path.join(root, "docs");
 fs.mkdirSync(docs, { recursive: true });
@@ -51,6 +51,7 @@ fs.writeFileSync(path.join(docs, "index.html"), page);
 fs.copyFileSync(path.join(root, "daten/bls-suche.json"), path.join(docs, "bls-suche.json"));
 fs.copyFileSync(path.join(root, "daten/zutaten-welt.json"), path.join(docs, "zutaten-welt.json"));
 fs.copyFileSync(path.join(root, "daten/kuechen-modell.json"), path.join(docs, "kuechen-modell.json"));
+fs.copyFileSync(path.join(root, "daten/laeden-de.json"), path.join(docs, "laeden-de.json")); // Supermärkte für „Meine Läden“, lädt erst bei der Suche
 fs.cpSync(path.join(root, "app/bilder"), path.join(docs, "bilder"), { recursive: true }); // Beispielbilder für Rezepte ohne Foto
 fs.cpSync(path.join(root, "app/kueche"), path.join(docs, "kueche"), { recursive: true }); // 3D-Küche und Gerätebilder für den Rundgang (25.12.2026)
 fs.cpSync(path.join(root, "app/schriften"), path.join(docs, "schriften"), { recursive: true }); // Schriften der App (OFL)
@@ -64,7 +65,7 @@ fs.writeFileSync(path.join(docs, "manifest.webmanifest"), JSON.stringify({
 const ver = require(path.join(root, "kern/rezept-kern.js")).VERSION + "-" + Date.now().toString(36);
 // Große Daten (Übersetzer, BLS-Suche) in einem eigenen Speicher, der nur wechselt, wenn sich diese Dateien ändern (App-Vergleich C4)
 const datenHash = require("crypto").createHash("sha1");
-["bls-suche.json", "bergamot/registry.json", "zutaten-welt.json", "kuechen-modell.json", "lesen/bon-leser.js"].concat(fs.readdirSync(path.join(docs, "bilder")).map(f => "bilder/" + f), fs.readdirSync(path.join(docs, "kueche")).map(f => "kueche/" + f)).forEach(f => { const pf = path.join(docs, f); if (fs.existsSync(pf)) datenHash.update(fs.readFileSync(pf)); });
+["bls-suche.json", "bergamot/registry.json", "zutaten-welt.json", "kuechen-modell.json", "laeden-de.json", "lesen/bon-leser.js"].concat(fs.readdirSync(path.join(docs, "bilder")).map(f => "bilder/" + f), fs.readdirSync(path.join(docs, "kueche")).map(f => "kueche/" + f)).forEach(f => { const pf = path.join(docs, f); if (fs.existsSync(pf)) datenHash.update(fs.readFileSync(pf)); });
 const daten = datenHash.digest("hex").slice(0, 10);
 fs.writeFileSync(path.join(docs, "sw.js"), `// Offline-Speicher der App (nur eigene Dateien, keine fremden Abrufe)
 const CACHE = "rezeptbuch-${ver}";
@@ -86,7 +87,7 @@ self.addEventListener("fetch", e => {
     }).catch(() => caches.match("index.html").then(hit => hit || caches.match("./"))));
     return;
   }
-  const gross = /(bls-suche|zutaten-welt|kuechen-modell)\\.json$/.test(u.pathname) || /\\/(bergamot|lesen|bilder|kueche|schriften)\\//.test(u.pathname);
+  const gross = /(bls-suche|zutaten-welt|kuechen-modell|laeden-de)\\.json$/.test(u.pathname) || /\\/(bergamot|lesen|bilder|kueche|schriften)\\//.test(u.pathname);
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
     if (res.ok && gross) { const copy = res.clone(); caches.open(DATEN).then(c => c.put(e.request, copy)); }
     return res;

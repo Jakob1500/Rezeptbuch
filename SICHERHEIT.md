@@ -18,6 +18,12 @@ Gilt für jede neue Funktion. `tools/sicherheit-test.js` greift die App an (prä
 - Zugangsschlüssel des Servers nur in den Einstellungen des Anbieters. Standort EU.
 - Empfangenes wie eine fremde Sicherungsdatei behandeln: `sicherungPruefen()`.
 
+## Meine Läden (Suche in der Nähe)
+- `daten/laeden-de.json` wird als Ganzes geladen, gesucht wird auf dem Gerät. Standort, Postleitzahl und Suchwort nie an einen Kartendienst oder Server geben.
+- Der eigene Standort wird nie gespeichert, auch nicht gerundet. Kein Datum und keine Uhrzeit zu einem Laden speichern: Es darf keinen Verlauf geben. `einfuehrung-test` prüft das.
+- Gemerkte Läden (`S.meta.laeden`, mit Kette und Zahl der Besuche) bleiben auf dem Gerät und kommen nicht in die Sicherung.
+- Ladennamen stammen aus einer fremden Quelle: nur mit `esc()` anzeigen.
+
 ## Laden-Melder (Mitteilung in der Nähe eines Ladens) – Vorbereitung
 - `server/laden-melder.js` ist fertig geprüft, aber nirgends eingebaut oder gestartet. Ohne Signal vom iPhone (Kurzbefehle → Ankunft) kann auch ein Server nichts melden.
 - Der Server bekommt keinen Standort, keinen Ladennamen und keine Artikel, nur „angekommen“ und die Anzahl offener Artikel. Die Zeitpunkte sind trotzdem persönlich: keine Zugriffsprotokolle speichern.
