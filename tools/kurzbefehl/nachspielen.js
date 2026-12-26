@@ -7,7 +7,7 @@ const DATEI = path.join(__dirname, "In-die-Kombuese-unsigniert.shortcut");
 const muster = (m, cs) => { let f = "gu" + (cs ? "" : "i"); if (/^\(\?m\)/.test(m)) { m = m.slice(4); f += "m"; } m = m.replace(/\[((?:\\.|[^\]\\])*)\]/g, (_, k) => "[" + k.replace(/\(/g, "\\(").replace(/\)/g, "\\)").replace(/^\[|([^\\])\[/g, "$1\\[") + "]"); return new RegExp(m, f); };
 class Abbruch extends Error {}
 async function lauf(o, aktionen) {
-  const A = aktionen || lade(DATEI), V = {}, U = {}, aus = { ablage: o.ablage || "", meldungen: [], geladen: [], geloescht: false, abbruch: "" };
+  const A = aktionen || lade(DATEI), V = {}, U = {}, aus = { ablage: o.ablage || "", meldungen: [], geladen: [], geloescht: false, gefragt: false, gehoert: false, abbruch: "" };
   const alsText = async x => x == null ? "" : Array.isArray(x) ? (await Promise.all(x.map(alsText))).join("\n") : typeof x === "object" ? (x.umbenannt ? x.html || x.text || "" : x.html ? await o.alsText(x.html) : x.text || "") : String(x);
   const roh = t => { if (!t || typeof t !== "object") return t; const v = t.Value || t; if (v.Type === "Variable") return V[v.VariableName]; if (v.Type === "ActionOutput") return U[v.OutputUUID]; if (v.Type === "ExtensionInput") return o.eingang; return t; };
   const text = async t => { if (typeof t === "string") return t; if (!t) return ""; const v = t.Value || t; if (v.string === undefined) return alsText(roh(t)); const at = {}; Object.keys(v.attachmentsByRange || {}).forEach(k => at[+k.match(/\d+/)[0]] = v.attachmentsByRange[k]); let r = ""; for (let i = 0; i < v.string.length; i++) r += at[i] ? await alsText(roh(at[i])) : v.string[i]; return r; };
@@ -20,6 +20,11 @@ async function lauf(o, aktionen) {
         if (p.WFControlFlowMode === 1) { i = sprung(i); continue; } if (p.WFControlFlowMode === 2) continue;
         const x = roh(p.WFInput.Variable), ja = p.WFCondition === 100 ? voll(x) : p.WFCondition === 101 ? !voll(x) : p.WFCondition === 0 ? +x < +p.WFNumberValue : (() => { throw new Error("Bedingung " + p.WFCondition); })();
         if (!ja) i = sprung(i, true); continue;
+      }
+      if (k === "choosefrommenu") { // Antwort: o.antwort (sonst „Löschen“); ein neuer Zweig beendet den vorigen
+        if (p.WFControlFlowMode === 2) continue; const g = p.GroupingIdentifier, stelle = f => A.findIndex(x => x.WFWorkflowActionParameters.GroupingIdentifier === g && f(x.WFWorkflowActionParameters));
+        if (p.WFControlFlowMode === 1) { i = stelle(x => x.WFControlFlowMode === 2); continue; }
+        aus.gefragt = true; aus.ablageBeiFrage = aus.ablage; i = stelle(x => x.WFControlFlowMode === 1 && x.WFMenuItemTitle === (o.antwort || "Löschen")); if (i < 0) throw new Error("Menüpunkt fehlt"); continue;
       }
       if (k === "getclipboard") r = aus.ablage;
       else if (k === "setvariable") V[p.WFVariableName] = roh(p.WFInput);
@@ -39,7 +44,7 @@ async function lauf(o, aktionen) {
       else if (k === "date") r = 0;
       else if (k === "gettimebetweendates") r = o.video.vorMin;
       else if (k === "encodemedia") r = "ton";
-      else if (/TranscribeAudio/.test(k)) { if (o.video.ton == null) throw new Abbruch("kein Ton erkannt"); r = o.video.ton; }
+      else if (/TranscribeAudio/.test(k)) { if (o.video.ton == null) throw new Abbruch("kein Ton erkannt"); r = o.video.ton; aus.gehoert = true; }
       else if (k === "deletephotos") aus.geloescht = true;
       else if (k === "count") r = (await text(p.Input)).length;
       else throw new Error("Unbekannte Aktion " + k);

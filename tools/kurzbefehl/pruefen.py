@@ -7,7 +7,7 @@ ERPROBT = {"gettext", "setvariable", "text.match", "conditional", "url.expand", 
 # neu am 14.12.2026 (Blogweg), Feldnamen nach bestem Wissen – erst nach dem Test am iPhone zu ERPROBT verschieben
 # 15.12.2026: am Mac im „Kombuese Blogtest“ erprobt (Ersetzen, Teilen, Kodieren, .txt-Umbenennen liefern Quelltext)
 ERPROBT |= {"text.replace", "text.split", "urlencode", "setitemname"}
-NEU = {"getclipboard"}
+NEU = {"getclipboard", "choosefrommenu"}
 d = plistlib.load(open(sys.argv[1], "rb")); A = d["WFWorkflowActions"]
 gesetzt, uuids, offen, fehler, hinweise = set(), {}, [], [], []
 def walk(x, i):
@@ -24,7 +24,7 @@ for i, a in enumerate(A):
     if k in NEU: hinweise.append(f"{i}: {k} – am iPhone bestätigen")
     elif k not in ERPROBT and not k.startswith("com.apple.ShortcutsActions.TranscribeAudio"): fehler.append(f"{i}: Aktion {k} nicht erprobt")
     walk({kk: vv for kk, vv in p.items() if kk != "UUID"}, i)
-    if k == "conditional":
+    if k in ("conditional", "choosefrommenu"):
         g, m = p["GroupingIdentifier"], p["WFControlFlowMode"]
         if m == 0: offen.append(g)
         elif m == 1:
