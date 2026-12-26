@@ -55,13 +55,13 @@
     });
     svg.classList.toggle("fertig", ms >= DORN_FERTIG);
   }
-  function dornZeichnung(ort) { // gezeichnete Fassung: ohne Netz oder wenn das Gerät das Video nicht kann
-    if (!ort.isConnected || ort.querySelector("svg")) return; ort.innerHTML = dornSvg(); var svg = ort.firstChild, an = null; if (ruhig.matches) { dornMalen(svg, 1e5, true); return; }
+  function dornZeichnung(ort, bewegt) { // gezeichnete Fassung: ohne Netz oder wenn das Gerät das Video nicht kann
+    if (!ort.isConnected || ort.querySelector("svg")) return; ort.innerHTML = dornSvg(); var svg = ort.firstChild, an = null; if (ruhig.matches && !bewegt) { dornMalen(svg, 1e5, true); return; }
     var bild = function (jetzt) { if (!svg.isConnected) return; if (an === null) an = jetzt; dornMalen(svg, jetzt - an, false); requestAnimationFrame(bild); }; dornMalen(svg, 0, false); requestAnimationFrame(bild);
   }
-  // Gemalte Fassung aus Blender (eigenes Modell, tools/sanddorn/): links im Video die Farbe, rechts die Deckkraft. Zusammengesetzt auf der Leinwand, so passt sie auf jede Farbwelt, hell und dunkel.
-  // Ab DORN_WIND weht der Zweig in einer Schleife; zwei Spieler wechseln sich ab, damit beim Zurückspringen nichts stockt.
-  var DORN_FILM = "video/sanddorn-1.mp4", DORN_BILD = "video/sanddorn-1.webp", DORN_WIND = 6.6;
+  // Gemalte Fassung aus Blender (eigenes Modell, tools/sanddorn/): links im Bild die Farbe, rechts die Deckkraft. Zusammengesetzt auf der Leinwand, so passt sie auf jede Farbwelt, hell und dunkel.
+  // Kein <video>: iOS startet unsichtbare Videos nicht und im Stromsparmodus gar keins (Jakobs iPhone, 26.12.2026). Die App entpackt die Bilder selbst (WebCodecs) und zeigt sie im eigenen Takt; der Wind ab „wind“ läuft in Schleife.
+  var DORN_BILD = "video/sanddorn-2.webp";
   function dornWaechst() { return '<div class="dornbuehne" aria-hidden="true"></div>'; }
   function dornGl(cv) { // gibt eine Funktion zurück, die das aktuelle Videobild malt; null = geht nicht
     var g = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false }); if (!g) return null;
@@ -70,24 +70,56 @@
     g.attachShader(p, teil(g.FRAGMENT_SHADER, "precision mediump float;varying vec2 u;uniform sampler2D t;void main(){float x=clamp(u.x,.002,.998)*.5;float d=smoothstep(.03,.97,texture2D(t,vec2(x+.5,u.y)).g);gl_FragColor=vec4(min(texture2D(t,vec2(x,u.y)).rgb,vec3(d)),d);}"));
     g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) return null; g.useProgram(p); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW); var o = g.getAttribLocation(p, "a"); g.enableVertexAttribArray(o); g.vertexAttribPointer(o, 2, g.FLOAT, false, 0, 0);
     g.bindTexture(g.TEXTURE_2D, g.createTexture()); [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]].forEach(function (w) { g.texParameteri(g.TEXTURE_2D, w[0], w[1]); });
-    return function (v) { g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, v); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); };
+    var um = null;
+    return function (v) { // manche Safari-Fassungen nehmen das Bild nur über eine Zwischenleinwand
+      if (!um) { var gut = true; try { g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, v); gut = !g.getError(); } catch (e) { gut = false; } if (!gut) { um = document.createElement("canvas"); um.width = v.displayWidth; um.height = v.displayHeight; } }
+      if (um) { um.getContext("2d").drawImage(v, 0, 0, um.width, um.height); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, um); }
+      g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+    };
   }
-  function dornLos() {
-    var ort = $("#layer .dornbuehne"), cv, malen, A, B, uhr, aus = false; if (!ort) return;
-    var standbild = function () { var b = new Image(); b.onerror = function () { dornZeichnung(ort); }; b.className = "gemalt still"; b.alt = ""; b.src = DORN_BILD; ort.innerHTML = ""; ort.appendChild(b); };
-    if (navigator.onLine === false) { dornZeichnung(ort); return; } if (ruhig.matches) { standbild(); return; }
-    cv = document.createElement("canvas"); cv.width = 720; cv.height = 1128; cv.className = "gemalt"; try { malen = dornGl(cv); } catch (e) { malen = null; } if (!malen) { dornZeichnung(ort); return; }
-    var ende = function (weiter) { if (aus) return; aus = true; clearTimeout(uhr); document.removeEventListener("visibilitychange", wach); [A, B].forEach(function (v) { if (v) { v.pause(); v.removeAttribute("src"); v.load(); } }); if (weiter && ort.isConnected) weiter(ort); };
-    var spieler = function () { var v = document.createElement("video"); v.muted = v.playsInline = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.preload = "auto"; v.src = DORN_FILM; v.addEventListener("ended", wechsel); ort.appendChild(v); return v; };
-    var los = function (v, fehl) { var p = v.play(); if (p && p.catch) p.catch(function () { if (!aus && fehl) fehl(); }); };
-    var wechsel = function () { if (aus) return; var alt = A; if (!B) { A.currentTime = DORN_WIND; los(A); return; } A = B; B = alt; los(A); B.currentTime = DORN_WIND; };
-    var wach = function () { if (!document.hidden && !aus && A.paused) los(A); };
-    var bild = function () {
+  function dornStrom(ort, fehlt) {
+    var cv = document.createElement("canvas"), malen, dek, kopf, daten = null, da = 0, ab = 0, stelle = [], fertig = [], rein = 0, raus = 0, start = null, aus = false, uhr, leer = 0; cv.width = 720; cv.height = 1128; cv.className = "gemalt";
+    var ende = function (weiter) { if (aus) return; aus = true; clearTimeout(uhr); fertig.forEach(function (f) { f.close(); }); fertig = []; if (dek && dek.state !== "closed") { try { dek.close(); } catch (e) { /* schon zu */ } } if (weiter && ort.isConnected) { ort.innerHTML = ""; fehlt(); } };
+    var pech = function () { ende(true); };
+    try { malen = typeof VideoDecoder === "function" && typeof EncodedVideoChunk === "function" && dornGl(cv); } catch (e) { malen = null; } if (!malen) { fehlt(); return; }
+    var quelle = function (n) { var N = kopf.g.length; return n < N ? n : kopf.wind + (n - N) % (N - kopf.wind); };
+    var los = function (k) { // Kopf ist da
+      kopf = k; var s = ab; kopf.g.forEach(function (g) { stelle.push(s); s += g; }); var c = { codec: kopf.codec, codedWidth: kopf.w, codedHeight: kopf.h, optimizeForLatency: true }; if (kopf.b) c.description = Uint8Array.from(atob(kopf.b), function (x) { return x.charCodeAt(0); });
+      return VideoDecoder.isConfigSupported(c).then(function (r) { if (aus) return; if (!r.supported) { pech(); return; } dek = new VideoDecoder({ output: function (f) { raus++; if (aus) f.close(); else fertig.push(f); }, error: pech }); dek.configure(c); requestAnimationFrame(bild); });
+    };
+    var bild = function (jetzt) {
       if (aus) return; if (!ort.isConnected) { ende(); return; }
-      if (A.readyState >= 2 && !A.seeking) { try { malen(A); } catch (e) { ende(dornZeichnung); return; } if (!cv.dataset.da) { cv.dataset.da = 1; clearTimeout(uhr); } if (A.currentTime > 3 && !B) { B = spieler(); B.currentTime = DORN_WIND; } if (A.currentTime >= DORN_WIND) cv.dataset.weht = 1; }
+      try {
+        while (rein - raus + fertig.length < 8 && fertig.length < 4) { var q = quelle(rein), v = stelle[q]; if (v + kopf.g[q] > da) break; dek.decode(new EncodedVideoChunk({ type: kopf.k.indexOf(q) >= 0 ? "key" : "delta", timestamp: Math.round(rein * 1e6 / kopf.fps), data: daten.subarray(v, v + kopf.g[q]) })); rein++; }
+        if (start !== null && !fertig.length && ++leer > 240) { pech(); return; } // bleibt stehen: rund 4 Sekunden kein neues Bild
+        if (fertig.length) {
+          leer = 0;
+          if (start === null) start = jetzt - fertig[0].timestamp / 1000; if ((jetzt - start) * 1000 - fertig[0].timestamp > 250000) start = jetzt - fertig[0].timestamp / 1000; // nach einer Pause oder Netzlücke dort weiter, wo es war
+          var soll = (jetzt - start) * 1000, f = null;
+          while (fertig.length && fertig[0].timestamp <= soll + 2000) { if (f) f.close(); f = fertig.shift(); }
+          if (f) { malen(f); cv.dataset.n = Math.round(f.timestamp * kopf.fps / 1e6); f.close(); if (!cv.isConnected) { clearTimeout(uhr); ort.innerHTML = ""; ort.appendChild(cv); } }
+        }
+      } catch (e) { pech(); return; }
       requestAnimationFrame(bild);
     };
-    ort.appendChild(cv); A = spieler(); A.addEventListener("error", function () { ende(dornZeichnung); }); document.addEventListener("visibilitychange", wach);
-    uhr = setTimeout(function () { ende(dornZeichnung); }, 3000); // Netz zu langsam
-    los(A, function () { ende(standbild); }); requestAnimationFrame(bild); // Stromsparmodus lässt kein Video von selbst laufen: dann das fertige Bild
+    uhr = setTimeout(pech, 4000); // Netz zu langsam oder das Gerät liefert keine Bilder
+    fetch("video/sanddorn-2.bin").then(function (r) {
+      if (!r.ok || !r.body) throw new Error("Film fehlt"); var l = r.body.getReader(), stuecke = [];
+      var weiter = function (x) {
+        if (aus) { l.cancel().catch(function () {}); return; } if (x.done) { if (!kopf || stelle.length && da < stelle[stelle.length - 1] + kopf.g[kopf.g.length - 1]) throw new Error("Film unvollständig"); return; }
+        if (!daten) { // erst den Kopf zusammensetzen, dann ist die Gesamtgröße bekannt
+          stuecke.push(x.value); da += x.value.length; var alles = new Uint8Array(da), p = 0; stuecke.forEach(function (t) { alles.set(t, p); p += t.length; }); var n = da > 4 ? new DataView(alles.buffer).getUint32(0) : 1e9;
+          if (da >= 4 + n) { ab = 4 + n; var k = JSON.parse(new TextDecoder().decode(alles.subarray(4, ab))); daten = new Uint8Array(ab + k.g.reduce(function (a, b) { return a + b; }, 0)); daten.set(alles.subarray(0, daten.length)); los(k).catch(pech); }
+        } else { daten.set(x.value.subarray(0, daten.length - da), da); da += x.value.length; }
+        return l.read().then(weiter);
+      };
+      return l.read().then(weiter);
+    }).catch(pech);
   }
+  function dornLos() {
+    var ort = $("#layer .dornbuehne"); if (!ort) return; var gezeichnet = function () { dornZeichnung(ort); };
+    if (!ruhig.matches) { if (navigator.onLine === false) gezeichnet(); else dornStrom(ort, gezeichnet); return; }
+    // „Bewegung reduzieren“: fertiges Bild, wachsen nur auf Wunsch
+    var b = new Image(), an = document.createElement("button"); b.onerror = gezeichnet; b.className = "gemalt still"; b.alt = ""; b.src = DORN_BILD; ort.removeAttribute("aria-hidden"); ort.appendChild(b); an.className = "btn soft dornan"; an.dataset.a = "einf-dorn"; an.textContent = "Wachsen lassen"; ort.appendChild(an);
+  }
+  function dornAn() { var ort = $("#layer .dornbuehne"); if (!ort) return; var an = ort.querySelector(".dornan"); if (an) an.remove(); dornStrom(ort, function () { ort.innerHTML = ""; dornZeichnung(ort, true); }); }

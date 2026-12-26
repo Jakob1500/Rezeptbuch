@@ -109,6 +109,7 @@
     else if (a === "einf-selbst") { EINF.selbst = true; einfZeigen(); }
     else if (a === "einf-alles") { EINF.alles = true; einfZeigen(); }
     else if (a === "einf-teil") { UI.vorlageNeu = true; dzSetzen(el.dataset.k, el.dataset.v); render(); einfZeigen(); }
+    else if (a === "einf-dorn") dornAn();
     else if (a === "einf-film") { var film = $("#layer .einffilm video"); if (film) { if (film.paused) { var fp = film.play(); if (fp && fp.catch) fp.catch(function () {}); } else film.pause(); } }
     else if (a === "einf-clip-weiter") { if (EINF.clip < 3) EINF.clip++; einfClipSetzen(); }
     else if (a === "einf-nochmal") { EINF.clip = 0; einfZeigen(true); }
