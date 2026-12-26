@@ -11,7 +11,7 @@
   function einfSeiten() { return EINF_SEITEN.filter(function (k) { return !(k === "einwilligung" && UI.einfNochmal || k === "laeden" && !fnAn("einkauf")); }); }
   function einfWahl(k, ja, nein) { // „Willst du das nutzen?“ – schaltet dieselbe Funktion wie Einstellungen → Funktionen
     var an = fnAn(k); return '<div class="group" role="radiogroup" aria-label="Nutzen?">' + [[1, ja], [0, nein]].map(function (w) { var ist = an === !!w[0]; return '<button class="row" role="radio" aria-checked="' + ist + '" data-a="einf-nutzen" data-k="' + k + '" data-v="' + w[0] + '"><span class="main"><span class="title">' + w[1] + '</span></span>' + (ist ? ic("check") : '') + '</button>'; }).join("") + '</div>'; }
-  function einfuehrungStart(nochmal) { UI.einfNochmal = !!nochmal; EINF.i = 0; EINF.weg = {}; EINF.hat = {}; EINF.tage = {}; EINF.schritt = 0; EINF.timer = EINF.selbst = EINF.alles = EINF.kuerzer = false; EINF.zahl = {}; einfZeigen(true); }
+  function einfuehrungStart(nochmal) { UI.einfNochmal = !!nochmal; EINF.i = 0; EINF.weg = {}; EINF.hat = {}; EINF.tage = {}; EINF.schritt = 0; EINF.ohneFilm = false; EINF.timer = EINF.selbst = EINF.alles = EINF.kuerzer = false; EINF.zahl = {}; einfZeigen(true); }
   function ersterStart() { if (!S.prefs.testEinwilligung && !S.prefs.onboarded && !S.prefs.designGefragt) einfuehrungStart(); else einwilligungSheet(); }
   function einfInhalt(k) {
     if (k === "design") return ['Welches Aussehen gefällt dir?', 'Tippe eins an, du siehst es sofort.', vorlagenWahl() + einfSelbst()];
@@ -38,11 +38,22 @@
     return sofort.map(function (k) { return teil(TEILE.filter(function (t) { return t[0] === k; })[0]); }).join("") +
       (EINF.alles ? '<p class="small muted">Diese Teile siehst du später in der App.</p>' + rest.map(teil).join("") : '<button class="btn soft" data-a="einf-alles">' + rest.length + ' weitere Teile zeigen</button>') + '<p class="small muted">Alles lässt sich jederzeit ändern: „Ich & Haushalt“ → „Aussehen“.</p>';
   }
+  // Echtes Video (Jakob, 26.12.2026; Reel mit Zustimmung, Name steht im Video). Ohne Netz oder wenn das Gerät es nicht abspielt: die gezeichnete Fassung darunter
+  var EINF_VIDEO = "video/rezept-aus-instagram-1.mp4";
+  function einfFilm() { return '<div class="einffilm"><video src="' + EINF_VIDEO + '" poster="video/rezept-aus-instagram-1.jpg" width="720" height="1280" muted playsinline preload="auto" aria-label="Video ohne Ton: In Instagram auf den Papierflieger tippen, „Teilen“, „Mehr anzeigen“, „In die Kombüse“. Danach in der Kombüse auf das Plus, „Geteiltes einfügen“ und „Einsetzen“."></video></div><button class="btn soft" data-a="einf-film">Abspielen</button>'; }
+  function einfFilmStart() {
+    var v = $("#layer .einffilm video"), knopf = function () { var b = $('#layer [data-a="einf-film"]'); if (b) b.textContent = v.ended ? "Noch einmal ansehen" : v.paused ? "Abspielen" : "Anhalten"; }; if (!v) return;
+    var ersatz = function () { if (!v.isConnected || EINF.ohneFilm) return; EINF.ohneFilm = true; EINF.clip = 0; einfZeigen(false); };
+    v.muted = true; v.addEventListener("error", ersatz); ["play", "pause", "ended"].forEach(function (e) { v.addEventListener(e, knopf); });
+    EINF.uhr = setTimeout(function () { if (v.readyState < 2 && !v.paused) ersatz(); }, 8000); // Netz zu langsam
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { var p = v.play(); if (p && p.catch) p.catch(knopf); } // Stromsparmodus: startet erst auf Tippen
+  }
   function einfClip() {
+    if (!EINF.ohneFilm && navigator.onLine !== false) return einfFilm();
     return '<div class="einfclip" data-s="' + EINF.clip + '" aria-hidden="true"><div class="ehandy"><div class="epost"><span class="ekopf"><i></i><u></u></span><span class="ebild"></span><span class="eleiste">' + ic("heart") + '<b>' + ic("share") + '</b></span><u></u><u></u></div><div class="emenu"><u></u><span>' + ic("copy") + 'Kopieren</span><span class="eziel">' + ic("bolt") + 'In die Kombüse</span></div>' +
       '<div class="erezept"><span class="ebild"></span><b>Kichererbsen-Curry</b><span>400 g Kichererbsen</span><span>200 ml Kokosmilch</span><span>1 Zwiebel</span></div><em></em></div></div><p class="einftext" role="status">' + EINF_CLIP[EINF.clip][0] + '</p>' + (EINF.clip === 3 ? '<button class="btn soft" data-a="einf-nochmal">Noch einmal ansehen</button>' : '<button class="btn soft" data-a="einf-clip-weiter">Weiter im Clip</button>');
   }
-  function einfUhr() { clearTimeout(EINF.uhr); var d = EINF_CLIP[EINF.clip][1]; if (d && einfSeiten()[EINF.i] === "clip") EINF.uhr = setTimeout(function () { if (!$("#layer .einf") || einfSeiten()[EINF.i] !== "clip") return; EINF.clip++; einfClipSetzen(); }, d); }
+  function einfUhr() { clearTimeout(EINF.uhr); if ($("#layer .einffilm")) { einfFilmStart(); return; } var d = EINF_CLIP[EINF.clip][1]; if (d && einfSeiten()[EINF.i] === "clip") EINF.uhr = setTimeout(function () { if (!$("#layer .einf") || einfSeiten()[EINF.i] !== "clip") return; EINF.clip++; einfClipSetzen(); }, d); }
   function einfClipSetzen() { var c = $("#layer .einfclip"); if (!c) return; c.dataset.s = EINF.clip; $("#layer .einftext").textContent = EINF_CLIP[EINF.clip][0]; if (EINF.clip === 3) { var b = $('#layer [data-a="einf-clip-weiter"]'); if (b) b.outerHTML = '<button class="btn soft" data-a="einf-nochmal">Noch einmal ansehen</button>'; } einfUhr(); }
   // Die Küchenfrage ist gleich der Rundgang, ohne Zwischenseite (Jakob, 26.12.)
   function einfZeigen(neu) {
@@ -95,6 +106,7 @@
     else if (a === "einf-selbst") { EINF.selbst = true; einfZeigen(); }
     else if (a === "einf-alles") { EINF.alles = true; einfZeigen(); }
     else if (a === "einf-teil") { UI.vorlageNeu = true; dzSetzen(el.dataset.k, el.dataset.v); render(); einfZeigen(); }
+    else if (a === "einf-film") { var film = $("#layer .einffilm video"); if (film) { if (film.paused) { var fp = film.play(); if (fp && fp.catch) fp.catch(function () {}); } else film.pause(); } }
     else if (a === "einf-clip-weiter") { if (EINF.clip < 3) EINF.clip++; einfClipSetzen(); }
     else if (a === "einf-nochmal") { EINF.clip = 0; einfZeigen(true); }
     else if (a === "einf-ansehen") einfuehrungStart(true);

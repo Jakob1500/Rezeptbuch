@@ -4712,6 +4712,13 @@
       var nm = lower(i.name + " " + (i.key || ""));
       SCHRITT_OBERBEGRIFFE.forEach(function (g) { if (g[0].test(nm)) g[1].forEach(function (w) { if (heads[n].indexOf(w) === -1) heads[n].push(w); }); });
     });
+    var trifft = function (n, low) {
+      return heads[n].some(function (h) {
+        if (h.length <= 3) return new RegExp("[\\s-]" + escapeRe(h) + "(e|en|n|s|er)?[\\s-]").test(low);
+        if (h === "fleisch" || h === "braten") return new RegExp("[\\s-](?:die|das|den|dem|der|vom|zum|" + "[a-zäöüß]{3,}n)?\\s*" + h + "(?:s|es|stück\\w*|würfel\\w*|scheiben)?[\\s-]").test(h === "braten" ? low.replace(/\b(?:an)?braten\s*$/, " ").replace(/(scharf|goldbraun|knusprig|minuten|pfanne|öl|kurz)\s+braten\b/g, " ") : low); // nicht „Fleischbrühe“, nicht das Verb „braten“
+        return new RegExp("[\\s-]" + escapeRe(h) + "[a-zäöüß]*").test(low) || new RegExp("[a-zäöüß]{3,}" + escapeRe(h) + "(e|en|n|s|würfel|stücke|scheiben)?[\\s-]").test(low);
+      });
+    };
     var used = {};
     var res = steps.map(function (st, si) {
       if (/^## /.test(st)) return [];
@@ -4722,14 +4729,15 @@
       ganz.sort(function (a, b) { return b[0].length - a[0].length; }).forEach(function (g) { var re = new RegExp("[\\s-]" + escapeRe(g[0]) + "[a-zäöüß]{0,2}(?=[\\s-])", "g"), neu = low.replace(re, "  "); if (neu !== low) { low = neu; if (hits.indexOf(g[1]) === -1) hits.push(g[1]); } });
       hits.slice().forEach(function (n) { ings.forEach(function (i, m) { if (m !== n && hits.indexOf(m) === -1 && (i.nameOriginal || i.name) === (ings[n].nameOriginal || ings[n].name)) hits.push(m); }); });
       ings.forEach(function (i, n) {
-        if (hits.indexOf(n) !== -1) return;
-        var ok = heads[n].some(function (h) {
-          if (h.length <= 3) return new RegExp("[\\s-]" + escapeRe(h) + "(e|en|n|s|er)?[\\s-]").test(low);
-          if (h === "fleisch" || h === "braten") return new RegExp("[\\s-](?:die|das|den|dem|der|vom|zum|" + "[a-zäöüß]{3,}n)?\\s*" + h + "(?:s|es|stück\\w*|würfel\\w*|scheiben)?[\\s-]").test(h === "braten" ? low.replace(/\b(?:an)?braten\s*$/, " ").replace(/(scharf|goldbraun|knusprig|minuten|pfanne|öl|kurz)\s+braten\b/g, " ") : low); // nicht „Fleischbrühe“, nicht das Verb „braten“
-          return new RegExp("[\\s-]" + escapeRe(h) + "[a-zäöüß]*").test(low) || new RegExp("[a-zäöüß]{3,}" + escapeRe(h) + "(e|en|n|s|würfel|stücke|scheiben)?[\\s-]").test(low);
-        });
-        if (ok) hits.push(n);
+        if (hits.indexOf(n) === -1 && trifft(n, low)) hits.push(n);
       });
+      // „Naturtofu braten“ meint nicht den Seidentofu: Steht eine Zutat genau so im Schritt, zählt ihr Wort nicht auch noch für ähnliche Zutaten (26.12.2026)
+      var einWort = function (n) { var x = lower(ings[n].name).replace(/\(.*?\)/g, " ").trim(); return /^[a-zäöüß-]{3,}$/.test(x) ? x.replace(/(e|en|n|s)$/, "") : ""; };
+      if (!/\b(?:beide\w*|both|alle\w*)\b/.test(low)) hits = hits.filter(function (n) {
+        var a = einWort(n); if (!a) return true;
+        return !hits.some(function (m) { var b = m !== n && einWort(m); if (!b || b === a) return false; var rest = low.replace(new RegExp("([\\s-])" + escapeRe(b) + "(?:e|en|n|s)?(?=[\\s-])", "g"), "$1"); return rest !== low && !trifft(n, rest); });
+      });
+
       // "Paprika" nicht zusätzlich, wenn nur "Paprikapulver" gemeint ist
       hits = hits.filter(function (n) {
         return !hits.some(function (m) {

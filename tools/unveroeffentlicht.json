@@ -252,6 +252,10 @@
   {
    "name": "Teilen: Profil oder Café-Tipp legt kein leeres Rezept mehr an; falsches Blogrezept wird erkannt; Schlusszeilen des Beitrags fliegen raus",
    "merkmal": "trotzdem-speichern"
+  },
+  {
+   "name": "Einführung: echtes Video, wie ein Rezept aus Instagram in die Kombüse kommt",
+   "merkmal": "einf-film"
   }
  ]
 }

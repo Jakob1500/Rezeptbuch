@@ -1141,5 +1141,10 @@ check("Gericht steht vor „in a … sauce“", /peppers in/i.test(hz.titleOrigi
   const a = r("Cremig, würzig, mit Umami ohne Ende und dem knusprigen Tofu on top."), b = r("Cremig pürieren und mit Tofu toppen.");
   check("Lob ist kein Kochschritt", a.steps.length === 3 && b.steps.length === 4, [a.steps, b.steps]); check("Verweis aufs Video ist keine Notiz", !a.ingredients[1].note && /gehobelt/.test(a.ingredients[3].note), a.ingredients.map(i => i.note)); check("Udon im Schritt meint die Udon-Nudeln", !a.logik.ohneSchritt.some(x => /Udon/.test(x)), a.logik.ohneSchritt);
 }
+{ // 26.12.2026: „Naturtofu braten“ zeigt nicht auch den Seidentofu
+  const h = (z, st) => { const r = K.analyse({ caption: "Test\n\nZutaten für 2 Portionen:\n" + z.join("\n") + "\n\nZubereitung:\n" + st.map((x, i) => i + 1 + ". " + x).join("\n") }).recipe; return K.stepIngredients(r).map(l => l.map(n => r.ingredients[n].name).sort().join("+")); };
+  const a = h(["200 g Seidentofu", "90 g Naturtofu", "1 Gurke"], ["Den Naturtofu knusprig braten.", "Seidentofu im Mixer pürieren.", "Mit Gurke toppen."]), b = h(["200 g Seidentofu", "90 g Tofu", "1 Gurke"], ["Den Tofu knusprig braten.", "Seidentofu im Mixer pürieren.", "Beide Tofu mit Gurke toppen."]), c = h(["2 Zwiebeln", "3 Frühlingszwiebeln", "200 g Reis"], ["Zwiebeln würfeln und anbraten.", "Reis kochen.", "Frühlingszwiebeln und Zwiebeln darüberstreuen."]);
+  check("Ähnliche Zutaten nur, wenn sie gemeint sind", a[0] === "Naturtofu" && a[1] === "Seidentofu" && b[0] === "Tofu" && b[1] === "Seidentofu" && /Seidentofu/.test(b[2]) && c[0] === "Zwiebeln" && /Frühlingszwiebeln/.test(c[2]) && /\+Zwiebeln|^Zwiebeln/.test(c[2]), [a, b, c]);
+}
 console.log(`\n${pass} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);

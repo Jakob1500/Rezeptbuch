@@ -134,6 +134,7 @@ shutil.copyfile(os.path.join(DOCS, "kuechen-modell.json"), os.path.join(ziel, "k
 shutil.copyfile(os.path.join(DOCS, "laeden-de.json"), os.path.join(ziel, "laeden-de.json"))
 shutil.copytree(os.path.join(DOCS, "lesen"), os.path.join(ziel, "lesen"), dirs_exist_ok=True)
 shutil.copytree(os.path.join(DOCS, "bilder"), os.path.join(ziel, "bilder"), dirs_exist_ok=True)
+shutil.copytree(os.path.join(DOCS, "video"), os.path.join(ziel, "video"), dirs_exist_ok=True)
 shutil.copytree(os.path.join(DOCS, "kueche"), os.path.join(ziel, "kueche"), dirs_exist_ok=True)
 shutil.copyfile(os.path.join(ROOT, "app", "testdaten", "blog-rezepte.json"), os.path.join(ziel, "blog-rezepte.json"))  # nur Nummern der Beiträge, keine Rezepttexte
 shutil.copytree(os.path.join(DOCS, "schriften"), os.path.join(ziel, "schriften"), dirs_exist_ok=True)
@@ -149,6 +150,7 @@ self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (u.origin !== location.origin || e.request.method !== "GET") return;
   if (/\\/(teilen\\.html|t\\/(index\\.html)?)$/.test(u.pathname)) return; // Zwischenseite fürs Teilen: nie als App-Seite speichern
+  if (/\\.mp4$/.test(u.pathname)) return; // Safari lädt Videos stückweise (Range), das kann der Offline-Speicher nicht beantworten
   if (/\\/(symbol|logo-test)\\/|\\/webapp-test\\.html$|\\/kurzbefehl(\\.html$|\\/)/.test(u.pathname)) return; // Symbol holt iOS direkt aus dem Netz; Nebenseiten nie als App-Seite speichern
   if (e.request.mode === "navigate" || /\\/test\\/(index\\.html)?$/.test(u.pathname)) {
     e.respondWith(fetch(e.request, { cache: "no-cache" }).then(res => {

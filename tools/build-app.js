@@ -54,6 +54,7 @@ fs.copyFileSync(path.join(root, "daten/kuechen-modell.json"), path.join(docs, "k
 fs.copyFileSync(path.join(root, "daten/laeden-de.json"), path.join(docs, "laeden-de.json")); // Supermärkte für „Meine Läden“, lädt erst bei der Suche
 fs.cpSync(path.join(root, "app/bilder"), path.join(docs, "bilder"), { recursive: true }); // Beispielbilder für Rezepte ohne Foto
 fs.cpSync(path.join(root, "app/kueche"), path.join(docs, "kueche"), { recursive: true }); // 3D-Küche und Gerätebilder für den Rundgang (25.12.2026)
+fs.cpSync(path.join(root, "app/video"), path.join(docs, "video"), { recursive: true }); // Video der Einführung (26.12.2026)
 fs.cpSync(path.join(root, "app/schriften"), path.join(docs, "schriften"), { recursive: true }); // Schriften der App (OFL)
 fs.mkdirSync(path.join(docs, "lesen"), { recursive: true }); fs.copyFileSync(path.join(root, "app/bon-leser.js"), path.join(docs, "lesen/bon-leser.js")); // übrige Dateien in docs/lesen sind fest (Tesseract)
 fs.writeFileSync(path.join(docs, "manifest.webmanifest"), JSON.stringify({
@@ -80,6 +81,7 @@ self.addEventListener("fetch", e => {
   // Die App selbst: mit Internet immer die neueste Fassung (unverändert = nur kurze Rückfrage, kein neuer Download), ohne Internet die gespeicherte
   // Zwischenseite fürs Teilen (15.12.2026): immer frisch aus dem Netz, nie als App-Seite speichern
   if (/\\/(teilen\\.html|t\\/(index\\.html)?)$/.test(u.pathname)) return;
+  if (/\\.mp4$/.test(u.pathname)) return; // Safari lädt Videos stückweise (Range), das kann der Offline-Speicher nicht beantworten
   if (e.request.mode === "navigate" || /\\/(index\\.html)?$/.test(u.pathname)) {
     e.respondWith(fetch(e.request, { cache: "no-cache" }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("index.html", copy)); }
