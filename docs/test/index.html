@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-O2E4Z4AroUfTgxjnuwJIw1f8pqKCdTq5rwV21zzny5Q=' 'sha256-bvqwmtZdoKmLVfSMh4vwOsU2FGOd0GvJiApSDotfuZc=' 'sha256-paYLmkfJLUki3ctoc70fvryJDK0SD235cLn2TU3BKsk=' 'sha256-NFCZaCgOLWvXbYOgx8JcphuTLFG9uMXs5k+aK48drNw=' 'sha256-ihUvTGgtuLQY/gLRFxP/NkZMU0xzR1jK4hRWC1ElNA4=' 'sha256-9jbJ3oKGCgGO9XgB0YeG95XankFz0GrMUn2gpGKcLwg=' 'sha256-xPZ1kKmPzuGMkt+lNsuFPZxsCLABWnfD2aVmaG5Wla8=' 'sha256-q7tc9xmDEPJVTtbRXZ7tA57j+VQ5jkRKjFFUgB36EUQ=' 'sha256-CTfWnBBQN+Z7qK2E5zU2G4kmo/ycBeU0JwEK8Uak3Qs=' 'sha256-YQQa6Azylvuk5O5akSE3fJru7yBVI4D/AKVmNica3r4=' 'sha256-8jZf4dYzpS1sAVUGh3U1bejWijdGPBvT8X/i91LXV6E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://de.openfoodfacts.org https://world.openfoodfacts.org https://www.eat-this.org https://biancazapatka.com https://drveganblog.com https://www.noracooks.com https://elavegan.com; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-O2E4Z4AroUfTgxjnuwJIw1f8pqKCdTq5rwV21zzny5Q=' 'sha256-bvqwmtZdoKmLVfSMh4vwOsU2FGOd0GvJiApSDotfuZc=' 'sha256-PUOxgRa/kf4L+ingNpQfKv/O4ngMMg1GZ43nnIBobLA=' 'sha256-NFCZaCgOLWvXbYOgx8JcphuTLFG9uMXs5k+aK48drNw=' 'sha256-ihUvTGgtuLQY/gLRFxP/NkZMU0xzR1jK4hRWC1ElNA4=' 'sha256-9jbJ3oKGCgGO9XgB0YeG95XankFz0GrMUn2gpGKcLwg=' 'sha256-xPZ1kKmPzuGMkt+lNsuFPZxsCLABWnfD2aVmaG5Wla8=' 'sha256-q7tc9xmDEPJVTtbRXZ7tA57j+VQ5jkRKjFFUgB36EUQ=' 'sha256-CTfWnBBQN+Z7qK2E5zU2G4kmo/ycBeU0JwEK8Uak3Qs=' 'sha256-YQQa6Azylvuk5O5akSE3fJru7yBVI4D/AKVmNica3r4=' 'sha256-eGwEML4A5DdejwZln2V2uSvez2jtpUEbJCYxlHE72og='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://de.openfoodfacts.org https://world.openfoodfacts.org https://www.eat-this.org https://biancazapatka.com https://drveganblog.com https://www.noracooks.com https://elavegan.com; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -3028,8 +3028,12 @@ if (SCHLUSS.test(t))
 return true;
 return SCHLUSS_LINK.test(t) && !(DE_VERBS.test(t.replace(SCHLUSS_LINK, "")) && /\d/.test(t.replace(/\S*(?:https?:|www\.)\S*/gi, "")));
 }
+var LOBWORT = "(?:(?:super|so|richtig|herrlich|schön|unglaublich|extra|mega|total|perfectly|super|so) )?(?:cremig|würzig|knusprig|saftig|nussig|fruchtig|frisch|leicht|gesund|lecker|herzhaft|scharf|süß|schnell|einfach|aromatisch|sättigend|proteinreich|creamy|spicy|crispy|crunchy|juicy|fresh|easy|quick|healthy|delicious|savory|savoury|tangy|cheesy|cozy)";
+var LOB_VORN = new RegExp("^" + LOBWORT + "(?:\\s*,\\s*|\\s*&\\s*|\\s+(?:und|and)\\s+)(?:und |and )?(?:" + LOBWORT + "|in \\d+)(?![a-zäöüß])", "i");
+var LOB_TUN = /(?:^|\s)(?:[a-zäöüß]*(?:rühren|braten|backen|kochen|köcheln|pürieren|mixen|schlagen|toppen|servieren|geben|vermengen|mischen|heben|salzen|würzen|schneiden|rösten|garen|grillen|abschmecken|verrühren|anrichten|streuen|lassen|ziehen|frittieren|dünsten)|stir|bake|cook|fry|mix|blend|serve|add|roast|simmer|whisk|until)(?![a-zäöüß])/i;
+function lobSatz(st) { var t = clean(stripEmoji(st)); return LOB_VORN.test(t) && !LOB_TUN.test(t); }
 function fremderSatz(st) {
-if (schlussZeile(st))
+if (schlussZeile(st) || lobSatz(st))
 return true;
 var t = clean(stripEmoji(st));
 if (!t || /^## /.test(t))
@@ -5479,6 +5483,8 @@ var saetze = r.steps[0].split(/(?<=[a-zäöüß)]{3}[.!])\s+(?=[A-ZÄÖÜ][a-zä
 if (saetze.length >= 3 && !/\b(?:ca|min|std|evtl|bzw|ggf|inkl|geh|gestr|gr)\.\s*$/i.test(saetze.slice(0, -1).join("\n")))
 r.steps = saetze.map(function (x) { return x.trim(); }).filter(Boolean);
 }
+r.ingredients.forEach(function (i) { if (i.note && /^\(?(?:das )?(?:rezept|recipe|link)\b.*\b(?:video|reel|profil|profile|bio|blog|feed|kanal|channel|highlights?|beitrag|post)\b/i.test(i.note))
+i.note = ""; });
 r.ingredients = r.ingredients.filter(function (i) {
 var roh = String(i.raw || i.name);
 return i.qty != null || !(schlussZeile(roh) || schlussZeile(i.name) || (!i.aisle || i.aisle === "Sonstiges") && !hasFoodWord(i.name) && /[!?@€]|\b(?:ihr|euch|mir|dir|uns|eure?|meine?[rnms]?|dies\w*|beitrag|follower|danke|jemand\w*|bald|video|rezeptidee|kochen|nachkochen)\b/i.test(roh + " " + i.name));
@@ -6431,6 +6437,7 @@ r.logik.ohneVerb.push(st.slice(0, 60)); });
 }
 var STEP_VERB = /\b(\w+(en|ern|eln)|add|mix|stir|cook|bake|fry|blend|serve|chop|cut|boil|simmer|roast|pour|combine|season|whisk|place|top|let|heat|bring)\b/i;
 var SCHRITT_OBERBEGRIFFE = [
+[/udon/, ["udon"]], [/ramen/, ["ramen"]], [/soba/, ["soba"]], [/mie-?nudel/, ["mie"]],
 [/spaghetti|penne|fusilli|rigatoni|tagliatelle|linguine|farfalle|makkaroni|maccheroni|tortiglioni|orecchiette|bandnudel|conchiglie|paccheri|bucatini|tortellini|ravioli|gnocchi|nudel|pasta/, ["pasta", "nudel", "noodle"]],
 [/brühe|bouillon|fond\b|stock|broth/, ["brühe", "bouillon", "fond", "stock", "broth"]],
 [/gulasch|rindfleisch|schweinefleisch|hackfleisch|rinderhack|gehacktes/, ["fleisch", "hack", "meat", "beef"]],
@@ -9921,7 +9928,7 @@ root.RezeptKern = api;
   V.mitProfil(function () { V.personen(S.prefs.persons); return [ZENTRAL, S.lernen]; });
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.73";
+  var APP_VERSION = "0.20.74";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = true;
