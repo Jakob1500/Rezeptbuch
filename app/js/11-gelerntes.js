@@ -115,12 +115,20 @@
     ["b", 214, 92, 11], ["2", 222, 67, -72, 40], ["b", 205, 62, 11], ["b", 242, 70, 12], ["1", 258, 52, -24, 46], ["b", 126, 116, 9], ["b", 172, 100, 11], ["1", 132, 107, 74, 32], ["b", 70, 118, 9], ["b", 232, 86, 9], ["1", 196, 76, -128, 36], ["b", 184, 66, 9], ["b", 168, 122, 10], ["b", 256, 72, 8]];
   function dornStufe(tage) { return Math.min(DORN.length, 1 + Math.floor(1.8 * Math.sqrt(Math.max(0, tage)))); }
   function dornTage() { if (!S.meta.dornSeit) { S.meta.dornSeit = Date.now(); save("meta"); } return Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(S.meta.dornSeit).setHours(0, 0, 0, 0)) / 86400000 + 0.05); }
+  function dornBlatt(l) { var d = l * 0.29; return 'M0 0C' + l * 0.22 + ' ' + -d + ' ' + l * 0.66 + ' ' + -d + ' ' + l + ' 0C' + l * 0.66 + ' ' + d + ' ' + l * 0.22 + ' ' + d + ' 0 0Z'; }
+  // Derselbe Zweig ausgewachsen und aufgerichtet für die Willkommensseite: Er wächst in gut 2 Sekunden vom unteren Rand hoch, Blätter und Beeren erscheinen dort, wo die Spitze gerade vorbeikommt.
+  function dornWaechst() {
+    var an = function (x) { return Math.round(300 + 1500 * (1 - Math.sqrt(1 - Math.min(1, (110 + (x - 40) * 1.035) / 340)))); }, warte = function (ms) { return ' style="animation-delay:' + ms + 'ms"'; };
+    return '<svg class="sanddorn waechst" viewBox="0 0 168 264" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g transform="translate(23 254) rotate(-48) translate(-40 -108)"><path class="zw" pathLength="100"' + warte(300) + ' d="M-60 150C-20 125 10 110 40 108C96 104 160 92 262 50"/><path class="zw kurz" pathLength="100"' + warte(an(118)) + ' d="M118 100C140 112 160 116 184 114"/>' +
+      DORN.filter(function (t) { return t[0] !== "b"; }).map(function (t) { return '<g transform="translate(' + t[1] + ' ' + t[2] + ') rotate(' + t[3] + ')"><path class="teil b' + t[0] + '"' + warte(an(t[1]) + 80) + ' d="' + dornBlatt(t[4]) + '"/></g>'; }).join("") +
+      '<g class="be">' + DORN.filter(function (t) { return t[0] === "b"; }).map(function (t) { return '<g transform="translate(' + t[1] + ' ' + t[2] + ')"><circle class="teil" r="' + t[3] + '"' + warte(an(t[1]) + 420) + '/></g>'; }).join("") + '</g></g></svg>';
+  }
   function sanddornBild() {
     var n = Math.max(dornStufe(dornTage()), S.meta.dornStufe || 1), teile = DORN.slice(0, n), beeren = teile.filter(function (t) { return t[0] === "b"; }).length;
     if (n !== S.meta.dornStufe) { S.meta.dornStufe = n; save("meta"); }
     var bis = Math.max.apply(null, teile.map(function (t) { return t[1]; })), anteil = n >= 15 ? 100 : Math.min(100, Math.round((bis + 10 - 40) / 2.22)), zu = Math.min(1, (n - 1) / 9);
     var b = 150 + 170 * zu, h = b * 150 / 320, x = -3 * (1 - zu), y = (112 - h * 0.5) * (1 - zu); // anfangs nah dran, später der ganze Zweig
-    var bl = function (t) { var l = t[4], d = l * 0.29; return '<path transform="translate(' + t[1] + ' ' + t[2] + ') rotate(' + t[3] + ')" d="M0 0C' + l * 0.22 + ' ' + -d + ' ' + l * 0.66 + ' ' + -d + ' ' + l + ' 0C' + l * 0.66 + ' ' + d + ' ' + l * 0.22 + ' ' + d + ' 0 0Z" class="b' + t[0] + '"/>'; };
+    var bl = function (t) { return '<path transform="translate(' + t[1] + ' ' + t[2] + ') rotate(' + t[3] + ')" d="' + dornBlatt(t[4]) + '" class="b' + t[0] + '"/>'; };
     return '<figure class="sanddorn"><svg viewBox="' + [x, y, b, h].map(function (v) { return Math.round(v * 10) / 10; }).join(" ") + '" aria-hidden="true"><path class="zw" pathLength="100" stroke-dasharray="' + anteil + ' 200" d="M40 108C96 104 160 92 262 50"/>' + (n >= 7 ? '<path class="zw" d="M118 100C' + (n >= 9 ? '140 112 160 116 184 114' : '126 105 134 109 142 111') + '"/>' : '') +
       teile.filter(function (t) { return t[0] !== "b"; }).map(bl).join("") + '<g class="be">' + teile.filter(function (t) { return t[0] === "b"; }).map(function (t) { return '<circle cx="' + t[1] + '" cy="' + t[2] + '" r="' + t[3] + '"/>'; }).join("") + '</g></svg>' +
       '<figcaption>Dein Sanddorn: ' + (beeren === 1 ? 'eine Beere' : beeren + ' Beeren') + (n < DORN.length ? '. Er wächst mit der Zeit weiter.' : '. Voll ausgewachsen.') + '</figcaption></figure>';

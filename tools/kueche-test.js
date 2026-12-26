@@ -48,7 +48,7 @@ let ok = 0, bad = 0; const check = (n, c, i) => { if (c) { ok++; } else { bad++;
   P = await lies("prefs"); const L = await lies("lernen"), M = await lies("meta"), V = await lies("pantry"), Z = await lies("zuord");
   check("Gelerntes bleibt", L.testmarke === 7 && Z.testzutat && M.produkte["4001"] && P.orte.tofu === "frost" && V.mehl.v === 0.1 && !V.mehl.have && !V.reis, [P.orte, M.produkte, V]); check("Gelerntes nicht mit Testrezepten vermischt", !(L.rezepte > 0), L.rezepte);
   check("Einrichtung beginnt neu", !P.onboarded && !P.geraete, P);
-  check("Einführung startet neu", !!(await p.$("#layer .einfclip, #layer .einffilm"))); await p.click('[data-a="einf-ende"]'); await w(300); await p.click('[data-a="einwilligung-ok"]'); await w(500);
+  check("Einführung startet neu", !!(await p.$("#layer .einf.hallo .waechst"))); await p.click('[data-a="einf-ende"]'); await w(300); await p.click('[data-a="einwilligung-ok"]'); await w(500);
   // 5. Einrichten mit Rundgang
   await zu(); await akt("onboard"); await w(300); if (await p.$('[data-a="design-standard"]')) await p.click('[data-a="design-standard"]'); await w(400);
   for (let i = 0; i < 5; i++) { await p.click('#layer [data-a="ob-weiter"]'); await w(200); } await w(500); await bild("o1");
@@ -63,6 +63,6 @@ let ok = 0, bad = 0; const check = (n, c, i) => { if (c) { ok++; } else { bad++;
   await p.setViewportSize({ width: 340, height: 640 }); await p.emulateMedia({ colorScheme: "dark" }); await akt("kueche-profil"); await w(300); check("340 px: nichts ragt heraus", !(await breit()).length, await breit()); await bild("s1"); await p.click('.punkt[data-i="3"] span', { force: true }).catch(() => {}); await w(1200); check("340 px Bereich: nichts ragt heraus", !(await breit()).length, await breit()); await bild("s2");
   check("Keine Skriptfehler, keine fehlenden Dateien", !fehler.length && !weg.length, [fehler, weg]);
   await zu(); await akt("fuellen"); await w(200); await bild("f3-frage"); await Promise.all([p.waitForNavigation({ timeout: 20000 }), p.click('[data-a="fuellen-leer"]')]); await w(1800); await bild("f4-leer"); P = await lies("prefs");
-  check("Leer starten: keine Rezepte, Einführung, Gelerntes bleibt", !Object.keys(await lies("recipes")).length && !!(await p.$("#layer .einfclip, #layer .einffilm")) && !P.testEinwilligung && (await lies("lernen")).testmarke === 7, P);
+  check("Leer starten: keine Rezepte, Einführung, Gelerntes bleibt", !Object.keys(await lies("recipes")).length && !!(await p.$("#layer .einf.hallo .waechst")) && !P.testEinwilligung && (await lies("lernen")).testmarke === 7, P);
   console.log(ok + " bestanden, " + bad + " fehlgeschlagen"); await b.close(); srv.close(); process.exit(bad ? 1 : 0);
 })().catch(e => { console.log("Abbruch: " + e.stack); process.exit(1); });
