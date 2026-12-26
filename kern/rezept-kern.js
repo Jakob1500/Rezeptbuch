@@ -2020,8 +2020,13 @@
     if (SCHLUSS.test(t)) return true;
     return SCHLUSS_LINK.test(t) && !(DE_VERBS.test(t.replace(SCHLUSS_LINK, "")) && /\d/.test(t.replace(/\S*(?:https?:|www\.)\S*/gi, "")));
   }
+  // Lob statt Kochschritt: „Cremig, würzig, mit Umami ohne Ende und dem knusprigen Tofu on top.“ Mindestens zwei Eigenschaften vorn, danach kein Kochwort
+  var LOBWORT = "(?:(?:super|so|richtig|herrlich|schön|unglaublich|extra|mega|total|perfectly|super|so) )?(?:cremig|würzig|knusprig|saftig|nussig|fruchtig|frisch|leicht|gesund|lecker|herzhaft|scharf|süß|schnell|einfach|aromatisch|sättigend|proteinreich|creamy|spicy|crispy|crunchy|juicy|fresh|easy|quick|healthy|delicious|savory|savoury|tangy|cheesy|cozy)";
+  var LOB_VORN = new RegExp("^" + LOBWORT + "(?:\\s*,\\s*|\\s*&\\s*|\\s+(?:und|and)\\s+)(?:und |and )?(?:" + LOBWORT + "|in \\d+)(?![a-zäöüß])", "i");
+  var LOB_TUN = /(?:^|\s)(?:[a-zäöüß]*(?:rühren|braten|backen|kochen|köcheln|pürieren|mixen|schlagen|toppen|servieren|geben|vermengen|mischen|heben|salzen|würzen|schneiden|rösten|garen|grillen|abschmecken|verrühren|anrichten|streuen|lassen|ziehen|frittieren|dünsten)|stir|bake|cook|fry|mix|blend|serve|add|roast|simmer|whisk|until)(?![a-zäöüß])/i;
+  function lobSatz(st) { var t = clean(stripEmoji(st)); return LOB_VORN.test(t) && !LOB_TUN.test(t); }
   function fremderSatz(st) {
-    if (schlussZeile(st)) return true;
+    if (schlussZeile(st) || lobSatz(st)) return true;
     var t = clean(stripEmoji(st)); if (!t || /^## /.test(t)) return false;
     if (TEIG_WORT.test(t) && !/\b(?:reel|bio|link|newsletter|instagram|kochbuch|cookbook)\b/i.test(t)) return false;
     if (/\d+\s*(?:min|minuten|minutes|minuten|°|grad|stunden?|hours?)\b/i.test(t) && (STEP_VERBS.test(t) || DE_VERBS.test(t) || EN_IMP.test(t)) && !/\bkcal|calories\b/i.test(t)) return false; // „mit dem Rezept … 20 Minuten backen“
@@ -3857,6 +3862,7 @@
     // Letzte Prüfung für alle Wege, auch Blog-Daten: Werbung und Erzählung sind keine Schritte
     // Ein Blog schreibt die ganze Zubereitung als einen Absatz: in Sätze trennen, nicht nach Abkürzungen („ca.“, „Min.“)
     if (r.steps.length === 1 && r.steps[0].length > 60) { var saetze = r.steps[0].split(/(?<=[a-zäöüß)]{3}[.!])\s+(?=[A-ZÄÖÜ][a-zäöü])/); if (saetze.length >= 3 && !/\b(?:ca|min|std|evtl|bzw|ggf|inkl|geh|gestr|gr)\.\s*$/i.test(saetze.slice(0, -1).join("\n"))) r.steps = saetze.map(function (x) { return x.trim(); }).filter(Boolean); }
+    r.ingredients.forEach(function (i) { if (i.note && /^\(?(?:das )?(?:rezept|recipe|link)\b.*\b(?:video|reel|profil|profile|bio|blog|feed|kanal|channel|highlights?|beitrag|post)\b/i.test(i.note)) i.note = ""; });
     // Schlusszeilen ohne Menge sind keine Zutat („Speicher dir den Beitrag ab“, „Mein Topf: https://…“)
     r.ingredients = r.ingredients.filter(function (i) { var roh = String(i.raw || i.name);
       return i.qty != null || !(schlussZeile(roh) || schlussZeile(i.name) || (!i.aisle || i.aisle === "Sonstiges") && !hasFoodWord(i.name) && /[!?@€]|\b(?:ihr|euch|mir|dir|uns|eure?|meine?[rnms]?|dies\w*|beitrag|follower|danke|jemand\w*|bald|video|rezeptidee|kochen|nachkochen)\b/i.test(roh + " " + i.name)); });
@@ -4669,6 +4675,7 @@
   }
   var STEP_VERB = /\b(\w+(en|ern|eln)|add|mix|stir|cook|bake|fry|blend|serve|chop|cut|boil|simmer|roast|pour|combine|season|whisk|place|top|let|heat|bring)\b/i;
   var SCHRITT_OBERBEGRIFFE = [
+    [/udon/, ["udon"]], [/ramen/, ["ramen"]], [/soba/, ["soba"]], [/mie-?nudel/, ["mie"]],
     [/spaghetti|penne|fusilli|rigatoni|tagliatelle|linguine|farfalle|makkaroni|maccheroni|tortiglioni|orecchiette|bandnudel|conchiglie|paccheri|bucatini|tortellini|ravioli|gnocchi|nudel|pasta/, ["pasta", "nudel", "noodle"]],
     [/brühe|bouillon|fond\b|stock|broth/, ["brühe", "bouillon", "fond", "stock", "broth"]],
     [/gulasch|rindfleisch|schweinefleisch|hackfleisch|rinderhack|gehacktes/, ["fleisch", "hack", "meat", "beef"]],

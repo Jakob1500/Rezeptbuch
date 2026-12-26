@@ -1136,5 +1136,10 @@ check("Gericht steht vor „in a … sauce“", /peppers in/i.test(hz.titleOrigi
   check("Niederländisch über Englisch: Nudeln und Titel", K.nachUebersetzung("Cook the tagliatelle until tender.", "Die Tagliatelle kochen bis zart.") === "Die Tagliatelle bissfest kochen." && K.translateTitle("Linzensoep") === "Linsensuppe" && K.nachUebersetzung("Cook the potatoes until tender.", "Die Kartoffeln kochen, bis sie weich sind.") === "Die Kartoffeln kochen, bis sie weich sind.", [K.nachUebersetzung("Cook the tagliatelle until tender.", "Die Tagliatelle kochen bis zart."), K.translateTitle("Linzensoep")]);
   check("Übersetzung klingt nach Küche", K.nachUebersetzung("Fill the tortillas and squeeze over the lime.", "Die Tortillas füllen und über die Limette drücken.") === "Die Tortillas füllen und mit Limettensaft beträufeln." && /zusammengefallen/.test(K.nachUebersetzung("until wilted", "bis er zusammengebrochen ist")));
 }
+{ // Aufnahme 26.12.2026: Lob ist kein Schritt, „Rezept in meinem Video“ keine Notiz, Udon steckt in „Udon-Nudeln“
+  const r = z => K.analyse({ caption: "Miso-Udon\n\nZutaten für 2 Portionen:\n200 g Seidentofu\n1 TL Chilicrisp (Rezept in meinem Video dazu)\n400 g vorgekochte Udon-Nudeln\n1 Gurke (fein gehobelt)\n\nZubereitung:\n1. Seidentofu pürieren.\n2. Udon zubereiten und mit der Soße vermengen.\n3. Mit Gurke toppen.\n\n" + z }).recipe;
+  const a = r("Cremig, würzig, mit Umami ohne Ende und dem knusprigen Tofu on top."), b = r("Cremig pürieren und mit Tofu toppen.");
+  check("Lob ist kein Kochschritt", a.steps.length === 3 && b.steps.length === 4, [a.steps, b.steps]); check("Verweis aufs Video ist keine Notiz", !a.ingredients[1].note && /gehobelt/.test(a.ingredients[3].note), a.ingredients.map(i => i.note)); check("Udon im Schritt meint die Udon-Nudeln", !a.logik.ohneSchritt.some(x => /Udon/.test(x)), a.logik.ohneSchritt);
+}
 console.log(`\n${pass} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);
