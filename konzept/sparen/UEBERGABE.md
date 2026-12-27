@@ -22,6 +22,14 @@ Die Einkaufsliste zeigt, was sie in welchem Laden kostet, was für und gegen jed
 | `tools/zuordnung-messen.js` | misst die Zuordnung an getrennten Paaren |
 | Artefakt „Sparpotenzial Einkauf“ | bedienbarer Entwurf mit diesem Rechenkern, gehört Jakob |
 
+## Shop-Seiten (27.12.2026)
+- `kern/shopseite-kern.js`: liest den sichtbaren Text einer Seite, die der Nutzer selbst geöffnet hat. Die App ruft nie selbst Shops ab. `laden(url)`, `lesen(text, laden)`, `ausDaten(jsonLd)`.
+- Gegenprobe: Preis durch Packung = Grundpreis. Sie prüft nicht den Namen, darum gilt nur bei gemessenen Läden (`GEMESSEN`) etwas als sicher.
+- Gemessen: ALDI Nord 143/155, ALDI SÜD 79/90, Combi 144/154, Globus 48/48, Lidl 11/14 bestätigt. An denselben Seiten verbessert, also kein Blindtest. Nicht am iPhone geprüft.
+- Offen: Name hinter dem Preis (PENNY, denns, NORMA), Netto und Brutto (Selgros), REWE und dm (nur mit geteiltem Text des Nutzers möglich).
+- Nicht über die Webseite: EDEKA (verbietet automatisches Lesen), Go Asia und Rossmann sperren Programme.
+- Noch nicht gebaut: Übergabe Safari → App (Kurzbefehl „JavaScript auf Webseite ausführen“ oder Text einfügen).
+
 ## Schnittstelle in Kurzform
 `vergleichen({ liste, preise, laeden:[{id,name,km}], lieblingsladen, hoechstens:1|2|3|"egal", centProKm, mindestJeLaden, karten, marken, heute })`
 
