@@ -197,6 +197,20 @@
     return liste.map(function (r) { var da = gruppen(r.g), hat = (x.g || []).filter(function (k) { return da.indexOf(k) !== -1; }).length, weg = (x.ohne || []).some(function (k) { return da.indexOf(k) !== -1; }); return { r: r, p: weg ? -1 : x.w ? (r.werte && r.werte[x.w] >= AB[x.w] && (hat || (x.auch || []).some(function (k) { return da.indexOf(k) !== -1; })) ? r.werte[x.w] : -1) : hat }; })
       .filter(function (y) { return y.p > 0; }).sort(function (a, b) { return b.p - a.p; }).map(function (y) { return y.r; });
   }
+  // Welches Blatt im Bild zu einem Wunsch gehört. Calcium (vor allem Milch) hat keins, dafür steht die Zeile darunter
+  var ZIEL_BLATT = { gemuese: ["gemuese"], eiweiss: ["huelse", "fisch"], ballast: ["vollkorn", "huelse", "gemuese"], eisen: ["huelse", "vollkorn"], omega3: ["fisch", "omega"], wfleisch: ["huelse"], darm: ["vollkorn", "huelse", "gemuese", "nuss"], pflanze: ["gemuese", "huelse", "nuss", "vollkorn", "omega"] };
+  /** War das, worauf jemand achtet, wirklich im Essen? Zählt nur, was da ist, ohne Note. n Einträge in vier Wochen, treffer davon passend, wochen (älteste zuerst), l = die passenden Einträge, neueste zuerst.
+   *  Nährwert-Wünsche: dieselbe Schwelle wie passend(). Fehlt der Wert (Mahlzeit nur mit Gruppen eingetragen), zählt die Zutatengruppe. „Antientzündlich“: mindestens zwei der Gruppen. „Weniger Fleisch“: Gerichte ohne Fleisch und Wurst */
+  function zielStand(eintraege, ziel, o) {
+    var x = ZIEL[ziel], jetzt = (o && o.jetzt) || Date.now(), aus = { n: 0, treffer: 0, wochen: [0, 1, 2, 3].map(function () { return { n: 0, t: 0 }; }), l: [] }; if (!x || !(x.g || x.w)) return null;
+    (eintraege || []).forEach(function (e) {
+      if (!(e.k || !e.g || Object.keys(e.g).length) || e.t <= jetzt - WOCHEN4 || e.t > jetzt + TAG) return;
+      var da = gruppen(e.g), hat = (x.g || []).filter(function (k) { return da.indexOf(k) !== -1; }).length, wert = x.w && e.w && e.w[x.w] != null, auch = (x.auch || []).some(function (k) { return da.indexOf(k) !== -1; });
+      var ja = x.ohne ? !x.ohne.some(function (k) { return da.indexOf(k) !== -1; }) : wert ? e.w[x.w] >= AB[x.w] && (hat > 0 || auch) : hat >= (ziel === "pflanze" ? 2 : 1), w = aus.wochen[3 - Math.min(3, Math.max(0, Math.floor((jetzt - e.t) / (7 * TAG))))];
+      aus.n++; w.n++; if (ja) { aus.treffer++; w.t++; aus.l.push(e); }
+    });
+    aus.l.sort(function (a, b) { return b.t - a.t; }); return aus;
+  }
   /** Startseite nur selten: höchstens alle 14 Tage, und nur wenn kaum gekocht wurde oder etwas über Wochen gar nicht vorkam */
   function karte(eintraege, o) {
     var jetzt = o.jetzt || Date.now(); if (!o.seit || jetzt - o.seit < 14 * TAG || o.gezeigt && jetzt - o.gezeigt < 14 * TAG) return null;
@@ -217,6 +231,6 @@
     return "\ufeff" + ["Datum;Mahlzeit;Gericht;Gruppen;kcal;Eiweiß g;Kohlenhydrate g;Fett g;Ballaststoffe g;Eisen mg;Calcium mg;Omega-3 g"].concat(l.slice().sort(function (a, b) { return a.t - b.t; }).map(function (e) {
       var d = new Date(e.t), w = e.w || {}, p = function (n) { return (n < 10 ? "0" : "") + n; }; return [p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear(), mm[e.m] || "", f(e.n), f(gruppen(e.g).map(function (k) { return GRUPPEN[k][0]; }).join(", ")), z(w.kcal), z(w.protein), z(w.carbs), z(w.fat), z(w.fiber), z(w.iron), z(w.calcium), z(w.omega3)].join(";"); })).join("\r\n") + "\r\n";
   }
-  var api = { STAND: STAND, QUELLEN: QUELLEN, GRUPPEN: GRUPPEN, ZIELE: ZIELE, ZIEL: ZIEL, SCHWANGER: SCHWANGER, warnungen: warnungen, alkohol: alkohol, GAR: GAR, B12: B12, HAPPEN: HAPPEN, MIN_GERICHTE: MIN_GERICHTE, gruppeVon: gruppeVon, gramm: gramm, gruppen: gruppen, anzeige: anzeige, auswertung: auswertung, punkte: punkte, passend: passend, karte: karte, happen: happen, wissen: wissen, sauber: sauber, tabelle: tabelle, rose: rose };
+  var api = { STAND: STAND, QUELLEN: QUELLEN, GRUPPEN: GRUPPEN, ZIELE: ZIELE, ZIEL: ZIEL, SCHWANGER: SCHWANGER, warnungen: warnungen, alkohol: alkohol, GAR: GAR, B12: B12, HAPPEN: HAPPEN, MIN_GERICHTE: MIN_GERICHTE, gruppeVon: gruppeVon, gramm: gramm, gruppen: gruppen, anzeige: anzeige, auswertung: auswertung, punkte: punkte, passend: passend, karte: karte, happen: happen, wissen: wissen, sauber: sauber, tabelle: tabelle, rose: rose, zielStand: zielStand, ZIEL_BLATT: ZIEL_BLATT };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.AusgewogenKern = api;
 })(typeof window !== "undefined" ? window : this);

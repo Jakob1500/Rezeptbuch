@@ -194,7 +194,7 @@
   var NEUIGKEITEN = [
     { id: 10, version: "0.20.90", punkte: [
       "Alles in einem Reiter: „Kombüse“ zeigt Ideen, Woche und Kategorien. Die Lupe öffnet Suche und Kacheln.",
-      "Neu: Der Kompass zeigt, was in deinen Gerichten selten vorkommt. Einschalten unter Einstellungen → „Funktionen“.",
+      "Neu: Der Kompass zeigt, was in deinen Gerichten selten vorkommt. Er zeigt auch, ob dabei war, worauf du achtest. Einschalten unter Einstellungen → „Funktionen“.",
       "Neu: Mahlzeiten kannst du sprechen. Die Erkennung läuft nur auf deinem Gerät.",
       "Neu: Kinder im Haushalt. Portionen und Hinweise passen sich dem Alter an.",
       "Neu: Rezepte aus Büchern fotografieren, über das + unten rechts.",

@@ -352,6 +352,10 @@
   {
    "name": "„vegan“ und „glutenfrei“ nur, wenn jede Zutat bekannt ist; Butter oder Ei nur im Schritt zählen mit",
    "merkmal": "dietUnsicher"
+  },
+  {
+   "name": "Kompass: Bogen und Säulen zeigen, ob dabei war, worauf du achtest",
+   "merkmal": "function kpZielStand"
   }
  ]
 }
