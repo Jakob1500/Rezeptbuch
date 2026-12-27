@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-O2E4Z4AroUfTgxjnuwJIw1f8pqKCdTq5rwV21zzny5Q=' 'sha256-T1znylTO6JXY8ZAynCEJtga29nXxNn4Rigt/UHyt68Q=' 'sha256-L3Qhh0t1j+6cksnzpW/HWLsHu14bDWEMlYh0QpMMxPU=' 'sha256-fnOMosx5Uz0dHMhG9cXi/yqPEQiuLXXqefheNhs51Go=' 'sha256-ihUvTGgtuLQY/gLRFxP/NkZMU0xzR1jK4hRWC1ElNA4=' 'sha256-9jbJ3oKGCgGO9XgB0YeG95XankFz0GrMUn2gpGKcLwg=' 'sha256-UAA+vQnTS+Z8/ueefvxz46X3OJ+mbYo87aWb7kyOUyI=' 'sha256-hYW+TXzN4WnEdnzn091pBdTaqcuuCTLLcKe9iQfQ3/4=' 'sha256-aQ6wUsnTCdXANQn/83ZZoeV+yZs9sjuwVSCsSpuA/f0=' 'sha256-f0vld+y1RHFPt13phJahmHgSnBIswdNTPsNzq+zAvcM=' 'sha256-q7tc9xmDEPJVTtbRXZ7tA57j+VQ5jkRKjFFUgB36EUQ=' 'sha256-CTfWnBBQN+Z7qK2E5zU2G4kmo/ycBeU0JwEK8Uak3Qs=' 'sha256-YQQa6Azylvuk5O5akSE3fJru7yBVI4D/AKVmNica3r4=' 'sha256-d1B4wO7GDzmE9NhqFOBOCKUC/oIlKBN/p4uqzYFyVOo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://de.openfoodfacts.org https://world.openfoodfacts.org https://www.eat-this.org https://biancazapatka.com https://drveganblog.com https://www.noracooks.com https://elavegan.com; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-O2E4Z4AroUfTgxjnuwJIw1f8pqKCdTq5rwV21zzny5Q=' 'sha256-T1znylTO6JXY8ZAynCEJtga29nXxNn4Rigt/UHyt68Q=' 'sha256-I87cay1uRGeDrVNklwgpo+Jjjl2x2bz+TccvvigH3vY=' 'sha256-+VOEVhf+e4UlzbebslVcqmSRJ8PygR/6BmTOB4zvhDY=' 'sha256-ihUvTGgtuLQY/gLRFxP/NkZMU0xzR1jK4hRWC1ElNA4=' 'sha256-9jbJ3oKGCgGO9XgB0YeG95XankFz0GrMUn2gpGKcLwg=' 'sha256-ZmxdGwU0mAdVvw24Aq5KPAHYW0wCJFpUx3wGVhLfIQU=' 'sha256-hYW+TXzN4WnEdnzn091pBdTaqcuuCTLLcKe9iQfQ3/4=' 'sha256-HrSOwGe+rUNcklfKUM3M1G1DoLa5GTevLT30yP8MH1Q=' 'sha256-f0vld+y1RHFPt13phJahmHgSnBIswdNTPsNzq+zAvcM=' 'sha256-q7tc9xmDEPJVTtbRXZ7tA57j+VQ5jkRKjFFUgB36EUQ=' 'sha256-CTfWnBBQN+Z7qK2E5zU2G4kmo/ycBeU0JwEK8Uak3Qs=' 'sha256-YQQa6Azylvuk5O5akSE3fJru7yBVI4D/AKVmNica3r4=' 'sha256-KR/+5YBj6KurndGQd94FkxmynBO0H6tk5jDsGI3eKdA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://de.openfoodfacts.org https://world.openfoodfacts.org https://www.eat-this.org https://biancazapatka.com https://drveganblog.com https://www.noracooks.com https://elavegan.com; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -162,7 +162,8 @@ a.btn { text-decoration: none; }
 .hero { display: grid; gap: 10px; }
 .hero h1 { margin: 0; font-family: var(--font-display); font-size: 1.8rem; font-weight: var(--fw-titel); letter-spacing: var(--ls-titel); line-height: 1.15; text-wrap: balance; overflow-wrap: anywhere; }
 .facts { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface); border-radius: var(--r-group); }
-.fact { padding: 14px 12px; display: grid; gap: 2px; text-align: center; }
+.lw { -webkit-hyphens: auto; hyphens: auto; -webkit-hyphenate-limit-before: 5; -webkit-hyphenate-limit-after: 5; hyphenate-limit-chars: 12 5 5; }
+.fact { padding: 14px min(12px, 2.4vw); display: grid; gap: 2px; text-align: center; }
 .fact + .fact { border-left: 1px solid var(--line); }
 .fact b { font-size: min(1.45rem, 6.2vw); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; line-height: 1.15; }
 .fact span { font-size: 0.78rem; color: var(--muted); }
@@ -303,7 +304,7 @@ a { color: var(--accent); }
 .dabtn .dot.have { border-color: var(--da); } .dabtn .dot svg { width: 14px; height: 14px; color: #fff; stroke-width: 3; opacity: 0; } .dabtn .dot.have svg { opacity: 1; }
 .steps .ing-chips .weg { text-decoration: line-through; opacity: .5; }
 .tippliste { margin: 0; padding: 12px 16px 14px 32px; display: grid; gap: 8px; font-size: .95rem; line-height: 1.45; }
-.fact b.lang { font-size: 1.05rem; align-self: center; line-height: 1.3; overflow-wrap: normal; hyphens: none; }
+.fact b.lang { font-size: min(1.05rem, 4.2vw); align-self: center; line-height: 1.3; overflow-wrap: normal; hyphens: none; }
 .row.ing.erledigt .qty, .row.ing.erledigt .main { text-decoration: line-through; opacity: .45; }
 .glyph.foto { background-size: cover; background-position: center; }
 /* Foto in Listen: großes Vorschaubild (Jakob, Runde 4: B) */
@@ -721,7 +722,7 @@ button, summary { -webkit-user-select: none; user-select: none; -webkit-touch-ca
 .einftext { text-align: center; font-weight: 600; min-height: 2.8em; } @media (prefers-reduced-motion: reduce) { .emenu, .erezept, .ehandy em { transition: none; } }
 .dstart:not(.einf) .bildf { min-height: 110px; }
 .einfwo { flex: 1; min-width: 0; display: grid; gap: 6px; } .einfwo .small { color: var(--muted); font-weight: 600; } .einf .einfwo .dots { max-width: 220px; gap: 3px; } .dstart.einf > .einfbody { grid-auto-rows: max-content; } .einf .einfbody h2 { font-size: 1.15rem; line-height: 1.3; letter-spacing: normal; margin: 0; } .einf .einfbody .einffrage { margin-top: 8px; }
-.einfvorrat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .einfvorrat figure { margin: 0; background: var(--surface); border-radius: var(--r-karte, 14px); overflow: hidden; } .einfvorrat img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; } .einfvorrat figcaption { display: grid; gap: 2px; padding: 8px 10px 10px; font-size: .84rem; line-height: 1.25; hyphens: auto; overflow-wrap: anywhere; } .einfvorrat figcaption span { color: var(--muted); }
+.einfvorrat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .einfvorrat figure { margin: 0; background: var(--surface); border-radius: var(--r-karte, 14px); overflow: hidden; } .einfvorrat img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; } .einfvorrat figcaption { display: grid; gap: 2px; padding: 8px min(10px, 2.2vw) 10px; font-size: min(.84rem, 4.2vw); line-height: 1.25; hyphens: manual; overflow-wrap: anywhere; } .einfvorrat figcaption span { color: var(--muted); }
 .einfwoche { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; } .einfwoche button { display: grid; justify-items: center; gap: 8px; min-height: 76px; padding: 10px 0; border: 0; border-radius: var(--r-klein); background: var(--surface); color: inherit; font: inherit; font-size: .9rem; } .einfwoche i { width: 34px; max-width: 80%; aspect-ratio: 1; border-radius: 50%; background: var(--surface-2); } .einfwoche [aria-pressed="true"] { background: var(--accent-soft); color: var(--auf-soft); } .einfwoche [aria-pressed="true"] i { background: url(bilder/curry.jpg) center / cover; }
 .einfgut { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; } .einfgut li { display: grid; gap: 2px; } .einfgut span { color: var(--muted); line-height: 1.45; }
 .einfnw { display: grid; gap: 6px; padding: 18px; background: var(--surface); border-radius: var(--r-karte, 16px); } .einfnw > div { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; } .einfnw div span { display: grid; font-size: .82rem; color: var(--muted); } .einfnw div b { font-size: 1.25rem; color: var(--ink); }
@@ -764,6 +765,10 @@ html:has(#layer > :is(.dstart, .kueche, .cook)) :is(#app, .tabbar, #fab) { visib
 .kpseite > .btn { justify-self: stretch; } .kpkopf { padding: 16px 18px 8px; display: grid; gap: 4px; } .kpfuss { padding-inline: 4px; } .kpunter { justify-content: flex-start; } .kpquellen { display: grid; justify-items: start; } .kph .btn { margin-top: 6px; }
 .kpbild { display: block; width: 100%; max-height: 330px; } .kpbild .ring { fill: none; stroke: var(--line); } .kpbild .blatt { fill: var(--brand); stroke: var(--surface); stroke-width: 3; } .kpbild .blatt.s0 { fill: var(--brand-soft); } .kpbild text { fill: var(--ink); font: 600 14px var(--font-sys); } .kpbild .nadel { fill: var(--ink); stroke: var(--surface); stroke-width: 2; pointer-events: none; } .kpbild .mitte { fill: var(--surface); pointer-events: none; }
 .kpbild g { cursor: pointer; outline: none; } .kpbild g:focus-visible .blatt { stroke: var(--ink); } .kpbild g:active .blatt { opacity: .75; }
+.kpbild .achte { fill: none; stroke: var(--muted); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 7; } .kpbild .achte.da { stroke: var(--brand); stroke-width: 5; stroke-dasharray: none; }
+.kpziele { display: grid; border-top: 1px solid var(--line); margin: 4px -18px -8px; padding: 12px 0 6px; } .kpziele > p { margin: 0; padding: 0 18px 4px; }
+.kpziele button { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; min-height: 48px; padding: 6px 18px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; } .kpziele .t { flex: 1 1 8.4rem; font-weight: 600; } .kpziele .z { white-space: nowrap; color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.kpwo { display: flex; gap: 4px; height: 26px; } .kpwo i { width: 8px; border-radius: 4px; background: var(--brand-soft); display: flex; align-items: flex-end; overflow: hidden; } .kpwo i.leer { background: none; box-shadow: inset 0 0 0 1px var(--line); } .kpwo b { width: 100%; background: var(--brand); border-radius: 4px; } .kpzs .kpwo { height: 44px; margin: 2px 0; } .kpzs .kpwo i { width: 14px; border-radius: 6px; }
 .kpwas { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; } .kpwas .iconbtn { width: 52px; height: 52px; background: var(--brand); color: var(--brand-ink); } #kp-treffer { display: grid; gap: 10px; } #kp-treffer:empty { display: none; } #kp-treffer .chip svg { width: 14px; height: 14px; margin-left: 6px; } #kp-treffer .row .btn { width: auto; }
 .einfpegel { width: 14px; height: 34px; border-radius: 7px; background: var(--line); display: flex; align-items: flex-end; overflow: hidden; flex: none; } .einfpegel i { display: block; width: 100%; height: 0; background: var(--brand); transition: height .25s ease; } .einfpegel[data-s="1"] i { height: 50%; } .einfpegel[data-s="2"] i { height: 100%; } #tipp .kpbild { max-height: 260px; }
 .sprhoer { display: grid; justify-items: center; gap: 14px; padding: 12px 0; text-align: center; } .sprknopf { width: 96px; height: 96px; border: 0; border-radius: 50%; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; } .sprknopf svg { width: 38px; height: 38px; } .sprknopf.denkt { opacity: .5; } #spr-stand progress { width: 100%; height: 8px; accent-color: var(--brand); }
@@ -805,7 +810,7 @@ html:has(#layer > :is(.dstart, .kueche, .cook)) :is(#app, .tabbar, #fab) { visib
 }
 </style>
 </head>
-<body><style>body{padding-top:21px}#testleiste{white-space:nowrap;overflow:hidden}.cook{padding-top:calc(env(safe-area-inset-top,0px) + 30px)!important}.einf .einfkopf{padding-top:calc(env(safe-area-inset-top,0px) + 26px)!important}</style><div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#E8590C;color:#fff;font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;cursor:pointer">TESTVERSION – nicht die echte Kombüse · Was ist neu? ▾</div><div id="testneu" style="display:none;position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 24px);z-index:99999;background:#fff;color:#222;border:2px solid #E8590C;border-radius:12px;padding:12px 14px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25)"><b>Nur in der Test-App (noch nicht veröffentlicht)</b><ul style="margin:8px 0 0;padding-left:18px"><li>Kurzbefehl: Beschreibung, Blog und Ton in einem; Bio-Link aus der Zwischenablage; Laden direkt in der App</li><li>Blogrezepte: nur die Rezeptkarte (keine Kommentare, Menüs, Werbung); Blogsuche, wenn nur die Adresse genannt ist</li><li>Ampel: „Blog passt nicht zum Beitrag“</li><li>Ampel: Hinweis ab 1100 kcal pro Portion</li><li>Deutsch und Englisch in einer Beschreibung: keine doppelten Zutaten</li><li>Portionen fehlen: Schätzung aus der Hauptzutat nach offiziellen Mengen (Nudeln 110 g, Reis 90 g, Kartoffeln 275 g, Hülsenfrüchte 70 g, Hack 100 g pro Person)</li><li>Wischen in der Einkaufsliste zeigt farbig, was passiert: rechts „Habe ich zu Hause“ (Haus-Knopf dafür entfällt), links „Löschen“ bzw. „Diesmal nicht“; Kochmodus zeigt „Nächster Schritt“</li><li>Vorrat neu: nach Warengruppen, Stufen „da / wenig / leer“ per Tippen, Eingekauftes kommt von selbst hinein, „Gekocht“ zieht Mengen ab (mit „Rückgängig“)</li><li>Einkaufsliste: rechnet nach, ob der Vorrat fürs Rezept reicht; „wohl leer“ mit Wischen „Ist noch da“; Dosentomaten und frische Tomaten getrennt</li><li>Vorrats-Check einmal im Monat (höchstens 5 Zutaten)</li><li>Kassenbon fotografieren (ein Tipp, erkennt auch den Laden) und Barcode scannen (Kamera-Knopf im Vorrat; in der Test-App von Anfang an da, abschaltbar unter Ich &amp; Haushalt → Funktionen)</li><li>Viel mehr Zutaten erkannt, mit Verzeichnis in fünf Sprachen (Open Food Facts, Ciqual)</li><li>Wochenplan reserviert Vorrat: Was für andere geplante Gerichte gebraucht wird, zählt nicht als frei und kommt auf die Einkaufsliste</li><li>Automatisch reserviert nach dem Einkauf; „Vermutlich gekocht“, wenn nie getippt wird; Verbrauch lernt aus Korrekturen</li><li>Übersetzung auf die Küche eingegrenzt: jede Zutat des Rezepts wird im Schritt geprüft und notfalls neu übersetzt</li><li>Übersetzung: ein gelerntes Küchen-Modell erkennt unpassende Wörter und wählt unter mehreren Fassungen die beste</li><li>Plus-Knopf unten rechts zum Auf- und Zuklappen, Rückgängig nach jedem Löschen, größere Tippflächen</li><li>Vorrat: „leer“ wandert sofort zu „Nicht zu Hause“ (nach Warengruppen), „Gerade verschoben“ holt es zurück; echte Menge vom Barcode oder Bon ersetzt die Schätzung</li><li>Englische Beiträge: „FOR 2“, Abschnitte auf Deutsch, keine Unzen neben Gramm, Kategorie und Saison genauer; Übersetzer startet bei Fehlern neu</li><li>Kalorien und Schritte aus dem Lern-Export 24.12. berichtigt: veganes Hack, frische Tomaten, Sirup, Bohnendosen, Portionen aus Reis und Hack; Folgen-Titel; richtige Zutaten je Schritt; Barcode sagt, wenn die Packungsgröße fehlt</li><li>Barcode: unbekanntes Produkt einmal einer Zutat zuordnen, die App merkt es sich auf dem Gerät</li><li>Lebensmittel werden beim Eintippen vorgeschlagen; Marken wie Knoppers gehen in Einkauf und Vorrat, im Rezept steht der allgemeine Begriff; Korrekturen lernt die App je Person; Verbrauch je Lebensmittel nach Personenzahl</li><li>Vorrat: Eingabefeld mit Vorschlägen, um Lebensmittel von Hand hinzuzufügen</li><li>Beispielbilder für Rezepte ohne eigenes Foto, wählbar unter Einstellungen → Darstellung</li><li>Die App zählt nach Einwilligung, welche Bereiche und Funktionen benutzt werden, und schickt es mit „An Jakob schicken“ mit</li><li>Neues Standard-Aussehen und Baukasten: Startfrage beim Einrichten, 13 wählbare Teile unter „Ich &amp; Haushalt“ → „Dein Design“, gewähltes Aussehen geht nach Einwilligung mit „An Jakob schicken“ mit</li><li>Vorrat neu geordnet: „Bald aufbrauchen“, „Geht zur Neige“, Fächer nach Ort mit Zeichnungen, Ort änderbar (lange drücken), Putzmittel und Drogerie (auch vom Kassenbon), Kreis statt Balken</li><li>Küchen-Rundgang: 3D-Küche zum Umschauen, 54 Geräte (Einrichten und „Ich &amp; Haushalt“ → „Deine Küche“); Rezepte erkennen die Geräte genauer und schlagen Ersatz vor; Quellen-Seite ergänzt</li><li>Von vorn beginnen (Zahnrad → Test): leer oder mit 100 Blog-Rezepten, die Einführung startet neu, Gelerntes bleibt</li><li>Bewegung wie auf dem iPhone: Fenster gleiten und folgen dem Finger, kurzer Schwung schließt, Meldungen lassen sich wegwischen, Knöpfe reagieren beim Drücken, lange Wörter brechen um</li><li>Neues Logo: Sanddorn-Zweig als K auf Weiß</li><li>Sanddornzweig statt Beerengesicht: wächst mit der Zeit und passt zur gewählten Farbwelt</li><li>Sicherheit: Daten von außen werden geprüft, fremder Code läuft nicht, Verbindungen nur zu erlaubten Servern</li><li>Hinweis in Ecosia, Chrome und Firefox: für das Logo auf dem Home-Bildschirm Safari nehmen</li><li>Rezepterkennung: „z. B.“, „ca.“ und ähnliche Abkürzungen beenden die Zutatenliste nicht mehr; Tipps und Varianten als eigener Abschnitt</li><li>Herunterwischen auf der ganzen Fläche: alle Fenster, Kochmodus, Küche, Einführungskarten; Knöpfe geben sichtbar nach; Hinweise drängeln sich nicht mehr direkt nach dem Schließen vor</li><li>Rezept: Zutat antippen = weglassen (Einkaufsliste folgt), Punkt antippen = im Vorrat</li><li>Vorrat: Suche zeigt alle passenden Zutaten, neue lassen sich anlegen und kommen als Gelerntes mit</li><li>Einstellungen neu geordnet: Funktionen, Rezepte holen, Sprache, Sicherung, Hilfe; „Ich &amp; Haushalt“ mit Menschen, Küche, Nährwerten, Aussehen und dem Weg zu den Einstellungen</li><li>Kochmodus: größere Schrift und Vorschau auf den nächsten Schritt</li><li>Rezept schlanker: Erklärung nur einmal, Zutaten weiter oben; Einkauf: Zutat lange drücken statt Pfeil-Symbol</li><li>Hinzufügen mit großen Knöpfen, Fenster im Dunkeln mit mehr Kontrast</li><li>Sicherung bringt Name, Ernährung, Küche, Einkaufsliste und Gelerntes auf ein neues iPhone</li><li>Nach einem Update sofort bedienbar, Rezepte werden im Hintergrund neu gelesen</li><li>Testprotokoll (Zahnrad → Test)</li><li>Vorrat, Rezepte und Start öffnen deutlich schneller</li><li>Bessere Übersetzung, englische Kochschritte gehen nicht mehr verloren</li><li>Kochmodus liest vor und versteht Sprachbefehle: Weiter, Wie viel Salz, Timer 10 Minuten und mehr</li><li>Laden-Modus: große Liste, Bildschirm bleibt an, dein Laden wird am Standort erkannt (bleibt auf dem Gerät)</li><li>Einkauf: Abteilungen sortieren und häufig Gekauftes mit einem Tipp</li><li>Vier fertige Designs: Sanddorn, Klar, Kräutergarten, Zeitung</li><li>Einstellungen: Suche, Speicherplatz, Tassen in Gramm auch in den Schritten</li><li>45 weitere Kochbegriffe mit Erklärung zum Antippen</li><li>Rezepte auf Französisch und Spanisch: Zutaten, Mengen und Schritte auf Deutsch</li><li>Neue Einführung: ausprobieren, Design, ganzes Profil mit Küchen-Rundgang, jede Funktion erklärt und einzeln wählbar, Kurzbefehl zum Schluss</li><li>Vorrat: warme Fotos statt Symbole</li><li>Meine Läden: Supermärkte, kleine Märkte und Großmärkte in der Nähe antippen statt einzeln merken</li><li>Hintergrund bleibt stehen, wenn ein Fenster offen ist</li><li>Kompass „Ausgewogen essen“: drei Stufen (Aus, Ausgewogen, Mit Zahlen), vier Wochen im Blick, Wünsche, Mahlzeiten und Tabelle nur bei „Mit Zahlen“; jede Empfehlung mit DGE-Quelle</li><li>Erkennung: Werbung und Erzählung fliegen aus den Schritten, Blogseiten ohne Rezeptdaten, freie Rede im Video, 1.200 g</li><li>Kompass: Warnung am Rezept bei Wunsch „Schwangerschaft“ mit Quellen von DGE, BZfE und BfR</li><li>Kompass: Mahlzeiten eintragen auch bei „Ausgewogen“, ohne Zahlen; „Antientzündlich essen“ mit Erklärung</li><li>Teilen: Profil oder Café-Tipp legt kein leeres Rezept mehr an; falsches Blogrezept wird erkannt; Schlusszeilen des Beitrags fliegen raus</li><li>Einführung: echtes Video, wie ein Rezept aus Instagram in die Kombüse kommt</li><li>Einführung: Willkommensseite, auf der der Sanddorn wächst</li><li>Kompass als eigener Reiter, unter Einstellungen → Funktionen und im Profil an- und ausschaltbar</li><li>Tastatur: Einführung, Küche und Fenster bleiben beim Tippen an ihrem Platz</li><li>Rezept fotografieren: Kochbuchseite auf dem Gerät lesen, prüfen und mit Originalfoto speichern</li><li>Einführung: klarere Texte, Küchen-Rundgang immer dabei, Video startet sofort</li><li>Blogs und Videos: Bezahlschranke wird erkannt, keine verlorenen oder erfundenen Zutaten, bessere Übersetzung</li><li>Einführung: Seite, was mit deinen Daten passiert</li><li>Kind und Baby: Stufe, Portionen, wer mitisst, Hinweise mit Quellen</li><li>Erklärungen auf Tipp: Info-Knopf und Fenster statt Text auf der Seite</li><li>Kompass neu geordnet: Bild mit Nadel, Blätter antippen, eigene Seiten, ein Tipp am Tag</li><li>Mahlzeit eintragen: Satz schreiben oder sprechen, Spracherkennung nur auf dem Gerät und nur nach Ja</li><li>iPad und Tablet: Seitenleiste, zwei Spalten, passende Texte</li><li>Einführung: „Selbst testen“ für Vorrat, Kompass und Kinder</li><li>Ein Reiter „Kombüse“: Kategorien zum Wischen, Suche mit Kacheln hinter der Lupe</li><li>Import: Ernährung und Allergene je Zutat (Eiweiß, Guanciale, Austernsauce …), Schritte ohne Punkt, Zahlwörter, Italienisch, abgeschnittene Texte</li><li>Zwei Rezepte in einem eingefügten Text werden erkannt und einzeln gespeichert</li><li>Bearbeiten: Gruppen bleiben, Neues kommt trotz eigener Änderungen dazu, ehrliche Meldung</li><li>Foto: zwei Spalten werden getrennt gelesen</li><li>Gewählte Portionen, Kochschritt und laufende Timer überstehen einen Neustart; die Startseite bietet „Weiterkochen“ an</li><li>Einkaufsliste rundet auf, zählt wie das Rezept, nennt Einzahl und Mehrzahl und legt eigene Einträge mit Rezeptzutaten zusammen</li><li>„Rückgängig“ nach „Gekocht“ stellt alles wieder her</li><li>Sicherung nimmt Abgehaktes, Gänge und Reihenfolge der Einkaufsliste mit</li><li>„Gekocht“ am selben Tag zurücksetzen legt die abgezogenen Zutaten wieder in den Vorrat</li><li>„vegan“ und „glutenfrei“ nur, wenn jede Zutat bekannt ist; Butter oder Ei nur im Schritt zählen mit</li></ul><div style="margin-top:8px;color:#888;font-size:12px">Alles andere ist wie in der echten Kombüse. Antippen zum Schließen.</div></div><script>document.getElementById("testleiste").addEventListener("click",function(){var n=document.getElementById("testneu");n.style.display=n.style.display==="block"?"none":"block"});document.getElementById("testneu").addEventListener("click",function(){this.style.display="none"})</script>
+<body><style>body{padding-top:21px}#testleiste{white-space:nowrap;overflow:hidden}.cook{padding-top:calc(env(safe-area-inset-top,0px) + 30px)!important}.einf .einfkopf{padding-top:calc(env(safe-area-inset-top,0px) + 26px)!important}</style><div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#E8590C;color:#fff;font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;cursor:pointer">TESTVERSION – nicht die echte Kombüse · Was ist neu? ▾</div><div id="testneu" style="display:none;position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 24px);z-index:99999;background:#fff;color:#222;border:2px solid #E8590C;border-radius:12px;padding:12px 14px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25)"><b>Nur in der Test-App (noch nicht veröffentlicht)</b><ul style="margin:8px 0 0;padding-left:18px"><li>Kurzbefehl: Beschreibung, Blog und Ton in einem; Bio-Link aus der Zwischenablage; Laden direkt in der App</li><li>Blogrezepte: nur die Rezeptkarte (keine Kommentare, Menüs, Werbung); Blogsuche, wenn nur die Adresse genannt ist</li><li>Ampel: „Blog passt nicht zum Beitrag“</li><li>Ampel: Hinweis ab 1100 kcal pro Portion</li><li>Deutsch und Englisch in einer Beschreibung: keine doppelten Zutaten</li><li>Portionen fehlen: Schätzung aus der Hauptzutat nach offiziellen Mengen (Nudeln 110 g, Reis 90 g, Kartoffeln 275 g, Hülsenfrüchte 70 g, Hack 100 g pro Person)</li><li>Wischen in der Einkaufsliste zeigt farbig, was passiert: rechts „Habe ich zu Hause“ (Haus-Knopf dafür entfällt), links „Löschen“ bzw. „Diesmal nicht“; Kochmodus zeigt „Nächster Schritt“</li><li>Vorrat neu: nach Warengruppen, Stufen „da / wenig / leer“ per Tippen, Eingekauftes kommt von selbst hinein, „Gekocht“ zieht Mengen ab (mit „Rückgängig“)</li><li>Einkaufsliste: rechnet nach, ob der Vorrat fürs Rezept reicht; „wohl leer“ mit Wischen „Ist noch da“; Dosentomaten und frische Tomaten getrennt</li><li>Vorrats-Check einmal im Monat (höchstens 5 Zutaten)</li><li>Kassenbon fotografieren (ein Tipp, erkennt auch den Laden) und Barcode scannen (Kamera-Knopf im Vorrat; in der Test-App von Anfang an da, abschaltbar unter Ich &amp; Haushalt → Funktionen)</li><li>Viel mehr Zutaten erkannt, mit Verzeichnis in fünf Sprachen (Open Food Facts, Ciqual)</li><li>Wochenplan reserviert Vorrat: Was für andere geplante Gerichte gebraucht wird, zählt nicht als frei und kommt auf die Einkaufsliste</li><li>Automatisch reserviert nach dem Einkauf; „Vermutlich gekocht“, wenn nie getippt wird; Verbrauch lernt aus Korrekturen</li><li>Übersetzung auf die Küche eingegrenzt: jede Zutat des Rezepts wird im Schritt geprüft und notfalls neu übersetzt</li><li>Übersetzung: ein gelerntes Küchen-Modell erkennt unpassende Wörter und wählt unter mehreren Fassungen die beste</li><li>Plus-Knopf unten rechts zum Auf- und Zuklappen, Rückgängig nach jedem Löschen, größere Tippflächen</li><li>Vorrat: „leer“ wandert sofort zu „Nicht zu Hause“ (nach Warengruppen), „Gerade verschoben“ holt es zurück; echte Menge vom Barcode oder Bon ersetzt die Schätzung</li><li>Englische Beiträge: „FOR 2“, Abschnitte auf Deutsch, keine Unzen neben Gramm, Kategorie und Saison genauer; Übersetzer startet bei Fehlern neu</li><li>Kalorien und Schritte aus dem Lern-Export 24.12. berichtigt: veganes Hack, frische Tomaten, Sirup, Bohnendosen, Portionen aus Reis und Hack; Folgen-Titel; richtige Zutaten je Schritt; Barcode sagt, wenn die Packungsgröße fehlt</li><li>Barcode: unbekanntes Produkt einmal einer Zutat zuordnen, die App merkt es sich auf dem Gerät</li><li>Lebensmittel werden beim Eintippen vorgeschlagen; Marken wie Knoppers gehen in Einkauf und Vorrat, im Rezept steht der allgemeine Begriff; Korrekturen lernt die App je Person; Verbrauch je Lebensmittel nach Personenzahl</li><li>Vorrat: Eingabefeld mit Vorschlägen, um Lebensmittel von Hand hinzuzufügen</li><li>Beispielbilder für Rezepte ohne eigenes Foto, wählbar unter Einstellungen → Darstellung</li><li>Die App zählt nach Einwilligung, welche Bereiche und Funktionen benutzt werden, und schickt es mit „An Jakob schicken“ mit</li><li>Neues Standard-Aussehen und Baukasten: Startfrage beim Einrichten, 13 wählbare Teile unter „Ich &amp; Haushalt“ → „Dein Design“, gewähltes Aussehen geht nach Einwilligung mit „An Jakob schicken“ mit</li><li>Vorrat neu geordnet: „Bald aufbrauchen“, „Geht zur Neige“, Fächer nach Ort mit Zeichnungen, Ort änderbar (lange drücken), Putzmittel und Drogerie (auch vom Kassenbon), Kreis statt Balken</li><li>Küchen-Rundgang: 3D-Küche zum Umschauen, 54 Geräte (Einrichten und „Ich &amp; Haushalt“ → „Deine Küche“); Rezepte erkennen die Geräte genauer und schlagen Ersatz vor; Quellen-Seite ergänzt</li><li>Von vorn beginnen (Zahnrad → Test): leer oder mit 100 Blog-Rezepten, die Einführung startet neu, Gelerntes bleibt</li><li>Bewegung wie auf dem iPhone: Fenster gleiten und folgen dem Finger, kurzer Schwung schließt, Meldungen lassen sich wegwischen, Knöpfe reagieren beim Drücken, lange Wörter brechen um</li><li>Neues Logo: Sanddorn-Zweig als K auf Weiß</li><li>Sanddornzweig statt Beerengesicht: wächst mit der Zeit und passt zur gewählten Farbwelt</li><li>Sicherheit: Daten von außen werden geprüft, fremder Code läuft nicht, Verbindungen nur zu erlaubten Servern</li><li>Hinweis in Ecosia, Chrome und Firefox: für das Logo auf dem Home-Bildschirm Safari nehmen</li><li>Rezepterkennung: „z. B.“, „ca.“ und ähnliche Abkürzungen beenden die Zutatenliste nicht mehr; Tipps und Varianten als eigener Abschnitt</li><li>Herunterwischen auf der ganzen Fläche: alle Fenster, Kochmodus, Küche, Einführungskarten; Knöpfe geben sichtbar nach; Hinweise drängeln sich nicht mehr direkt nach dem Schließen vor</li><li>Rezept: Zutat antippen = weglassen (Einkaufsliste folgt), Punkt antippen = im Vorrat</li><li>Vorrat: Suche zeigt alle passenden Zutaten, neue lassen sich anlegen und kommen als Gelerntes mit</li><li>Einstellungen neu geordnet: Funktionen, Rezepte holen, Sprache, Sicherung, Hilfe; „Ich &amp; Haushalt“ mit Menschen, Küche, Nährwerten, Aussehen und dem Weg zu den Einstellungen</li><li>Kochmodus: größere Schrift und Vorschau auf den nächsten Schritt</li><li>Rezept schlanker: Erklärung nur einmal, Zutaten weiter oben; Einkauf: Zutat lange drücken statt Pfeil-Symbol</li><li>Hinzufügen mit großen Knöpfen, Fenster im Dunkeln mit mehr Kontrast</li><li>Sicherung bringt Name, Ernährung, Küche, Einkaufsliste und Gelerntes auf ein neues iPhone</li><li>Nach einem Update sofort bedienbar, Rezepte werden im Hintergrund neu gelesen</li><li>Testprotokoll (Zahnrad → Test)</li><li>Vorrat, Rezepte und Start öffnen deutlich schneller</li><li>Bessere Übersetzung, englische Kochschritte gehen nicht mehr verloren</li><li>Kochmodus liest vor und versteht Sprachbefehle: Weiter, Wie viel Salz, Timer 10 Minuten und mehr</li><li>Laden-Modus: große Liste, Bildschirm bleibt an, dein Laden wird am Standort erkannt (bleibt auf dem Gerät)</li><li>Einkauf: Abteilungen sortieren und häufig Gekauftes mit einem Tipp</li><li>Vier fertige Designs: Sanddorn, Klar, Kräutergarten, Zeitung</li><li>Einstellungen: Suche, Speicherplatz, Tassen in Gramm auch in den Schritten</li><li>45 weitere Kochbegriffe mit Erklärung zum Antippen</li><li>Rezepte auf Französisch und Spanisch: Zutaten, Mengen und Schritte auf Deutsch</li><li>Neue Einführung: ausprobieren, Design, ganzes Profil mit Küchen-Rundgang, jede Funktion erklärt und einzeln wählbar, Kurzbefehl zum Schluss</li><li>Vorrat: warme Fotos statt Symbole</li><li>Meine Läden: Supermärkte, kleine Märkte und Großmärkte in der Nähe antippen statt einzeln merken</li><li>Hintergrund bleibt stehen, wenn ein Fenster offen ist</li><li>Kompass „Ausgewogen essen“: drei Stufen (Aus, Ausgewogen, Mit Zahlen), vier Wochen im Blick, Wünsche, Mahlzeiten und Tabelle nur bei „Mit Zahlen“; jede Empfehlung mit DGE-Quelle</li><li>Erkennung: Werbung und Erzählung fliegen aus den Schritten, Blogseiten ohne Rezeptdaten, freie Rede im Video, 1.200 g</li><li>Kompass: Warnung am Rezept bei Wunsch „Schwangerschaft“ mit Quellen von DGE, BZfE und BfR</li><li>Kompass: Mahlzeiten eintragen auch bei „Ausgewogen“, ohne Zahlen; „Antientzündlich essen“ mit Erklärung</li><li>Teilen: Profil oder Café-Tipp legt kein leeres Rezept mehr an; falsches Blogrezept wird erkannt; Schlusszeilen des Beitrags fliegen raus</li><li>Einführung: echtes Video, wie ein Rezept aus Instagram in die Kombüse kommt</li><li>Einführung: Willkommensseite, auf der der Sanddorn wächst</li><li>Kompass als eigener Reiter, unter Einstellungen → Funktionen und im Profil an- und ausschaltbar</li><li>Tastatur: Einführung, Küche und Fenster bleiben beim Tippen an ihrem Platz</li><li>Rezept fotografieren: Kochbuchseite auf dem Gerät lesen, prüfen und mit Originalfoto speichern</li><li>Einführung: klarere Texte, Küchen-Rundgang immer dabei, Video startet sofort</li><li>Blogs und Videos: Bezahlschranke wird erkannt, keine verlorenen oder erfundenen Zutaten, bessere Übersetzung</li><li>Einführung: Seite, was mit deinen Daten passiert</li><li>Kind und Baby: Stufe, Portionen, wer mitisst, Hinweise mit Quellen</li><li>Erklärungen auf Tipp: Info-Knopf und Fenster statt Text auf der Seite</li><li>Kompass neu geordnet: Bild mit Nadel, Blätter antippen, eigene Seiten, ein Tipp am Tag</li><li>Mahlzeit eintragen: Satz schreiben oder sprechen, Spracherkennung nur auf dem Gerät und nur nach Ja</li><li>iPad und Tablet: Seitenleiste, zwei Spalten, passende Texte</li><li>Einführung: „Selbst testen“ für Vorrat, Kompass und Kinder</li><li>Ein Reiter „Kombüse“: Kategorien zum Wischen, Suche mit Kacheln hinter der Lupe</li><li>Import: Ernährung und Allergene je Zutat (Eiweiß, Guanciale, Austernsauce …), Schritte ohne Punkt, Zahlwörter, Italienisch, abgeschnittene Texte</li><li>Zwei Rezepte in einem eingefügten Text werden erkannt und einzeln gespeichert</li><li>Bearbeiten: Gruppen bleiben, Neues kommt trotz eigener Änderungen dazu, ehrliche Meldung</li><li>Foto: zwei Spalten werden getrennt gelesen</li><li>Gewählte Portionen, Kochschritt und laufende Timer überstehen einen Neustart; die Startseite bietet „Weiterkochen“ an</li><li>Einkaufsliste rundet auf, zählt wie das Rezept, nennt Einzahl und Mehrzahl und legt eigene Einträge mit Rezeptzutaten zusammen</li><li>„Rückgängig“ nach „Gekocht“ stellt alles wieder her</li><li>Sicherung nimmt Abgehaktes, Gänge und Reihenfolge der Einkaufsliste mit</li><li>„Gekocht“ am selben Tag zurücksetzen legt die abgezogenen Zutaten wieder in den Vorrat</li><li>„vegan“ und „glutenfrei“ nur, wenn jede Zutat bekannt ist; Butter oder Ei nur im Schritt zählen mit</li><li>Kompass: Bogen und Säulen zeigen, ob dabei war, worauf du achtest</li></ul><div style="margin-top:8px;color:#888;font-size:12px">Alles andere ist wie in der echten Kombüse. Antippen zum Schließen.</div></div><script>document.getElementById("testleiste").addEventListener("click",function(){var n=document.getElementById("testneu");n.style.display=n.style.display==="block"?"none":"block"});document.getElementById("testneu").addEventListener("click",function(){this.style.display="none"})</script>
 
 
 <div class="app" id="app" aria-live="polite"></div>
@@ -952,10 +957,11 @@ var UNIT_ALIASES = {
 "fl oz": "floz", "fl. oz": "floz", "fl.oz": "floz", "fluid ounces": "floz", "fluid ounce": "floz",
 "pints": "pint", "pint": "pint", "quarts": "quart", "quart": "quart", "qt": "quart", "gallons": "gallon", "gallon": "gallon",
 "sticks": "stick", "stick": "stick", "inch": "inch", "inches": "inch", "zoll": "inch",
-"tüten": "Pck", "tüte": "Pck", "tütchen": "Pck", "beutel": "Pck", "schalen": "Schale", "schale": "Schale", "kugeln": "Kugel", "kugel": "Kugel"
+"tüten": "Pck", "tüte": "Pck", "tütchen": "Pck", "beutel": "Pck", "schalen": "Schale", "schale": "Schale", "kugeln": "Kugel", "kugel": "Kugel",
+"pfund": "Pfund", "netze": "Netz", "netz": "Netz", "flaschen": "Flasche", "flasche": "Flasche"
 };
 var UNIT_KEYS = Object.keys(UNIT_ALIASES).sort(function (a, b) { return b.length - a.length; });
-var UNIT_CONVERT = { dl: { unit: "ml", f: 100 }, cup: { unit: "ml", f: 240 }, Tasse: { unit: "ml", f: 250 }, oz: { unit: "g", f: 28.35 }, lb: { unit: "g", f: 453.6 },
+var UNIT_CONVERT = { dl: { unit: "ml", f: 100 }, cup: { unit: "ml", f: 240 }, Tasse: { unit: "ml", f: 250 }, oz: { unit: "g", f: 28.35 }, lb: { unit: "g", f: 453.6 }, Pfund: { unit: "g", f: 500 },
 floz: { unit: "ml", f: 29.6 }, pint: { unit: "ml", f: 473 }, quart: { unit: "ml", f: 946 }, gallon: { unit: "l", f: 3.785 }, stick: { unit: "g", f: 113 } };
 var CUP_GRAMS = [
 [/(sirup|syrup|molasses|melasse|honig|honey)/, 320],
@@ -1186,6 +1192,8 @@ var PLUS_HINTEN = [
 ];
 function plusSuche(name) {
 var s = lower(name).replace(/\(.*?\)/g, " ").replace(/[^a-zäöüéèê'&\s-]/g, " ").replace(/\s+/g, " ").trim(), direkt = function (x) {
+if (x === "eis")
+return null;
 return EN_NAMES[x] || (/ies$/.test(x) && EN_NAMES[x.slice(0, -3) + "y"]) || (/oes$/.test(x) && EN_NAMES[x.slice(0, -2)]) || (/s$/.test(x) && EN_NAMES[x.slice(0, -1)]) || EN_NAMES[x + "s"] || null;
 };
 var kandidaten = [s];
@@ -1482,27 +1490,32 @@ re("(?<!soja|seitan|gemüse|pilz|kartoffel|kürbis|bohnen|linsen)[- ]?gulasch(?!
 re("speck(?!stein|rübe)"), re("leber(?:wurst|käs|knödel|pastete)?" + E), re("hack(?:bäll|braten|masse|steak|epeter|röll)"), re(V + "(?:wiener|frankfurter|knacker|bockwürste?|nürnberger)(?=\\s*(?:$|[,(|]))"), re("(?<!gemüse[- ]?|spinat[- ]?|käse[- ]?|pilz[- ]?|kürbis[- ]?)maultasche"),
 re("marshmallow|gummibär|götterspeise|[ck]ollagen|aspik|" + V + "sülze" + E), re("(?<!mikrobielles |vegetarisches |pflanzliches |mikrobielle[sm]? )" + V + "(?:kälber|natur)?lab" + E + "(?!kraut)"), re("schwartenmagen|käsewiener|(?<!oliven|champignon|pilz|gemüse|linsen|brot)pastete|" + V + "(?:kalbs|lamm)?bries" + E + "|pres+sack|grieben(?!schmalz)|" + V + "(?:pinkel|flomen|hendl\\w*|beinscheiben?|bürgermeisterstück|tauben?(?:brust)?|sucuk|sudschuk|past[iı]rma|bifteki|grillfackeln?|demi-?glace|bolognese|(?:short |baby ?back |beef |pork )?ribs|hot ?dogs?|corn ?dogs?|straußen?(?:filet|steak|fleisch)?|currywurst|bouillonfleisch|chorizos?|jam[oó]n|jambon|poulet|dinde|canard|porc|veau|agneau|lapin|b(?:œ|oe)uf|saucisses?|saucisson|rillettes|pollo|pavo|pato|cerdo|cordero|ternera|carne|morcilla|salchich\\w*|lomo|cecina|manzo|maiale|vitello|agnello|coniglio|anatra|tacchino|cotechino|luganega|pinsa mit speck)" + E + "|küken(?!erbse)"), re("cordon bleu|foie gras|carne asada|" + V + "(?:gehackte[sm]) (?:halb|vom|gemischt)")],
 fish: [FISCHE, KREBSE, WEICHTIERE],
-dairy: [re("rahm(?!en)|" + V + "(?:schlag|sauer|süß)?obers" + E + "|" + V + "topfen" + E + "|" + V + "(?:whey|casein|kasein|brie|comt[eé]|camembert|gorgonzola|roquefort|raclette|edamer|gruy[eè]re|greyerzer|appenzeller|tilsiter|leerdammer|maasdamer|boursin|bresso|exquisa|kiri|manchego|provolone|taleggio|parmigiano\\w*|labneh|paneer|queso|ayran|lassi|dulce de leche|custard)" + E + "|weiße schokolade|weiße kuvertüre|white chocolate|nutella|nougat|(?:vanille|schoko|schokoladen|erdbeer|nuss|milch|joghurt|stracciatella|speise|softeis|sahne|karamell|walnuss|haselnuss)-?eis" + E + "|eiscreme|sahnelikör|baileys|toffifee|toffee|karamellbonbon|hollandaise|béarnaise|(?<!rucola[- ]?)pesto|caesar|brioche|croissant|butterkeks|handkäs|harzer|obatzda|obazda|scamorza|fontina|halloumi|stracciatella|sbrinz|lemon curd|ranch|milky|(?<!reis|mais)waffel(?!eisen)|fromage|beurre|mantequilla|leche(?! de coco| de almendra| de avena| de soja)|lait(?! de coco| d['’]amande| d['’]avoine| de soja)|" + V + "(?:harzer roller|stilton|limburger|münsterkäse|romadur|jarlsberg|danablu|danbo|esrom|bel paese|weißlacker|steinbuscher|havarti|monterey jack|pepper jack|colby|asiago|quark\\w*|kajmak|kaymak|ayvar mit käse|nata(?! de coco)|burro|latte|formaggio|stracchino|crescenza|caciocavallo|cr[eè]me fra[iî]che|yaourt|yogur)" + E + "|crème double|creme double|tzatziki|zaziki|b[ée]chamel|panna")],
+dairy: [re("rahm(?!en)|" + V + "(?:schlag|sauer|süß)?obers" + E + "|" + V + "topfen" + E + "|" + V + "(?:whey|casein|kasein|brie|comt[eé]|almette|camembert|gorgonzola|roquefort|raclette|edamer|gruy[eè]re|greyerzer|appenzeller|tilsiter|leerdammer|maasdamer|boursin|bresso|exquisa|kiri|manchego|provolone|taleggio|parmigiano\\w*|labneh|paneer|queso|ayran|lassi|dulce de leche|custard)" + E + "|weiße schokolade|weiße kuvertüre|white chocolate|nutella|nougat|(?:vanille|schoko|schokoladen|erdbeer|nuss|milch|joghurt|stracciatella|speise|softeis|sahne|karamell|walnuss|haselnuss)-?eis" + E + "|eiscreme|sahnelikör|baileys|toffifee|toffee|karamellbonbon|hollandaise|béarnaise|(?<!rucola[- ]?)pesto|caesar|brioche|croissant|butterkeks|handkäs|harzer|obatzda|obazda|scamorza|fontina|halloumi|stracciatella|sbrinz|lemon curd|ranch|milky|(?<!reis|mais)waffel(?!eisen)|fromage|beurre|mantequilla|leche(?! de coco| de almendra| de avena| de soja)|lait(?! de coco| d['’]amande| d['’]avoine| de soja)|" + V + "(?:harzer roller|stilton|limburger|münsterkäse|romadur|jarlsberg|danablu|danbo|esrom|bel paese|weißlacker|steinbuscher|havarti|monterey jack|pepper jack|colby|asiago|quark\\w*|kajmak|kaymak|ayvar mit käse|nata(?! de coco)|burro|latte|formaggio|stracchino|crescenza|caciocavallo|cr[eè]me fra[iî]che|yaourt|yogur)" + E + "|crème double|creme double|tzatziki|zaziki|b[ée]chamel|panna")],
 egg: [re(V + "eiwei(?:ß|ss)e?" + E + "|" + V + "(?:eischnee|eimasse|eiklar\\w*|eidotter\\w*|dottern?)" + E + "|(?:hühner|wachtel|enten|gänse|voll|flüssig|spiegel|rühr|freiland)-?ei(?:er|ern)?" + E + "|" + V + "eier(?!schwamm|frucht|frücht|tomate|pflaume|becher)|(?<!sauce )aioli|remoulade|hollandaise|béarnaise|carbonara|eierteigware|biskuit|baiser|meringue|eggnog|omelett|spätzle|tortellini|tortelloni|ravioli|maultasche|brioche|caesar|amarettini|makronen|macarons?|schokok[uü]ss|schaumk[uü]ss|tatarsauce|tatarsoße|tartar ?sauce|fleischsalat|knöpfle|lemon curd|(?<!reis|mais)waffel(?!eisen)|tortenb[oö]den|" + V + "(?:œufs?|oeufs?|huevos?|uov[ao]|tuorl[io]|albumi?|yemas?|curd)" + E)],
 honey: [re("propolis|gelée royale|gelee royal|bienenpollen|" + V + "(?:met|miel|miele)" + E)]
 };
 var KLINGT_NUR = [
 re("[a-zäöüß-]*(?:hähnchen|hühnchen|huhn|steak|gyros|döner|hackfleisch|fleisch|fisch|lachs|schaschlik|bratwurst|wurst|braten|gulasch|chicken|burger|grill|brot|lebkuchen|spekulatius|bolognese|carbonara|pasta|pizza)[- ]?(?:gewürz(?:mischung|salz)?|pfeffer|seasoning|kräuter)" + E),
-re("butterkürbis\\w*|ochsenaugen?bohnen?|(?:tofu|soja|seitan)[- ]?würst\\w*|fleischkraut|käsekraut|fischkraut|hühnermiere|entengrütze|lammsalat|(?:schweineohren?|leber)[- ]?pilze?|straußenfarn|hirschhornsalz|fleischtomaten?|ochsenherz\\w*|austernpilz\\w*|austernseitling\\w*|oyster mushrooms?|butterpilze?n?|butter(?:salat|kohl|rüben?|bohnen?|nuss\\w*|nüsse|nut)|butter beans?|sahnesteif|milchreis|milchsäure\\w*|cream of tartar|honig(?:melonen?|tomaten?)|eisberg\\w*|eiswürfel|eierschwamm\\w*|eierfr[uü]cht\\w*|eiertomaten?|eierpflaumen?|muschelnudeln?|zimtschnecken?|hefeschnecken?|nussschnecken?|puddingschnecken?"),
+re("rehrücken[- ]?(?:schoko\\w*|glasur|kuchen|back\\w*|form)|butterkürbis\\w*|ochsenaugen?bohnen?|(?:tofu|soja|seitan)[- ]?würst\\w*|fleischkraut|käsekraut|fischkraut|hühnermiere|entengrütze|lammsalat|(?:schweineohren?|leber)[- ]?pilze?|straußenfarn|hirschhornsalz|fleischtomaten?|ochsenherz\\w*|austernpilz\\w*|austernseitling\\w*|oyster mushrooms?|butterpilze?n?|butter(?:salat|kohl|rüben?|bohnen?|nuss\\w*|nüsse|nut)|butter beans?|sahnesteif|milchreis|milchsäure\\w*|cream of tartar|honig(?:melonen?|tomaten?)|eisberg\\w*|eiswürfel|eierschwamm\\w*|eierfr[uü]cht\\w*|eiertomaten?|eierpflaumen?|muschelnudeln?|zimtschnecken?|hefeschnecken?|nussschnecken?|puddingschnecken?"),
 re("(?:hafer|soja|mandel|reis|kokos|cashew|erbsen|dinkel|haselnuss|erdnuss|hanf|macadamia|lupinen|mohn|pistazien|walnuss|pflanzen|kakao|shea|apfel|nuss(?=-?(?:milch|drink|joghurt))|kichererbsen)-?(?:milch|sahne|joghurt|jogurt|butter|quark|käse|creme|cream|cuisine|schmand|skyr|rahm)")
 ];
 var ohne = function (t) { return t.replace(/(?:^|\s|\()(?:ohne|without|kein[e]?|no)\s+[a-zäöüß]+/g, " "); };
 function klingtNurWeg(t) { t = ohne(t); KLINGT_NUR.concat(ERSATZ_WORT || []).forEach(function (x) { t = t.replace(new RegExp(x.source, "gi"), " "); }); return t.replace(/lachs(?=schinken)|(?:lamm|schweine|schweins|kalbs|reh|rinder)lachse?n?|(?:leber|fleisch)käse?/g, "schinken").replace(/tintenfisch/g, "calamari").replace(/(fisch|lachs|tuna|salmon)[- ]?(?:steaks?|frikadellen?|buletten?|würst\w*|gulasch|burger|hack|braten)/g, "$1"); }
 function ohneAlternative(t) { return String(t || "").replace(/(?:^|[\s(,;\/])(?:oder|or|alternativ\w*|wahlweise|ersatzweise|bzw\.?|statt|instead|(?:auch|gerne?|geht)\s+(?:auch\s+)?vegan\w*|vegan\w*\s+(?:möglich|option\w*|geht))(?![a-zäöüß]).*$/i, " "); }
 var ALLERGEN_MEHR = {
-"Gluten": [re("filo|yufka|strudelblätter|brösel|biskuit|cracker|brezel|laugen|croissant|brioche|" + V + "(?:bagels?|buns?|bier|beer|emmer|einkorn|kamut|ebly|soba|semmeln?|weckerl)" + E + "|grünkern|graupen|cannelloni|ma[ck][ck]?aroni|rigatoni|farfalle|linguine|orecchiette|conchigli|pappardelle|bucatini|fettuccine|tortelloni|penne|waffel|oreo|spekulatius|müsli|granola|hoisin|teriyaki|ponzu|shoyu|kecap|pizzaboden|dürüm|lahmacun|maultasche|malzbier|b[ée]chamel|fischstäbchen|tortenb[oö]den|schupfnudel|knöpfle|gerst|graham|salzstange|couscous|" + V + "(?:farina|farine|harina|barley|rye|semolina|breadcrumbs?|crumpets?|tarteletts?)" + E)],
+"Gluten": [re("pumpernickel|backerbsen|filo|yufka|strudelblätter|brösel|biskuit|cracker|brezel|laugen|croissant|brioche|" + V + "(?:bagels?|buns?|bier|beer|emmer|einkorn|kamut|ebly|soba|semmeln?|weckerl)" + E + "|grünkern|graupen|cannelloni|ma[ck][ck]?aroni|rigatoni|farfalle|linguine|orecchiette|conchigli|pappardelle|bucatini|fettuccine|tortelloni|penne|waffel|oreo|spekulatius|müsli|granola|hoisin|teriyaki|ponzu|shoyu|kecap|pizzaboden|dürüm|lahmacun|maultasche|malzbier|b[ée]chamel|fischstäbchen|tortenb[oö]den|schupfnudel|knöpfle|gerst|graham|salzstange|couscous|" + V + "(?:farina|farine|harina|barley|rye|semolina|breadcrumbs?|crumpets?|tarteletts?)" + E)],
 "Krebstiere": [KREBSE], "Weichtiere": [WEICHTIERE], "Fisch": [FISCHE], "Ei": TIER_MEHR.egg, "Milch": TIER_MEHR.dairy,
 "Erdnüsse": [re("snickers|erdn[uü]ss|peanut|arachid|cacahu[eèé]te|cacahuate|" + V + "sat(?:é|e|ay)[- ]?(?:sauce|soße|paste)?" + E)], "Soja": [re("tamari|shoyu|teriyaki|hoisin|ponzu|kecap|natto|gochujang|doenjang|ssamjang|" + V + "yuba" + E)],
 "Schalenfrüchte": [re("(?<!erd|kokos|muskat|butter|erdmandel)n[uü]ss(?!ig)(?:e|en|kerne|mus|mix|öl|likör)?" + E + "|(?:hasel|wal|pekan|para|macadamia|cashew)-?n[uü]ss|pekan|pistaz|marzipan|nougat|nutella|krokant|amarettini|makronen|praline|mandel|" + V + "(?:nusseis|nuts|pesto|amaretto|frangipane|noix|noisettes?|amandes?|almendras?|avellanas?|nueces|nuez|nocciol[ae]|mandorl[ae]|noci|macarons?|gianduja|dukkah)" + E)],
 "Sellerie": [re("suppengrün|suppengemüse|mirepoix|soffritto|" + V + "(?:sedano|apio|c[eé]leri|celeriac)" + E)], "Senf": [re("dijon|moutarde|mostaza|senape")], "Sesam": [re("hummus|gomasio|halva|za['’]?atar|dukkah|tahina")],
 "Sulfite": [re("(?<!sch)wein(?!traub|bl[aä]tt|stein|beere|berg|raute)|" + V + "wine" + E + "|prosecco|champagner|sherry|cidre|marsala|madeira|wermut|vermouth|" + V + "(?:vin(?:o|ho)?(?: blanc| rouge| blanco| tinto| bianco| rosso)?|cava|crémant)" + E + "|(?:getrocknete|soft)[- ]?(?:aprikose|pflaume)")]
 };
+var ALLERGEN_MOEGLICH = {
+"Gluten": re("frikadelle|bulette|(?:fleisch|hack)bällchen|köttbullar|würst|(?<!kräuter|leber)wurst(?!kraut|gewürz)|leber(?:käs|wurst|knödel)|nugget|cordon bleu|backfisch|surimi|(?:vegan|vegetarisch|soja|gemüse|veggie)\\w*[ -](?:schnitzel|burger|patt|frikadell|bällchen|gyros)|(?:senf|austern|worcester|braten|jäger|pfeffer|rahm|pilz|curry|käse|grill|cocktail|salat|knoblauch|zigeuner|paprika|süß-?saure?r?|bolognese|barbecue|bbq)[- ]?(?:so(?:ß|ss)e|sauce|dressing)" + E + "|soßen(?:pulver|binder)|saucen(?:pulver|binder)|(?:tomaten|gemüse|rahm|gulasch|kartoffel|linsen|erbsen|zwiebel|nudel|champignon|instant|fertig|tüten)-?suppe|(?:kartoffel|fleisch)salat|remoulade|" + V + "eis" + E + "|(?:vanille|schoko|schokoladen|speise)-?eis" + E + "|eiscreme|cornflakes|röstzwiebel|schokolinsen|nussecke|rum-?kugel|lakritz|(?:gemüse|kartoffel)gratin|backmischung|pudding(?!pulver)|panna cotta|tiramisu|" + V + "chili (?:sin|con) carne|gulaschsuppe"),
+"Milch": re("frikadelle|bulette|(?:fleisch|hack)bällchen|köttbullar|würst|(?<!leber)wurst(?!kraut|gewürz)|leber(?:käs|wurst|knödel)|nugget|cordon bleu|backfisch|fischstäbchen|surimi|remoulade|fleischsalat|(?:protein|eiweiß)-?pulver|biskuit|spätzle|knöpfle|maultasche|ravioli|tortell(?:ini|oni)|kaffeeweißer|(?:senf|braten|jäger|pfeffer|pilz|curry|grill|cocktail|salat|knoblauch|bolognese)[- ]?(?:so(?:ß|ss)e|sauce|dressing)" + E + "|soßenpulver|saucenpulver|(?:tomaten|gemüse|gulasch|kartoffel|linsen|erbsen|zwiebel|champignon|instant|fertig|tüten)-?suppe|" + V + "eis" + E + "|pudding(?!pulver)|kartoffel(?:püree|brei|gratin|stampf)|backmischung|trinkschokolade|schokolade|kuvertüre|karamell|margarine|burger[- ]?(?:buns?|brötchen)|hot[- ]?dog[- ]?brötchen")
+};
 var ALLERGEN_NICHT = {
+"Schalenfrüchte": re("tiger-?\\s?n[uü]ss\\w*|tiger ?nuts?|erdmandel\\w*|chufas?" + E),
 "Gluten": re("(?:mandel|kokos|reis|mais|kichererbsen|buchweizen|kartoffel|süßkartoffel|tapioka|johannisbrotkern|guarkern|erdnuss|soja|linsen|lupinen|hirse|teff|quinoa|kastanien|maronen|haselnuss|nuss|leinsamen|amaranth|bananen|traubenkern|maniok)-?(?:mehl|stärke)|(?:reis|glas|linsen|kichererbsen|zucchini|shirataki|konjak|mais|kelp|bohnen|erbsen|soja|edamame|süßkartoffel|gemüse)[- ]?(?:band)?(?:nudeln?|spaghetti|pasta|penne|fusilli)|mehlig[- ]?\\w*|buchweizen\\w*|schmalz|mais[- ]?tortillas?|corn tortillas?|tortilla-?chips|(?:almond|coconut|rice|corn) flour|rice noodles?|teigschaber|dough scraper|reiswaffeln?|maiswaffeln?|reiscracker|ingwerbier|brotklee")
 };
 function trifftEins(text, terms, mehr) {
@@ -1819,6 +1832,8 @@ if (!s)
 return null;
 var notes = [], guard = 0, changed = true;
 function lookup(x) {
+if (x === "eis")
+return null;
 if (EN_NAMES[x])
 return EN_NAMES[x];
 var ch = x.match(/^(.+?) cheese$/);
@@ -2156,7 +2171,7 @@ var raw = clean(stripEmoji(String(line || "")).replace(/[\u200b-\u200f\u2060-\u2
 if (!raw)
 return null;
 raw = raw.replace(/\b(handful|pinch|bunch|clove|sprig)[’'](s)\b/gi, function (m0, w) { return w.toLowerCase() + "s"; });
-raw = zeilenGlatt(raw.replace(ZW_VOR, function (z, a, w) { return a + zahlwoerter(w); }).replace(/^(\d+\s*)(?:Eßl|Essl)\.?\s/i, "$1EL ").replace(/^(\d+\s*)Bd\.?\s/i, "$1Bund ").replace(/^ein(?:e[nr]?)? halbe[rns]? (?=Bund|Dose|Pck|Päckchen|Glas|Becher|Tasse|Liter|TL|EL|Teelöffel|Esslöffel)/i, "0,5 "));
+raw = zeilenGlatt(raw.replace(ZW_VOR, function (z, a, w) { return a + zahlwoerter(w); }).replace(/^(\d+\s*)(?:Eßl|Essl)\.?\s/i, "$1EL ").replace(/^(\d+\s*)Bd\.?\s/i, "$1Bund ").replace(/^ein(?:e[nr]?)? halbe[rns]? (?=Bund|Pfund|Netz|Flasche|Dose|Pck|Päckchen|Glas|Becher|Tasse|Liter|TL|EL|Teelöffel|Esslöffel)/i, "0,5 "));
 if (/^(?:für|ergibt|reicht für|for|makes)\s+(?:ca\.?\s*)?\d{1,3}(?:\s*[-–]\s*\d{1,3})?\s+[A-Za-zÄÖÜäöüß-]+(?:\s+[A-Za-zÄÖÜäöüß-]+)?\s*:?$/i.test(raw) || /^\d+\s+(?:portion|person|serving)\w*\s*=/i.test(raw))
 return null;
 raw = raw.replace(/^(\d+\s+)price\s+(?=(?:sea |black |white )?(?:salt|pepper|sugar|nutmeg|cinnamon|cayenne)\b)/i, "$1pinch ").replace(/\bunflavou?red\s+/gi, "").replace(/\b(pea|soy|rice|hemp|whey) (or|and\/or|\/) (pea|soy|rice|hemp|whey) protein\b/gi, "$1 protein $2 $3 protein");
@@ -2503,7 +2518,7 @@ var metrisch = /^(g|kg|ml|l)$/.test(i.unit || "");
 return String(i.note || "").split(/\s*;\s*/).map(function (t) {
 if (i.optional && /^optional$/i.test(t))
 return "";
-if (metrisch && /^(?:ca\.?\s*|about\s*)?(?:[\d½¼¾⅓⅔.,\/ ]+[\s-]*(?:oz|ounces?|unzen?|lbs?|pounds?|fl\.? ?oz|g|ml)\.?[\s\/]*)+$/i.test(t))
+if (metrisch && /^(?:ca\.?\s*|about\s*)?(?:[\d½¼¾⅓⅔.,\/ ]+[\s-]*(?:oz|ounces?|unzen?|lbs?|pounds?|pfund|fl\.? ?oz|g|ml)\.?[\s\/]*)+$/i.test(t))
 return "";
 return t.replace(/(\d+(?:[.,]\d+)?)[\s-]*(?:ounces?|oz|unzen?)\b\.?(?:\s*\/\s*(\d+)\s*g\b)?/gi, function (m0, n, g) { return (g || Math.round(parseFloat(n.replace(",", ".")) * 28.35 / 5) * 5) + " g"; });
 }).filter(Boolean).join("; ");
@@ -2650,6 +2665,7 @@ var rePrep = new RegExp(lead + "(?:zubereitungszeit|zubereitung|vorbereitungszei
 var reCook = new RegExp(lead + "(?:kochzeit|backzeit|garzeit|cook time|cooking time|bake time|baking time|cook)" + tail, "i");
 var reCookKurz = new RegExp(lead + "(?:backen|kochen|garen|bake)" + tail + "\\s*(?=$|[|•·,;\\/])", "i"), reRuhe = new RegExp(lead + "(?:(?:geh|ruhe|kühl|zieh|warte|einweich|quell|marinier)zeit|(?:rest|resting|chill|chilling|rise|rising|marinating) time)" + tail, "i"), ruhe = null;
 var reKopf = new RegExp("(?:^|[^a-zäöüß])(?:fertig in|ready in|in nur|in only|in just|in unter|in under|in)\\s*(?:ca\\.?\\s*)?" + dur, "i");
+var reNebenPort = new RegExp("^[^a-zäöüß0-9]*(?:für\\s+)?(?:ca\\.?\\s*)?\\d{1,2}(?:\\s*[-–]\\s*\\d{1,2})?\\s*(?:portion(?:en)?|person(?:en)?|pers\\.?|servings?|stück)\\s*[,|•·/–-]\\s*(?:ca\\.?\\s*)?" + dur + "\\s*(?=$|[,|•·/–-])", "i");
 var reBinde = /(?:^|[^\d])(\d{1,3})\s*-?\s*(?:min(?:ute[ns]?|uten)?)\s*-\s*[a-zäöü]/i;
 var lines = String(text).split(/\n/).map(function (l) { return l.trim(); }).filter(Boolean);
 var hit = function (re, l) { var m = l.match(re); return m ? parseDuration(m[1]) : null; };
@@ -2671,6 +2687,8 @@ var m = l.match(/(?:⏱|⏰|🕐|⌚)️?\s*:?\s*(\d+(?:\s*(?:min|minuten|std|h)
 if (m)
 res.total = parseDuration(m[1]);
 }
+if (res.total == null)
+res.total = hit(reNebenPort, l);
 if (n < 3 && res.total == null) {
 res.total = hit(reKopf, l);
 if (res.total == null) {
@@ -2917,6 +2935,7 @@ return g.replace(/^./, function (c) { return c.toUpperCase(); });
 }
 var SUBHEAD_WORD = /^(?:(?:für (?:das|den|die)|for the)\s+)?(dressing|sauce|soße|sosse|marinade|topping|toppings|teig|füllung|glasur|glaze|creme|frosting|crust|filling|dough|beilage|chutney|kräuteröl|streusel|boden|base|garnish|garnitur|(?:dry|wet)(?: ingredients)?|(?:trockene|feuchte|nasse) zutaten)$/i;
 function titleFrom(lines) {
+lines = lines.map(function (l) { return l.replace(/^\s*[*_([]+\s*(?:unbezahlte\s+)?(?:werbung|anzeige|ad)\s*[*_)\]]+\s*[:|–-]?\s*(?=\S)/i, ""); });
 var cands = [];
 var nlText = langOfText(lines.slice(0, 40).join(" ")) === "nl";
 for (var i = 0; i < lines.length && i < 8; i++) {
@@ -3179,7 +3198,7 @@ if (!echteZeilen)
 t = t.replace(new RegExp("(?<!\\b(?:die|der|das|den|alle|allen|restlichen|übrigen|the|all|remaining|other)\\s)\\s(" + SECTION_WORDS + ")(?:\\s*:\\s*|\\s+(?=[\\d½¼¾A-ZÄÖÜ•-]))", "g"), "\n$1:\n");
 t = t.replace(/\s(\d{1,2})\.\s(?=[A-ZÄÖÜa-zäöü])/g, "\n$1. ");
 t = t.replace(/\s[•·▪]\s/g, "\n• ");
-var units = "(?:g|kg|ml|l|EL|TL|Prise|Prisen|Stk|Stück|Dose|Dosen|Bund|Zehen?|Pck|Packung|Becher|Glas|cups?|tbsp|tsp|tablespoons?|teaspoons?|cloves?|cans?|large|small|medium|große?|kleine?|mittelgroße?)";
+var units = "(?:g|kg|ml|l|EL|TL|Prise|Prisen|Stk|Stück|Dose|Dosen|Bund|Zehen?|Pck|Packung|Pfund|Netz|Flaschen?|Becher|Glas|cups?|tbsp|tsp|tablespoons?|teaspoons?|cloves?|cans?|large|small|medium|große?|kleine?|mittelgroße?)";
 t = t.split("\n").map(function (line) {
 if (line.length < 60 || /^\d{1,2}\.\s/.test(line) || (echteZeilen && line.length < 220))
 return line;
@@ -4591,7 +4610,7 @@ if (/vegan\w*\s+(möglich|option|variante|version|alternative)|(can be|easily|ma
 return false;
 return /(^|[^a-zäöüß])(#?vegan(e[rsn]?)?|#?plantbased|plant[- ]based|pflanzlich|100\s*%\s*pflanzlich|rein pflanzlich)([^a-zäöüß]|$)|#\w*vegan\w*/.test(t);
 }
-var PFLANZEN = re("hokkaido|kresse|chicor[ée]e|romanesco|chayote|bohnen?" + E + "|mixed pickles|pottasche|glutamat|(?:zitronat|orangeat|sukkade|tortenguss)|(?:palm|kokos|pflanzen|frittier)fett|pflanzencreme|schrot" + E + "|flakes|nektar|branntwein|weinbrand|brand" + E + "|" + V + "(?:stielmus|palmenherzen?|schlehen?|hagebutten?|acerola|mispeln?|rambutan|cherimoya|reineclauden?|mirabellen?|pampelmusen?|pomelo|korinthen?|tangerinen?|satsumas?|trüffel|reizker|hallimasch|rotkappen?|ginger ale|brause|most|arrak|calvados|kölsch|stout|radler|federweißer|mokka|schafgarbe|gundermann|vogelmiere|sauerklee|gänseblümchen|holunder\\w*|sanddorn|aronia|goji\\w*|ascorbinsäure|zitronensäure|lakritz|rosenwasser|orangenblütenwasser|mastix|asafoetida|tonkabohnen?|sumak|sumach)" + E + "|grünkohl|kohl|" + V + "(?:kale|enoki|dinkel|roggen?|emmer|einkorn|kamut|teff|tamari|liebstöckel|waldmeister|bärlauch|giersch|löwenzahn|brennnessel\\w*|sojagranulat|soja \\w+|agar\\w*|seitan|tempeh|natto|yufka|filoteig|eiswürfel|fett|natron|hefe\\w*|pektin|xanthan|guarkern\\w*|johannisbrot\\w*|flohsamen\\w*|spirulina|matcha|tapioka\\w*|okra|wasabi|sumach?|harissa|algen?|wakame|kombu|kelp|portulak|postelein|mizuna|blüten?|gin|wodka|rum|tequila|likör|whisky|cognac|brandy|aperol|campari|limo\\w*|cola|maronen?|bucheckern?|shoyu|ponzu|tonic\\w*|sprudel\\w*|mineralwasser)" + E + "|(?:gluten|kraut|kräuter|blätter|blatt|blüten|wurzel|knolle|gras|pilze?|seitlinge?|beeren?|früchte?|frucht|saft|sirup|öl|essig|samen|kerne|nüsse|flocken|mehl|stärke|zucker|salz|pfeffer|gewürz|pulver|extrakt|aroma|schote|wasser|tee)" + E), FERTIG_SUESS = re("zwieback|zimtstern|vanillesoße|vanillesauce|grießbrei|makrone|miracoli|schupfnudel|keks|cookie|(?<!reibe|kartoffel|reis)kuchen(?!gewürz|form|glasur)|tortenb[oö]den|" + V + "(?:torten?|curd|konfekt|toffees?)" + E + "|k[uü]sse?" + E + "|donut|krapfen|zimtschnecke|(?:müsli|protein|schoko)[- ]?riegel|praline|semmelknödel|serviettenknödel|böhmische knödel|grießklößchen|mousse|pudding(?!pulver)|mürbeteig|quicheteig|pâte|^(?:schokolade|schoko(?:laden)?-?(?:drops|tropfen|stückchen|chips|raspeln?)|chocolate(?: chips)?|teig|eis)$"), FERTIG = re("teigtasche|dumpling|gyoza|wan ?tan|samosa|frühlingsrolle|(?:veggie|gemüse)[- ]?(?:burger|patt|nugget)|bratling|pastete|aufschnitt|patty|patties|nugget|" + V + "(?:dressing|kimchi)" + E + "|[- ]dressing|(?:rinds|burger|cocktail|grill|spezial)[- ]?(?:sauce|soße)" + E + "|^(?:brühe|fond|bouillon|stock|broth|suppenbrühe|heiße brühe|brühwürfel|instantbrühe|wurst|aufschnitt|sauce|soße|füllung)$"), FERTIG_NICHT = re("zartbitter|edelbitter|bitterschokolade|dunkle schoko|dark chocolate|kakao|reiswaffel|maiswaffel|" + V + "soja");
+var PFLANZEN = re("hokkaido|kresse|chicor[ée]e|romanesco|chayote|bohnen?" + E + "|mixed pickles|pottasche|glutamat|(?:zitronat|orangeat|sukkade|tortenguss)|(?:palm|kokos|pflanzen|frittier)fett|pflanzencreme|schrot" + E + "|flakes|nektar|branntwein|weinbrand|brand" + E + "|" + V + "(?:stielmus|palmenherzen?|schlehen?|hagebutten?|acerola|mispeln?|rambutan|cherimoya|reineclauden?|mirabellen?|pampelmusen?|pomelo|korinthen?|tangerinen?|satsumas?|trüffel|reizker|hallimasch|rotkappen?|ginger ale|brause|most|arrak|calvados|kölsch|stout|radler|federweißer|mokka|schafgarbe|gundermann|vogelmiere|sauerklee|gänseblümchen|holunder\\w*|sanddorn|aronia|goji\\w*|ascorbinsäure|zitronensäure|lakritz|rosenwasser|orangenblütenwasser|mastix|asafoetida|tonkabohnen?|sumak|sumach)" + E + "|grünkohl|kohl|" + V + "(?:kale|enoki|dinkel|roggen?|emmer|einkorn|kamut|teff|tamari|liebstöckel|waldmeister|bärlauch|giersch|löwenzahn|brennnessel\\w*|sojagranulat|soja \\w+|agar\\w*|seitan|tempeh|natto|yufka|filoteig|eiswürfel|fett|natron|hefe\\w*|pektin|xanthan|guarkern\\w*|johannisbrot\\w*|flohsamen\\w*|spirulina|matcha|tapioka\\w*|okra|wasabi|sumach?|harissa|algen?|wakame|kombu|kelp|portulak|postelein|mizuna|blüten?|gin|wodka|rum|tequila|likör|whisky|cognac|brandy|aperol|campari|limo\\w*|cola|maronen?|bucheckern?|shoyu|ponzu|tonic\\w*|sprudel\\w*|mineralwasser)" + E + "|(?:gluten|kraut|kräuter|blätter|blatt|blüten|wurzel|knolle|gras|pilze?|seitlinge?|beeren?|früchte?|frucht|saft|sirup|öl|essig|samen|kerne|nüsse|flocken|mehl|stärke|zucker|salz|pfeffer|gewürz|pulver|extrakt|aroma|schote|wasser|tee)" + E), FERTIG_SUESS = re("zwieback|zimtstern|vanillesoße|vanillesauce|grießbrei|makrone|miracoli|schupfnudel|keks|cookie|(?<!reibe|kartoffel|reis)kuchen(?!gewürz|form|glasur)|tortenb[oö]den|" + V + "(?:torten?|curd|konfekt|toffees?)" + E + "|k[uü]sse?" + E + "|donut|krapfen|zimtschnecke|(?:müsli|protein|schoko)[- ]?riegel|rehrücken[- ]?(?:schoko|glasur)|schokolinsen|nussecke|rum-?kugel|trinkschokolade|salatcreme|kartoffelgratin|praline|semmelknödel|serviettenknödel|böhmische knödel|grießklößchen|mousse|pudding(?!pulver)|mürbeteig|quicheteig|pâte|^(?:schokolade|schoko(?:laden)?-?(?:drops|tropfen|stückchen|chips|raspeln?)|chocolate(?: chips)?|teig|eis)$"), FERTIG = re("teigtasche|dumpling|gyoza|wan ?tan|samosa|frühlingsrolle|(?:veggie|gemüse)[- ]?(?:burger|patt|nugget)|bratling|pastete|aufschnitt|patty|patties|nugget|" + V + "(?:dressing|kimchi)" + E + "|[- ]dressing|(?:rinds|burger|cocktail|grill|spezial)[- ]?(?:sauce|soße)" + E + "|^(?:brühe|fond|bouillon|stock|broth|suppenbrühe|heiße brühe|brühwürfel|instantbrühe|wurst|aufschnitt|sauce|soße|füllung)$"), FERTIG_NICHT = re("zartbitter|edelbitter|bitterschokolade|dunkle schoko|dark chocolate|kakao|reiswaffel|maiswaffel|" + V + "soja");
 function zutatUnsicher(i) {
 var n = lower(i.name).replace(/\(.*?\)/g, " ").split(",")[0].trim();
 if (!n)
@@ -4622,7 +4641,7 @@ return out;
 }
 var TIER_ALLERGEN = { "Milch": 1, "Ei": 1, "Fisch": 1, "Krebstiere": 1, "Weichtiere": 1 };
 function classify(r) {
-var tierText = [], allergen = {}, unsicher = [], suess = [], ersatz = false;
+var tierText = [], allergen = {}, moeglich = {}, unsicher = [], suess = [], ersatz = false;
 var ingText = r.ingredients.map(function (i) {
 var rom = ROM && ROM.deutsch && !i.nameOriginal && guessAisle(i.name) === "Sonstiges" ? ROM.deutsch(i.name) : "";
 var full = lower([i.name, i.note, i.nameOriginal, i.raw].map(ohneAlternative).join(" ")).replace(NICHT_VEGAN, " "), mitNotiz = lower(i.name + " " + (i.note || "") + (rom ? " " + rom : "") + (i.marke ? " " + i.marke : ""));
@@ -4638,6 +4657,8 @@ if (ALLERGEN_EXCEPTIONS[a])
 ALLERGEN_EXCEPTIONS[a].forEach(function (y) { x = x.split(y).join(" "); });
 if (trifftEins(x, ALLERGENS[a], ALLERGEN_MEHR[a]))
 allergen[a] = 1;
+else if (ALLERGEN_MOEGLICH[a] && ALLERGEN_MOEGLICH[a].test(lower(i.name)))
+moeglich[a] = 1;
 });
 if (/bone broth|knochenbrühe/.test(full) && !pflanzlich)
 tierText.push("knochenbrühe");
@@ -4718,6 +4739,11 @@ var allergens = Object.keys(ALLERGENS).filter(function (a) { return allergen[a];
 if (/glutenfrei|gluten.?free/.test(allText))
 allergens = allergens.filter(function (a) { return a !== "Gluten"; });
 r.allergens = allergens;
+moeglich = Object.keys(moeglich).filter(function (a) { return !allergen[a]; });
+if (moeglich.length)
+r.allergensMoeglich = moeglich;
+else
+delete r.allergensMoeglich;
 var best = null, bestScore = 0, scores = {};
 var title = lower(r.title + " " + (r.titleOriginal || ""));
 var kopfTeil = function (t) { return t.split(/\s+(?:mit|with|on|auf|over|über|served with|dazu)\s+/)[0]; };
@@ -5807,6 +5833,7 @@ return;
 r.ingredients = z.filter(function (i, k) { return k < ersteEn || k > letzteEn; });
 r.zweisprachig = true;
 }
+var TIPP_VORN = /^[(*]*(?:(?:profi|extra|servier|küchen|spar|kleiner|mein|unser|noch ein|pro)[- ]?)?(?:tipps?|tip)(?:\s+(?:\d+|am rande|vom \p{L}+|von (?:mir|uns)))?\s*\**\s*(?:[:!–—.]|-(?=\s))\**\s*|^(?:TIPP|Tipp)\s+(?=[A-ZÄÖÜ][a-zäöüß]+ )/iu, TIPP_HINTEN = /^(.{8,}?[.!])\s+\(?(?:(?:Profi|Extra|Servier|Mein|Unser|Kleiner)[- ]?)?(?:Tipp|TIPP)\s*:\s*(\S.*?)\)?$/;
 function tippsAus(text) {
 var aus = [], drin = false;
 String(text || "").split(/\n/).forEach(function (z) {
@@ -6030,7 +6057,21 @@ r.ingredients = r.ingredients.filter(function (i) {
 var roh = String(i.raw || i.name);
 return i.qty != null || !(schlussZeile(roh) || schlussZeile(i.name) || (!i.aisle || i.aisle === "Sonstiges") && !hasFoodWord(i.name) && /[!?@€]|\b(?:ihr|euch|mir|dir|uns|eure?|meine?[rnms]?|dies\w*|beitrag|follower|danke|jemand\w*|bald|video|rezeptidee|kochen|nachkochen)\b/i.test(roh + " " + i.name));
 });
-var tippS = [];
+var tippS = [], imTipp = false, bekannt = tippsAus(input.caption).map(lower);
+r.steps = r.steps.reduce(function (a, st) { var m = /^## /.test(st) ? null : st.match(TIPP_HINTEN); if (m) {
+tippS.push(m[2].trim());
+st = m[1].trim();
+} return a.concat(st); }, []).filter(function (st) {
+if (/^## /.test(st)) {
+imTipp = /^## (?:profi-?|unsere? |meine? )?tipps?:?$/i.test(st);
+return !imTipp;
+}
+if (imTipp || TIPP_VORN.test(st)) {
+tippS.push(st.replace(TIPP_VORN, "").replace(/\)$/, "").trim());
+return false;
+}
+return bekannt.indexOf(lower(st)) === -1;
+});
 r.steps = r.steps.filter(function (st) { if (/^(?:tipps?|tip|hinweis|note|info|gut zu wissen)\s*:|^dazu (?:pass(?:t|en)|schmeckt)\b|^(?:das )?passt (?:gut |super |perfekt )?(?:zu|mit)\b/i.test(st)) {
 tippS.push(st.replace(/^(?:tipps?|tip)\s*:\s*/i, ""));
 return false;
@@ -7247,12 +7288,12 @@ var veg = (r.diet || []).indexOf("vegan") !== -1;
 (r.diet || []).forEach(function (d) { if (veg && d === "vegetarisch")
 return; add("Ernährung", d, d === "vegan" ? (r.dietBasis || "Zutaten") : "Zutaten"); });
 var claims = r.creatorClaims || [];
-var sicher = !(r.dietUnsicher || []).length;
-if (sicher && r.ingredients.length >= 3 && r.allergens.indexOf("Gluten") === -1)
+var sicher = !(r.dietUnsicher || []).length, frei = function (a) { return sicher && r.ingredients.length >= 3 && r.allergens.concat(r.allergensMoeglich || []).indexOf(a) === -1; };
+if (frei("Gluten"))
 add("Ernährung", "glutenfrei", claims.indexOf("glutenfrei") !== -1 ? "laut Creator" : "laut Zutaten");
 else if (claims.indexOf("glutenfrei") !== -1)
 add("Ernährung", "glutenfrei", "laut Creator");
-if (sicher && r.ingredients.length >= 3 && r.allergens.indexOf("Milch") === -1 && (r.diet || []).indexOf("vegan") === -1)
+if (frei("Milch") && (r.diet || []).indexOf("vegan") === -1)
 add("Ernährung", "laktosefrei", "laut Zutaten");
 if (r.timeTotal) {
 var z = r.timeTotal <= 15 ? "bis 15 Min." : r.timeTotal <= 30 ? "bis 30 Min." : r.timeTotal <= 60 ? "bis 60 Min." : "länger als 1 Std.";
@@ -8129,7 +8170,7 @@ it.name = i.name;
 if (it.recipes.indexOf(r.title) === -1)
 it.recipes.push(r.title);
 var gz = i.qty != null ? zutatGramm(i, table) : null;
-it.parts.push({ qty: i.qty != null ? i.qty * f : null, qtyMax: i.qtyMax != null ? i.qtyMax * f : null, unit: /(^| )knoblauch$/.test(k) && /knolle/i.test(i.raw || "") ? "Knolle" : i.unit, note: i.note, state: i.state, recipe: r.title, g: gz == null ? null : gz * f });
+it.parts.push({ qty: i.qty != null ? i.qty * f : null, qtyMax: i.qtyMax != null ? i.qtyMax * f : null, unit: /(^| )knoblauch$/.test(k) && /knolle/i.test(i.raw || "") ? "Knolle" : i.unit, note: i.note, raw: i.raw, state: i.state, recipe: r.title, g: gz == null ? null : gz * f });
 });
 });
 var items = order.map(function (k) {
@@ -8144,7 +8185,7 @@ var q = p.qtyMax != null ? (p.qty + p.qtyMax) / 2 : p.qty;
 var g = null;
 if (q != null) {
 if (entry)
-g = p.unit === "Pck" && !entry.stk && !TUETCHEN.test(k) ? null : gramsOf({ qty: q, unit: p.unit, note: p.note }, entry);
+g = p.unit === "Netz" || p.unit === "Flasche" || p.unit === "Pck" && !entry.stk && !TUETCHEN.test(k) ? null : gramsOf({ qty: q, unit: p.unit, note: p.note, key: k, aisle: it.aisle, raw: p.raw }, entry);
 else if (p.unit === "g" || p.unit === "kg")
 g = p.unit === "kg" ? q * 1000 : q;
 }
@@ -8246,10 +8287,10 @@ if (!mehr && /en$/.test(l) && ZAHL_E.test(l.slice(0, -2)))
 return name.slice(0, -1);
 return name;
 }
-var EINHEIT_MEHRZAHL = { Zehe: "Zehen", Scheibe: "Scheiben", Dose: "Dosen", Prise: "Prisen", Stange: "Stangen", Zweig: "Zweige", Kugel: "Kugeln", Schale: "Schalen", Tasse: "Tassen", Glas: "Gläser", Blatt: "Blätter", Knolle: "Knollen" };
+var EINHEIT_MEHRZAHL = { Zehe: "Zehen", Scheibe: "Scheiben", Dose: "Dosen", Prise: "Prisen", Stange: "Stangen", Zweig: "Zweige", Kugel: "Kugeln", Schale: "Schalen", Tasse: "Tassen", Glas: "Gläser", Blatt: "Blätter", Knolle: "Knollen", Netz: "Netze", Flasche: "Flaschen" };
 function einheitText(u, n) { return u === "Stk" ? "" : n > 1 && EINHEIT_MEHRZAHL[u] || u || ""; }
 function kaufZahl(q, u) {
-if (/^(|Stk|Zehe|Dose|Glas|Bund|Pck|Becher|Stange|Zweig|Blatt|Scheibe|Kugel|Schale|Würfel|Block|Knolle|Kopf)$/.test(u || ""))
+if (/^(|Stk|Zehe|Dose|Glas|Bund|Pck|Netz|Flasche|Becher|Stange|Zweig|Blatt|Scheibe|Kugel|Schale|Würfel|Block|Knolle|Kopf)$/.test(u || ""))
 return Math.max(1, Math.ceil(q - 1e-6));
 if (/^(g|ml|cl)$/.test(u))
 return q >= 10 ? Math.ceil(q - 1e-6) : Math.ceil(q * 10 - 1e-6) / 10;
@@ -8406,9 +8447,45 @@ return "gehackte tomaten";
 return k;
 }
 function nwZustand(i) { return nwSchluessel(i) === "gehackte tomaten" ? "" : i.state; }
+var PACK = { "nudel": 500, "reis": 1000, "linse": 500, "rote linse": 500, "haferflocke": 500, "haferflocken": 500, "mehl": 1000, "dinkelmehl": 1000, "vollkornmehl": 1000, "zucker": 1000, "brauner zucker": 500, "puderzucker": 250, "couscous": 500, "bulgur": 500, "quinoa": 500, "hirse": 500, "polenta": 500, "grieß": 500,
+"passierte tomate": 500, "dosentomaten": 400, "tomatenmark": 200, "kichererbse": 240, "kidneybohne": 240, "weiße bohnen": 240, "schwarze bohnen": 240, "mais": 285, "erbse": 450, "tk-erbse": 450, "kokosmilch": 400, "sauerkraut": 500,
+"kartoffel": 2000, "zwiebel": 1000, "möhre": 1000, "knoblauch": 100, "ingwer": 100, "spinat": 500, "babyspinat": 150, "brokkoli": 500, "blumenkohl": 800, "paprika": 500, "tomate": 500, "cherrytomate": 250, "gurke": 400, "zucchini": 500, "aubergine": 300, "champignon": 250, "pilz": 250, "lauch": 300, "süßkartoffel": 1000, "feldsalat": 150, "salat": 300, "kürbis": 1000, "rosenkohl": 750, "weißkohl": 1000, "rotkohl": 700, "zitrone": 400, "limette": 250, "apfel": 1000, "banane": 900, "birne": 1000, "avocado": 500, "himbeere": 125, "erdbeere": 500, "heidelbeere": 250, "traube": 500, "orange": 1500, "frühlingszwiebel": 120, "rucola": 125,
+"tofu": 200, "räuchertofu": 200, "seidentofu": 400, "tempeh": 200, "seitan": 200, "veganes hack": 180, "sojaschnetzel": 200, "sojahack": 200, "hafermilch": 1000, "sojamilch": 1000, "mandelmilch": 1000, "pflanzendrink": 1000, "milch": 1000, "sahne": 200, "schlagsahne": 200, "kochsahne": 200, "pflanzliche sahne": 200, "pflanzliche kochsahne": 200, "joghurt": 500, "sojajoghurt": 500, "pflanzlicher joghurt": 500, "griechischer joghurt": 500, "quark": 500, "magerquark": 500, "skyr": 450, "schmand": 200, "crème fraîche": 200, "saure sahne": 200, "butter": 250, "vegane butter": 250, "margarine": 500, "käse": 200, "gouda": 200, "reibekäse": 200, "parmesan": 200, "mozzarella": 125, "feta": 200, "frischkäse": 200, "halloumi": 200, "ei": 600,
+"mandel": 200, "walnuss": 200, "haselnuss": 200, "cashew": 200, "cashewkerne": 200, "erdnuss": 200, "pinienkerne": 50, "sonnenblumenkerne": 250, "kürbiskerne": 200, "sesam": 200, "leinsamen": 250, "chiasamen": 250, "kokosraspel": 200, "kokosraspeln": 200, "rosine": 250, "erdnussbutter": 350, "mandelmus": 250, "tahin": 250, "marmelade": 340, "hefeflocke": 150, "speisestärke": 400, "kakaopulver": 125, "zartbitterschokolade": 100, "brot": 500, "semmelbrösel": 400, "hackfleisch": 500, "rinderhackfleisch": 500, "hähnchenbrust": 400, "lachs": 250, "gnocchi": 500, "blätterteig": 275, "kidneybohne getrocknet": 500, "kichererbse getrocknet": 500, "schwarze bohnen getrocknet": 500, "hefe": 42 };
+var PACK_GANG = { "Obst & Gemüse": 500, "Kühlregal": 200, "Fleisch & Fisch": 400, "Brot & Backwaren": 500, "Trockenware & Konserven": 500, "Tiefkühl": 450, "Getränke": 1000, "Süßes & Snacks": 100 };
+function packGramm(ing, entry) {
+var k = ing.key || "", t = lower(ing.raw), u = ing.unit, p = Object.prototype.hasOwnProperty.call(PACK, k) ? PACK[k] : 0;
+if (entry.art && entry.stk)
+return entry.stk;
+if (u === "Pck" && (TUETCHEN.test(k) && !p || /binder|tortenguss|götterspeise|pudding|brühe|bouillon|backin|aroma/.test(k)))
+return entry.stk || 15;
+if (u === "Pck" && TUETCHEN.test(k) && !/flocke|schokolade/.test(k) && !/packung|\bpack(age)?\b|beutel|tüten?\b/.test(t))
+return entry.stk || 15;
+if (!p) {
+if (/(spaghett|penne|fusilli|rigatoni|farfalle|tagliatelle|linguine|makkaroni|capellini|orecchiette|conchiglie|pasta$)/.test(k))
+p = 500;
+else if (!(entry.stk >= 80 && /(nudel|brot)$/.test(k)))
+Object.keys(PACK).forEach(function (x) { if (x.length > 3 && k.length > x.length && k.slice(-x.length) === x && x.length > (p.l || 0))
+p = { l: x.length, g: PACK[x] }; });
+p = p.g || p;
+}
+if (u === "Pck" && k.slice(-4) === "reis" && /beutel/.test(t))
+return 125;
+if (u === "Flasche")
+return (p || (k === "bier" ? 500 : 750)) * (entry.dichte || 1);
+if (p)
+return p;
+if (entry.stk >= 80)
+return entry.stk;
+if (u === "Netz")
+return 1000;
+if (SPICES.test(k) || /sprosse/.test(k))
+return 25;
+return PACK_GANG[ing.aisle] || entry.stk || 15;
+}
 function gramsOf(ing, entry) {
 var ng = String(ing.note || "").match(/(?:^|[\s(,])(?:ca\.?\s*)?(\d+(?:[.,]\d+)?)\s*g\b/);
-if (ng && /^(Stk|Pck|Dose|Glas|Becher|Scheibe|Stange|)$/.test(ing.unit) && !/\d+\s*g\s*(protein|eiweiß)/i.test(ing.note)) {
+if (ng && /^(Stk|Pck|Netz|Flasche|Dose|Glas|Becher|Scheibe|Stange|)$/.test(ing.unit) && !/\d+\s*g\s*(protein|eiweiß)/i.test(ing.note)) {
 var gN = parseFloat(ng[1].replace(",", "."));
 var gesamt = (ing.qty || 1) > 1 && /^(Stk|)$/.test(ing.unit) && !/\b(je|à|a|each|pro stück|per piece)\b/i.test(ing.note) || /\b(insgesamt|gesamt|total)\b/i.test(ing.note);
 if (!gesamt && ing.unit === "Dose" && gN >= 350 && /gekocht|abgetropft/.test(entry.name || ""))
@@ -8437,7 +8514,9 @@ case "Msp": return q * 0.3;
 case "Dose": return q * (drained ? 240 : 400);
 case "Glas": return q * (drained ? 220 : 350);
 case "Becher": return q * 200;
-case "Pck": return q * (entry.stk || 15);
+case "Pck":
+case "Netz":
+case "Flasche": return q * packGramm(ing, entry);
 case "Würfel": return q * (entry.stk || 10);
 case "Block": return q * (entry.stk && entry.stk > 100 ? entry.stk : 200);
 case "Zehe": return q * 4;
@@ -9780,7 +9859,7 @@ toCookidoo: toCookidoo,
 parseInstagramExport: parseInstagramExport, shortcodeOf: shortcodeOf, extractUrls: extractUrls,
 recipeLikelihood: recipeLikelihood, fixMojibake: fixMojibake, parseInstagramEmbed: parseInstagramEmbed,
 translateTitle: translateTitle, polishTitle: polishTitle, translateIngredient: translateIngredient, translateNote: translateNote,
-zutatGramm: zutatGramm, buildLabels: buildLabels, LABEL_GRUPPEN: LABEL_GRUPPEN, GRUNDVORRAT: GRUNDVORRAT, standardVorrat: standardVorrat, vorratsSchluessel: vorratsSchluessel, gruppeDe: gruppeDe, notizZeigen: notizZeigen,
+zutatGramm: zutatGramm, PACK: PACK, PACK_GANG: PACK_GANG, buildLabels: buildLabels, LABEL_GRUPPEN: LABEL_GRUPPEN, GRUNDVORRAT: GRUNDVORRAT, standardVorrat: standardVorrat, vorratsSchluessel: vorratsSchluessel, gruppeDe: gruppeDe, notizZeigen: notizZeigen,
 extractInlineIngredients: extractInlineIngredients, isStepLike: isStepLike, postType: postType, normalizeFancy: normalizeFancy, zuordnungsVorschlaege: zuordnungsVorschlaege,
 recipeId: recipeId, importNeue: importNeue, folgenVorschlag: folgenVorschlag, folgenAntwort: folgenAntwort, FOLGEN_ERNEUT_AB: FOLGEN_ERNEUT_AB, FOLGEN_AB: FOLGEN_AB, pruefeBlogTreffer: pruefeBlogTreffer,
 kochAblauf: kochAblauf, FOKUS_INFO: FOKUS_INFO, FOKUS_ALT: FOKUS_ALT, NRV: NRV, naehrwertVergleich: naehrwertVergleich, merkeNaehrwertAbweichung: merkeNaehrwertAbweichung, lerneKategorie: lerneKategorie, lernGesendetMerken: lernGesendetMerken, lernAbgleich: lernAbgleich, kategorieWoerter: kategorieWoerter, naehrwertAnteile: naehrwertAnteile, rezeptPaket: rezeptPaket, rezeptAusPaket: rezeptAusPaket, paketKodieren: paketKodieren, paketLesen: paketLesen, einkaufsGang: einkaufsGang, blsGang: blsGang, resteSuche: resteSuche, wochenVorschlag: wochenVorschlag, ersatzFuer: ersatzFuer, ERSATZ: ERSATZ, kochbegriffeIn: kochbegriffeIn, KOCHBEGRIFFE: KOCHBEGRIFFE,
@@ -9796,7 +9875,7 @@ root.RezeptKern = api;
   "use strict";
   var TAG = 86400000, RESERVE = 1.3, SCHWUND = 0.10, FRAGE_TAGE = 30;
   var K = null;
-  function mit(kern) { K = kern; return api; }
+  function mit(kern) { K = kern; PACK = api.PACK = kern.PACK; PACK_GANG = kern.PACK_GANG; return api; }
   function low(s) { return String(s || "").toLowerCase(); }
   var NUDELN = /^(nudel|nudeln|pasta|spaghetti|penne|fusilli|rigatoni|farfalle|tagliatelle|linguine|makkaroni|capellini|orecchiette|bandnudel|spirelli|conchiglie|vollkornnudel|pasta nach wahl|kurze nudel|suppennudel)$/;
   var REIS = /^(reis|basmatireis|jasminreis|langkornreis|parboiled reis|duftreis|basmati)$/;
@@ -9829,12 +9908,7 @@ root.RezeptKern = api;
     t = t.replace(/ ([a-zäöü][^ ()]+)$/, function (x, w) { return /(?:et|elt|ert|ckt|cht|ig|isch)$/.test(w) && !/gericht$|frucht$|hecht$/.test(w) ? x : " " + w.charAt(0).toUpperCase() + w.slice(1); }); // „Italienische Kräuter“
     return t.charAt(0).toUpperCase() + t.slice(1);
   }
-  var PACK = { "nudel": 500, "reis": 1000, "linse": 500, "rote linse": 500, "haferflocke": 500, "haferflocken": 500, "mehl": 1000, "dinkelmehl": 1000, "vollkornmehl": 1000, "zucker": 1000, "brauner zucker": 500, "puderzucker": 250 /*✓*/, "couscous": 500, "bulgur": 500, "quinoa": 500, "hirse": 500, "polenta": 500, "grieß": 500,
-    "passierte tomate": 500 /*✓*/, "dosentomaten": 400, "tomatenmark": 200, "kichererbse": 240, "kidneybohne": 240, "weiße bohnen": 240, "schwarze bohnen": 240, "mais": 285, "erbse": 450, "tk-erbse": 450, "kokosmilch": 400, "sauerkraut": 500,
-    "kartoffel": 2000 /*✓*/, "zwiebel": 1000 /*✓*/, "möhre": 1000, "knoblauch": 100, "ingwer": 100, "spinat": 500 /*✓*/, "babyspinat": 150, "brokkoli": 500 /*✓*/, "blumenkohl": 800, "paprika": 500, "tomate": 500, "cherrytomate": 250, "gurke": 400, "zucchini": 500, "aubergine": 300, "champignon": 250, "pilz": 250, "lauch": 300, "süßkartoffel": 1000, "feldsalat": 150 /*✓*/, "salat": 300, "kürbis": 1000, "rosenkohl": 750 /*✓*/, "weißkohl": 1000, "rotkohl": 700 /*✓*/, "zitrone": 400, "limette": 250, "apfel": 1000, "banane": 900, "birne": 1000 /*✓*/, "avocado": 500 /*✓*/, "himbeere": 125 /*✓*/, "erdbeere": 500, "heidelbeere": 250, "traube": 500 /*✓*/, "orange": 1500 /*✓*/, "frühlingszwiebel": 120, "rucola": 125,
-    "tofu": 200, "räuchertofu": 200, "seidentofu": 400, "tempeh": 200, "seitan": 200, "veganes hack": 180, "sojaschnetzel": 200, "sojahack": 200, "hafermilch": 1000, "sojamilch": 1000, "mandelmilch": 1000, "pflanzendrink": 1000, "milch": 1000 /*✓*/, "sahne": 200 /*✓*/, "schlagsahne": 200, "kochsahne": 200, "pflanzliche sahne": 200, "pflanzliche kochsahne": 200, "joghurt": 500 /*✓*/, "sojajoghurt": 500, "pflanzlicher joghurt": 500, "griechischer joghurt": 500, "quark": 500, "magerquark": 500, "skyr": 450, "schmand": 200, "crème fraîche": 200, "saure sahne": 200, "butter": 250, "vegane butter": 250, "margarine": 500 /*✓*/, "käse": 200, "gouda": 200, "reibekäse": 200, "parmesan": 200, "mozzarella": 125, "feta": 200, "frischkäse": 200 /*✓*/, "halloumi": 200, "ei": 600,
-    "mandel": 200 /*✓*/, "walnuss": 200 /*✓*/, "haselnuss": 200 /*✓*/, "cashew": 200, "cashewkerne": 200, "erdnuss": 200, "pinienkerne": 50, "sonnenblumenkerne": 250, "kürbiskerne": 200, "sesam": 200, "leinsamen": 250, "chiasamen": 250, "kokosraspel": 200 /*✓*/, "kokosraspeln": 200, "rosine": 250 /*✓*/, "erdnussbutter": 350, "mandelmus": 250, "tahin": 250, "marmelade": 340, "hefeflocke": 150, "speisestärke": 400, "kakaopulver": 125, "zartbitterschokolade": 100, "brot": 500, "semmelbrösel": 400, "hackfleisch": 500, "rinderhackfleisch": 500, "hähnchenbrust": 400, "lachs": 250, "gnocchi": 500, "blätterteig": 275, "kidneybohne getrocknet": 500, "kichererbse getrocknet": 500, "schwarze bohnen getrocknet": 500, "hefe": 42 };
-  var PACK_GANG = { "Obst & Gemüse": 500, "Kühlregal": 200, "Fleisch & Fisch": 400, "Brot & Backwaren": 500, "Trockenware & Konserven": 500, "Tiefkühl": 450, "Getränke": 1000, "Süßes & Snacks": 100 };
+  var PACK = {}, PACK_GANG = {};
   function packung(key, gang) { return PACK[key] || PACK_GANG[gang] || 300; }
   var TAGE = { "apfel": 60, "ananas": 5, "artischocke": 2, "aubergine": 10, "banane": 7, "brombeere": 21, "himbeere": 3, "erdbeere": 2, "grüne bohne": 3, "feige": 2, "granatapfel": 14, "grapefruit": 21, "ingwer": 30, "möhre": 28, "blumenkohl": 3, "wirsing": 7, "rotkohl": 14, "spitzkohl": 2, "weißkohl": 28, "brokkoli": 2, "chinakohl": 7, "grünkohl": 5, "rosenkohl": 7, "kohlrabi": 8, "kürbis": 90, "lauch": 7, "mandarine": 14, "orange": 28, "mango": 2, "paprika": 7, "pfirsich": 7, "aprikose": 7, "pflaume": 7, "champignon": 2, "pilz": 2, "radieschen": 8, "rhabarber": 2, "spargel": 2, "spinat": 2, "babyspinat": 2, "tomate": 5, "cherrytomate": 7, "traube": 7, "zitrone": 28, "limette": 28, "zucchini": 7, "zwiebel": 60, "knoblauch": 45, "kartoffel": 45,
     "salat": 4, "feldsalat": 3, "rucola": 3, "gurke": 7, "frühlingszwiebel": 7, "avocado": 5, "süßkartoffel": 21, "pastinake": 21, "knollensellerie": 21, "staudensellerie": 10, "rote bete": 21, "petersilie": 5, "basilikum": 5, "koriander": 5, "minze": 5, "dill": 5, "schnittlauch": 5,
@@ -10420,6 +10494,19 @@ root.RezeptKern = api;
     return liste.map(function (r) { var da = gruppen(r.g), hat = (x.g || []).filter(function (k) { return da.indexOf(k) !== -1; }).length, weg = (x.ohne || []).some(function (k) { return da.indexOf(k) !== -1; }); return { r: r, p: weg ? -1 : x.w ? (r.werte && r.werte[x.w] >= AB[x.w] && (hat || (x.auch || []).some(function (k) { return da.indexOf(k) !== -1; })) ? r.werte[x.w] : -1) : hat }; })
       .filter(function (y) { return y.p > 0; }).sort(function (a, b) { return b.p - a.p; }).map(function (y) { return y.r; });
   }
+  var ZIEL_BLATT = { gemuese: ["gemuese"], eiweiss: ["huelse", "fisch"], ballast: ["vollkorn", "huelse", "gemuese"], eisen: ["huelse", "vollkorn"], omega3: ["fisch", "omega"], wfleisch: ["huelse"], darm: ["vollkorn", "huelse", "gemuese", "nuss"], pflanze: ["gemuese", "huelse", "nuss", "vollkorn", "omega"] };
+  /** War das, worauf jemand achtet, wirklich im Essen? Zählt nur, was da ist, ohne Note. n Einträge in vier Wochen, treffer davon passend, wochen (älteste zuerst), l = die passenden Einträge, neueste zuerst.
+   *  Nährwert-Wünsche: dieselbe Schwelle wie passend(). Fehlt der Wert (Mahlzeit nur mit Gruppen eingetragen), zählt die Zutatengruppe. „Antientzündlich“: mindestens zwei der Gruppen. „Weniger Fleisch“: Gerichte ohne Fleisch und Wurst */
+  function zielStand(eintraege, ziel, o) {
+    var x = ZIEL[ziel], jetzt = (o && o.jetzt) || Date.now(), aus = { n: 0, treffer: 0, wochen: [0, 1, 2, 3].map(function () { return { n: 0, t: 0 }; }), l: [] }; if (!x || !(x.g || x.w)) return null;
+    (eintraege || []).forEach(function (e) {
+      if (!(e.k || !e.g || Object.keys(e.g).length) || e.t <= jetzt - WOCHEN4 || e.t > jetzt + TAG) return;
+      var da = gruppen(e.g), hat = (x.g || []).filter(function (k) { return da.indexOf(k) !== -1; }).length, wert = x.w && e.w && e.w[x.w] != null, auch = (x.auch || []).some(function (k) { return da.indexOf(k) !== -1; });
+      var ja = x.ohne ? !x.ohne.some(function (k) { return da.indexOf(k) !== -1; }) : wert ? e.w[x.w] >= AB[x.w] && (hat > 0 || auch) : hat >= (ziel === "pflanze" ? 2 : 1), w = aus.wochen[3 - Math.min(3, Math.max(0, Math.floor((jetzt - e.t) / (7 * TAG))))];
+      aus.n++; w.n++; if (ja) { aus.treffer++; w.t++; aus.l.push(e); }
+    });
+    aus.l.sort(function (a, b) { return b.t - a.t; }); return aus;
+  }
   /** Startseite nur selten: höchstens alle 14 Tage, und nur wenn kaum gekocht wurde oder etwas über Wochen gar nicht vorkam */
   function karte(eintraege, o) {
     var jetzt = o.jetzt || Date.now(); if (!o.seit || jetzt - o.seit < 14 * TAG || o.gezeigt && jetzt - o.gezeigt < 14 * TAG) return null;
@@ -10440,7 +10527,7 @@ root.RezeptKern = api;
     return "\ufeff" + ["Datum;Mahlzeit;Gericht;Gruppen;kcal;Eiweiß g;Kohlenhydrate g;Fett g;Ballaststoffe g;Eisen mg;Calcium mg;Omega-3 g"].concat(l.slice().sort(function (a, b) { return a.t - b.t; }).map(function (e) {
       var d = new Date(e.t), w = e.w || {}, p = function (n) { return (n < 10 ? "0" : "") + n; }; return [p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear(), mm[e.m] || "", f(e.n), f(gruppen(e.g).map(function (k) { return GRUPPEN[k][0]; }).join(", ")), z(w.kcal), z(w.protein), z(w.carbs), z(w.fat), z(w.fiber), z(w.iron), z(w.calcium), z(w.omega3)].join(";"); })).join("\r\n") + "\r\n";
   }
-  var api = { STAND: STAND, QUELLEN: QUELLEN, GRUPPEN: GRUPPEN, ZIELE: ZIELE, ZIEL: ZIEL, SCHWANGER: SCHWANGER, warnungen: warnungen, alkohol: alkohol, GAR: GAR, B12: B12, HAPPEN: HAPPEN, MIN_GERICHTE: MIN_GERICHTE, gruppeVon: gruppeVon, gramm: gramm, gruppen: gruppen, anzeige: anzeige, auswertung: auswertung, punkte: punkte, passend: passend, karte: karte, happen: happen, wissen: wissen, sauber: sauber, tabelle: tabelle, rose: rose };
+  var api = { STAND: STAND, QUELLEN: QUELLEN, GRUPPEN: GRUPPEN, ZIELE: ZIELE, ZIEL: ZIEL, SCHWANGER: SCHWANGER, warnungen: warnungen, alkohol: alkohol, GAR: GAR, B12: B12, HAPPEN: HAPPEN, MIN_GERICHTE: MIN_GERICHTE, gruppeVon: gruppeVon, gramm: gramm, gruppen: gruppen, anzeige: anzeige, auswertung: auswertung, punkte: punkte, passend: passend, karte: karte, happen: happen, wissen: wissen, sauber: sauber, tabelle: tabelle, rose: rose, zielStand: zielStand, ZIEL_BLATT: ZIEL_BLATT };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.AusgewogenKern = api;
 })(typeof window !== "undefined" ? window : this);
 </script>
@@ -10532,7 +10619,7 @@ root.RezeptKern = api;
 <script>
 (function (wurzel) {
   "use strict";
-  var EINHEIT = "kg|g|mg|l|ml|cl|dl|EL|TL|Msp\\.?|Prisen?|Bund|Dosen?|Gläser|Glas|Packungen|Packung|Päckchen|Pck\\.?|Pkg\\.?|Zehen?|Scheiben?|Stück|Stk\\.?|Becher|Tassen?|Zweige?|Stangen?|Stängel|Blätter|Blatt|Handvoll|Spritzer|Würfel|Tropfen|Schuss|cm";
+  var EINHEIT = "kg|g|mg|l|ml|cl|dl|EL|TL|Msp\\.?|Prisen?|Bund|Dosen?|Gläser|Glas|Packungen|Packung|Päckchen|Pfund|Netze?|Flaschen?|Pck\\.?|Pkg\\.?|Zehen?|Scheiben?|Stück|Stk\\.?|Becher|Tassen?|Zweige?|Stangen?|Stängel|Blätter|Blatt|Handvoll|Spritzer|Würfel|Tropfen|Schuss|cm";
   var MENGE = new RegExp("^(ca\\.? ?|etwa |gut )?(\\d+([.,/]\\d+)?|[½¼¾⅓⅔⅛]|\\d+ ?[½¼¾⅓⅔⅛])( ?[-–] ?(\\d+([.,]\\d+)?|[½¼¾⅓⅔⅛]))? ?(" + EINHEIT + ")?(?=\\s|$)");
   var K_ZUT = /^(die |deine )?(zutaten|zutatenliste|einkaufsliste|du brauchst|das brauchst du|man nehme|ingredients)\b/i, K_ZUB = /^(die )?(zubereitung|anleitung|zubereiten|so geht|so wird|und so|arbeitsschritte|schritt für schritt|method|instructions|directions|preparation)\b(?!szeit)/i;
   var K_TIPP = /^(tipps?|hinweis|variante|info|extra-?tipp|unser tipp)\b[:.!]?/i, PORT = /(\d{1,2})( ?[-–] ?\d{1,2})? ?(große |kleine )?(personen|person|pers\.?|portionen|portion|stücken?|stück|gläser|muffins|kekse|servings)/i, ZEIT = /(zeit|dauer)\b.*\d|\b\d+ ?(min|std|h\b|stunden)/i;
@@ -10845,7 +10932,7 @@ root.RezeptKern = api;
   V.mitProfil(function () { V.personen(haushaltPortionen()); return [ZENTRAL, S.lernen]; });
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.90";
+  var APP_VERSION = "0.20.91";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = true;
@@ -11304,7 +11391,7 @@ root.RezeptKern = api;
   function kochSpur() {
     if (!UI.cook || !fnAn("vorrat")) return; var id = UI.cook.id, e = S.recipes[id]; if (!e || UI.cook.spur || Date.now() - UI.cook.start < 180000 || UI.cook.step < (cookList(e.recipe).length - 1) * 0.6) return;
     UI.cook.spur = 1; e.kochSpur = Date.now(); save("recipes"); if ((S.plan[tagKey(new Date())] || []).indexOf(id) !== -1) return;
-    var m = (S.meta.mahl || []).filter(function (x) { return x.id === id; })[0]; if (!m) (S.meta.mahl = S.meta.mahl || []).push(m = { id: id, s: portionenWahl(id) || defaultServings(e.recipe), at: Date.now() }); m.bis = Date.now() + 4 * 36e5; m.koch = 1; save("meta");
+    var m = (S.meta.mahl || []).filter(function (x) { return x.id === id; })[0]; if (!m) (S.meta.mahl = S.meta.mahl || []).push(m = { id: id, s: kochPortionen(id), at: Date.now() }); m.bis = Date.now() + 4 * 36e5; m.koch = 1; save("meta");
   }
   // Tag vorbei, niemand hat „Gekocht“ getippt: Die App entscheidet nach Spuren und danach, wie oft hier sonst getippt wird
   function mahlVorbei(x) {
@@ -11368,6 +11455,8 @@ root.RezeptKern = api;
     var h = new Date().getHours(), n = S.prefs.name ? ", " + S.prefs.name : "";
     return (h < 11 ? "Guten Morgen" : h < 17 ? "Hallo" : "Guten Abend") + n;
   }
+  // Titel als HTML: nur sehr lange Wörter („Süßkartoffelkichererbsencurry“) darf der Browser mit Trennstrich teilen
+  function titelHtml(e) { return esc(titleOf(e)).replace(/[a-zäöüß]{17,}/gi, '<span class="lw" lang="de">$&</span>'); }
   var UNIT_TEXT = { "Stk": "", "Pck": "Pck.", "Msp": "Msp.", "Messlöffel": "Messl." };
   // Mehrzahl bei Stück-Einheiten: „2 Zehen“, „3 Scheiben“, „2 Dosen“ (12.12.2026)
   function unitText(u, q) { if (q != null && q > 1 && K.EINHEIT_MEHRZAHL[u]) return K.EINHEIT_MEHRZAHL[u]; return Object.prototype.hasOwnProperty.call(UNIT_TEXT, u) ? UNIT_TEXT[u] : (u || ""); }
@@ -11434,7 +11523,7 @@ root.RezeptKern = api;
     var v = verworfene();
     sheet('<h2>Nicht gespeichert</h2><p class="small muted">Rezepte, bei denen du „Nicht speichern“ gewählt hast. Sie bleiben 30 Tage hier und werden dann gelöscht.</p>' +
       (v.length ? '<div class="group">' + v.map(function (e) { var tage = Math.max(0, 30 - Math.floor((Date.now() - e.verworfen) / 864e5));
-        return '<div class="row"><span class="main"><span class="title">' + esc(titleOf(e)) + '</span><span class="sub">noch ' + tage + (tage === 1 ? ' Tag' : ' Tage') + '</span></span>' +
+        return '<div class="row"><span class="main"><span class="title">' + titelHtml(e) + '</span><span class="sub">noch ' + tage + (tage === 1 ? ' Tag' : ' Tage') + '</span></span>' +
           '<button class="btn soft" style="width:auto" data-a="verworfen-doch" data-id="' + esc(e.id) + '" data-keep="1">Doch speichern</button>' +
           '<button class="ibtn" data-a="verworfen-weg" data-id="' + esc(e.id) + '" data-keep="1" aria-label="' + esc(titleOf(e)) + ' endgültig löschen">' + ic("x") + '</button></div>'; }).join("") + '</div>'
         : '<p class="muted">Gerade nichts.</p>') + '<div class="btnrow"><button class="btn" data-a="close-sheet">Fertig</button></div>');
@@ -11493,7 +11582,7 @@ root.RezeptKern = api;
   function haushaltPortionen(wer) { return KI.portionen(S.prefs.persons || 2, kinderListe(), wer || "alle"); }
   // Am Rezept gewählte Portionen: S.meta.portionen[id] = { n, at }. Bleibt über einen Neustart, solange das Rezept auf der Liste steht, geplant oder eingekauft ist, sonst einen Tag
   function portionenWahl(id) { var p = S.meta.portionen, x = p && Object.prototype.hasOwnProperty.call(p, id) && p[id]; return x && x.n || 0; }
-  function portionenSetzen(id, n) { var p = S.meta.portionen = istObjekt(S.meta.portionen) ? S.meta.portionen : {}; if (n) p[id] = { n: n, at: Date.now() }; else delete p[id]; save("meta"); }
+  function portionenSetzen(id, n) { var p = S.meta.portionen = istObjekt(S.meta.portionen) ? S.meta.portionen : {}; if (n) p[id] = { n: n, at: Date.now() }; else delete p[id]; if ((S.meta.kochen || {}).id === id) delete S.meta.kochen.serv; save("meta"); }
   function portionenLeer() { S.meta.portionen = {}; save("meta"); }
   function portionenSichern(p) { // aus Speicher oder Sicherung: nur bekannte Rezepte und sinnvolle Zahlen
     var o = {}; if (istObjekt(p)) Object.keys(p).forEach(function (id) { var x = p[id]; if (Object.prototype.hasOwnProperty.call(S.recipes, id) && istObjekt(x) && typeof x.n === "number" && x.n >= 0.5 && x.n <= 100) o[id] = { n: x.n, at: x.at > 0 && x.at <= Date.now() ? +x.at : Date.now() }; }); return o;
@@ -11738,12 +11827,12 @@ root.RezeptKern = api;
   function standMerken(keys) { var alt = {}; keys.forEach(function (k) { alt[k] = JSON.stringify(S[k]); }); return function () { keys.forEach(function (k) { S[k] = JSON.parse(alt[k]); save(k); }); }; }
   // „Gekocht“ und „Fertig gekocht“: ein Weg, und „Rückgängig“ holt alles zurück (Zähler, Vorrat, Woche, Kompass, gemessene Zeit)
   function gekochtEintragen(id) {
-    var e = S.recipes[id], RF = ["cooked", "lastCooked", "kochSpur", "zeiten"], MF = ["tipp", "mahl", "planOk", "verschoben", "vermutet", "kindOk"], alt = JSON.stringify([RF.map(function (k) { return e[k]; }), MF.map(function (k) { return S.meta[k]; }), S.kompass, S.lernen && S.lernen.zeitFaktor]);
+    var e = S.recipes[id], RF = ["cooked", "lastCooked", "kochSpur", "zeiten"], MF = ["tipp", "mahl", "planOk", "verschoben", "vermutet", "kindOk"], alt = JSON.stringify([RF.map(function (k) { return e[k]; }), MF.map(function (k) { return S.meta[k]; }), S.kompass, S.lernen && S.lernen.zeitFaktor, (S.meta.kochen || {}).id === id ? S.meta.kochen : null]);
     e.cooked = (e.cooked || 0) + 1; e.lastCooked = Date.now(); save("recipes"); if (!UI.cook && (S.meta.kochen || {}).id === id) delete S.meta.kochen; kpKochen(id); var erg = vorratKochen(id); kindNeueRunde(id); abgezogenMerken(id, erg, JSON.parse(alt)[1]);
     var n = erg ? erg.namen : [];
     setTimeout(function () { toastZurueck(n.length ? "Vorrat angepasst: " + n.slice(0, 2).join(", ") + (n.length > 2 ? " +" + (n.length - 2) : "") : "Als gekocht eingetragen", function () {
       var a = JSON.parse(alt), setzen = function (o, k, w) { if (w == null) delete o[k]; else o[k] = w; };
-      RF.forEach(function (k, i) { setzen(e, k, a[0][i]); }); MF.forEach(function (k, i) { setzen(S.meta, k, a[1][i]); }); if (a[2]) S.kompass = a[2]; if (S.lernen) setzen(S.lernen, "zeitFaktor", a[3]);
+      RF.forEach(function (k, i) { setzen(e, k, a[0][i]); }); MF.forEach(function (k, i) { setzen(S.meta, k, a[1][i]); }); if (a[2]) S.kompass = a[2]; if (S.lernen) setzen(S.lernen, "zeitFaktor", a[3]); if (a[4] && !UI.cook && !S.meta.kochen) S.meta.kochen = a[4]; // Weiterkochen steht wieder da
       delete S.meta.abgezogen; if (erg) V.zurueck(S.pantry, erg.vorher); ["recipes", "meta", "kompass", "lernen", "pantry"].forEach(save);
     }); }, 400);
   }
@@ -11767,7 +11856,7 @@ root.RezeptKern = api;
   // Rezeptmenge still vom Vorrat abziehen (nur Zutaten mit Menge, nie Gewürze und Öle)
   function vorratKochen(id) {
     if (!fnAn("vorrat")) return; var e = S.recipes[id]; if (!e) return; if (!planGekocht(id) && vermutetWeg(id, "getippt")) return; // war schon vermutet und abgezogen
-    var r = e.recipe, f = r.servings ? (portionenWahl(id) || defaultServings(r)) / r.servings : 1;
+    var r = e.recipe, f = r.servings ? kochPortionen(id) / r.servings : 1;
     var z = r.ingredients.filter(function (i) { return !i.teilrezept && !i.optional && !i.weg; }).map(function (i) { var g = K.zutatGramm(i, NW); return { key: V.schluessel(i), g: g == null ? null : g * f, gang: i.aisle }; });
     var erg = V.kochen(S.pantry, z); save("pantry");
     Object.keys(erg.vorher).forEach(function (k) { if (V.stufe(S.pantry[k], k, Date.now()) === "leer") verschobenMerken(k, erg.vorher[k], "koch"); });
@@ -12453,7 +12542,7 @@ root.RezeptKern = api;
   }
   function tile(e, sub) {
     var r = e.recipe;
-    return '<button class="tile" data-a="open" data-id="' + esc(e.id) + '">' + glyph(r, e) + '<span class="title">' + esc(titleOf(e)) + '</span><span class="sub">' + sub + '</span></button>';
+    return '<button class="tile" data-a="open" data-id="' + esc(e.id) + '">' + glyph(r, e) + '<span class="title">' + titelHtml(e) + '</span><span class="sub">' + sub + '</span></button>';
   }
   function tagKey(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function naechsteTage(n) { var out = [], d = new Date(); d.setHours(12, 0, 0, 0); for (var k = 0; k < n; k++) { out.push(new Date(d)); d.setDate(d.getDate() + 1); } return out; }
@@ -12554,7 +12643,7 @@ root.RezeptKern = api;
     var mehr = '<div class="group"><button class="row" data-a="woche-vorschlag">' + ic("clock") + '<span class="main"><span class="title">Weitere Gerichte planen</span><span class="sub">Vorschläge mit gemeinsamen Zutaten</span></span>' + ic("chev", "chev") + '</button></div>';
     if (!rest.length) return '<section class="sec woche">' + kopf + mehr + '</section>';
     return '<section class="sec woche">' + kopf + '<div class="' + (art === "spalten" ? "wspalten" : art === "karten" ? "wkarten" : "group") + '">' + rest.map(function (k) {
-      var e = S.recipes[k.id], t = '<span class="wtag">' + esc(k.tag) + '</span><span class="title">' + esc(titleOf(e)) + '</span>', auf = 'data-a="open" data-id="' + esc(k.id) + '"';
+      var e = S.recipes[k.id], t = '<span class="wtag">' + esc(k.tag) + '</span><span class="title">' + titelHtml(e) + '</span>', auf = 'data-a="open" data-id="' + esc(k.id) + '"';
       if (art === "karten") return '<div class="hk' + (bildUrl(e) ? '' : ' ohnebild') + '">' + bildFlaeche(e) + '<button class="auf" ' + auf + ' aria-label="' + esc(titleOf(e)) + '"></button><div class="inhalt"><div>' + t + '<span class="sub">' + esc(gerichtInfo(k)) + '</span></div></div>' + kauf(k) + '</div>';
       return '<div' + (art === "spalten" ? '' : ' class="wz"') + '><button class="wk-main" ' + auf + '>' + bildFlaeche(e) + '<span style="min-width:0">' + t + '<span class="sub">' + esc(gerichtInfo(k)) + '</span></span></button>' + kauf(k) + '</div>';
     }).join("") + '</div>' + mehr + '</section>';
@@ -12584,8 +12673,8 @@ root.RezeptKern = api;
     var art = dz("heute"), l = heuteKarten(mine); if (!l.length) return "";
     var karte = function (k) {
       var e = S.recipes[k.id], auf = ' data-a="open" data-id="' + esc(k.id) + '"', titel = esc(titleOf(e)), info = esc(gerichtInfo(k)), kauf = k.d && fnAn("einkauf") && wocheStand(k).missing;
-      if (art === "titel" || art === "wischen") return '<button class="hbild"' + auf + ' aria-label="' + titel + '">' + bildFlaeche(e) + '</button><div class="htext"><div><span class="wann">' + esc(k.tag) + '</span><span class="title">' + titel + '</span><span class="sub">' + info + '</span></div>' + (art === "titel" ? '<button class="btn accent"' + auf + '>Kochen</button>' : '') + '</div>';
-      return '<section class="hk' + (art === "voll" ? ' voll' : '') + (bildUrl(e) ? '' : ' ohnebild') + '">' + bildFlaeche(e) + '<button class="auf"' + auf + ' aria-label="' + titel + '"></button><div class="inhalt">' + (art === "voll" ? kopf : '<span class="wann">' + esc(k.tag) + '</span>') + '<div>' + (art === "voll" ? '<span class="wann">' + esc(k.tag) + '</span>' : '') + '<span class="title">' + titel + '</span><span class="sub">' + info + '</span><div class="hakt"><button class="glasbtn"' + auf + '>' + ic("play") + 'Kochen</button>' + (kauf ? '<button class="glasbtn" data-a="woche-einkauf" data-id="' + esc(k.id) + '">' + ic("bag") + 'Einkaufen</button>' : '') + '</div></div></div></section>';
+      if (art === "titel" || art === "wischen") return '<button class="hbild"' + auf + ' aria-label="' + titel + '">' + bildFlaeche(e) + '</button><div class="htext"><div><span class="wann">' + esc(k.tag) + '</span><span class="title">' + titelHtml(e) + '</span><span class="sub">' + info + '</span></div>' + (art === "titel" ? '<button class="btn accent"' + auf + '>Kochen</button>' : '') + '</div>';
+      return '<section class="hk' + (art === "voll" ? ' voll' : '') + (bildUrl(e) ? '' : ' ohnebild') + '">' + bildFlaeche(e) + '<button class="auf"' + auf + ' aria-label="' + titel + '"></button><div class="inhalt">' + (art === "voll" ? kopf : '<span class="wann">' + esc(k.tag) + '</span>') + '<div>' + (art === "voll" ? '<span class="wann">' + esc(k.tag) + '</span>' : '') + '<span class="title">' + titelHtml(e) + '</span><span class="sub">' + info + '</span><div class="hakt"><button class="glasbtn"' + auf + '>' + ic("play") + 'Kochen</button>' + (kauf ? '<button class="glasbtn" data-a="woche-einkauf" data-id="' + esc(k.id) + '">' + ic("bag") + 'Einkaufen</button>' : '') + '</div></div></div></section>';
     };
     if (art === "wischen") return '<section class="wisch" aria-label="Gerichte zum Wischen">' + l.map(function (k) { return '<div>' + karte(k) + '</div>'; }).join("") + '</section>';
     return art === "titel" ? '<section class="sec">' + karte(l[0]) + '</section>' : karte(l[0]);
@@ -12604,7 +12693,7 @@ root.RezeptKern = api;
     sheet('<h2>Was hast du noch?</h2><p class="small muted">Zutaten mit Komma trennen.</p>' +
       '<div class="addrow"><input class="input" id="reste-q" placeholder="z. B. Zucchini, Feta, Reis" value="' + esc(q) + '" autocomplete="off" enterkeyhint="search" aria-label="Zutaten, die du hast"><button class="btn accent" style="width:auto" data-a="reste-suchen">Suchen</button></div>' +
       (q ? (res.length ? '<div class="group">' + res.map(function (x) {
-        return '<button class="row" data-a="open" data-id="' + esc(x.e.id) + '"><span class="main"><span class="title">' + esc(titleOf(x.e)) + '</span><span class="sub">Mit ' + esc(x.treffer.join(", ")) + (x.fehlt.length ? ' · es fehlt: ' + esc(x.fehlt.slice(0, 4).join(", ")) + (x.fehlt.length > 4 ? " …" : "") : ' · sonst alles da') + '</span></span>' + ic("chev", "chev") + '</button>';
+        return '<button class="row" data-a="open" data-id="' + esc(x.e.id) + '"><span class="main"><span class="title">' + titelHtml(x.e) + '</span><span class="sub">Mit ' + esc(x.treffer.join(", ")) + (x.fehlt.length ? ' · es fehlt: ' + esc(x.fehlt.slice(0, 4).join(", ")) + (x.fehlt.length > 4 ? " …" : "") : ' · sonst alles da') + '</span></span>' + ic("chev", "chev") + '</button>';
       }).join("") + '</div>' : '<p class="muted">Kein Rezept mit diesen Zutaten.</p>') : '') +
       '<button class="btn soft" data-a="close-sheet">Schließen</button>');
     if (!q) setTimeout(function () { var el = $("#reste-q"); if (el) el.focus(); }, 60);
@@ -12623,7 +12712,7 @@ root.RezeptKern = api;
     sheet('<h2>Woche vorschlagen</h2><p class="small muted">' + (v.rezepte.length ? 'Diese Rezepte teilen sich Zutaten – das macht die Einkaufsliste kürzer und es bleibt weniger übrig.' : 'Dafür braucht die App mindestens zwei eigene Rezepte mit Zutaten und Schritten.') + '</p>' +
       (v.rezepte.length ? '<div class="group">' + v.rezepte.map(function (e, k) {
         var m = missingOf(e.recipe);
-        return '<button class="row" data-a="open" data-id="' + esc(e.id) + '"><span class="main"><span class="title">' + esc(titleOf(e)) + '</span><span class="sub">' + esc((frei[k] ? frei[k].name + " · " : "") + (m.total ? (m.missing ? m.missing + " fehlen" : "alles da") : "")) + '</span></span>' + ic("chev", "chev") + '</button>';
+        return '<button class="row" data-a="open" data-id="' + esc(e.id) + '"><span class="main"><span class="title">' + titelHtml(e) + '</span><span class="sub">' + esc((frei[k] ? frei[k].name + " · " : "") + (m.total ? (m.missing ? m.missing + " fehlen" : "alles da") : "")) + '</span></span>' + ic("chev", "chev") + '</button>';
       }).join("") + '</div>' + (v.geteilt.length ? '<p class="small">Gemeinsam: ' + esc(v.geteilt.slice(0, 8).join(", ")) + '</p>' : '') + kpWoche(v.rezepte) +
       '<div class="btnrow"><button class="btn accent" data-a="woche-nehmen">' + ic("clock") + 'Einplanen</button><button class="btn soft" data-a="woche-neu">Anderer Vorschlag</button></div>' : '') +
       '<button class="btn ghost" data-a="close-sheet">Schließen</button>');
@@ -12736,14 +12825,14 @@ root.RezeptKern = api;
     return '<div class="banner">' + ic("person") + '<div class="main"><b>Kombüse einrichten.</b> Ein paar kurze Fragen, damit Portionen, Vorschläge und Hinweise zu dir passen.</div><button class="btn accent" data-a="onboard">Los</button></div>';
   }
   function recipeRow(e) {
-    var r = e.recipe, t = titleOf(e);
+    var r = e.recipe;
     var sub = [];
     var diet = (r.diet || [])[0]; if (diet) sub.push(diet);
     // Creator erst im geöffneten Rezept zeigen
     var m = missingOf(r);
     var badge = e.example ? '<span class="badge">Beispiel</span>' : (!K.completeness(r).enough ? '<span class="badge warn">unvollständig</span>' : (m.total >= 3 && m.missing <= 2 ? '<span class="badge ok">' + (m.missing ? m.missing + (m.missing > 1 ? " fehlen" : " fehlt") : "alles da") + '</span>' : ''));
     return '<button class="row' + (bildUrl(e) || S.prefs.ohneFoto === "farbe" ? ' mitfoto' : '') + '" data-a="open" data-id="' + esc(e.id) + '">' + glyph(r, e) +
-      '<span class="main"><span class="title">' + esc(t) + (e.fav ? ' <span class="sr">Favorit</span>' : '') + '</span><span class="sub">' + esc(sub.join(" · ")) + '</span>' + (badge ? '<span>' + badge + '</span>' : '') + '</span>' +
+      '<span class="main"><span class="title">' + titelHtml(e) + (e.fav ? ' <span class="sr">Favorit</span>' : '') + '</span><span class="sub">' + esc(sub.join(" · ")) + '</span>' + (badge ? '<span>' + badge + '</span>' : '') + '</span>' +
       (function () { var zm = zeitAnzeige(e).min; return '<span class="end"><span class="big">' + (zm ? fmtMin(zm) : "–") + '</span><span class="tiny muted">' + (zm ? (zm < 60 ? "Min." : "Std.") : "Zeit") + '</span></span></button>'; })();
   }
   function filterSheet() {
@@ -12789,7 +12878,7 @@ root.RezeptKern = api;
     if (k === "niveau") return ['Wie gut kannst du kochen?', 'Als Einsteiger bekommst du im Rezept zusätzliche Hinweise.', '<div class="group" role="radiogroup" aria-label="Kochniveau">' + NIVEAUS.map(function (w) { var an = S.prefs.niveau === w[0]; return '<button class="row" role="radio" aria-checked="' + an + '" data-a="einf-niveau" data-v="' + w[0] + '"><span class="main"><span class="title">' + w[1] + '</span><span class="sub">' + w[2] + '</span></span>' + (an ? ic("check") : '') + '</button>'; }).join("") + '</div><h2 class="einffrage">Wie viel Zeit hast du unter der Woche?</h2><p class="muted">Rezepte bis zu dieser Zeit findest du unter „Schnell“.</p><div class="field"><div class="seg" role="group" aria-label="Zeit unter der Woche">' + [[20, "20 Min."], [30, "30 Min."], [45, "45 Min."], [0, "Egal"]].map(function (x) { return '<button data-a="einf-zeit" data-v="' + x[0] + '" aria-pressed="' + ((S.prefs.zeitWoche || 0) === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>'];
     if (k === "einkauf") { var ab = EINF_LISTE.filter(function (z, n) { return EINF.hat[n]; }).length; return ['Die Einkaufsliste', 'Ein Tipp im Rezept, und hier steht, was dir noch fehlt. Im Laden hakst du ab, was im Wagen liegt.', '<div class="group">' + EINF_LISTE.map(function (z, n) { return '<button class="row' + (EINF.hat[n] ? ' weg' : '') + '" role="checkbox" aria-checked="' + !!EINF.hat[n] + '" data-a="einf-hat" data-n="' + n + '"><span class="check">' + ic("check") + '</span><span class="main"><span class="title">' + z + '</span></span></button>'; }).join("") + '</div><p class="small muted" role="status">' + (ab ? (ab === EINF_LISTE.length ? 'Alles im Wagen.' : ab + ' von ' + EINF_LISTE.length + ' im Wagen.') + ' Gekauftes merkt sich dein Vorrat.' : 'Probier es aus.') + '</p><h2 class="einffrage">Willst du die Einkaufsliste nutzen?</h2>' + einfWahl("einkauf", "Eigener Reiter „Einkauf“ unten")]; }
     if (k === "laeden") return ['Wo kaufst du ein?', 'Wähle deine Läden. Öffnest du die App dort, siehst du gleich deine Einkaufsliste, in der Reihenfolge der Regale.', nahBlock()];
-    if (k === "vorrat") return ['Dein Vorrat', 'Eine Liste von allem, was du zu Hause hast. So kommt nur auf die Einkaufsliste, was wirklich fehlt. Eingekauftes kommt von selbst dazu, Gekochtes geht ab.', '<div class="einfvorrat" aria-hidden="true">' + [["kuehl", "Kühlschrank"], ["obst", "Obst und Gemüse"], ["schrank", "Vorratsschrank"]].map(function (f) { return '<figure><img src="bilder/fach-' + f[0] + '.jpg" alt=""><figcaption><b>' + f[1] + '</b></figcaption></figure>'; }).join("") + '</div>' + einfTest("vorrat") + '<h2 class="einffrage">Willst du den Vorrat nutzen?</h2>' + einfWahl("vorrat", "Eigener Reiter „Vorrat“ unten") + (fnAn("vorrat") ? '<div class="sec-head"><h2>Schneller füllen</h2></div>' + funktionsFelder("einf-funktion", FUNKTIONEN_EXTRA) : '')];
+    if (k === "vorrat") return ['Dein Vorrat', 'Eine Liste von allem, was du zu Hause hast. So kommt nur auf die Einkaufsliste, was wirklich fehlt. Eingekauftes kommt von selbst dazu, Gekochtes geht ab.', '<div class="einfvorrat" aria-hidden="true">' + [["kuehl", "Kühl\u00adschrank"], ["obst", "Obst und Gemüse"], ["schrank", "Vorrats\u00adschrank"]].map(function (f) { return '<figure><img src="bilder/fach-' + f[0] + '.jpg" alt=""><figcaption><b>' + f[1] + '</b></figcaption></figure>'; }).join("") + '</div>' + einfTest("vorrat") + '<h2 class="einffrage">Willst du den Vorrat nutzen?</h2>' + einfWahl("vorrat", "Eigener Reiter „Vorrat“ unten") + (fnAn("vorrat") ? '<div class="sec-head"><h2>Schneller füllen</h2></div>' + funktionsFelder("einf-funktion", FUNKTIONEN_EXTRA) : '')];
     if (k === "woche") { var tg = EINF_TAGE.filter(function (t) { return EINF.tage[t]; }); return ['Der Wochenplan', 'Du legst fest, an welchem Tag du was kochst. Probier es: An welchen Tagen soll es Curry geben?', '<div class="einfwoche" role="group" aria-label="Tage">' + EINF_TAGE.map(function (t) { return '<button data-a="einf-tag" data-w="' + t + '" aria-pressed="' + !!EINF.tage[t] + '"><b>' + t + '</b><i></i></button>'; }).join("") + '</div><p class="small muted" role="status">' + (tg.length ? 'Curry am ' + tg.join(" und ") + '. Alle Zutaten der Woche kommen mit einem Tipp auf die Liste.' : 'Probier es aus.') + '</p><h2 class="einffrage">Willst du den Wochenplan nutzen?</h2>' + einfWahl("woche", "Erscheint auf der Startseite")]; }
     if (k === "naehrwerte") return ['Der Kompass: gut essen, ohne zu zählen', 'Er schaut auf deine Gerichte der letzten vier Wochen, sagt dir, was selten dabei war, und zeigt passende Rezepte von dir. Du findest ihn unten als eigenen Reiter.', '<div class="einfnw' + (showNutri() ? '' : ' aus') + '" aria-hidden="true"><b>' + (kpZahlen() ? 'Kichererbsen-Curry' : showNutri() ? 'Deine vier Wochen' : 'Kichererbsen-Curry') + '</b>' + (kpZahlen() ? '<span class="small muted">Beispiel, pro Portion</span><div>' + [["17 g", "Eiweiß"], ["58 g", "Kohlenhydrate"], ["22 g", "Fett"], ["500", "kcal"]].map(function (w) { return '<span><b>' + w[0] + '</b>' + w[1] + '</span>'; }).join("") + '</div>' : showNutri() ? '<span class="small muted">Beispiel: Gemüse und Fisch kamen gut vor. Linsen und Bohnen dürfen öfter auf den Teller.</span>' : '<span class="small muted">30 Minuten · 4 Portionen</span>') + '</div>' + einfTest("kompass") + '<h2 class="einffrage">Wie willst du es haben?</h2>' + kpStufen("einf-stufe") + '<p class="small muted">Gemerkt wird erst etwas, wenn du „Ausgewogen“ oder „Mit Zahlen“ wählst. Es bleibt auf diesem Gerät. Du kannst jederzeit wechseln.</p><h2 class="einffrage">Wozu das gut ist</h2><ul class="einfgut">' + [["Abwechslung", "Du siehst, welche Gerichte sich gut ergänzen, zum Beispiel Linsen am Montag und viel grünes Gemüse am Donnerstag."], ["Dein Wunsch zählt", "Im Kompass sagst du, worauf du achten willst: zum Beispiel mehr Eisen, antientzündlich essen oder Hinweise für die Schwangerschaft am Rezept. Das bleibt auf diesem Gerät."], ["Kein Tagebuch nötig", "Du kannst Mahlzeiten eintragen, musst aber nicht. Ein Tagesziel gibt es nicht. Ein einzelner Tag entscheidet nichts, die Mischung über Wochen zählt."], ["Dein Tempo", "Kein Essen ist verboten. Du lernst nach und nach, was dir guttut."]].map(function (w) { return '<li><b>' + w[0] + '</b><span>' + w[1] + '</span></li>'; }).join("") + '</ul><p class="small muted">Die Empfehlungen kommen von der <a href="' + KP.QUELLEN.kreis[1] + '" target="_blank" rel="noopener">Deutschen Gesellschaft für Ernährung</a>, die Nährwerte aus dem Bundeslebensmittelschlüssel, der amtlichen deutschen Datenbank. Beides sind Richtwerte und ersetzt keine Beratung.</p>'];
     if (k === "daten") return datenSeite();
@@ -13242,11 +13331,20 @@ root.RezeptKern = api;
   function kpAusSheet() { sheet('<h2>Kompass</h2><p class="small muted">Er zeigt, was in deinen Gerichten der letzten vier Wochen selten vorkam, und findet passende Rezepte bei dir. Ohne Tagebuch und ohne Tagesziel. Gemerkt wird erst etwas, wenn er an ist, und nur auf diesem Gerät.</p><button class="btn accent" data-a="kp-an">Kompass einschalten</button><button class="btn soft" data-a="close-sheet">Schließen</button>'); }
   // Erste Seite nach Jakobs Artefakt „Kompass“ (27.12.2026): ein Bild, ein Hinweis, der Rest auf eigenen Seiten (UI.kpSeite). Erklärungen und Quellen stehen dort, nicht hier
   var KP_WORT = ["selten", "ab und zu", "oft"], KP_BLATT = { huelse: "Hülsenfrüchte", gemuese: "Gemüse", vollkorn: "Vollkorn", nuss: "Nüsse", fisch: "Fisch", omega: "Omega-3" };
-  function kpBild(r) {
+  // Wunsch und Wirklichkeit (Jakob, 27.12.2026): Der Bogen am Rand markiert, worauf man achtet; reicht das Blatt heran, war es oft dabei. Darunter je Wunsch, in wie vielen Gerichten
+  function kpZielStand(z) { return KP.zielStand(kpDaten().l.map(function (x) { var e = !x.w && x.id && S.recipes[x.id], w = e ? kpWerte(e.recipe) : null; return w ? Object.assign({}, x, { w: w }) : x; }), z); }
+  function kpZielText(z, s) { return s.treffer + " von " + s.n + (z === "wfleisch" ? " ohne Fleisch" : ""); }
+  function kpZielSaeulen(s) { return '<span class="kpwo" aria-hidden="true">' + s.wochen.map(function (w) { return '<i' + (w.n ? '' : ' class="leer"') + '><b style="height:' + (w.n ? Math.round(w.t / w.n * 100) : 0) + '%"></b></i>'; }).join("") + '</span>'; }
+  function kpZiele(ziele) {
+    var l = ziele.map(function (z) { return [z, kpZielStand(z)]; }).filter(function (x) { return x[1] && x[1].n; }); if (!l.length) return "";
+    return '<div class="kpziele"><p class="small muted">So oft war dabei, worauf du achtest</p>' + l.map(function (x) { var t = KP.ZIELE.filter(function (y) { return y[0] === x[0]; })[0][1]; return '<button data-a="kp-seite" data-v="ziel:' + x[0] + '" aria-label="' + esc(t) + ': ' + kpZielText(x[0], x[1]) + ' Gerichten"><span class="t">' + esc(t) + '</span><span class="z">' + x[1].treffer + ' von ' + x[1].n + (x[0] === "wfleisch" ? ' ohne' : '') + '</span>' + kpZielSaeulen(x[1]) + '</button>'; }).join("") + '</div>';
+  }
+  function kpBild(r, ziele) {
+    var achte = {}; (ziele || []).forEach(function (z) { (KP.ZIEL_BLATT[z] || []).forEach(function (k) { achte[k] = 1; }); });
     var W = [44, 70, 98], P = function (a, x) { return (170 + x * Math.cos(a)).toFixed(1) + " " + (140 + x * Math.sin(a)).toFixed(1); }, T = [[170, 26, "middle"], [286, 108, "start"], [240, 250, "start"], [100, 250, "end"], [54, 108, "end"]], n = 0;
     var h = [30, 64, 98].map(function (x) { return '<circle class="ring" cx="170" cy="140" r="' + x + '"/>'; }).join("") + r.l.map(function (b, i) {
       var a = -Math.PI / 2 + i * 2 * Math.PI / 5, w = W[b.s], t = T[i]; if (b.k === r.zeigt) n = i * 72;
-      return '<g data-a="kp-seite" data-v="' + b.k + '" role="button" tabindex="0" aria-label="' + KP_BLATT[b.k] + ': ' + KP_WORT[b.s] + '"><path fill="transparent" d="M170 140L' + P(a - .62, 126) + 'A126 126 0 0 1 ' + P(a + .62, 126) + 'Z"/><path class="blatt s' + b.s + '" d="M170 140L' + P(a - .5, w) + 'A' + w + ' ' + w + ' 0 0 1 ' + P(a + .5, w) + 'Z"/><text x="' + t[0] + '" y="' + t[1] + '" text-anchor="' + t[2] + '">' + KP_BLATT[b.k] + '</text></g>';
+      return '<g data-a="kp-seite" data-v="' + b.k + '" role="button" tabindex="0" aria-label="' + KP_BLATT[b.k] + ': ' + KP_WORT[b.s] + (achte[b.k] ? ", darauf achtest du" : "") + '"><path fill="transparent" d="M170 140L' + P(a - .62, 126) + 'A126 126 0 0 1 ' + P(a + .62, 126) + 'Z"/><path class="blatt s' + b.s + '" d="M170 140L' + P(a - .5, w) + 'A' + w + ' ' + w + ' 0 0 1 ' + P(a + .5, w) + 'Z"/><text x="' + t[0] + '" y="' + t[1] + '" text-anchor="' + t[2] + '">' + KP_BLATT[b.k] + '</text>' + (achte[b.k] ? '<path class="achte' + (b.s === 2 ? ' da' : '') + '" d="M' + P(a - .5, 105) + 'A105 105 0 0 1 ' + P(a + .5, 105) + '"/>' : '') + '</g>';
     }).join("");
     return '<svg class="kpbild" viewBox="-30 6 400 256" role="group" aria-label="Deine vier Wochen als Kompass">' + h + (r.zeigt ? '<path class="nadel" transform="rotate(' + n + ' 170 140)" d="M170 58L178 140L170 160L162 140Z"/>' : '') + '<circle class="mitte" cx="170" cy="140" r="6"/></svg>';
   }
@@ -13256,7 +13354,7 @@ root.RezeptKern = api;
     if (UI.kpSeite) return kpUnterseite(UI.kpSeite); var seit = Date.now(); setTimeout(function () { if (!(UI.finger > seit)) kpTipp(); }, 350); // nur, wenn noch nichts angetippt wurde
     var k = kpDaten(), a = kpAuswertung(), r = KP.rose(a, S.prefs.diet), x = a.hinweise[0], h = "", heute = kpHeuteListe(k), ziele = k.ziele.filter(function (z) { return z !== "schwanger"; });
     h += '<button class="btn accent" data-a="kp-mahl">' + ic("plus") + 'Mahlzeit eintragen</button>';
-    h += '<section class="group kpkopf"><div class="sec-head"><h2>Deine letzten vier Wochen</h2>' + erklaer("So liest du das Bild", '<p>Je länger ein Blatt, desto öfter war es dabei. Die Nadel zeigt auf das, was öfter sein darf. Tippe ein Blatt an, dann siehst du Empfehlung, Quelle und passende Rezepte.</p><p>Ein einzelner Tag entscheidet nichts, die Mischung über Wochen zählt.</p>') + '</div>' + kpBild(r) + '</section>';
+    h += '<section class="group kpkopf"><div class="sec-head"><h2>Deine letzten vier Wochen</h2>' + erklaer("So liest du das Bild", '<p>Je länger ein Blatt, desto öfter war es dabei. Die Nadel zeigt auf das, was öfter sein darf. Tippe ein Blatt an, dann siehst du Empfehlung, Quelle und passende Rezepte.</p>' + (ziele.length ? '<p>Der Bogen am Rand zeigt, worauf du achtest. Reicht das Blatt bis dorthin, war es oft dabei. Die vier Säulen darunter sind die vier Wochen: je voller, desto mehr Gerichte passten.</p>' : '') + '<p>Ein einzelner Tag entscheidet nichts, die Mischung über Wochen zählt.</p>') + '</div>' + kpBild(r, ziele) + kpZiele(ziele) + '</section>';
     if (!a.genug) h += '<section class="group kph"><b>' + (a.n ? 'Noch ' + a.fehlen + (a.fehlen === 1 ? ' Gericht' : ' Gerichte') : 'Koch erst einmal los') + '</b><span>Ab ' + KP.MIN_GERICHTE + ' Gerichten zeigt die Nadel eine Richtung.</span></section>';
     else if (!x) h += '<section class="group kph"><b>Schön gemischt</b><span>Von allem war etwas dabei. Weiter so.</span></section>';
     else { var p = kpPassend(x)[0]; h += '<section class="group kph"><b>' + esc(x.titel) + '</b><span>' + (p ? esc(titleOf(p.e)) + ' passt gut.' : 'Dazu hast du noch kein Rezept.') + '</span><button class="btn soft" data-a="kp-seite" data-v="' + x.k + '">' + (p ? 'Rezepte ansehen' : 'Mehr dazu') + '</button></section>'; }
@@ -13280,7 +13378,7 @@ root.RezeptKern = api;
     if (v === "ziele") return kpSeiteKopf("Worauf ich achte") + '<div class="kpseite"><div class="wrapchips">' + KP.ZIELE.map(function (z) { var an = k.ziele.indexOf(z[0]) !== -1; if (z[0] === "wfleisch" && /^veg/.test(S.prefs.diet) && !an) return ""; return '<button class="chip' + (an ? " on" : "") + '" data-a="kp-ziel" data-z="' + z[0] + '" aria-pressed="' + an + '">' + esc(z[1]) + '</button>'; }).join("") + '</div>' +
       (k.ziele.length ? '<div class="group">' + KP.ZIELE.filter(function (z) { return k.ziele.indexOf(z[0]) !== -1; }).map(function (z) { return kpZeile(z[0] === "schwanger" ? "schwanger" : "ziel:" + z[0], esc(z[1]), z[0] === "schwanger" ? "Offizielle Hinweise" : "Erklärung und Rezepte", z[0] === "schwanger" ? "heart" : "check"); }).join("") + '</div>' : '<p class="small muted">Wochenvorschläge richten sich ein wenig danach.</p>') + '</div>';
     if (v === "schwanger") return kpSeiteKopf("Schwangerschaft") + '<div class="kpseite"><section class="group kpk"><ul class="tippliste">' + KP.SCHWANGER.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join("") + '</ul></section><p class="small">An jedem Rezept steht jetzt oben, worauf du achten solltest.</p>' + erklaer("Was die App dabei nicht kann", '<p>Die App liest dafür nur Zutaten und Schritte und kann etwas übersehen. Besprich alles mit deiner Ärztin, deinem Arzt oder deiner Hebamme.</p>', "Grenzen") + '<div class="kpquellen">' + kpQuelle("schwanger") + kpQuelle("roh") + kpQuelle("gegart") + '</div></div>';
-    if (v.indexOf("ziel:") === 0 && KP.ZIEL[v.slice(5)]) { var z = KP.ZIELE.filter(function (y) { return y[0] === v.slice(5); })[0], p = KP.passend(kpListe(), z[0]).slice(0, 8); return kpSeiteKopf(z[1]) + '<div class="kpseite"><section class="group kph"><span>' + esc(z[2].text) + '</span>' + kpQuelle(z[2].q) + '</section><section class="sec"><div class="sec-head"><h2>Passt aus deinen Rezepten</h2></div>' + (p.length ? kpRezeptZeilen(p) : leer) + '</section></div>'; }
+    if (v.indexOf("ziel:") === 0 && KP.ZIEL[v.slice(5)]) { var z = KP.ZIELE.filter(function (y) { return y[0] === v.slice(5); })[0], p = KP.passend(kpListe(), z[0]).slice(0, 8); var st = kpZielStand(z[0]); return kpSeiteKopf(z[1]) + '<div class="kpseite">' + (st && st.n ? '<section class="group kph kpzs"><b>In vier Wochen: ' + kpZielText(z[0], st) + '</b>' + kpZielSaeulen(st) + '<span>' + (st.treffer ? 'Zuletzt: ' + esc(st.l.map(kpName).filter(function (n, i, a) { return a.indexOf(n) === i; }).slice(0, 3).join(", ")) : 'Bisher war nichts Passendes dabei.') + '</span></section>' : '') + '<section class="group kph"><span>' + esc(z[2].text) + '</span>' + kpQuelle(z[2].q) + '</section><section class="sec"><div class="sec-head"><h2>Passt aus deinen Rezepten</h2></div>' + (p.length ? kpRezeptZeilen(p) : leer) + '</section></div>'; }
     if (v === "heute") return kpSeiteKopf("Heute") + '<div class="kpseite">' + kpHeute(k) + (k.l.length && !kpZahlen() ? '<button class="btn ghost" data-a="kp-leeren">Verlauf löschen</button>' : '') + '</div>';
     if (v === "zahlen" && kpZahlen()) return kpSeiteKopf("Zahlen") + '<div class="kpseite">' + kpVerlauf(k) + '</div>';
     if (v === "wissen") { var an = S.prefs.kompassTipp !== false; return kpSeiteKopf("Gut zu wissen") + '<div class="kpseite"><div class="group">' + (S.prefs.diet === "vegan" ? [[KP.B12.titel, KP.B12.text, KP.B12.q]] : []).concat(KP.wissen(S.prefs.diet)).map(function (w) { return '<button class="row" data-a="tipp-auf" data-t="' + esc(w[0]) + '" data-h="' + esc('<p>' + esc(w[1]) + '</p>' + kpQuelle(w[2])) + '" aria-haspopup="dialog"><span class="main"><span class="title">' + esc(w[0]) + '</span></span>' + ic("chev", "chev") + '</button>'; }).join("") + '</div><div class="group"><div class="row"><span class="main"><span class="title">Tipp beim Öffnen</span><span class="sub">Einmal am Tag, nur im Kompass</span></span><button class="toggle" role="switch" aria-checked="' + an + '" aria-label="Tipp beim Öffnen" data-a="kp-tipp" data-keep="1"></button></div></div></div>'; }
@@ -13979,7 +14077,7 @@ root.RezeptKern = api;
       '<button class="iconbtn" data-a="more" data-id="' + esc(id) + '" aria-label="Mehr">' + ic("more") + '</button></div></header>' +
       '<section class="hero">' + (S.fotos && S.fotos[id] ? '<img class="titelbild" src="' + S.fotos[id] + '" alt="Dein Foto von ' + esc(titleOf(e)) + '">' : beispielBild(e) ? '<img class="titelbild beispiel" src="bilder/' + beispielBild(e) + '.jpg" alt="Beispielbild, mit KI erstellt"><p class="tiny muted kihinweis" style="margin:0 2px">Beispielbild (KI)</p>' : '') + '<div class="tags">' + (r.labels || []).filter(function (l) { return l.gruppe === "Gang"; }).map(function (l) { return '<span class="tag">' + esc(l.label) + '</span>'; }).join("") +
       (r.titleGuessed ? '<span class="badge warn">Titel vorgeschlagen</span>' : '') + (e.example ? '<span class="badge">Beispiel</span>' : '') + (orig ? '<span class="badge">Original</span>' : '') + '</div>' +
-      '<h1>' + esc(orig && r.titleOriginal ? r.titleOriginal : titleOf(e)) + '</h1>' + (meta.length ? '<p class="small muted">' + esc(meta.join(" · ")) + '</p>' : '') + '</section></div>' + pruefBox(id, e) + geraetBox(id, e) + niveauBox(e) +
+      '<h1>' + (orig && r.titleOriginal ? esc(r.titleOriginal) : titelHtml(e)) + '</h1>' + (meta.length ? '<p class="small muted">' + esc(meta.join(" · ")) + '</p>' : '') + '</section></div>' + pruefBox(id, e) + geraetBox(id, e) + niveauBox(e) +
       (function () { var za = zeitAnzeige(e); return '<div class="facts"><button class="fact" style="border:0;font:inherit;color:inherit;background:none" data-a="zeit" data-id="' + esc(id) + '" aria-label="Zeit: ' + (za.min ? za.min + ' Minuten, ' + za.art : 'unbekannt') + '. Antippen, um deine Zeit einzutragen"><b>' + (za.min && /geschätzt/.test(za.art) ? '<span class="tiny">ca. </span>' : '') + fmtMin(za.min) + '</b><span>' + (za.min ? minUnit(za.min) + (r.timeOvernight ? " + über Nacht" : "") + (za.art === "bei dir" ? " bei dir" : "") : (r.timeOvernight ? "über Nacht" : "Zeit unbekannt")) + '</span></button>'; })() +
       (kpZahlen() ? '<div class="fact"><b>' + (n && n.reliable && n.perServing ? n.values.kcal : "–") + '</b><span>kcal pro ' + (n && n.perUnit === "Stück" ? "Stück" : "Portion") + '</span></div>' :
         '<div class="fact"><b' + (String(r.difficulty || "").length > 8 ? ' class="lang"' : '') + '>' + esc(r.difficulty || "–") + '</b><span>Aufwand</span></div>') +
@@ -13996,8 +14094,8 @@ root.RezeptKern = api;
       ((m.missing || S.shopping.list.some(function (x) { return x.id === id && x.servings !== serv; })) && fnAn("einkauf") ? '<button class="btn ' + (onList ? "soft" : "accent") + '" data-a="to-list" data-id="' + esc(id) + '">' + ic(onList ? "check" : "bag") + (onList ? "Auf der Einkaufsliste · aktualisieren" : m.missing + (m.missing === 1 ? " fehlende Zutat" : " fehlende Zutaten") + " auf die Liste") + '</button>' : '') + '</section>' +
       (function () { var tage = planDieseWoche().filter(function (t) { return t.ids.indexOf(id) !== -1; }).map(function (t) { return t.name; });
         var heute = e.lastCooked && relDay(e.lastCooked) === "heute";
-        return '<div style="display:flex;gap:8px">' + (fnAn("woche") ? '<button class="btn soft" style="flex:1" data-a="plan" data-id="' + esc(id) + '">' + ic("clock") + (tage.length ? 'Geplant: ' + esc(tage.join(", ")) : 'Einplanen') + '</button>' : '') +
-          '<button class="btn soft" style="flex:1" data-a="mark-cooked" data-id="' + esc(id) + '"' + (heute ? ' aria-pressed="true"' : '') + '>' + ic("check") + (heute ? 'Heute gekocht' : 'Gekocht') + '</button></div>'; })() +
+        return '<div class="btnrow">' + (fnAn("woche") ? '<button class="btn soft" data-a="plan" data-id="' + esc(id) + '">' + ic("clock") + (tage.length ? 'Geplant: ' + esc(tage.join(", ")) : 'Einplanen') + '</button>' : '') +
+          '<button class="btn soft"' + (fnAn("woche") ? '' : ' style="grid-column:1/-1"') + ' data-a="mark-cooked" data-id="' + esc(id) + '"' + (heute ? ' aria-pressed="true"' : '') + '>' + ic("check") + (heute ? 'Heute gekocht' : 'Gekocht') + '</button></div>'; })() +
       (function () { var g = K.geraete(r); return g.length && !hideSteps ? '<p class="have-line">Du brauchst: ' + esc(g.join(" · ")) + '</p>' : ''; })() +
       '</div><div class="rteil">' +
       (hideSteps ? '<section class="sec"><div class="sec-head"><h2>Zubereitung</h2></div><div class="note info"><b>Die Zubereitung erscheint hier, sobald sie auf Deutsch übersetzt ist.</b><span>Die App übersetzt sie auf deinem iPhone (Bergamot, Open Source) – privat und nach dem ersten Laden auch offline.</span><button class="btn accent" data-a="translate" data-id="' + esc(id) + '">' + ic("lang") + 'Jetzt übersetzen</button></div></section>' : '') +
@@ -14041,7 +14139,7 @@ root.RezeptKern = api;
   // Umgerechnete Menge: Stückzahlen (Zwiebeln, Zehen, Dosen …) auf halbe Stück, Löffel auf Viertel (ab 3 auf halbe), unter 1 kg/l in g/ml
   function sqZahl(i, v, f) {
     var x = v * f, u = i.unit || ""; if (f === 1) return x;
-    if (/^(|Stk|Zehe|Dose|Glas|Bund|Pck|Stange|Zweig|Blatt|Scheibe|Becher|Handvoll|Prise)$/.test(u)) return Math.max(0.5, Math.round(x * 2) / 2);
+    if (/^(|Stk|Zehe|Dose|Glas|Bund|Pck|Netz|Flasche|Stange|Zweig|Blatt|Scheibe|Becher|Handvoll|Prise)$/.test(u)) return Math.max(0.5, Math.round(x * 2) / 2);
     if (/^(EL|TL|Tasse)$/.test(u)) return x >= 3 ? Math.round(x * 2) / 2 : Math.max(0.25, Math.round(x * 4) / 4);
     return K.rundeMenge(x, u);
   }
@@ -14066,7 +14164,7 @@ root.RezeptKern = api;
     (c.besucht = c.besucht || {})[c.step] = 1; (c.aktionen = c.aktionen || []).push(Date.now()); // für die Ausreißer-Prüfung (L)
     var e = S.recipes[c.id], r = e.recipe, cl = cookList(r), k = c.step, last = k === cl.length - 1;
     if (c.gezeigt !== k) { c.gezeigt = k; c.seit = Date.now(); } kochMerken();
-    var serv = portionenWahl(c.id) || defaultServings(r), f = r.servings ? serv / r.servings : 1;
+    var serv = c.serv, f = r.servings ? serv / r.servings : 1;
     var seenC = {}, idx = cl[k].zutaten || (K.stepIngredients(r)[cl[k].k] || []);
     var ings = idx.map(function (n) { var i = r.ingredients[n]; if (!i || i.weg || seenC[n]) return null; seenC[n] = 1; return clean2((i.qty != null && i.qtyEstimated ? "≈ " : "") + mengeVon(i, f) + " " + nameVon(i, f)) + ((cl[k].ergaenzt || []).indexOf(n) !== -1 ? " · im Rezept ohne eigenen Schritt" : ""); }).filter(Boolean);
     ebeneMerken();
@@ -14094,7 +14192,7 @@ root.RezeptKern = api;
     if (!min) return;
     tonAn();
     UI.timers.push({ id: Date.now(), text: text, end: Date.now() + min * 60000, fertig: false });
-    if (UI.cook) (UI.cook.aktionen = UI.cook.aktionen || []).push(Date.now(), Date.now() + min * 60000); // ein laufender Timer ist keine Pause
+    if (UI.cook) { UI.cook.fest = 1; (UI.cook.aktionen = UI.cook.aktionen || []).push(Date.now(), Date.now() + min * 60000); kochMerken(); } // ein laufender Timer ist keine Pause
     toast("Timer läuft: " + text.split(" · ")[0]);
     timerMerken(); timerZeigen(); timerLaufen();
   }
@@ -14103,11 +14201,14 @@ root.RezeptKern = api;
   function uhrzeit(t) { return new Date(t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); }
   // Kochmodus und Timer überstehen einen Neustart (iOS beendet Web-Apps im Hintergrund); nach zwölf Stunden zählt der Stand nicht mehr
   var KOCH_MAX = 12 * 36e5;
+  // Nur geöffnet (erster Schritt, kein Timer) verdrängt den Stand eines anderen Rezepts nicht, das schon weiter ist
+  function kochBegonnen(k) { return k.step > 0 || !!k.fest || Object.keys(k.besucht || {}).length > 1; }
   function kochMerken() {
-    var c = UI.cook; if (!c) delete S.meta.kochen;
-    else S.meta.kochen = { id: c.id, step: c.step, start: c.start, at: Date.now(), besucht: Object.assign({}, c.besucht), aktionen: (c.aktionen || []).slice(-200), spur: c.spur || 0 };
+    var c = UI.cook, alt = S.meta.kochen; if (istObjekt(alt) && alt.id !== c.id && S.recipes[alt.id] && Date.now() - alt.at < KOCH_MAX && kochBegonnen(alt) && !kochBegonnen(c)) return;
+    S.meta.kochen = { id: c.id, step: c.step, start: c.start, at: Date.now(), besucht: Object.assign({}, c.besucht), aktionen: (c.aktionen || []).slice(-200), spur: c.spur || 0, serv: c.serv, fest: c.fest || 0 };
     save("meta");
   }
+  function kochPortionen(id) { return UI.cook && UI.cook.id === id && UI.cook.serv || portionenWahl(id) || defaultServings(S.recipes[id].recipe); } // beim Kochen fest, auch über Mitternacht
   function kochLaden() { // beim Start: nur Brauchbares und Frisches behalten
     var k = S.meta.kochen, jetzt = Date.now(), ok = istObjekt(k) && Object.prototype.hasOwnProperty.call(S.recipes, k.id) && !S.recipes[k.id].verworfen && k.step >= 0 && k.start > 0 && k.at <= jetzt && jetzt - k.at < KOCH_MAX;
     if (k && !ok) { delete S.meta.kochen; save("meta"); }
@@ -14217,12 +14318,12 @@ root.RezeptKern = api;
   }
   function kochWeiter() {
     var k = S.meta.kochen; if (!k || !S.recipes[k.id]) return; tonAn(); UI.detail = k.id; UI.tab = "rezepte";
-    startCook(k.id, { id: k.id, step: Math.max(0, Math.min(k.step, cookList(S.recipes[k.id].recipe).length - 1)), start: k.start, besucht: k.besucht, aktionen: k.aktionen, spur: k.spur }); render(); window.scrollTo(0, 0);
+    startCook(k.id, { id: k.id, step: Math.max(0, Math.min(k.step, cookList(S.recipes[k.id].recipe).length - 1)), start: k.start, besucht: k.besucht, aktionen: k.aktionen, spur: k.spur, fest: k.fest, serv: k.serv > 0 && k.serv <= 100 ? k.serv : 0 }); render(); window.scrollTo(0, 0);
   }
   function startCook(id, stand) {
-    UI.cook = stand || { id: id, step: 0, start: Date.now() }; stimmeAlles(); STIMME.liest = !!S.prefs.vorlesen && !!SPRECHEN; renderCook(); wachAn();
+    UI.cook = stand || { id: id, step: 0, start: Date.now() }; if (!UI.cook.serv) UI.cook.serv = kochPortionen(id); stimmeAlles(); STIMME.liest = !!S.prefs.vorlesen && !!SPRECHEN; renderCook(); wachAn();
   }
-  function endCook() { stimmeAlles(); UI.cook = null; kochMerken(); renderCook(); wachAus(); }
+  function endCook() { var id = (UI.cook || {}).id; stimmeAlles(); UI.cook = null; if ((S.meta.kochen || {}).id === id) { delete S.meta.kochen; save("meta"); } renderCook(); wachAus(); }
   function clean2(s) { return String(s).replace(/\s+/g, " ").trim(); }
   function fmtG(x) { return x == null ? "–" : String(x).replace(".", ","); }
   function nextHint(r, e) {
@@ -14263,7 +14364,7 @@ root.RezeptKern = api;
   }
   function kochZutat(r, i, f) { return clean2((i.qty != null && i.qtyEstimated ? "etwa " : "") + mengeVon(i, f) + " " + nameVon(i, f)); }
   function kochJetzt() {
-    var c = UI.cook, r = S.recipes[c.id].recipe, cl = cookList(r), x = cl[c.step], f = r.servings ? (portionenWahl(c.id) || defaultServings(r)) / r.servings : 1, da = {};
+    var c = UI.cook, r = S.recipes[c.id].recipe, cl = cookList(r), x = cl[c.step], f = r.servings ? c.serv / r.servings : 1, da = {};
     var idx = (x.zutaten || K.stepIngredients(r)[x.k] || []).filter(function (n) { if (da[n] || !r.ingredients[n] || r.ingredients[n].weg) return false; return da[n] = 1; });
     return { r: r, cl: cl, x: x, f: f, vor: cl[0].bereitlegen ? 1 : 0, zutaten: idx.map(function (n) { return kochZutat(r, r.ingredients[n], f); }) };
   }
@@ -14445,8 +14546,10 @@ root.RezeptKern = api;
     var el = $("#extra-q"), t = el ? el.value.replace(/\s+/g, " ").trim().slice(0, 60) : "";
     if (!t) { if (el) el.focus(); return; }
     S.shopping.extra = S.shopping.extra || [];
-    if (!S.shopping.extra.some(function (x) { return x.t.toLowerCase() === t.toLowerCase(); })) S.shopping.extra.push({ t: t, at: Date.now() });
-    save("shopping"); render();
+    var da = S.shopping.extra.filter(function (x) { return x.t.toLowerCase() === t.toLowerCase(); })[0], wagen = da && S.shopping.done["x:" + da.t];
+    if (!da) S.shopping.extra.push({ t: t, at: Date.now() });
+    else if (wagen) { delete S.shopping.done["x:" + da.t]; if (da.gebucht) delete da.gebucht; else { var vk = extraItem(da).vk; if (vk) einkaufVorrat(vk); } } // wie Haken weg: Vorrat wie vorher
+    save("shopping"); render(); if (da) toast("„" + da.t + "“ " + (wagen ? "ist wieder offen" : "steht schon auf der Liste"));
     var n = $("#extra-q"); if (n) try { n.focus({ preventScroll: true }); } catch (e) { /* egal */ }
   }
   function ohneAdd(liste, sel) {
@@ -15938,9 +16041,9 @@ root.RezeptKern = api;
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
-    { id: 10, version: "0.20.90", punkte: [
+    { id: 10, version: "0.20.91", punkte: [
       "Alles in einem Reiter: „Kombüse“ zeigt Ideen, Woche und Kategorien. Die Lupe öffnet Suche und Kacheln.",
-      "Neu: Der Kompass zeigt, was in deinen Gerichten selten vorkommt. Einschalten unter Einstellungen → „Funktionen“.",
+      "Neu: Der Kompass zeigt, was in deinen Gerichten selten vorkommt. Er zeigt auch, ob dabei war, worauf du achtest. Einschalten unter Einstellungen → „Funktionen“.",
       "Neu: Mahlzeiten kannst du sprechen. Die Erkennung läuft nur auf deinem Gerät.",
       "Neu: Kinder im Haushalt. Portionen und Hinweise passen sich dem Alter an.",
       "Neu: Rezepte aus Büchern fotografieren, über das + unten rechts.",
