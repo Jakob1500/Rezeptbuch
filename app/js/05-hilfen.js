@@ -251,7 +251,7 @@
   function ernaehrungFragen(id) {
     var e = S.recipes[id]; if (!e || e.example || !nichtDiaetName() || passtZurDiaet(e.recipe)) return false;
     var ev = e.recipe.dietEvidence || {}, wo = [ev.meat, ev.fish, ev.dairy, ev.egg, ev.honey].filter(Boolean).join(", "), offen = nurUnsicher(e.recipe) ? e.recipe.dietUnsicher.join(", ") : "";
-    sheet('<h2>' + esc(nichtDiaetName()) + '</h2><p>„' + esc(titleOf(e)) + '“ ' + (offen ? 'passt vielleicht nicht zu deiner Ernährung (' + esc(S.prefs.diet) + '). Unklar ist: ' + esc(offen) : 'passt nicht zu deiner Ernährung (' + esc(S.prefs.diet) + ')' + (wo ? ' – erkannt: ' + esc(wo) : '')) + '.</p>' +
+    sheet('<h2>' + (offen ? 'Vielleicht nicht ' + esc(S.prefs.diet) : esc(nichtDiaetName())) + '</h2><p>„' + esc(titleOf(e)) + '“ ' + (offen ? 'passt vielleicht nicht zu deiner Ernährung (' + esc(S.prefs.diet) + '). Unklar ist: ' + esc(offen) : 'passt nicht zu deiner Ernährung (' + esc(S.prefs.diet) + ')' + (wo ? ' – erkannt: ' + esc(wo) : '')) + '.</p>' +
       '<p class="small muted">Gespeichert erscheint es überall wie die anderen Rezepte und zusätzlich unter „' + esc(nichtDiaetName()) + '“ in der Suche.</p>' +
       '<div class="btnrow"><button class="btn soft" data-a="ernaehrung-nein" data-id="' + id + '">Nicht speichern</button><button class="btn" data-a="ernaehrung-ja" data-id="' + id + '">Trotzdem speichern</button></div>');
     return true;
