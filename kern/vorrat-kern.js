@@ -178,10 +178,16 @@
   var KURZ = [[/\bs(ü|ue)(ß|ss)kart\w*\.?/i, "Süßkartoffeln"], [/\bveg\w*\.?\b.*\bhack\w*|\bhack\w*\b.*\bveg\w*/i, "Veganes Hack"], [/\bsp\.?\s*kart(off?|offeln?)?\b\.?/i, "Kartoffeln"], [/\b(speise)?kart(off?|\.)(?!e)\.?/i, "Kartoffeln"], [/\bkaro?tt\b\.?/i, "Karotten"], [/\bzwieb\b\.?/i, "Zwiebeln"], [/\btom\.?\s*(pass|passiert)\w*\.?|\bpass\w*\.?\s*tom\w*\.?|\bpassata\b/i, "passierte Tomaten"], [/\btom(at)?\.?\s*(st(ü|u)?(ck)?|stückig|gehackt|geh)\w*\.?/i, "stückige Tomaten"], [/\btomatenm\w*\.?/i, "Tomatenmark"], [/\b(rispen|strauch|cherry|cocktail|kirsch)[\s-]*tom\w*\.?/i, "Tomaten"], [/\btom\b\.?/i, "Tomaten"], [/\bchamp(ig)?\b\.?/i, "Champignons"], [/\bjogh?\b\.?/i, "Joghurt"], [/\bh-?milch\b|\bvollm(ilch)?\b\.?|\bfrischm(ilch)?\b\.?/i, "Milch"], [/\bhafer(dr(ink)?|milch)\b\.?|\bhafer\s+(barista|drink|voll)\b/i, "Hafermilch"], [/\bsoja(dr(ink)?|milch)\b\.?|\bsoya\s+(drink)?/i, "Sojamilch"], [/\bkicher(erb?|erbs)?\b\.?/i, "Kichererbsen"], [/\bkidn(ey)?(b|bohn)?\b\.?/i, "Kidneybohnen"], [/\bhaferfl(ock)?\b\.?/i, "Haferflocken"], [/\bspagh?(etti)?\b\.?/i, "Spaghetti"], [/\bbasm(ati)?\b\.?(\s*reis)?/i, "Basmatireis"], [/\bweizenm(ehl)?\b\.?/i, "Weizenmehl"], [/\bsal(at)?\s*gurken?\b|\bschlangeng\w*/i, "Gurke"], [/\bpaprika\s*(rot|gelb|grün|mix|tricolor|ampel)\b/i, "Paprika"], [/\bknobl\b\.?/i, "Knoblauch"], [/\bbana?n?\b\.?/i, "Bananen"], [/\bzitr\b\.?/i, "Zitronen"], [/\bblattsp(inat)?\b\.?/i, "Spinat"], [/\bkokosm(ilch)?\b\.?/i, "Kokosmilch"], [/\brapsö?l?\b/i, "Rapsöl"], [/\boliven(ö|oe)?l?\b\.?/i, "Olivenöl"], [/\bsonnenbl\w*\.?\s*öl\b/i, "Sonnenblumenöl"], [/\bräucherto?f?u?\b/i, "Räuchertofu"], [/\bmozz(arella)?\b\.?/i, "Mozzarella"], [/\beier\b.*$/i, "Eier"], [/\bschlags(ahne)?\b\.?/i, "Schlagsahne"], [/\bkichererb\w*/i, "Kichererbsen"], [/\bsüßkart\w*\.?/i, "Süßkartoffeln"]];
   function titel(s) { return s.toLowerCase().replace(/(^|[\s-])([a-zäöü])/g, function (_, a, b) { return a + b.toUpperCase(); }); }
   function mengeText(s) {
-    var m = String(s || "").match(/(?:(\d+)\s*[x×]\s*)?(\d+(?:[.,]\d+)?)\s*(kg|g|gr|ml|l|liter)\b/i); if (!m) return null;
-    var v = parseFloat(m[2].replace(",", ".")), u = m[3].toLowerCase(); if (u === "kg" || u === "l" || u === "liter") v *= 1000;
+    var m = String(s || "").match(/(?:(\d+)\s*[x×]\s*)?(\d+(?:[.,]\d+)?)\s*(kg|g|gr|ml|cl|l|liter)\b/i); if (!m) return null;
+    var v = parseFloat(m[2].replace(",", ".")), u = m[3].toLowerCase(); if (u === "kg" || u === "l" || u === "liter") v *= 1000; else if (u === "cl") v *= 10;
     v *= m[1] ? +m[1] : 1; return v >= 5 && v <= 20000 ? Math.round(v) : null;
   }
+  /** Inhalt einer Packung in g/ml: „500 g“, „75 cl“, „10 Eier“, „6 Stück“ (Stückgewicht der Zutat), „500“; Dosen Hülsenfrüchte zählen abgetropft (27.12.2026) */
+  function packMenge(text, key, tabelle) {
+    var t = String(text || "").trim(), g = mengeText(t), m; if (!g && (m = t.match(/^(\d{1,3})(?:er)?[\s-]*(?:stück|stk|st|eier|ei|eggs?|pieces?|pcs|x)?\.?(?:[\s-]*(?:packung|pack))?$/i)) && (tabelle && !/^\d+$/.test(t))) { var i = K.parseIngredientLine(m[1] + " " + anzeige(key)); g = i && i.key ? Math.round(K.zutatGramm(i, tabelle)) || null : null; }
+    if (!g && /^\d{2,5}$/.test(t) && +t >= 50) g = +t; /* „10“ allein könnte Stück heißen */ if (!(g >= 5 && g <= 20000)) return null; return abgetropft(key, g);
+  }
+  function abgetropft(key, g) { return g && PACK[key] === 240 && g >= 350 && g <= 450 ? 240 : g; }
   var DROGERIE = /(spül|wasch|reiniger|toilettenp|küchenrolle|\bzahn(?!brasse)|shampoo|duschgel|seife(?!nkraut)|\bdeo\b|\bdeo[\s-]?(spray|roller|stick|dorant)|windel|müllb|alufolie|backpapier|frischhalte|taschent|batterie|\b(schnitt)?blumen(?!kohl)|rosen\b|kerze|zeitung|zeitschrift|zigaret|tabak|\bkatzen|\bhunde(?!rt)|servietten)/i; // nicht: Sonnenblumenöl, Blumenkohl, Löwenzahn, Zahnbrasse, Fideo
   // Putzmittel und Drogerie auf dem Bon (Jakob, 24.12.2026): Abkürzungen und Marken → üblicher Name. Reihenfolge zählt: Genaues zuerst.
   var HAUSHALT = [[/klopapier|toi(l|\.|letten|let)*[\s.-]*pap|toipa\b|\btopa\b/, "Toilettenpapier"], [/küchen(rolle|tüch|papier|krepp)|kü\.?[\s-]?rolle|\bzewa\b/, "Küchenrolle"], [/taschent(uch|üch)|\btempo\b/, "Taschentücher"], [/feuchttüch|feuchtes toil/, "Feuchttücher"], [/serviette/, "Servietten"],
@@ -239,7 +245,7 @@
         if (/^(natur|bio|rot|mix)$/i.test(i.name)) continue;
         i.raw = roh; if (/\b(dose|konserve|stückig|gehackt|geschält)/i.test(roh + " " + i.name)) i.unit = "Dose";
         var key = schluessel(i), gang = /(keks|kekse|riegel)$/i.test(i.name) ? "Süßes & Snacks" : i.aisle !== "Sonstiges" ? i.aisle : (K.einkaufsGang ? K.einkaufsGang(i.name) : "Sonstiges");
-        if (g && PACK[key] === 240 && g >= 350 && g <= 450) g = 240; // Dose: auf dem Bon steht das Füllgewicht, gerechnet wird abgetropft
+        g = abgetropft(key, g); // Dose: auf dem Bon steht das Füllgewicht, gerechnet wird abgetropft
         return { key: key, name: anzeige(key, i.name), gang: gang, g: g };
       }
     }
@@ -346,13 +352,13 @@
   /** Antwort von Open Food Facts → Artikel (oder null) */
   function produkt(j, tabelle) {
     var p = j && j.product; if (!p) return null; var namen = [p.generic_name_de, p.product_name_de, p.product_name, p.generic_name].filter(Boolean), g = null;
-    if (p.product_quantity && /^(g|ml|)$/i.test(p.product_quantity_unit || "")) g = Math.round(+p.product_quantity) || null; if (!g) g = mengeText(p.quantity);
-    for (var i = 0; i < namen.length; i++) { var a = artikel(namen[i], tabelle); if (a && !a.drogerie) { a.g = g || a.g; a.produkt = p.product_name_de || p.product_name || namen[i]; return a; } }
+    if (p.product_quantity && /^(g|ml|)$/i.test(p.product_quantity_unit || "") && +p.product_quantity >= (p.product_quantity_unit ? 5 : 50)) g = Math.round(+p.product_quantity) || null; if (!g) g = mengeText(p.quantity);
+    for (var i = 0; i < namen.length; i++) { var a = artikel(namen[i], tabelle); if (a && !a.drogerie) { a.g = g ? abgetropft(a.key, g) : a.g || packMenge(p.quantity, a.key, tabelle); a.produkt = p.product_name_de || p.product_name || namen[i]; return a; } }
     return namen.length ? { key: null, produkt: namen[0], g: g } : null;
   }
 
   var api = { VERSION: "0.1.0", mit: mit, schluessel: schluessel, anzeige: anzeige, packung: packung, haltbar: haltbar, istDauer: istDauer, rest: rest, stufe: stufe, reicht: reicht, kaufen: kaufen, setzen: setzen, kochen: kochen, zurueck: zurueck, umstellen: umstellen, monatsfrage: monatsfrage,
-    artikel: artikel, eigenes: eigenes, haushalt: haushalt, mitProfil: mitProfil, personen: personen, schwund: schwund, lernen: lernen, tippQuote: tippQuote, tippMerken: tippMerken, vermutlichGekocht: vermutlichGekocht, bonLesen: bonLesen, bonDazu: bonDazu, ladenErkennen: ladenErkennen, mengeText: mengeText, barcodeLesen: barcodeLesen, pruefziffer: pruefziffer, produkt: produkt, PACK: PACK, TAGE: TAGE, RESERVE: RESERVE };
+    artikel: artikel, eigenes: eigenes, haushalt: haushalt, mitProfil: mitProfil, personen: personen, schwund: schwund, lernen: lernen, tippQuote: tippQuote, tippMerken: tippMerken, vermutlichGekocht: vermutlichGekocht, bonLesen: bonLesen, bonDazu: bonDazu, ladenErkennen: ladenErkennen, mengeText: mengeText, packMenge: packMenge, abgetropft: abgetropft, barcodeLesen: barcodeLesen, pruefziffer: pruefziffer, produkt: produkt, PACK: PACK, TAGE: TAGE, RESERVE: RESERVE };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; try { mit(require("./rezept-kern.js")); } catch (e) { /* im Browser über mit() */ } }
   root.VorratKern = api; if (root.RezeptKern) mit(root.RezeptKern);
 })(typeof globalThis !== "undefined" ? globalThis : this);

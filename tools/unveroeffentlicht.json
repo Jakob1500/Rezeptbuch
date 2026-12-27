@@ -356,6 +356,10 @@
   {
    "name": "Kompass: Bogen und Säulen zeigen, ob dabei war, worauf du achtest",
    "merkmal": "function kpZielStand"
+  },
+  {
+   "name": "Barcode: Packungsgröße eintragen, mehrere Packungen, Eier in Stück, Dosen abgetropft; Vorrat zeigt die Restmenge",
+   "merkmal": "bar-anzahl"
   }
  ]
 }

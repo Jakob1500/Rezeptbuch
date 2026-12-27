@@ -21,17 +21,18 @@
     img.src = url;
   }
   function barcodeSuchen(code) {
-    var m = S.meta.produkte = S.meta.produkte || {}; if (m[code]) { barcodeZeigen(code, m[code]); return; }
+    var m = S.meta.produkte = S.meta.produkte || {}; var alt = m[code]; if (alt && (alt.g || alt.selbst || !navigator.onLine)) { barcodeZeigen(code, alt); return; } // ohne Menge gemerkt: noch einmal nachsehen
     if (!navigator.onLine) { toast("Für ein neues Produkt braucht die App kurz Internet"); return; }
     toast("Suche Produkt …");
     netzHolen("barcode", "/api/v2/product/" + encodeURIComponent(code) + ".json?fields=product_name,product_name_de,generic_name,generic_name_de,quantity,product_quantity,product_quantity_unit", { warten: 9000, fehlt: {} }).then(function (j) {
-      var p = V.produkt(j, NW.zutaten || NW); if (p && p.key) { m[code] = p; save("meta"); } barcodeZeigen(code, p);
-    }).catch(function () { toast("Open Food Facts antwortet gerade nicht"); });
+      var p = V.produkt(j, NW.zutaten || NW); if (p && p.key) { m[code] = p; save("meta"); } barcodeZeigen(code, p && p.key ? p : alt || p);
+    }).catch(function () { if (alt) barcodeZeigen(code, alt); else toast("Open Food Facts antwortet gerade nicht"); });
   }
   function barcodeZeigen(code, p) {
     if (!p || !p.key) { sheet('<h2>' + (p ? 'Nicht zugeordnet' : 'Produkt nicht gefunden') + '</h2><p>' + (p ? '„' + esc(p.produkt) + '“ kennt die App noch nicht.' : 'Die Nummer ' + esc(code) + ' steht nicht in der Datenbank.') + '</p>' + zuordnenFeld(code, p) + '<button class="btn soft" data-a="barcode">Anderes Produkt scannen</button>'); return; }
-    UI.bar = Object.assign({}, p, { anzahl: 1, pack: p.g || undefined, quelle: "barcode" });
-    sheet('<h2>' + esc(p.name) + '</h2>' + (p.allgemein && p.allgemein !== p.name ? '<p>In Rezepten: ' + esc(p.allgemein) + '</p>' : '') + '<p>' + esc(p.produkt || "") + (p.g ? (p.produkt ? " · " : "") + esc(mengeKurz(p.g, p.gang, p.allgemein || p.name)) : "") + '</p>' + (p.g ? '' : '<p class="small muted">Die Packungsgröße steht nicht in der Datenbank. Die App rechnet mit etwa ' + esc(mengeKurz(V.packung(p.key, p.gang), p.gang, p.allgemein || p.name)) + '.</p>') + '<button class="btn accent" data-a="barcode-ok">In den Vorrat</button><button class="btn soft" data-a="close-sheet">Abbrechen</button><button class="btn soft" data-a="produkt-falsch" data-code="' + esc(code) + '">Falsche Zutat – ändern</button><p class="small muted">' + (p.selbst ? 'Von dir zugeordnet' : 'Quelle: Open Food Facts') + '</p>');
+    var g = V.abgetropft(p.key, p.g), ohne = V.istDauer(p.key, p.gang), nm = p.allgemein || p.name; // Gewürze, Öle, Putzmittel zählt die App nicht in Gramm
+    UI.bar = Object.assign({}, p, { g: g, anzahl: 1, quelle: "barcode", code: code, ohne: ohne });
+    sheet('<h2>' + esc(p.name) + '</h2>' + (p.allgemein && p.allgemein !== p.name ? '<p>In Rezepten: ' + esc(p.allgemein) + '</p>' : '') + (p.produkt && p.produkt !== p.name ? '<p>' + esc(p.produkt) + '</p>' : '') + (ohne ? '' : '<div class="barmenge"><div class="field"><label for="barg">Inhalt einer Packung</label><input class="input" id="barg" autocomplete="off" value="' + (g ? esc(mengeKurz(g, p.gang, nm)) : '') + '" placeholder="z. B. ' + esc(mengeKurz(V.packung(p.key, p.gang), p.gang, nm)) + '"></div><div class="field"><span>Packungen</span><span class="stepper" role="group" aria-label="Packungen"><button data-a="bar-anzahl" data-d="-1" aria-label="Weniger">−</button><output>1</output><button data-a="bar-anzahl" data-d="1" aria-label="Mehr">+</button></span></div></div>' + (g ? (g !== p.g || g === 240 && V.PACK[p.key] === 240 ? '<p class="small muted">Gerechnet wird ohne Flüssigkeit.</p>' : '') : '<p class="small muted">Die Größe steht nicht in der Datenbank. Schau auf die Packung. Ohne Angabe rechnet die App mit einer üblichen Packung.</p>')) + '<button class="btn accent" data-a="barcode-ok">In den Vorrat</button><button class="btn soft" data-a="close-sheet">Abbrechen</button><button class="btn soft" data-a="produkt-falsch" data-code="' + esc(code) + '">Falsche Zutat – ändern</button><p class="small muted">' + (p.selbst ? 'Von dir zugeordnet' : 'Quelle: Open Food Facts') + '</p>');
   }
   // Unbekanntes Produkt: einmal zuordnen, die App merkt sich Nummer → Zutat auf dem Gerät (Jakob, 24.12.)
   function lebensmittelNamen() { // alle Namen, die beim Eintippen vorgeschlagen werden: Datenbank, Produkte, Gelerntes
@@ -118,5 +119,13 @@
     var p = { key: a.key, name: a.name, allgemein: a.allgemein, gang: a.gang, g: a.g || +g || null, produkt: roh || "", selbst: true };
     S.meta.produkte = S.meta.produkte || {}; S.meta.produkte[code] = p; save("meta"); barcodeZeigen(code, p);
   }
-  function barcodeUebernehmen() { var b = UI.bar; if (!b) return; UI.bar = null; var zur = eingekauft([b]); render(); barcodeSheet(); toastZurueck(b.name + " im Vorrat", zur); }
+  function barcodeAnzahl(d) { var b = UI.bar, o = $("#layer .barmenge output"); if (!b || !o) return; b.anzahl = Math.max(1, Math.min(24, b.anzahl + d)); o.textContent = b.anzahl; }
+  function barcodeUebernehmen() {
+    var b = UI.bar, f = $("#barg"), t = f ? f.value.trim() : ""; if (!b) return;
+    if (f) { // eingetragene Größe gilt und wird zur Nummer gemerkt
+      var g = t ? V.packMenge(t, b.key, NW.zutaten || NW) : null; if (t && !g) { toast("Bitte so eintragen: 500 g, 1 l oder 10 Stück"); f.focus(); return; }
+      b.g = g; b.pack = g || undefined; var m = (S.meta.produkte || {})[b.code]; if (g && m && m.g !== g) { m.g = g; save("meta"); }
+    }
+    UI.bar = null; var zur = eingekauft([b]); render(); barcodeSheet(); toastZurueck(b.name + (b.g && !b.ohne ? " · " + mengeKurz(b.g * b.anzahl, b.gang, b.allgemein || b.name) : "") + " im Vorrat", zur);
+  }
 

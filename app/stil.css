@@ -167,6 +167,12 @@ a.btn { text-decoration: none; }
 .tag { font-size: 0.82rem; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); }
 .note { background: var(--warn-soft); color: var(--ink); border-radius: var(--r-group); padding: 12px 14px; font-size: 0.9rem; display: grid; gap: 6px; }
 .note.info { background: color-mix(in srgb, var(--accent-soft) 45%, var(--surface)); padding: 16px 18px; } .note.info > b { font-size: 1.05rem; }
+.vrest { color: var(--muted); font-weight: 400; font-size: 0.85rem; white-space: nowrap; margin-left: 6px; }
+.schild .vrest { margin-left: -4px; }
+.barmenge { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; margin: 4px 0 8px; }
+.barmenge .field { flex: 1 1 150px; min-width: 0; }
+.barmenge .field:last-child { flex: 0 0 auto; }
+.barmenge .field > span:first-child { font-size: 0.85rem; color: var(--muted); padding-inline: 4px; }
 .field { display: grid; gap: 6px; }
 .field label { font-size: 0.85rem; color: var(--muted); padding-inline: 4px; }
 .input, textarea.input { width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r-feld); padding: 12px 16px; min-height: 48px; font-size: 1rem; outline: none; }

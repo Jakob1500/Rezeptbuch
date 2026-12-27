@@ -446,6 +446,7 @@
       case "bon-ok": bonUebernehmen(); break;
       case "barcode": barcodeSheet(); break;
       case "barcode-nr": var bn = (($("#ean") || {}).value || "").replace(/\D/g, ""); if (/^(\d{8}|\d{12,13})$/.test(bn) && V.pruefziffer(bn.length === 12 ? "0" + bn : bn)) barcodeSuchen(bn.length === 12 ? "0" + bn : bn); else toast("Bitte alle Ziffern unter dem Strichcode eingeben"); break;
+      case "bar-anzahl": barcodeAnzahl(+el.dataset.d); break;
       case "barcode-ok": barcodeUebernehmen(); break;
       case "produkt-merken": produktMerken(); break;
       case "zutat-neu": zutatNeu(($("#vorrat-q") || {}).value || ""); break;
