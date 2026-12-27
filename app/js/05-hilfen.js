@@ -128,7 +128,11 @@
   function reserviert(k, r) { var sum = 0; planTermine().some(function (t) { if (t.r === r) return true; sum += t.g[k] || 0; return false; }); return sum; }
   function planGekocht(id) { // gekocht: heutiger, sonst nächster Termin gilt als erledigt und reserviert nichts mehr
     planTermine.l = null; var t = planTermine().filter(function (x) { return x.id === id; })[0]; S.meta.mahl = (S.meta.mahl || []).filter(function (m) { return m.id !== id; }); if (S.recipes[id]) delete S.recipes[id].kochSpur;
-    if (!t) return false; S.meta.tipp = V.tippMerken(S.meta.tipp, true); var k = t.d + "|" + id; if (!t.m) (S.meta.planOk = S.meta.planOk || {})[k] = 1; planTermine.l = null; save("meta"); return true;
+    if (!t) { // nach Mitternacht fertig: der Termin von gestern ist damit erledigt, sonst vermutet die App ihn gleich noch einmal und zieht doppelt ab
+      var ok = S.meta.planOk || {}, heute = tagKey(new Date()), g = Object.keys(S.plan).sort().filter(function (d) { return d < heute && S.plan[d].indexOf(id) !== -1 && !ok[d + "|" + id]; }).pop(); if (!g || !fnAn("woche")) return false;
+      t = { d: g };
+    }
+    S.meta.tipp = V.tippMerken(S.meta.tipp, true); var k = t.d + "|" + id; if (!t.m) (S.meta.planOk = S.meta.planOk || {})[k] = 1; planTermine.l = null; save("meta"); return true;
   }
   // Nach „Einkauf abschließen“: Gerichte, deren Zutaten (fast) alle im Wagen waren, sind ohne Wochenplan reserviert
   function mahlEinkauf() {

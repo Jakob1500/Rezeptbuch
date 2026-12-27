@@ -56,5 +56,22 @@ const KART = "Kartoffeltopf B\n\nFür 2 Portionen\n\nZutaten\n1 kg Kartoffeln\n2
   await rueck(); check("… und auch das geht rückgängig", await mengen() === nach && (await db("recipes"))[B].cooked === 1 && Object.keys((await db("meta")).planOk).length === 1, await mengen());
   await tab("vorrat"); await p.fill("#vorrat-q", "1 kg Kartoffeln"); await akt("vorrat-add"); await akt("uncook", { id: B }, 500); check("Seitdem Geändertes bleibt, wie es ist", await mengen() === "500,2000,500", await mengen());
   await akt("mark-cooked", { id: B }, 1000); await zu(); await neustart(m => { m.abgezogen.at -= 26 * 36e5; }); await put("recipes", r => { r[B].lastCooked -= 26 * 36e5; }); await neustart(); const alt = await mengen(); await akt("uncook", { id: B }, 500); check("Gestern gekocht ist gegessen: Vorrat bleibt", await mengen() === alt && !(await db("recipes"))[B].cooked, [alt, await mengen()]);
+
+  // ---- Abzeichen, Portionen auf der Liste, Rezept löschen
+  await leer(); await akt("to-list", { id: B }); await eigen("Klopapier"); const zahl = async () => [parseInt(await p.evaluate(() => (document.querySelector(".tab .pill") || {}).textContent), 10), parseInt(await p.innerText(".hello"), 10), (await zeilen()).length].join();
+  check("Abzeichen, Kopfzeile und Liste zählen gleich", await zahl() === "7,7,7", await zahl()); await akt("unlist", { id: B }); check("… auch nur mit Eigenem", await zahl() === "1,1,1", await zahl());
+  await leer(); await tab("vorrat"); for (const x of ["300 g Reis", "5 kg Kartoffeln", "2 kg Zwiebeln", "200 g Knoblauch", "2 kg Gnocchi", "3 l Milch"]) { await p.fill("#vorrat-q", x); await akt("vorrat-add"); }
+  await auf(B); for (let i = 0; i < 2; i++) await akt("serv", { id: B, d: "1" }, 60); await akt("to-list", { id: B }); check("Für vier fehlt Reis", (await text()).join() === "400 g Reis", await text()); await auf(B); for (let i = 0; i < 2; i++) await akt("serv", { id: B, d: "-1" }, 60);
+  const knopf = await p.$('#app [data-a="to-list"]'); if (knopf) await knopf.click(); await w(300); check("Wieder zwei Portionen, alles da: Liste lässt sich nachziehen", !!knopf && !(await text()).length && (await db("shopping")).list[0].servings === 2, await db("shopping"));
+  await akt("clear-list"); await neustart(m => { m.mahl = [{ id: B, s: 2, at: Date.now(), bis: Date.now() + 864e5 }]; }); await akt("delete", { id: B, ok: "1" }, 400); await rueck(); check("Löschen rückgängig: reservierte Zutaten auch", ((await db("meta")).mahl || []).length === 1, (await db("meta")).mahl);
+
+  // ---- Große Schrift im Kochmodus
+  await akt("cook", { id: B }, 500); await akt("timer-start", { min: "5", t: "5 Min. · Schritt 1" }); await p.setViewportSize({ width: 320, height: 568 }); await p.evaluate(() => { document.documentElement.style.fontSize = "150%"; }); await w(200);
+  const um = await p.evaluate(() => [...document.querySelectorAll(".timer .btn, .foot2 .btn")].filter(x => { const r = document.createRange(); r.selectNodeContents(x); return !/\s/.test(x.textContent.trim()) && new Set([...r.getClientRects()].map(q => Math.round(q.top))).size > 1; }).map(x => x.textContent)); check("Große Schrift bei 320 px: „Stopp“, „Zurück“, „Weiter“ ganz", !um.length && await p.evaluate(() => document.querySelector(".cook").scrollWidth <= innerWidth), um);
+  await p.setViewportSize({ width: 390, height: 844 }); await p.click('[data-a="cook-close"]');
+
+  // ---- Geplant für heute, fertig nach Mitternacht
+  await leer(); await p.clock.setFixedTime(new Date("2027-01-12T23:40:00+01:00")); await neustart(m => { m.planOk = {}; m.vermutet = []; }); await tab("vorrat"); await p.fill("#vorrat-q", "2 kg Kartoffeln"); await akt("vorrat-add"); await akt("plan-tag", { id: B, d: "2027-01-12" }); await zu(); await auf(B); await akt("cook", { id: B }, 500);
+  for (let i = 0; i < 9 && await p.$('[data-a="cook-next"]'); i++) await p.click('[data-a="cook-next"]'); await p.clock.setFixedTime(new Date("2027-01-13T00:20:00+01:00")); await p.click('[data-a="cook-done"]'); await w(1000); await tab("rezepte"); check("Nach Mitternacht fertig: einmal abgezogen, nichts vermutet", Math.abs(await g("kartoffel") - 1000) < 20 && !(await p.$(".vermutet")), [await g("kartoffel"), (await db("meta")).vermutet]);
   check("Keine Skriptfehler", !fehler.length, fehler); console.log(ok + " bestanden, " + bad + " Fehler"); await b.close(); srv.close(); process.exit(bad ? 1 : 0);
 })().catch(e => { console.log("✗ Abbruch " + e.stack); process.exit(1); });

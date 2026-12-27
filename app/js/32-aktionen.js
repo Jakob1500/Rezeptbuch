@@ -548,10 +548,10 @@
       case "rename-save": var nt = ($("#newtitle").value || "").trim(); if (nt) { S.recipes[id].userTitle = nt; S.recipes[id].updatedAt = Date.now(); save("recipes"); titelLernen(id); } closeSheet(); render(); break;
       case "delete":
         if (!el.dataset.ok) { confirmSheet("Rezept löschen?", "delete", id, "Löschen"); break; }
-        var delR = S.recipes[id], delP = portionenWahl(id), delZ = standMerken(["shopping", "plan", "listen"]);
+        var delR = S.recipes[id], delP = portionenWahl(id), delM = (S.meta.mahl || []).filter(function (m) { return m.id === id; }), delZ = standMerken(["shopping", "plan", "listen"]);
         delete S.recipes[id]; S.shopping.list = S.shopping.list.filter(function (x) { return x.id !== id; }); save("recipes"); save("shopping");
         Object.keys(S.plan).forEach(function (d) { S.plan[d] = S.plan[d].filter(function (x) { return x !== id; }); }); save("plan");
-        Object.keys(S.listen).forEach(function (k) { S.listen[k].ids = S.listen[k].ids.filter(function (x) { return x !== id; }); }); save("listen"); portionenSetzen(id); UI.detail = null; closeSheet(); render(); toastZurueck("Rezept gelöscht", function () { S.recipes[id] = delR; save("recipes"); if (delP) portionenSetzen(id, delP); delZ(); }); break;
+        Object.keys(S.listen).forEach(function (k) { S.listen[k].ids = S.listen[k].ids.filter(function (x) { return x !== id; }); }); save("listen"); portionenSetzen(id); UI.detail = null; closeSheet(); render(); toastZurueck("Rezept gelöscht", function () { S.recipes[id] = delR; save("recipes"); if (delP) portionenSetzen(id, delP); if (delM.length) { S.meta.mahl = (S.meta.mahl || []).filter(function (m) { return m.id !== id; }).concat(delM); save("meta"); } delZ(); }); break;
       case "zuordnen": zuordnenSheet(id, el.dataset.name); break;
       case "zuord-pick":
         var s = UI.sug[+el.dataset.n]; S.zuord[el.dataset.key] = s.entry; save("zuord");

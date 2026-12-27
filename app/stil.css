@@ -636,6 +636,7 @@ button, summary { -webkit-user-select: none; user-select: none; -webkit-touch-ca
 /* Lange Wörter brechen um, statt abgeschnitten zu werden */
 .row .main, .row .main > *, .steptext, .stephead, .sheet h2, .sheet p, .topbar h1, .titelzeile, .kachel .title, .toast, .banner .main, .btn { overflow-wrap: anywhere; }
 .row .main > *, .sheet > *, .cook .body > *, .banner .main { min-width: 0; }
+.timer .btn, .cook .foot2 .btn { overflow-wrap: normal; } /* große Schrift: „Stopp“ und „Zurück“ bleiben ganz */
 .app p, .app b, .hk .wann, .hk .sub, .sheet b { overflow-wrap: anywhere; } .app .cat b, .cat span { overflow-wrap: break-word; }
 .hk, .group.empty { grid-template-columns: minmax(0, 1fr); } .hk .inhalt, .hk .inhalt > * { min-width: 0; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-property: opacity, background-color !important; } .drueckt { opacity: .6; } }

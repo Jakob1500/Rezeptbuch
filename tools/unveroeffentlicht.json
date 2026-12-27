@@ -344,6 +344,10 @@
   {
    "name": "Sicherung nimmt Abgehaktes, Gänge und Reihenfolge der Einkaufsliste mit",
    "merkmal": "function listeSichern"
+  },
+  {
+   "name": "„Gekocht“ am selben Tag zurücksetzen legt die abgezogenen Zutaten wieder in den Vorrat",
+   "merkmal": "function entkochen"
   }
  ]
 }

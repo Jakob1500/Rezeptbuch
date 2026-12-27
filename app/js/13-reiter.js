@@ -1,7 +1,7 @@
   // ------------------------------------------------------------------ Tabs
   var TABS = [["rezepte", "Kombüse", "book"], ["einkauf", "Einkauf", "bag"], ["vorrat", "Vorrat", "jar"], ["kompass", "Kompass", "compass"]]; // „Neu“ ist seit 0.20.34 der +-Knopf (Jakob, 11.12.). „Rezepte“ und „Kategorien“ sind seit 0.20.88 ein Reiter, Kacheln und alle Kategorien stehen in der Suche (Jakob, 26.12.)
   function renderTabs() {
-    var shopCount = S.shopping.list.length ? shoppingItems().filter(function (i) { return !i.have && !S.shopping.done[i.key]; }).length : 0;
+    var shopCount = offeneAnzahl(); // wie „… offen“ auf der Liste, auch eigene Einträge
     $("#tabs").innerHTML = TABS.filter(function (t) { return fnAn(t[0]); }).map(function (t) {
       var cur = UI.tab === t[0] && !UI.detail;
       return '<button class="tab" data-a="tab" data-t="' + t[0] + '"' + (cur ? ' aria-current="page"' : '') + '>' + ic(t[2]) + '<span>' + t[1] + '</span>' +
