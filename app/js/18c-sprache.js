@@ -37,14 +37,17 @@
     w.onmessage = function (e) { var o = SPR.offen[e.data.nr]; delete SPR.offen[e.data.nr]; if (o) e.data.fehler ? o[1](new Error(e.data.fehler)) : o[0](e.data.ok); }; w.onerror = function () { alle("Spracherkennung startet nicht"); };
     return SPR.start = Promise.all(SPR.dateien.map(function (d) { return sprDb("readonly", function (s) { return s.get(d[0]); }); })).then(function (l) { var d = {}; SPR.dateien.forEach(function (x, i) { if (!l[i]) throw new Error("Datei fehlt"); d[x[0]] = new Uint8Array(l[i]); }); return sprRuf("laden", d); }).catch(function (e) { sprEnde(); throw e; });
   }
+  function sprStopp() { SPR.lauf = (SPR.lauf || 0) + 1; if (SPR.auf) SPR.auf.weg(); } // Fenster zu: Mikrofon sofort aus
   function sprEnde() { if (SPR.auf) SPR.auf.weg(); if (SPR.laedt) SPR.laedt.abort(); if (SPR.werk) SPR.werk.terminate(); SPR.werk = SPR.start = null; SPR.offen = {}; }
   // Aufnehmen: bis noch einmal getippt wird, höchstens 20 Sekunden. Danach ist das Mikrofon sofort aus
   function sprAufnehmen(zeit) {
+    if (SPR.auf) SPR.auf.weg(); var nr = SPR.lauf = (SPR.lauf || 0) + 1; // eine Aufnahme zur Zeit; Schließen oder Neustart beendet die alte sofort
     return navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, noiseSuppression: true, echoCancellation: false } }).then(function (strom) {
+      if (nr !== SPR.lauf) { strom.getTracks().forEach(function (t) { t.stop(); }); throw new Error("abgebrochen"); }
       return new Promise(function (ja, nein) {
-        var teile = [], r = new MediaRecorder(strom), t0 = Date.now(), verworfen = false, aus = function () { clearInterval(uhr); strom.getTracks().forEach(function (t) { t.stop(); }); SPR.auf = null; }, uhr = setInterval(function () { var s = Math.floor((Date.now() - t0) / 1000); zeit(s); if (s >= SPR.lang) SPR.auf && SPR.auf.fertig(); }, 250);
+        var teile = [], r = new MediaRecorder(strom), t0 = Date.now(), verworfen = false, aus = function () { clearInterval(uhr); strom.getTracks().forEach(function (t) { t.stop(); }); if (SPR.auf === ich) SPR.auf = null; }, ich, uhr = setInterval(function () { var s = Math.floor((Date.now() - t0) / 1000); zeit(s); if (s >= SPR.lang) ich.fertig(); }, 250);
         r.ondataavailable = function (e) { if (e.data.size) teile.push(e.data); }; r.onerror = function () { aus(); nein(new Error("Aufnahme bricht ab")); }; r.onstop = function () { aus(); if (verworfen) nein(new Error("abgebrochen")); else ja(new Blob(teile, { type: r.mimeType })); };
-        SPR.auf = { fertig: function () { if (r.state !== "inactive") r.stop(); }, weg: function () { verworfen = true; if (r.state !== "inactive") r.stop(); else aus(); } }; r.start();
+        ich = SPR.auf = { fertig: function () { if (r.state !== "inactive") r.stop(); }, weg: function () { verworfen = true; if (r.state !== "inactive") r.stop(); aus(); } }; r.start();
       });
     });
   }
@@ -77,7 +80,7 @@
     var st = function (t) { var s = $("#spr-stand"); if (s) s.textContent = t; return !!s; }; sprWerk().catch(function () { /* meldet sich beim Erkennen */ });
     sprAufnehmen(function (s) { if (!st("Ich höre zu, " + s + " s. Tippe zum Beenden.") && SPR.auf) SPR.auf.weg(); }).then(function (b) { st("Einen Moment, ich schreibe mit …"); var k = $(".sprknopf"); if (k) k.classList.add("denkt"); return sprTon(b); }).then(sprErkennen).then(function (t) {
       if (!$("#tipp .sprhoer")) return; if (!t) { st("Ich habe nichts verstanden. Versuch es noch einmal."); sprNochmal(); return; } tippZu(); if (SPR.ziel) SPR.ziel(t);
-    }).catch(function (e) { if (/abgebrochen/.test(e && e.message)) return; st(/NotAllowed|Permission/.test(e && e.name) ? "Das Mikrofon ist nicht erlaubt. Du kannst es in den Einstellungen des Browsers ändern." : /zu kurz/.test(e && e.message) ? "Das war zu kurz." : "Das hat nicht geklappt. Eintippen geht immer."); sprNochmal(); });
+    }).catch(function (e) { if (/abgebrochen/.test(e && e.message)) return; if (/Datei fehlt/.test(e && e.message) && navigator.onLine !== false) { delete S.prefs.sprache; save("prefs"); tippZu(true); sprFrage(); return; } st(/NotFound/.test(e && e.name) ? "Kein Mikrofon gefunden." : /NotAllowed|Permission/.test(e && e.name) ? "Das Mikrofon ist nicht erlaubt. Auf dem iPhone: Einstellungen, Apps, Safari, Mikrofon." : /zu kurz/.test(e && e.message) ? "Das war zu kurz." : "Das hat nicht geklappt. Eintippen geht immer."); sprNochmal(); });
   }
   function sprNochmal() { var k = $(".sprknopf"); if (k) { k.classList.remove("denkt"); k.dataset.a = "spr-neu"; k.setAttribute("aria-label", "Noch einmal sprechen"); } }
   function sprKlick(a, el) {

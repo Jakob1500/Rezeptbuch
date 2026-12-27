@@ -24,11 +24,13 @@
     clearTimeout(timer);
     timer = setTimeout(sofortSpeichern, 250);
   }
+  // Voller Speicher bricht den Vorgang erst nach dem Aufruf ab: offen lassen, beim nächsten Mal wieder versuchen und es sagen
+  function nichtGespeichert(key) { pending[key] = 1; if (UI.speicherVoll) return; UI.speicherVoll = true; toast("Speicher voll: Das ist noch nicht gesichert. Mach Platz auf dem Gerät und öffne die App neu"); }
   function sofortSpeichern() {
     clearTimeout(timer);
     Object.keys(pending).forEach(function (key) {
       MEM[key] = S[key];
-      if (DB) try { DB.transaction("kv", "readwrite").objectStore("kv").put(JSON.parse(JSON.stringify(S[key])), key); } catch (e) { /* bleibt im Arbeitsspeicher */ }
+      if (DB) try { var t = DB.transaction("kv", "readwrite"); t.onabort = function () { nichtGespeichert(key); }; t.oncomplete = function () { UI.speicherVoll = false; }; t.objectStore("kv").put(JSON.parse(JSON.stringify(S[key])), key); } catch (e) { /* bleibt im Arbeitsspeicher */ }
     });
     pending = {};
   }

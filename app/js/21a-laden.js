@@ -8,8 +8,8 @@
   function offeneAnzahl() { return shoppingItems().concat(extraItems()).filter(function (i) { return !i.have && !S.shopping.done[i.key]; }).length; }
   // Beim Öffnen der App: nur wenn eingeschaltet, ein Laden gemerkt ist und etwas auf der Liste steht. Höchstens alle drei Stunden von selbst.
   function ladenPruefen() {
-    if (!S.meta.ladenOrt || !laeden().length || UI.laden || UI.cook || !fnAn("einkauf") || document.hidden || Date.now() - (S.meta.ladenAuto || 0) < LADEN_PAUSE || !offeneAnzahl()) return;
-    standort(function (p) { var l = ladenBei(p); if (!l || UI.laden || UI.cook || $("#layer").innerHTML) return; S.meta.ladenAuto = Date.now(); save("meta"); UI.tab = "einkauf"; UI.detail = null; render(); ladenStart(l); toast("Du bist bei " + l.name); }, function () { /* kein Standort: nichts tun */ });
+    if (!S.meta.ladenOrt || !laeden().length || UI.laden || UI.cook || !fnAn("einkauf") || document.hidden || Date.now() - (UI.ladenAuto || 0) < LADEN_PAUSE || !offeneAnzahl()) return;
+    standort(function (p) { var l = ladenBei(p); if (!l || UI.laden || UI.cook || $("#layer").innerHTML) return; UI.ladenAuto = Date.now(); UI.tab = "einkauf"; UI.detail = null; render(); ladenStart(l); toast("Du bist bei " + l.name); }, function () { /* kein Standort: nichts tun */ });
   }
   function gangFolge() { var l = UI.laden && UI.laden.ort, e = ((l && l.reihe) || S.shopping.reihe || []).filter(function (g) { return K.AISLES.indexOf(g) !== -1; }); return e.concat(K.AISLES.filter(function (g) { return e.indexOf(g) === -1; })); }
   function gangReihe(a, b) { var F = gangReihe.f = gangReihe.f || gangFolge(), ia = F.indexOf(a), ib = F.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); }
@@ -42,7 +42,7 @@
     var n = (($("#laden-name") || {}).value || "").replace(/\s+/g, " ").trim().slice(0, 30) || "Mein Laden"; el.disabled = true; el.textContent = "Standort wird gesucht …";
     standort(function (p) {
       var l = ladenBei(p); if (l) l.name = n; else { l = { id: neueId(), name: n, lat: p.lat, lon: p.lon }; S.meta.laeden = laeden().concat([l]).slice(-12); }
-      S.meta.ladenOrt = true; S.meta.ladenAuto = Date.now(); save("meta"); if (UI.laden) { UI.laden.ort = l; ladenMalen(true); } else einstellSeite("einkauf"); toast(n + " ist gemerkt");
+      S.meta.ladenOrt = true; UI.ladenAuto = Date.now(); save("meta"); if (UI.laden) { UI.laden.ort = l; ladenMalen(true); } else einstellSeite("einkauf"); toast(n + " ist gemerkt");
     }, function (c) { el.disabled = false; el.textContent = "Merken"; toast(c === 1 ? "Der Standort ist nicht erlaubt. Ändern kannst du das in den iPhone-Einstellungen." : "Der Standort wurde nicht gefunden. Probier es am Eingang noch einmal."); });
   }
   // Abteilungen sortieren: am Griff ziehen oder mit den Pfeilen. Im gemerkten Laden gilt es nur dort, sonst überall

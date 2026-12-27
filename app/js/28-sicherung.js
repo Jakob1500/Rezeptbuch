@@ -40,12 +40,13 @@
     if (/^(de|en)$/.test(p.titelSprache)) P.titelSprache = p.titelSprache;
     if (/^(system|hell|dunkel)$/.test(p.theme)) P.theme = p.theme;
     if (/^(aus|ausgewogen|zahlen)$/.test(p.kompass)) P.kompass = p.kompass;
-    ["nutrition", "pruefen", "showOriginal", "onboarded"].forEach(function (k) { if (typeof p[k] === "boolean") P[k] = p[k]; });
+    ["nutrition", "pruefen", "showOriginal", "onboarded", "kompassTipp"].forEach(function (k) { if (typeof p[k] === "boolean") P[k] = p[k]; });
     ["tassenOriginal", "vorlesen"].forEach(function (k) { if (typeof p[k] === "boolean") P[k] = p[k]; }); if ([0, 1, 2, 3].indexOf(p.stimmeTempo) !== -1) P.stimmeTempo = p.stimmeTempo;
     if (typeof p.erstbefragung === "number") P.erstbefragung = p.erstbefragung; if (istObjekt(p.einf)) { P.einf = {}; EINF_FRAGEN.forEach(function (k) { if (p.einf[k] === true) P.einf[k] = true; }); }
     var g = texte(p.geraete, 80), e = texte(p.geraeteEigen, 30); if (g) P.geraete = K.geraeteUmstellen(g); if (e) P.geraeteEigen = e;
     if (istObjekt(p.funktionen)) { P.funktionen = {}; FUNKTIONEN.concat(FUNKTIONEN_EXTRA).forEach(function (f) { if (typeof p.funktionen[f[0]] === "boolean") P.funktionen[f[0]] = p.funktionen[f[0]]; }); }
     if (istObjekt(p.orte)) { P.orte = {}; Object.keys(p.orte).slice(0, 2000).forEach(function (k) { if (typeof p.orte[k] === "string") P.orte[k] = p.orte[k].slice(0, 40); }); }
+    if (Array.isArray(p.kacheln)) P.kacheln = texte(p.kacheln, 20);
     save("prefs"); applyTheme();
   }
   function restore(text) {
@@ -72,7 +73,7 @@
     if (j.kompass.l.length || j.kompass.ziele.length) { var kpD = kpDaten(), kpDa = {}; kpD.l.forEach(function (x) { kpDa[x.t] = 1; }); kpD.l = kpD.l.concat(j.kompass.l.filter(function (x) { return !kpDa[x.t]; })); if (frisch) { kpD.ziele = j.kompass.ziele; kpD.seit = j.kompass.seit; kpD.b12 = j.kompass.b12; } save("kompass"); }
     if (Array.isArray(j.shopping && j.shopping.list)) j.shopping.list.forEach(function (x) { if (istObjekt(x) && S.recipes[x.id] && x.servings > 0 && x.servings <= 100 && !S.shopping.list.some(function (y) { return y.id === x.id; })) { S.shopping.list.push({ id: x.id, servings: +x.servings }); save("shopping"); } });
     if (frisch && istObjekt(j.lernen) && j.lernen.app === "rezeptbuch-lernen") { // neues iPhone: alles Gelernte, nur in der erwarteten Form
-      var LN = K.neuerLernspeicher(); Object.keys(LN).forEach(function (k) { var w = j.lernen[k]; if (k !== "nutzung" && w != null && typeof w === typeof LN[k] && Array.isArray(w) === Array.isArray(LN[k]) && typeof w !== "string") S.lernen[k] = w; }); save("lernen");
+      var LN = K.neuerLernspeicher(); Object.keys(LN).forEach(function (k) { var w = j.lernen[k]; if (k !== "nutzung" && w != null && typeof w === typeof LN[k] && Array.isArray(w) === Array.isArray(LN[k]) && typeof w !== "string") S.lernen[k] = w; }); if (istObjekt(j.lernen.kategorien)) S.lernen.kategorien = j.lernen.kategorien; if (Array.isArray(j.lernen.zeitFaktor)) S.lernen.zeitFaktor = j.lernen.zeitFaktor.filter(function (x) { return x > 0 && x < 20; }).slice(-30); save("lernen");
     } else if (j.lernen && j.lernen.app === "rezeptbuch-lernen") {
       ["ignorieren", "keinSchritt", "istSchritt", "keineZutat", "keineFloskel"].forEach(function (k) { Object.keys(j.lernen[k] || {}).forEach(function (x) { (S.lernen[k] = S.lernen[k] || {})[x] = 1; }); });
       Object.keys(j.lernen.zutatAlias || {}).forEach(function (x) { if (!S.lernen.zutatAlias[x]) S.lernen.zutatAlias[x] = j.lernen.zutatAlias[x]; });

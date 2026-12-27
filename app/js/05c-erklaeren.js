@@ -13,7 +13,7 @@
     ziehbar(sh, { flaeche: sh.closest(".scrim"), schleier: sl, zu: function (v) { tippZu(false, v); } });
   }
   function tippZu(sofort, schwung) {
-    var T = $("#tipp"), alt = T.firstElementChild, von = TIPP.von; if (!alt || alt.hasAttribute("inert")) return; TIPP.von = null; EBENE.zu = Date.now();
+    var T = $("#tipp"), alt = T.firstElementChild, von = TIPP.von; if (!alt || alt.hasAttribute("inert")) return; TIPP.von = null; EBENE.zu = Date.now(); if (alt.querySelector(".sprhoer")) sprStopp();
     if (von && von.isConnected) try { von.focus({ preventScroll: true }); } catch (e) { /* egal */ }
     var sh = alt.querySelector(".sheet"), weg = function () { if (alt.parentNode) alt.remove(); }; if (sofort || !sh.animate || document.hidden) { weg(); return; }
     alt.setAttribute("inert", ""); alt.style.pointerEvents = "none"; var y = hoeheJetzt(sh), h = sh.offsetHeight, sl = alt.querySelector(".schleier"), op = getComputedStyle(sl).opacity, ms = schwung ? Math.max(140, Math.min(260, (h - y) / schwung)) : 260; stopp(sh); stopp(sl);

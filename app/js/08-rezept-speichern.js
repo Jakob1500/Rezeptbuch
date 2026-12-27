@@ -18,17 +18,17 @@
     var neu = K.lerneAusRezept(S.lernen, e.input, e.recipe);
     // Testphase: vollständige Beschreibung mitschicken, damit jeder Fall nachgestellt werden kann
     var pr = S.lernen.protokoll && S.lernen.protokoll[S.lernen.protokoll.length - 1];
-    if (pr && e.input) pr.beschreibung = String(e.input.caption || "").slice(0, 6000) + (e.input.captionDe ? "\n--- Übersetzung ---\n" + String(e.input.captionDe).slice(0, 4000) : "") + (e.input.commentText ? "\n--- Blog/Ergänzung ---\n" + String(e.input.commentText).slice(0, 4000) : "");
+    if (pr && e.input && e.input.url) pr.beschreibung = String(e.input.caption || "").slice(0, 6000) + (e.input.captionDe ? "\n--- Übersetzung ---\n" + String(e.input.captionDe).slice(0, 4000) : "") + (e.input.commentText ? "\n--- Blog/Ergänzung ---\n" + String(e.input.commentText).slice(0, 4000) : "");
     save("lernen");
     if (neu.length) {
       var acc = String(e.input.account || e.recipe.source.account || "").toLowerCase();
-      entries().forEach(function (x) { if (x.input && String(x.input.account || x.recipe.source.account || "").toLowerCase() === acc) { try { reanalyse(x); } catch (z) { /* bleibt */ } } });
+      entries().forEach(function (x) { if (x.input && String(x.input.account || x.recipe.source.account || "").toLowerCase() === acc) { try { reanalyse(x, true); } catch (z) { /* bleibt */ } } });
       save("recipes");
       setTimeout(function () { toast("Gelernt: " + neu.length + (neu.length === 1 ? " Floskel" : " Floskeln") + " von @" + acc + " wird ab jetzt ausgeblendet"); }, 1600);
     }
   }
-  function reanalyseAlle() { entries().forEach(function (x) { if (x.input) { try { reanalyse(x); } catch (z) { /* bleibt */ } } }); save("recipes"); }
-  function reanalyse(e) {
+  function reanalyseAlle() { entries().forEach(function (x) { if (x.input) { try { reanalyse(x, true); } catch (z) { /* bleibt */ } } }); save("recipes"); }
+  function reanalyse(e, still) { // still: nur neu gelesen, nichts von dir geändert (sonst verliert eine ältere Sicherung gegen das Datum)
     if (!e.input) return;
     var old = e.recipe;
     var res = A(e.input), r = res.recipe;
@@ -51,6 +51,6 @@
     if (e.edit) applyEdit(r, e.edit);
     if (wegMitnehmen(old, r)) K.berechneNaehrwerte(r, NW, null, { zuordnungen: Z() });
     if (e.ernaehrungBewusst) r.ernaehrungBewusst = true;
-    e.recipe = r; e.updatedAt = Date.now();
+    e.recipe = r; if (!still) e.updatedAt = Date.now();
     katAnwenden(e);
   }

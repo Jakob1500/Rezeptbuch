@@ -18,7 +18,7 @@
         if (!sofort || el === a.el) el.animate([{ scale: String(a.s) }, { scale: "1" }], { duration: 240, easing: KURVE.raus });
       }, sofort ? 0 : Math.max(0, HALTEN - (performance.now() - a.t)));
     }
-    document.addEventListener("pointerdown", function (ev) {
+    document.addEventListener("pointerdown", function (ev) { UI.finger = Date.now();
       if (ev.button > 0 || jetzt && !jetzt.aus && ev.isPrimary === false) return; if (jetzt) los(jetzt, true); jetzt = null;
       var el = ev.target.closest && ev.target.closest(WAS); if (!el || el.disabled || el.getAttribute("aria-disabled") === "true" || el.matches(".spot-ring, .punkt")) return;
       var a = jetzt = { el: el, art: el.dataset.a || "", spur: spur(el), t: performance.now(), s: tiefe(el), x: ev.clientX, y: ev.clientY };

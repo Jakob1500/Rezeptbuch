@@ -20,7 +20,7 @@ Gilt für jede neue Funktion. `tools/sicherheit-test.js` greift die App an (prä
 
 ## Meine Läden (Suche in der Nähe)
 - `daten/laeden-de.json` wird als Ganzes geladen, gesucht wird auf dem Gerät. Standort, Postleitzahl und Suchwort nie an einen Kartendienst oder Server geben.
-- Der eigene Standort wird nie gespeichert, auch nicht gerundet. Kein Datum und keine Uhrzeit zu einem Laden speichern: Es darf keinen Verlauf geben. `einfuehrung-test` prüft das.
+- Der eigene Standort wird nie gespeichert, auch nicht gerundet. Einzige Ausnahme: „Mein Laden ist nicht dabei“ → „Merken“ legt den Ort des Ladens auf dem Gerät ab, das Fenster sagt es. Kein Datum und keine Uhrzeit zu einem Laden speichern: Es darf keinen Verlauf geben. `einfuehrung-test` prüft das.
 - Gemerkte Läden (`S.meta.laeden`, mit Kette und Zahl der Besuche) bleiben auf dem Gerät und kommen nicht in die Sicherung.
 - Ladennamen stammen aus einer fremden Quelle: nur mit `esc()` anzeigen.
 

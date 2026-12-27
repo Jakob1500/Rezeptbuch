@@ -39,7 +39,7 @@
     if (j.konto.id && !/^[\w-]{4,64}$/.test(j.konto.id)) j.konto = {};
     return j;
   }
-  function kompassSichern(k) { var z = function (x) { return x > 1e12 && x < 1e13 ? +x : 0; }; return { l: AusgewogenKern.sauber(k.l), ziele: (Array.isArray(k.ziele) ? k.ziele : []).filter(function (x, i, a) { return typeof x === "string" && AusgewogenKern.ZIELE.some(function (y) { return y[0] === x; }) && a.indexOf(x) === i; }), seit: z(k.seit), gezeigt: z(k.gezeigt), b12: z(k.b12), tipp: /^\d{4}-\d{2}-\d{2}$/.test(k.tipp) ? k.tipp : "" }; }
+  function kompassSichern(k) { var z = function (x) { return x > 1e12 && x < 1e13 ? +x : 0; }; return { l: AusgewogenKern.sauber(k.l), ziele: (Array.isArray(k.ziele) ? k.ziele : []).filter(function (x, i, a) { return typeof x === "string" && AusgewogenKern.ZIELE.some(function (y) { return y[0] === x; }) && a.indexOf(x) === i; }), seit: z(k.seit), gezeigt: z(k.gezeigt), b12: z(k.b12), geleert: z(k.geleert), tipp: /^\d{4}-\d{2}-\d{2}$/.test(k.tipp) ? k.tipp : "" }; }
   function speicherHeilen() { // ein kaputter Eintrag (z. B. aus einer alten Sicherung) darf den Start nie verhindern
     ["recipes", "fotos", "pantry", "plan", "listen", "follow", "zuord", "kompass"].forEach(function (k) { if (!istObjekt(S[k])) S[k] = {}; }); if (!Array.isArray(S.kompass.l)) S.kompass.l = []; S.kompass.l = S.kompass.l.filter(istObjekt);
     Object.keys(S.recipes).forEach(function (id) { if (!rezeptSichern(S.recipes[id], id)) delete S.recipes[id]; });

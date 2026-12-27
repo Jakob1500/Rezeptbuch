@@ -73,8 +73,8 @@ fs.writeFileSync(path.join(docs, "sw.js"), `// Offline-Speicher der App (nur eig
 const CACHE = "rezeptbuch-${ver}";
 const DATEN = "rezeptbuch-daten-${daten}";
 const FILES = ["./", "index.html", "manifest.webmanifest", "logo-k.svg", "logo-k-180.png", "logo-k-192.png", "schriften/jakarta.woff2"];
-self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== DATEN).map(k => caches.delete(k))))); self.clients.claim(); });
+self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))); self.skipWaiting(); });
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => /^rezeptbuch-/.test(k) && k !== CACHE && k !== DATEN).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (u.origin !== location.origin || e.request.method !== "GET") return;
@@ -82,6 +82,7 @@ self.addEventListener("fetch", e => {
   // Die App selbst: mit Internet immer die neueste Fassung (unverändert = nur kurze Rückfrage, kein neuer Download), ohne Internet die gespeicherte
   // Zwischenseite fürs Teilen (15.12.2026): immer frisch aus dem Netz, nie als App-Seite speichern
   if (/\\/(teilen\\.html|t\\/(index\\.html)?)$/.test(u.pathname)) return;
+  if (/\\/kurzbefehl\\//.test(u.pathname)) return; // ein Download, nie als App-Seite speichern
   if (/\\.mp4$/.test(u.pathname)) return; // Safari lädt Videos stückweise (Range), das kann der Offline-Speicher nicht beantworten
   if (e.request.mode === "navigate" || /\\/(index\\.html)?$/.test(u.pathname)) {
     e.respondWith(fetch(e.request, { cache: "no-cache" }).then(res => {
@@ -100,6 +101,8 @@ self.addEventListener("fetch", e => {
 // Gegenprobe: ein Tippfehler im Service Worker legt das Offline-Speichern still, ohne dass die App es merkt
 try { new Function(fs.readFileSync(path.join(docs, "sw.js"), "utf8")); } catch (e) { console.error("sw.js fehlerhaft: " + e.message); process.exit(1); }
 fs.writeFileSync(path.join(docs, ".nojekyll"), "");
+// Kurzbefehl: immer die signierte Fassung ausliefern
+fs.mkdirSync(path.join(docs, "kurzbefehl"), { recursive: true }); fs.copyFileSync(path.join(root, "tools/kurzbefehl/signiert/In-die-Kombuese.shortcut"), path.join(docs, "kurzbefehl/In-die-Kombuese.shortcut"));
 // Kurze Teilen-Adresse …/t/#l.… (15.12.2026): dieselbe Zwischenseite wie teilen.html, Bilder eine Ebene höher
 if (fs.existsSync(path.join(docs, "teilen.html"))) {
   fs.mkdirSync(path.join(docs, "t"), { recursive: true });

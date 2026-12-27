@@ -1,7 +1,7 @@
   // ------------------------------------------------------------------ Mahlzeit eintragen: tippen, sprechen oder antippen (Jakob, 26.12.2026)
   // Aus dem Satz werden Lebensmittel (kern/mahlzeit-kern.js). Was nur vermutet ist, wird gefragt, höchstens zweimal. Der Vorrat ändert sich nur nach einem Ja.
   var KP_LEBENSMITTEL = null;
-  function kpMahlNeu() { var h = new Date().getHours(); return { m: h < 11 ? "frueh" : h < 15 ? "mittag" : h < 17 ? "snack" : "abend", g: {}, q: "", nein: {}, ja: {} }; }
+  function kpMahlNeu() { var h = new Date().getHours(); return { m: h < 5 ? "snack" : h < 11 ? "frueh" : h < 15 ? "mittag" : h < 17 ? "snack" : "abend", g: {}, q: "", nein: {}, ja: {} }; }
   function kpVerstehen(m) {
     KP_LEBENSMITTEL = KP_LEBENSMITTEL || Object.keys(NW.zutaten || NW); var r = MahlzeitKern.verstehen(m.q, KP_LEBENSMITTEL), da = r.liste.filter(function (x) { return x.g.length; });
     return { m: r.m, an: da.filter(function (x) { return !m.nein[x.n] && (x.sicher || m.ja[x.n]); }), frage: da.filter(function (x) { return !x.sicher && !m.nein[x.n] && !m.ja[x.n]; }).slice(0, Math.max(0, 2 - Object.keys(m.ja).length - Object.keys(m.nein).filter(function (n) { return m.nein[n] === 2; }).length)) };
@@ -23,18 +23,18 @@
   document.addEventListener("input", function (ev) { if (ev.target.id !== "kp-was" || !UI.kpMahl) return; UI.kpMahl.q = ev.target.value.slice(0, 200); kpTrefferNeu(); });
   function kpMahlKlick(a, el, k, id) {
     var m = UI.kpMahl, n = el.dataset.n; if (a === "kp-mahl") { UI.kpMahl = null; kpMahlSheet(); return; } if (a === "kp-mahl-vorrat") { kpVorratAb(); return; } if (a === "kp-mahl-v") { var v = UI.kpVorrat && UI.kpVorrat[+n]; if (v) { v.an = !v.an; el.setAttribute("aria-pressed", v.an); el.classList.toggle("on", v.an); } return; } if (!m) return;
-    if (a === "kp-mahl-m") { m.m = el.dataset.v; kpBleib(kpMahlSheet); }
+    if (a === "kp-mahl-m") { m.m = el.dataset.v; m.fest = true; kpBleib(kpMahlSheet); }
     else if (a === "kp-mahl-g") { var g = el.dataset.g; if (m.g[g]) delete m.g[g]; else m.g[g] = 1; kpBleib(kpMahlSheet); }
     else if (a === "kp-mahl-x") { m.nein[n] = 1; kpTrefferNeu(); } else if (a === "kp-mahl-ja") { m.ja[n] = 1; kpTrefferNeu(); } else if (a === "kp-mahl-nein") { m.nein[n] = 2; kpTrefferNeu(); }
     else if (a === "kp-mahl-ton") sprStart(function (t) { if (UI.kpMahl !== m) return; m.q = t.slice(0, 200); m.nein = {}; m.ja = {}; var w = kpVerstehen(m); if (w.m) m.m = w.m; kpMahlSheet(); });
     else if (a === "kp-mahl-r") { var x = kpEintrag(id, Date.now()); delete x.k; x.m = m.m; kpFertig(k, x, []); }
     else if (a === "kp-mahl-ok") {
       var e = kpVerstehen(m).an, gr = Object.keys(m.g), o = {}, dazu = function (y) { o[y] = Math.max(o[y] || 0, KP_PORTION[y] || KP.GRUPPEN[y][1]); if (y === "vollkorn") dazu("getreide"); }; if (!gr.length && !m.q.trim()) { toast("Schreib kurz, was es gab, oder tippe an, was drin war"); return; }
-      gr.forEach(dazu); e.forEach(function (y) { y.g.forEach(dazu); }); kpFertig(k, { t: Date.now(), n: (m.q.trim() || gr.map(function (y) { return KP.GRUPPEN[y][0]; }).join(", ")).slice(0, 120), m: m.m, g: o }, e);
+      var gesagt = kpVerstehen(m).m, t = Date.now(); if (gesagt && !m.fest) m.m = gesagt; if (/\bgestern\b/i.test(m.q)) t -= 864e5; gr.forEach(dazu); e.forEach(function (y) { y.g.forEach(dazu); }); kpFertig(k, { t: t, n: (m.q.trim() || gr.map(function (y) { return KP.GRUPPEN[y][0]; }).join(", ")).slice(0, 120), m: m.m, g: o }, e);
     }
   }
   function kpFertig(k, x, l) {
-    while (k.l.some(function (y) { return y.t === x.t; })) x.t++; k.l.push(x); k.l = k.l.filter(function (y) { return y.t > Date.now() - (kpZahlen() ? 400 : 60) * 864e5; }); save("kompass"); UI.kpMahl = null; render(); toast("Eingetragen"); kpVorratFrage(l);
+    while (k.l.some(function (y) { return y.t === x.t; })) x.t++; k.l.push(x); k.l = k.l.filter(function (y) { return y.t > Date.now() - 400 * 864e5; }); save("kompass"); UI.kpMahl = null; render(); toast(tagKey(new Date(x.t)) === tagKey(new Date()) ? "Eingetragen" : "Für gestern eingetragen"); kpVorratFrage(l);
   }
   // Übliche Menge je Portion, für den Abzug vom Vorrat. Nudeln, Reis und Linsen trocken gewogen
   function kpPortion(x) { return /nudel|spaghetti|reis|linse|couscous|bulgur|quinoa|haferflocken|müsli/i.test(x.n) ? 80 : x.g.indexOf("nuss") !== -1 ? 25 : x.g.indexOf("milch") !== -1 ? 100 : KP_PORTION[x.g[0]] || 100; }

@@ -37,9 +37,11 @@
     ["salz", "Salz und Schärfe", "Babys brauchen kein Salz. Für Kleinkinder sparsam salzen und nicht zu scharf kochen.", ["baby", "klein"], "kleinkind"]
   ];
   var HONIG = /honig|\bhoney\b/, KEIN_HONIG = /honigmelone|honeydew/, ROHMILCH = /rohmilch|raw milk/;
-  var NUSS = /mandel|cashew|haselnuss|haselnüsse|erdnuss|erdnüsse|walnuss|walnüsse|walnusskern|pistazie|pekan|paranuss|paranüsse|macadamia|\bnüsse\b|\bnuss\b|nusskern|\bnuts?\b|almond|peanut|walnut|pecan|hazelnut/;
-  var KEINE_NUSS = /gemahlen|\bground\b|mehl\b|flour|mus\b|butter\b|creme\b|öl\b|\boil\b|milch|drink|milk|muskat|nutmeg|kokos|coconut|butternut|extrakt|aroma|likör|soße|sauce/;
-  var KLEIN = /weintraube|\btrauben?\b|\bgrapes?\b|kirschtomate|cherrytomate|cocktailtomate|datteltomate|cherry tomato|heidelbeere|blaubeere|blueberr|johannisbeere|\bpopcorn\b/, KEIN_KLEIN = /saft|sirup|marmelade|konfitüre|gelee|kernöl|passiert|püree/;
+  var NUSS = /mandel|cashew|haselnuss|haselnüsse|erdnuss|erdnüsse|walnuss|walnüsse|walnusskern|pistazie|pekan|paranuss|paranüsse|macadamia|nussmi(?:schung|x)|nuss-mix|studentenfutter|trail mix|\bnüssen?\b|(?:^|[ |,(])nüssen?\b|\bnuss\b|nusskern|\bnuts?\b|almond|peanut|walnut|pecan|hazelnut/;
+  // „für die Sauce“ macht Erdnüsse nicht ungefährlich, „Erdnusssauce“ schon. Crunchy-Mus hat Stücke
+  var KEINE_NUSS = /gemahlen|\bground\b|muskat|nutmeg|(?:nuss|nüsse|mandel|cashew|pistazien?|haselnuss|nougat|nut|almond)s?[- ]?(?:mus|butter|creme|milch|drink|milk|soße|sauce|öl|oil|mehl|flour|likör|extrakt|extract|aroma)(?![^|]*(?:crunch|stück|chunky))/;
+  var KERNE = /sonnenblumenkern|kürbiskern|pinienkern|sunflower seed|pumpkin seed|pine nut/, HART = /karotte|möhre|kohlrabi|rettich|radieschen|carrot/, ZERKLEINERT = /raspel|reib|gerieben|pürier|gehobelt|grate|blend|mixer/;
+  var KLEIN = /rosine|sultanine|korinthe|cranberr|raisin|weintraube|\btrauben?\b|\bgrapes?\b|kirschtomate|cherrytomate|cocktailtomate|datteltomate|cherry tomato|heidelbeere|blaubeere|blueberr|johannisbeere|\bpopcorn\b/, KEIN_KLEIN = /saft|sirup|marmelade|konfitüre|gelee|kernöl|traubenkern|passiert|püree/;
   var SCHARF = /chili|chilli|cayenne|sriracha|sambal|harissa|jalape|tabasco|peperoni|habanero|gochu|wasabi|currypaste|curry paste|\bscharf|piment d|pul biber/, NICHT_SCHARF = /nicht scharf|mild|chili ?sin|süße chili/;
   var SALZ = /salz|würz|pfeffer|brühe|bouillon|fond\b|soja|miso|fischsauce|\bsalt|season/i, GAR = /koch|köchel|dünst|dämpf|\bgar(?:en|t|\b)|weich|schmor|back(?:en|t|ofen)|simmer|\bboil|\bcook/i;
   var ROH_NAMEN = { "Geräucherter oder roher Fisch": 1, "Rohes Fleisch oder Rohwurst": 1, "Rohes oder weiches Ei": 1, "Fleisch und Fisch durchgaren": 1 };
@@ -50,18 +52,23 @@
     o = o || {}; var st = (kinder || []).map(function (k) { return k.s; }), raus = []; if (!r || !st.length) return raus;
     var zut = (r.ingredients || []).map(function (i, n) { return { n: n, name: i.name || i.raw || "", weg: i.weg, t: klein([i.name, i.nameOriginal, i.raw].join(" | ")), eigen: klein([i.name, i.nameOriginal].join(" | ")) }; }).filter(function (z) { return !z.weg; });
     var an = function (k) { var w = WARNEN.filter(function (x) { return x[0] === k; })[0]; return !(o.aus || {})[k] && w[3].some(function (s) { return st.indexOf(s) !== -1; }); };
-    var dazu = function (k, titel, l, text, q) { var namen = l.map(function (z) { return z.name; }); raus.push({ k: k, titel: titel, text: text, q: q, zutaten: namen.filter(function (x, n) { return namen.indexOf(x) === n; }), idx: l.map(function (z) { return z.n; }) }); };
+    var dazu = function (k, titel, l, text, q) { var namen = l.map(function (z) { return z.name; }); raus.push({ k: k, titel: titel, text: text, q: q, zutaten: namen.filter(function (x, n) { return namen.indexOf(x) === n; }), idx: l.map(function (z) { return z.n; }).filter(function (n) { return n >= 0; }) }); };
     var mit = function (ja, nein) { return zut.filter(function (z) { return ja.test(z.t) && !(nein && nein.test(z.t)); }); };
     var schwanger = KP.warnungen({ title: r.title, titleOriginal: r.titleOriginal, steps: r.steps, ingredients: (r.ingredients || []).filter(function (i) { return !i.weg; }) }), aus = function (namen) { return zut.filter(function (z) { return namen.indexOf(z.name) !== -1; }); }, l;
-    if (an("honig") && (l = mit(HONIG, KEIN_HONIG)).length) dazu("honig", "Kein Honig im ersten Jahr", l, "Auch nicht mitgekocht. Nimm die Portion fürs Baby vorher ab.", "honig");
-    if (an("alkohol")) { var alk = schwanger.filter(function (w) { return w.name === "Alkohol"; })[0]; if (alk) dazu("alkohol", "Enthält Alkohol", aus(alk.zutaten), "Er verkocht nicht ganz. Nimm für alle zum Beispiel Brühe oder Traubensaft.", "klein"); }
+    // Steht es nur in der Zubereitung („mit Honig süßen“), zählt es auch
+    var schritte = klein((r.steps || []).join(" ")), kalt = !KP.GAR.test(schritte.replace(/back(?:papier|form|pulver)|kochlöffel/g, "")), nurText = function (ja, nein) { var w = schritte.replace(/ohne [a-zäöüß]+/g, " ").split(/[.;:,]/).filter(function (s) { return ja.test(s) && !(nein && nein.test(s)); }); return w.length ? [{ name: "steht in der Zubereitung", n: -1 }] : []; };
+    var oder = function (ja, nein) { var x = mit(ja, nein); return x.length || zut.some(function (z) { return ja.test(z.t); }) ? x : nurText(ja, nein); };
+    if (an("honig") && (l = oder(HONIG, KEIN_HONIG)).length) dazu("honig", "Kein Honig im ersten Jahr", l, "Auch nicht mitgekocht. Nimm die Portion fürs Baby vorher ab.", "honig");
+    if (an("alkohol")) { var alk = schwanger.filter(function (w) { return w.name === "Alkohol"; })[0]; if (alk) dazu("alkohol", "Enthält Alkohol", aus(alk.zutaten).length ? aus(alk.zutaten) : [{ name: alk.zutaten[0], n: -1 }], "Er verkocht nicht ganz. Nimm für alle zum Beispiel Brühe oder Traubensaft.", "klein"); }
     if (an("roh")) {
       var rn = []; schwanger.forEach(function (w) { if (ROH_NAMEN[w.name]) rn = rn.concat(w.zutaten); }); l = aus(rn).concat(mit(ROHMILCH, /ohne rohmilch/)); l = l.filter(function (z, n) { return l.indexOf(z) === n; });
       if (l.length) dazu("roh", "Für kleine Kinder nur durchgegart", l, "Ganz durcherhitzen: Fleisch ohne rosa Stellen, Ei ganz fest. Geht das nicht, für das Kind weglassen.", "roh");
+      if (kalt) { var tk = []; schwanger.forEach(function (w) { if (w.name === "Sprossen und Keimlinge" || /^Tiefgekühltes/.test(w.name)) tk = tk.concat(w.zutaten); }); if (tk.length) dazu("roh", "Vorher einmal durcherhitzen", aus(tk), "Tiefgekühlte Beeren, tiefgekühltes Gemüse und rohe Sprossen können Keime enthalten.", "roh"); }
     }
     if (an("stueck")) {
-      if ((l = mit(NUSS, KEINE_NUSS)).length) dazu("stueck", "Nüsse nicht ganz oder in Stücken", l, "Für kleine Kinder nur fein gemahlen oder als Mus.", "nuss");
+      if ((l = oder(NUSS, KEINE_NUSS)).length) dazu("stueck", "Nüsse nicht ganz oder in Stücken", l, "Für kleine Kinder nur fein gemahlen oder als Mus.", "nuss");
       if ((l = mit(KLEIN, KEIN_KLEIN)).length) dazu("stueck", "Kleines zerteilen", l, "Klein schneiden oder zerdrücken, damit sich das Kind nicht verschluckt.", "klein");
+      l = mit(KERNE, KEIN_KLEIN).concat(kalt && !ZERKLEINERT.test(schritte) ? mit(HART, ZERKLEINERT) : []); if (l.length) dazu("stueck", "Hartes fein reiben oder pürieren", l, "Rohe Möhren, Kerne und Samen sind für kleine Kinder in Stücken zu hart.", "klein");
     }
     if (an("salz") && (l = zut.filter(function (z) { return SCHARF.test(z.t) && !NICHT_SCHARF.test(z.t); })).length) dazu("salz", "Scharf erst am Schluss", l, "Nimm die Kinderportion vorher ab und schärfe dann nach.", "kleinkind");
     if (st.indexOf("baby") !== -1 && !(o.aus || {}).salz) { var b = abnehmen(r); if (b) raus.push({ k: "baby", titel: "Fürs Baby vor dem Salzen abnehmen", text: b.text, q: "brei", zutaten: [], idx: [], schritt: b.k }); }

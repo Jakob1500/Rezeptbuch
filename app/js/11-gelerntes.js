@@ -176,7 +176,7 @@
     var ids = Object.keys(S.recipes).filter(function (id) { return S.recipes[id].input; }), first = !S.meta.kern, i = 0, n = 0;
     (function weiter() {
       var t = Date.now();
-      while (i < ids.length && Date.now() - t < 30) { var e = S.recipes[ids[i++]]; if (e && e.input) try { reanalyse(e); n++; } catch (x) { /* Rezept bleibt wie es war */ } }
+      while (i < ids.length && Date.now() - t < 30) { var e = S.recipes[ids[i++]]; if (e && e.input) try { reanalyse(e, true); n++; } catch (x) { /* Rezept bleibt wie es war */ } }
       if (i < ids.length) { setTimeout(weiter, 12); return; }
       S.meta.kern = K.VERSION; save("meta"); if (n) save("recipes"); planTermine.l = null; fertig(first ? 0 : n);
     })();

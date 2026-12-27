@@ -32,7 +32,7 @@
       (S.lernen.protokoll = S.lernen.protokoll || []).push({ art: "kategorie", titel: e.recipe.title || "", kategorien: e.kategorien, vorher: war ? "nicht zugeordnet" : "", datum: new Date().toISOString().slice(0, 10) });
       save("lernen");
       // Gelerntes gleich bei den übrigen nicht zugeordneten Rezepten anwenden
-      entries().forEach(function (x) { if (x.id !== id && katOffen(x) && x.input) { try { reanalyse(x); if (!katOffen(x)) neu++; } catch (z) { /* bleibt */ } } });
+      entries().forEach(function (x) { if (x.id !== id && katOffen(x) && x.input) { try { reanalyse(x, true); if (!katOffen(x)) neu++; } catch (z) { /* bleibt */ } } });
     }
     UI.katWahl = null; save("recipes"); closeSheet(); render();
     toast("Gespeichert: " + e.kategorien.join(", ") + (neu ? " · " + neu + (neu === 1 ? " weiteres Rezept" : " weitere Rezepte") + " gleich mit zugeordnet" : ""));
