@@ -11,4 +11,4 @@
 - `ingredient.weg` = im Rezept durchgestrichen. Jede neue Stelle, die Zutaten zählt oder auflistet, überspringt sie.
 
 ## Vor der Übertragung in die echte App
-`tools/umzug-test.js` füllt die heutige echte App, spielt die neue Fassung darüber und prüft Rezepte, Vorrat, Liste, Woche, Profil, Sicherung, Offline-Start und den Rückweg. Muss grün sein. Neue gespeicherte Felder: dort und in `persoenlichesUebernehmen` (28-sicherung.js) ergänzen.
+`tools/umzug-test.js` füllt die heutige echte App, spielt die neue Fassung darüber und prüft Rezepte, Vorrat, Liste, Woche, Profil, Sicherung, Offline-Start und den Rückweg; `tools/umzug-hart-test.js` dasselbe mit 300 Rezepten, uralten Einträgen, abgerissenem Update und der Test-App daneben. Beide müssen grün sein. `tools/rundlauf-test.js` vergleicht sichern → neues Gerät Feld für Feld. Neue gespeicherte Felder: dort und in `persoenlichesUebernehmen` (28-sicherung.js) ergänzen.
