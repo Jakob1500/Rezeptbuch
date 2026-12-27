@@ -1,4 +1,4 @@
-  // ------------------------------------------------------------------ Startseite (Jakob, 26.10.: Variante C mit Woche, sechs Schnellzugriffen und Suche hinter der Lupe)
+  // ------------------------------------------------------------------ Startseite (Jakob, 26.12.: Gericht, Einkauf und Vorrat, Woche, Kategorien zum Wischen, neu gespeichert; alles Weitere hinter der Lupe)
   var SCHNELL = [["neu", "Zuletzt hinzugefügt", "plus"], ["gekocht", "Zuletzt gekocht", "clock"], ["fav", "Favoriten", "heart"], ["schnell", "Schnell", "bolt"], ["vorrat", "Mit deinem Vorrat", "jar"], ["nie", "Noch nie gekocht", "neu"], ["lange", "Lange nicht gekocht", "history"]];
   var SCHNELL_NAME = {}; SCHNELL.forEach(function (x) { SCHNELL_NAME[x[0]] = x[1]; });
   // Rezepte eines Schnellzugriffs, in seiner eigenen Reihenfolge (null = alle, normal sortiert)
@@ -27,18 +27,6 @@
   function passtZurDiaet(r) { var d = r.diet || []; return !(r.ingredients || []).length || d.indexOf(S.prefs.diet) !== -1 || (S.prefs.diet === "pescetarisch" && d.indexOf("vegetarisch") !== -1); }
   function nichtDiaetListe() { return nichtDiaetName() ? entries().filter(function (e) { return !e.example && !passtZurDiaet(e.recipe); }) : []; }
   function suchAktiv() { return !!(UI.q.trim() || activeFilters().length || UI.ohne.length || UI.chip); }
-  // Dieselbe Suche auf „Rezepte“ (hinter der Lupe) und auf „Kategorien“ (oben)
-  function suchKopf() {
-    var nf = activeFilters().length + UI.ohne.length;
-    return '<div class="toolbar"><label class="search"><span class="sr">Suche</span>' + ic("search") + '<input id="q" type="search" placeholder="Rezept, Zutat oder Creator" value="' + esc(UI.q) + '" autocomplete="off" enterkeyhint="search"></label>' +
-      '<button class="fbtn" data-a="filters" aria-label="Filter">' + ic("sliders") + (nf ? '<span class="n">' + nf + '</span>' : '') + '</button></div>' + suchVorschlaege() +
-      '<div class="schnellchips" role="group" aria-label="Schnellauswahl">' +
-      '<button class="chip" data-a="schnell-chip" data-k="alle" aria-pressed="' + (UI.chip === "alle") + '">Alle</button>' +
-      SCHNELL.map(function (x) { return '<button class="chip" data-a="schnell-chip" data-k="' + x[0] + '" aria-pressed="' + (UI.chip === x[0]) + '">' + ic(x[2]) + esc(x[1]) + '</button>'; }).join("") +
-      (nichtDiaetName() && nichtDiaetListe().length ? '<button class="chip" data-a="schnell-chip" data-k="nichtdiaet" aria-pressed="' + (UI.chip === "nichtdiaet") + '">' + esc(nichtDiaetName()) + '</button>' : '') + '</div>' +
-      (nf ? '<div class="wrapchips">' + activeFilters().map(function (g) { return '<button class="chip on" data-a="filter" data-g="' + esc(g) + '" data-v="' + esc(UI.filter[g]) + '" aria-label="Filter ' + esc(UI.filter[g]) + ' entfernen">' + esc(UI.filter[g]) + ic("x") + '</button>'; }).join("") +
-        UI.ohne.map(function (w) { return '<button class="chip on" data-a="ohne-weg" data-w="' + esc(w) + '" aria-label="Ohne ' + esc(w) + ' entfernen">ohne ' + esc(w) + ic("x") + '</button>'; }).join("") + '</div>' : '');
-  }
   function suchErgebnis(basis) {
     var all = entries();
     var mine = all.filter(function (e) { return dietOk(e.recipe); });
@@ -56,19 +44,21 @@
       '</section>' +
       (ex && !eigen ? '<p class="foot">Die Rezepte mit „Beispiel“ sind Muster zum Ausprobieren. <button class="btn ghost" style="width:auto;display:inline;padding:0;min-height:0" data-a="remove-examples">Beispiele entfernen</button></p>' : '');
   }
-  // Geplante Rezepte der Woche als kleine Karten zum Wischen (nur wenn etwas geplant ist)
+  // Geplante Rezepte der Woche als kleine Karten zum Wischen 
   function wocheBlock(mine) {
     if (!fnAn("woche")) return "";
-    var karten = planKarten(); if (!karten.length) return "";
+    var karten = planKarten();
+    if (!karten.length) return mine.length < 2 ? "" : '<section class="sec woche"><div class="sec-head"><h2>Diese Woche</h2></div><div class="group"><button class="row" data-a="woche-vorschlag">' + ic("clock") + '<span class="main"><span class="title">Woche vorschlagen</span><span class="sub">Gerichte mit gemeinsamen Zutaten</span></span>' + ic("chev", "chev") + '</button></div></section>'; // ohne Plan ist das der Weg zum Planen
     var oben = heuteKarten(mine).filter(function (k) { return k.d; }), rest = dz("heute") === "wischen" ? karten : karten.filter(function (k) { return !oben.length || k.d !== oben[0].d || k.id !== oben[0].id; }), art = dz("liste");
     var kopf = '<div class="sec-head"><h2>Diese Woche</h2><span style="display:flex;gap:12px;align-items:baseline">' + (karten.length > 1 && fnAn("einkauf") ? '<button class="link" data-a="plan-einkauf">Alles einkaufen</button>' : '<span class="small muted">' + karten.length + ' geplant</span>') + '<button class="link" data-a="share-plan">Teilen</button></span></div>';
     var kauf = function (k) { return fnAn("einkauf") && !k.ok && wocheStand(k).missing ? '<button class="ibtn" data-a="woche-einkauf" data-id="' + esc(k.id) + '" aria-label="' + esc(titleOf(S.recipes[k.id])) + ': fehlende Zutaten einkaufen">' + ic("bag") + '</button>' : ''; };
-    if (!rest.length) return '<section class="sec woche">' + kopf + '<div class="group"><button class="row" data-a="woche-vorschlag">' + ic("clock") + '<span class="main"><span class="title">Weitere Gerichte planen</span><span class="sub">Vorschläge mit gemeinsamen Zutaten</span></span>' + ic("chev", "chev") + '</button></div></section>';
+    var mehr = '<div class="group"><button class="row" data-a="woche-vorschlag">' + ic("clock") + '<span class="main"><span class="title">Weitere Gerichte planen</span><span class="sub">Vorschläge mit gemeinsamen Zutaten</span></span>' + ic("chev", "chev") + '</button></div>';
+    if (!rest.length) return '<section class="sec woche">' + kopf + mehr + '</section>';
     return '<section class="sec woche">' + kopf + '<div class="' + (art === "spalten" ? "wspalten" : art === "karten" ? "wkarten" : "group") + '">' + rest.map(function (k) {
       var e = S.recipes[k.id], t = '<span class="wtag">' + esc(k.tag) + '</span><span class="title">' + esc(titleOf(e)) + '</span>', auf = 'data-a="open" data-id="' + esc(k.id) + '"';
       if (art === "karten") return '<div class="hk' + (bildUrl(e) ? '' : ' ohnebild') + '">' + bildFlaeche(e) + '<button class="auf" ' + auf + ' aria-label="' + esc(titleOf(e)) + '"></button><div class="inhalt"><div>' + t + '<span class="sub">' + esc(gerichtInfo(k)) + '</span></div></div>' + kauf(k) + '</div>';
       return '<div' + (art === "spalten" ? '' : ' class="wz"') + '><button class="wk-main" ' + auf + '>' + bildFlaeche(e) + '<span style="min-width:0">' + t + '<span class="sub">' + esc(gerichtInfo(k)) + '</span></span></button>' + kauf(k) + '</div>';
-    }).join("") + '</div></section>';
+    }).join("") + '</div>' + mehr + '</section>';
   }
   function planKarten() {
     var l = []; if (!fnAn("woche")) return l;
@@ -144,58 +134,25 @@
     ids.forEach(function (id, k) { var t = frei[k]; if (!t) return; (S.plan[t.key] = S.plan[t.key] || []).push(id); n++; });
     UI.wocheLetzte = ids; ids.slice(0, n).forEach(kindNeueRunde); save("plan"); render(); if (!kindWocheSheet(ids.slice(0, n))) closeSheet(); toast(n ? n + " Rezepte eingeplant · „Alles einkaufen“ steht bei „Diese Woche“" : "Diese Woche ist schon voll");
   }
-  // Kacheln auf der Startseite: Auswahl per langem Drücken anpassen (wie auf dem iPhone-Home-Bildschirm)
-  var KACHEL_EXTRA = [["reste", "Ich habe …", "search", "Reste verwerten", "reste"], ["woche", "Woche vorschlagen", "clock", "mit gemeinsamen Zutaten", "woche-vorschlag"]];
-  var KACHEL_STANDARD = ["neu", "fav", "schnell", "vorrat", "woche", "gekocht"];
-  function kachelAlle() { return SCHNELL.map(function (x) { return { k: x[0], titel: x[1], icon: x[2], schnell: true }; }).concat(KACHEL_EXTRA.map(function (x) { return { k: x[0], titel: x[1], icon: x[2], sub: x[3], a: x[4] }; })); }
-  function kachelAktiv() { var alle = kachelAlle().map(function (x) { return x.k; }); return (S.prefs.kacheln || KACHEL_STANDARD).filter(function (k) { return alle.indexOf(k) !== -1 && (k !== "woche" || fnAn("woche")) && (k !== "vorrat" || fnAn("vorrat")); }); }
-  function kachelBlock(mine) {
-    var alle = kachelAlle(), aktiv = kachelAktiv(), edit = !!UI.kachelEdit;
-    var kachel = function (x) {
-      var sub = x.schnell ? schnellSub(x.k, schnellListe(x.k, mine)) : x.sub;
-      return '<button class="kachel' + (edit ? ' wackel' : '') + '" data-kachel="' + x.k + '" data-a="' + (edit ? 'kachel-weg' : x.schnell ? 'schnell' : x.a) + '" data-k="' + x.k + '"' + (edit ? ' aria-label="' + esc(x.titel) + ' entfernen"' : '') + '>' +
-        (edit ? '<span class="kweg" aria-hidden="true">−</span>' : '') + '<span class="ki">' + ic(x.icon) + '</span><span><span class="title" style="display:block">' + esc(x.titel) + '</span><span class="sub">' + esc(sub) + '</span></span></button>';
-    };
-    var html = '<section class="sec">' + (edit ? '<div class="sec-head"><h2>Kacheln anpassen</h2><button class="link" data-a="kachel-fertig">Fertig</button></div>' : '') +
-      '<div class="kacheln">' + aktiv.map(function (k) { return kachel(alle.filter(function (x) { return x.k === k; })[0]); }).join("") + '</div>';
-    if (edit) {
-      var weg = alle.filter(function (x) { return aktiv.indexOf(x.k) === -1; });
-      html += weg.length ? '<p class="small muted" style="margin:12px 4px 6px">Hinzufügen:</p><div class="wrapchips">' + weg.map(function (x) { return '<button class="chip" data-a="kachel-dazu" data-k="' + x.k + '">＋ ' + esc(x.titel) + '</button>'; }).join("") + '</div>' : '<p class="small muted" style="margin:12px 4px">Alle Kacheln sind auf der Startseite.</p>';
-    } else if (!S.meta.kachelTipp) html += '<p class="small muted" style="margin:8px 4px 0">Tipp: Kachel lange drücken, um die Auswahl anzupassen.</p>';
-    return html + '</section>';
-  }
-  // Langes Drücken (0,55 s) startet das Anpassen; der Klick danach wird geschluckt
-  (function () {
-    var tm = null, lang = false;
-    var weg = function () { clearTimeout(tm); tm = null; };
-    document.addEventListener("pointerdown", function (ev) {
-      var k = ev.target.closest && ev.target.closest("[data-kachel]"); if (!k || UI.kachelEdit) return;
-      lang = false; weg(); tm = setTimeout(function () { lang = true; UI.kachelEdit = true; S.meta.kachelTipp = true; save("meta"); try { if (navigator.vibrate) navigator.vibrate(20); } catch (e) { /* egal */ } render(); }, 550);
-    });
-    ["pointerup", "pointercancel", "pointerleave", "scroll"].forEach(function (t) { document.addEventListener(t, function (ev) { if (t === "pointerleave" && !(ev.target.hasAttribute && ev.target.hasAttribute("data-kachel"))) return; weg(); if (lang) setTimeout(function () { lang = false; }, 450); }, true); }); // die Kachel schrumpft beim Drücken: nur ganz verlassen bricht ab
-    document.addEventListener("click", function (ev) { if (lang) { lang = false; ev.stopPropagation(); ev.preventDefault(); } }, true);
-    document.addEventListener("contextmenu", function (ev) { if (ev.target.closest && ev.target.closest("[data-kachel]")) ev.preventDefault(); });
-  })();
   function viewRezepte() {
     var all = entries();
-    var mine = sichtbare(all);
+    var mine = sichtbare(all), kat = katSeite(); if (kat) return kat;
+    if (UI.homeSuche) return suchSeite(mine);
     var acts = '<div class="acts">' +
-      '<button class="iconbtn" data-a="' + (UI.homeSuche ? 'suche-zu' : 'home-suche') + '" aria-label="' + (UI.homeSuche ? 'Suche schließen' : 'Rezepte suchen') + '">' + ic(UI.homeSuche ? "x" : "search") + '</button>' +
+      '<button class="iconbtn" data-a="home-suche" aria-label="Rezepte suchen">' + ic("search") + '</button>' +
       '<button class="iconbtn" data-a="profil" aria-label="Ich und Haushalt">' + ic("person") + '</button>' +
       '<button class="iconbtn" data-a="settings" aria-label="Einstellungen">' + ic("gear") + '</button></div>';
     var gruss = '<header class="topbar"><span class="datum">' + esc(greeting()) + (all.length ? '<br>' + all.length + (all.length === 1 ? " Rezept" : " Rezepte") : "") + '</span>' + acts + '</header>', head = gruss + '<h1 class="titelzeile">Was kochen wir?</h1>';
-    if (UI.homeSuche) return '<header class="topbar"><h1>Rezepte</h1>' + acts + '</header>' + suchKopf() + suchErgebnis(mine);
     if (!all.length) return head + guide("start") + '<div class="group empty">' + ic("book") + '<p><b>Noch keine Rezepte.</b></p><p class="muted small">Neue Rezepte kommen über das + unten rechts – aus Instagram oder als Text. Schon viele auf Instagram gespeichert? Hol alle auf einmal.</p><div class="btnrow"><button class="btn accent" data-a="tab" data-t="neu">Rezept hinzufügen</button><button class="btn soft" data-a="export-anleitung">Alle aus Instagram holen</button></div></div>';
     planAufraeumen();
     // Höchstens ein Hinweis, über der Woche (Übersetzen wird hier nicht angezeigt)
     var geteilt = UI.shareBanner && !UEB.laeuft ? '<div class="banner">' + ic("share") + '<div class="main"><b>Rezept aus Instagram geteilt?</b> Hier einfügen, dann ist es gespeichert.</div><button class="btn accent" data-a="share-paste">Einfügen</button></div>' : "";
     var banner = [geteilt, onboardBanner(), designBanner(), lernBanner(), kurzbefehlBanner(), backupBanner()].filter(Boolean)[0] || "";
-    var kacheln = kachelBlock(mine);
     var neu = mine.slice(0, 3);
     var neuBlock = neu.length ? '<section class="sec"><div class="sec-head"><h2>Neu gespeichert</h2><button class="link" data-a="schnell" data-k="alle">Alle Rezepte</button></div><div class="group">' + neu.map(recipeRow).join("") + '</div></section>' : "";
     if (UI.bau) banner = "";
     var voll = dz("heute") === "voll" && heuteKarten(mine).length;
-    return (voll ? heuteBlock(mine, gruss) : head) + banner + guide("start") + vermutetKarte() + (voll ? "" : heuteBlock(mine)) + (banner ? "" : kpKarte()) + kurzBlock(mine) + wocheBlock(mine) + kacheln + neuBlock + ausblendHinweis(all);
+    return (voll ? heuteBlock(mine, gruss) : head) + banner + guide("start") + vermutetKarte() + (voll ? "" : heuteBlock(mine)) + (banner ? "" : kpKarte()) + kurzBlock(mine) + wocheBlock(mine) + katReihe(mine) + neuBlock + ausblendHinweis(all);
   }
   function relDay(ts) {
     if (!ts) return "";

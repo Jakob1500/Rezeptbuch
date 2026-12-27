@@ -11,7 +11,7 @@ let ok = 0, bad = 0; const check = (n, c, i) => { if (c) ok++; else { bad++; con
   const akt = (a, d) => p.evaluate(([a, d]) => { const x = document.createElement("button"); x.dataset.a = a; Object.assign(x.dataset, d || {}); document.body.appendChild(x); x.click(); x.remove(); }, [a, d]);
   const zu = () => p.evaluate(() => { document.getElementById("layer").innerHTML = ""; document.getElementById("coach").innerHTML = ""; });
   const prefs = () => p.evaluate(() => new Promise(r => { const q = indexedDB.databases().then(l => { const o = indexedDB.open(l.find(x => /rezeptbuch/.test(x.name)).name); o.onsuccess = () => { const s = o.result.objectStoreNames[0], g = o.result.transaction(s).objectStore(s).get("prefs"); g.onsuccess = () => r(g.result); }; }); }));
-  const breit = () => p.evaluate(() => { const W = document.documentElement.clientWidth; const l = [...document.querySelectorAll("#app *, #tabs *, #bau *")].filter(e => { const r = e.getBoundingClientRect(); if (!r.width || r.right <= W + 1 || e.closest(".wisch,.schnellchips,.chips,.bwahl,.sr")) return false; return true; }).map(e => e.className + ":" + e.textContent.slice(0, 20)); return l.slice(0, 3).concat(document.documentElement.scrollWidth > W + 1 ? ["seite " + document.documentElement.scrollWidth] : []); });
+  const breit = () => p.evaluate(() => { const W = document.documentElement.clientWidth; const l = [...document.querySelectorAll("#app *, #tabs *, #bau *")].filter(e => { const r = e.getBoundingClientRect(); if (!r.width || r.right <= W + 1 || e.closest(".wisch,.katreihe,.chips,.bwahl,.sr")) return false; return true; }).map(e => e.className + ":" + e.textContent.slice(0, 20)); return l.slice(0, 3).concat(document.documentElement.scrollWidth > W + 1 ? ["seite " + document.documentElement.scrollWidth] : []); });
   await p.goto("http://127.0.0.1:8793/index.html"); await w(1000); if ((await require("./einfuehrung-weg")(p), await p.$('#layer [data-a="einwilligung-ok"]'))) await p.click('#layer [data-a="einwilligung-ok"]'); await w(700); await zu();
   // Einrichten: Startfrage → Baukasten mit 5 Teilen → Fragen
   await akt("onboard"); await w(200); check("Startfrage erscheint beim Einrichten", /Wie soll deine Kombüse aussehen/.test(await p.innerText("#layer"))); await w(500); await bild("1-startfrage");
@@ -28,7 +28,7 @@ let ok = 0, bad = 0; const check = (n, c, i) => { if (c) ok++; else { bad++; con
   const rz = async (id, t) => { await p.evaluate(([id, t]) => { location.hash = "u=" + encodeURIComponent("https://www.instagram.com/p/" + id + "/") + "&t=" + encodeURIComponent(t); }, [id, t]); await w(1100); const e = await p.$('#layer [data-a="import-commit"], #app [data-a="import-commit"]'); if (e) await e.click(); await w(400); await zu(); };
   const r = (titel, z) => titel + "\n\nZutaten\n200 g " + z + "\n1 Zwiebel\n1 EL Öl\n\nZubereitung\n1. Zwiebel anbraten.\n2. Alles 20 Minuten kochen.";
   for (const [i, t, z] of [["C1", "Kichererbsen Curry", "Kichererbsen"], ["S1", "Cremige Kürbissuppe mit Kokosmilch und gerösteten Kernen", "Kürbis"], ["L1", "Lachs aus der Pfanne", "Lachs"], ["P1", "Pasta mit Spinat", "Penne"]]) await rz(i, r(t, z));
-  await akt("tab", { t: "rezepte" }); await w(400); await zu(); let t = await p.innerText("#app"); check("Schildchen: „2 fehlen“", /2 fehlen/.test(t) && !/fehlten/.test(t)); check("Ohne Plan: Idee für heute, kein „Diese Woche“", /Idee für heute/.test(t) && !/Diese Woche/.test(t), t.slice(0, 200)); await bild("3-start-idee");
+  await akt("tab", { t: "rezepte" }); await w(400); await zu(); let t = await p.innerText("#app"); check("Schildchen: „2 fehlen“", /2 fehlen/.test(t) && !/fehlten/.test(t)); check("Ohne Plan: Idee für heute, „Diese Woche“ bietet nur den Vorschlag an", /Idee für heute/.test(t) && /Woche vorschlagen/.test(t) && !/geplant/.test(t), t.slice(0, 200)); await bild("3-start-idee");
   if (aus) await p.screenshot({ path: path.join(aus, "3-start-ganz.png"), fullPage: true });
   check("Standard-Schrift geladen, nichts von Google", !weg.length && await p.evaluate(() => document.fonts.check('16px "Plus Jakarta Sans"')), weg);
   // alle 13 Teile, jede Auswahl
@@ -42,7 +42,7 @@ let ok = 0, bad = 0; const check = (n, c, i) => { if (c) ok++; else { bad++; con
     await p.click('#bau .bwahl [data-v="' + vs[0] + '"]'); await w(80); await p.click('[data-a="bau-weiter"]'); await w(300);
   }
   check("Am Ende geschlossen, wieder auf der Startseite", !(await p.isVisible("#bau")) && /Was kochen wir/.test(await p.innerText("#app")));
-  check("Vorschau im Baukasten landet nicht im Wochenplan", !/Diese Woche/.test(await p.innerText("#app")));
+  check("Vorschau im Baukasten landet nicht im Wochenplan", /Woche vorschlagen/.test(await p.innerText("#app")));
   // Hintergrund Dunkel und zurück; Farben im Dunkeln
   await akt("design-bau"); await w(200); await p.click('[data-a="bau-weiter"]'); await w(200); await p.click('#bau [data-v="dunkel"]'); await w(900); P = await prefs(); check("Dunkel stellt die Darstellung um", P.theme === "dunkel"); await p.click('[data-a="bau-fertig"]'); await w(300); await bild("4-dunkel");
   await p.reload(); await w(1200); await zu(); check("Nach dem Neustart noch dunkel", (await p.evaluate(() => getComputedStyle(document.body).backgroundColor)) === "rgb(19, 18, 17)"); await akt("design-standard"); await w(200);

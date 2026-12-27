@@ -10,7 +10,7 @@
     ["kurz", "Einkauf und Vorrat", "rezepte", [["karte", "Eine Karte"], ["zeilen", "Zwei Zeilen"], ["aus", "Ohne"]], ".kurzplatz"],
     ["liste", "Diese Woche", "rezepte", [["liste", "Liste"], ["spalten", "Zwei Spalten"], ["karten", "Fotokarten"]], ".woche"],
     ["menu", "Menüleiste", "rezepte", [["schwebend", "Schwebend"], ["fest", "Fest unten"], ["text", "Nur Text"]]],
-    ["kat", "Kategorien", "kategorien", [["fotos", "Fotos"], ["liste", "Liste"], ["symbole", "Symbole"]], ".katplatz"],
+    ["kat", "Kategorien", "rezepte", [["fotos", "Fotos"], ["liste", "Liste"], ["symbole", "Symbole"]], ".katplatz"],
     ["eink", "Einkaufsliste", "einkauf", [["gang", "Nach Abteilung"], ["eine", "Eine Liste"]]],
     ["vor", "Vorrat", "vorrat", [["zeilen", "Zeilen"], ["schilder", "Schildchen"]]],
     ["det", "Rezeptseite", "detail", [["oben", "Foto oben"], ["titel", "Titel zuerst"], ["klein", "Kleines Foto"]]]

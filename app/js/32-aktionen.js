@@ -116,25 +116,23 @@
     if (/^stimme-/.test(a)) { stimmeKlick(a, el); return; }
     if (/^(laden-|gang-(reihe|hoch|runter)|oft-)/.test(a)) { ladenKlick(a, el); return; }
     switch (a) {
-      case "tab": UI.tab = el.dataset.t; UI.detail = null; UI.ort = null; UI.vkam = false; UI.neigeMehr = false; UI.kpSeite = ""; if (UI.tab === "kategorien" && el.closest(".tabbar")) { UI.cat = null; UI.liste = null; }
-        if (el.closest(".tabbar")) { UI.homeSuche = false; UI.q = ""; UI.chip = null; }
+      case "tab": UI.tab = el.dataset.t; UI.detail = null; UI.ort = null; UI.vkam = false; UI.neigeMehr = false; UI.kpSeite = ""; 
+        UI.cat = null; UI.liste = null; UI.homeSuche = false; UI.kachelEdit = false; sucheLeer();
         render(); window.scrollTo(0, 0); break;
       case "fab": UI.fab = !UI.fab; renderFab(); break;
       case "fab-einfuegen": UI.fab = false; UI.tab = "neu"; render(); window.scrollTo(0, 0); importFromClipboard(); break;
       case "fab-neu": UI.fab = false; UI.tab = "neu"; render(); window.scrollTo(0, 0); var fp = $("#paste"); if (fp) { fp.scrollIntoView({ block: "center" }); fp.focus(); } break;
-      case "home-suche": UI.homeSuche = true; UI.chip = UI.chip || "alle"; render(); window.scrollTo(0, 0); setTimeout(function () { var q = $("#q"); if (q) q.focus(); }, 50); break;
-      case "suche-zu": UI.homeSuche = false; UI.q = ""; UI.chip = null; render(); window.scrollTo(0, 0); break;
-      case "schnell": if (UI.tab !== "rezepte") UI.tab = "rezepte"; UI.homeSuche = true; UI.chip = el.dataset.k; render(); window.scrollTo(0, 0); break;
+      case "home-suche": sucheAuf(); break;
+      case "suche-zu": sucheZurueck(); break;
+      case "schnell": UI.sucheDirekt = !UI.homeSuche; UI.tab = "rezepte"; UI.cat = null; UI.liste = null; UI.homeSuche = true; UI.chip = el.dataset.k; render(); window.scrollTo(0, 0); break;
       case "schnell-chip":
-        if (UI.chip !== el.dataset.k) UI.chip = el.dataset.k;
-        else UI.chip = UI.tab === "rezepte" ? "alle" : null; // zweimal tippen: auf „Rezepte“ zurück zu „Alle“, in „Kategorien“ zurück zu den Kategorien
-        render(); break;
+        UI.chip = UI.chip === el.dataset.k ? null : el.dataset.k; UI.sucheDirekt = false; render(); window.scrollTo(0, 0); break;
       case "woche-einkauf":
         var we = S.recipes[id];
         if (we && !S.shopping.list.some(function (x) { return x.id === id; })) { listeNeuRechnen(we.recipe); S.shopping.list.push({ id: id, servings: UI.servings[id] || defaultServings(we.recipe) }); save("shopping"); }
         UI.tab = "einkauf"; UI.detail = null; render(); window.scrollTo(0, 0); toast("Fehlende Zutaten stehen auf der Einkaufsliste"); break;
-      case "cat": UI.cat = el.dataset.c; render(); window.scrollTo(0, 0); break;
-      case "cat-back": UI.cat = null; render(); break;
+      case "cat": UI.katY = window.scrollY; UI.cat = el.dataset.c; render(); window.scrollTo(0, 0); break;
+      case "cat-back": UI.cat = null; render(); window.scrollTo(0, UI.katY || 0); break;
       case "ausgeblendet-zeigen": UI.alleZeigen = !UI.alleZeigen; render(); break;
       case "ernaehrung-ja": var ej = S.recipes[el.dataset.id]; if (ej) { ej.ernaehrungBewusst = true; ej.recipe.ernaehrungBewusst = true; save("recipes"); } closeSheet(); render(); toast("In der Kombüse gespeichert"); break;
       case "ernaehrung-nein": var en = el.dataset.id; if (S.recipes[en]) { S.recipes[en].verworfen = Date.now(); save("recipes"); } UI.detail = null; closeSheet(); render(); toast("Nicht gespeichert – 30 Tage unter Einstellungen → „Rezepte holen“"); break;
@@ -250,8 +248,8 @@
       })(); break;
       case "liste-tag": var lk = S.listen[el.dataset.k]; if (lk) { var li = lk.ids.indexOf(id); if (li === -1) lk.ids.push(id); else lk.ids.splice(li, 1); save("listen"); listenSheet(id); } break;
       case "liste-neu": listeNeu(id); break;
-      case "liste-zeigen": UI.liste = el.dataset.k; render(); window.scrollTo(0, 0); break;
-      case "liste-zurueck": UI.liste = null; render(); break;
+      case "liste-zeigen": UI.katY = window.scrollY; UI.liste = el.dataset.k; render(); window.scrollTo(0, 0); break;
+      case "liste-zurueck": UI.liste = null; render(); window.scrollTo(0, UI.katY || 0); break;
       case "liste-loeschen":
         var lname = (S.listen[el.dataset.k] || {}).name || "";
         if (!el.dataset.ok) { el.dataset.ok = "1"; el.textContent = "Wirklich löschen? Die Rezepte bleiben."; break; }

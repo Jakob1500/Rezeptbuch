@@ -1,5 +1,5 @@
   // ------------------------------------------------------------------ Tabs
-  var TABS = [["rezepte", "Rezepte", "book"], ["kategorien", "Kategorien", "grid"], ["einkauf", "Einkauf", "bag"], ["vorrat", "Vorrat", "jar"], ["kompass", "Kompass", "compass"]]; // „Neu“ ist seit 0.20.34 der +-Knopf oben bei „Rezepte“ (Jakob, 11.12.)
+  var TABS = [["rezepte", "Kombüse", "book"], ["einkauf", "Einkauf", "bag"], ["vorrat", "Vorrat", "jar"], ["kompass", "Kompass", "compass"]]; // „Neu“ ist seit 0.20.34 der +-Knopf (Jakob, 11.12.). „Rezepte“ und „Kategorien“ sind seit 0.20.88 ein Reiter, Kacheln und alle Kategorien stehen in der Suche (Jakob, 26.12.)
   function renderTabs() {
     var shopCount = S.shopping.list.length ? shoppingItems().filter(function (i) { return !i.have && !S.shopping.done[i.key]; }).length : 0;
     $("#tabs").innerHTML = TABS.filter(function (t) { return fnAn(t[0]); }).map(function (t) {
@@ -10,7 +10,7 @@
   }
   // Plus-Knopf: klappt auf und zu; nur dort, wo Rezepte stehen
   function renderFab() {
-    var f = $("#fab"), an = (UI.tab === "rezepte" || UI.tab === "kategorien") && !UI.detail && !UI.homeSuche && !UI.kachelEdit; if (!an) UI.fab = false; f.hidden = !an; document.body.classList.toggle("mitfab", an); f.className = UI.fab ? "auf" : "";
+    var f = $("#fab"), an = UI.tab === "rezepte" && !UI.detail && !UI.homeSuche && !UI.kachelEdit; if (!an) UI.fab = false; f.hidden = !an; document.body.classList.toggle("mitfab", an); f.className = UI.fab ? "auf" : "";
     if (!an) { f.innerHTML = ""; return; }
     var menu = UI.fab ? '<div class="fabzu" data-a="fab"></div><div class="fabmenu"><button data-a="fab-einfuegen">' + ic("copy") + 'Geteiltes einfügen</button><button data-a="rf-start">' + ic("camera") + 'Rezept fotografieren</button><button data-a="fab-neu">' + ic("edit") + 'Rezept selbst eingeben</button></div>' : '', alt = f.querySelector(".fab");
     if (!alt) f.innerHTML = '<div class="fabplatz"></div><button class="fab" data-a="fab" id="add-neu">' + ic("plus") + '</button>';
@@ -23,9 +23,9 @@
   function render() {
     V.personen(haushaltPortionen());
     if (UI.tab === "kompass" && !kpAn()) UI.tab = "rezepte";
+    if (UI.tab === "kategorien") { UI.tab = "rezepte"; UI.homeSuche = true; } // früherer eigener Reiter
     renderFab(); planTermine.l = null; planAufraeumen(); renderTabs();
-    if (!UI.detail && UI.tab === "kategorien") coachMerken("kategorien");
-    var html = UI.detail ? viewDetail(UI.detail) : ({ rezepte: viewRezepte, kategorien: viewKategorien, einkauf: viewEinkauf, vorrat: viewVorrat, kompass: viewKompass, neu: viewNeu })[UI.tab]();
+    var html = UI.detail ? viewDetail(UI.detail) : ({ rezepte: viewRezepte, einkauf: viewEinkauf, vorrat: viewVorrat, kompass: viewKompass, neu: viewNeu })[UI.tab]();
     $("#app").innerHTML = geraetWort(html);
     setTimeout(teilenVorbereiten, 0);
     if (COACH.key) setTimeout(coachPos, 0);

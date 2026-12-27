@@ -6,7 +6,6 @@
       ["sparkle", "Zutaten, Schritte, Zeit, Nährwerte und ob es vegan ist. Englische Rezepte übersetzt die App auf Deutsch – ohne Internet.", "Den Rest erkennt die App"],
       ["bag", "Portionen umrechnen, im Kochmodus mit Timer kochen und nur das einkaufen, was dir noch fehlt.", "Kochen und Einkaufen"],
       ["info", "Stimmt etwas nicht, tippe im Rezept auf „Problem melden“. Gesammelt schickst du alles über „An Jakob schicken“.", "Hilf beim Testen"]] },
-    kategorien: { t: "Kategorien", s: [["search", "Oben suchst du in allen Rezepten – mit Filtern und Schnellauswahl."], ["grid", "Darunter sortiert die App jedes Rezept von selbst in eine Kategorie ein."], ["plus", "Deine eigenen Listen stehen über den Kategorien."]] },
     naehrwert: { t: "Nährwerte zuordnen", s: [["search", "Such das Lebensmittel in der amtlichen Datenbank (BLS) und tippe auf den passenden Eintrag."], ["edit", "Findest du nichts, trag die Werte von der Verpackung selbst ein. Die App prüft, ob sie stimmen können."], ["check", "Die Zuordnung gilt danach für alle deine Rezepte."]] },
     rezepte: { t: "So funktioniert dein Rezeptbuch", s: [["share", "Auf Instagram bei einem Rezept auf Teilen tippen und „In die Kombüse“ wählen."], ["sparkle", "Die App erkennt Zutaten, Schritte, Zeit und Labels von selbst."], ["search", "Hier findest du alles wieder: suchen oder nach Labels filtern."]] },
     einkauf: { t: "Einkaufsliste", s: [["tap", "Auf eine Zutat tippen kopiert sie, zum Beispiel für eine Liefer-App."], ["check", "Kreis antippen = eingekauft. Die Zutat liegt dann in deinem Vorrat."], ["home", "„Wohl leer“ heißt: Der Vorrat reicht vermutlich nicht. Ist noch etwas da, wische nach links."], ["edit", "Zutat lange drücken: in den Vorrat legen oder die Abteilung ändern."], ["scale", "Gleiche Zutaten aus mehreren Rezepten werden zusammengerechnet."]] },
@@ -16,7 +15,7 @@
     extra: { t: "Eigene Einträge", s: [["plus", "Unter „Was noch?“ trägst du ein, was nicht aus einem Rezept kommt, zum Beispiel Spülmittel."], ["check", "Abhaken, Kopieren und Teilen funktionieren wie bei den anderen Zutaten."]] },
     ohne: { t: "Zutat ausschließen", s: [["search", "Zutat eintippen und „Ausschließen“ antippen: Rezepte damit verschwinden aus der Liste."], ["gear", "Dauerhaft geht das unter „Ich & Haushalt“ bei „Zutaten, die du nie willst“."]] },
     woche: { t: "Wochenplan", s: [["clock", "Tage antippen, an denen du das Rezept kochen willst."], ["home", "Auf der Startseite steht dann „Diese Woche“."], ["bag", "Ein Tipp legt alle geplanten Rezepte auf die Einkaufsliste, ohne was du schon hast."]] },
-    listen: { t: "Eigene Listen", s: [["plus", "Lege Listen an, zum Beispiel „Weihnachten“ oder „Meal-Prep“."], ["grid", "Du findest sie unter „Kategorien“ ganz oben."]] },
+    listen: { t: "Eigene Listen", s: [["plus", "Lege Listen an, zum Beispiel „Weihnachten“ oder „Meal-Prep“."], ["grid", "Du findest sie hinter der Lupe."]] },
     detail: { t: "Ein Rezept", s: [["scale", "Mit + und − rechnest du die Mengen auf deine Portionen um."], ["bag", "„Auf die Einkaufsliste“ legt nur das an, was dir noch fehlt."]] },
     zutaten: { t: "Zutaten", s: [["check", "Tippe auf den Kreis: Grün heißt, du hast es zu Hause. Es steht dann auch in deinem Vorrat.", "Hast du schon?"], ["x", "Tippe auf die Zutat selbst, um sie wegzulassen. Sie kommt dann nicht auf die Einkaufsliste. Noch einmal tippen holt sie zurück.", "Magst du nicht?"]] },
     // Mit Bild: [Symbol, Text, Titel, Bild (ILL), Knopf]. Startet nicht von selbst, sondern über coachStarten()
@@ -38,7 +37,6 @@
   // Gibt es die Stelle gerade nicht (z. B. leere Einkaufsliste), zeigt das Fenster wie bisher Symbol oder Bild.
   var ZIELE = {
     start: [null, '#add-neu', null, '.tab[data-t="einkauf"]', '[data-a="settings"]'],
-    kategorien: ['#app .toolbar', '#app .catgrid .cat:not([disabled])', '[data-a="liste-zeigen"]'],
     naehrwert: ['#nw-such', '[data-a="nw-tab"][data-t="eigen"]', null],
     rezepte: ['#add-neu', null, '[data-a="home-suche"]'],
     einkauf: ['#app [data-a="copy-item"]', '#app .check[data-a="done"]', null, '#app .row[data-gang]', null],

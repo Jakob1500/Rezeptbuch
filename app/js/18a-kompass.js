@@ -162,7 +162,7 @@
     else if (a === "kp-tipp-aus") { S.prefs.kompassTipp = false; save("prefs"); tippZu(); toast("Tipps findest du weiter unter „Gut zu wissen“"); }
     else if (a === "kp-ziel") { var z = el.dataset.z, i = k.ziele.indexOf(z); if (!KP.ZIEL[z]) return; if (i === -1) k.ziele.push(z); else k.ziele.splice(i, 1); save("kompass"); render(); }
     else if (a === "kp-karte-rezepte") kpRezepteSheet(kpAuswertung().hinweise.filter(function (h) { return k.karte && h.k === k.karte.k; })[0]);
-    else if (a === "kp-schnell") { UI.homeSuche = true; UI.chip = "schnell"; render(); }
+    else if (a === "kp-schnell") { UI.tab = "rezepte"; UI.cat = null; UI.liste = null; UI.homeSuche = true; UI.sucheDirekt = true; UI.chip = "schnell"; render(); window.scrollTo(0, 0); }
     else if (a === "kp-karte-weg") { if (k.karte) k.karte.weg = 1; save("kompass"); render(); }
     else if (a === "kp-b12") { k.b12 = Date.now(); save("kompass"); render(); }
     else if (a === "nw-auf") { UI.nwAuf = UI.nwAuf === id ? null : id; render(); }

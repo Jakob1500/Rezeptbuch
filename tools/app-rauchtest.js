@@ -104,7 +104,7 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   await page.keyboard.press("Escape"); await page.waitForTimeout(300);
   liste = await page.innerText("body");
   check("Filter blendet aus und zeigt Chip", !/Blechpizza/.test(liste) && /ohne Mozzarella/.test(liste));
-  await klick('[data-a="ohne-weg"]');
+  await klick('[data-a="ohne-weg"]'); await klick('[data-a="schnell-chip"][data-k="alle"]');
   // ---- Kochmodus: Vorheizen und Timer
   const t2 = await page.$('text=Blechpizza'); if (t2) { await t2.click(); await page.waitForTimeout(400); }
   await klick('[data-a="cook"]');
@@ -153,7 +153,7 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   await page.fill("#liste-neu", "Meal-Prep"); await page.keyboard.press("Enter"); await page.waitForTimeout(300);
   check("Liste angelegt und Rezept drin", (await page.getAttribute('.sheet [data-a="liste-tag"]', "aria-checked")) === "true");
   await page.keyboard.press("Escape"); await page.waitForTimeout(300);
-  await coachWeg(); await page.click('.tabbar [data-t="kategorien"]'); await page.waitForTimeout(300);
+  await coachWeg(); await page.click('.tabbar [data-t="rezepte"]'); await page.waitForTimeout(200); await page.click('[data-a="home-suche"]'); await page.waitForTimeout(300);
   check("Kategorien: „Deine Listen“", /Deine Listen[\s\S]*Meal-Prep/.test(await page.innerText("body")));
   await klick('[data-a="liste-zeigen"]');
   check("Liste zeigt das Rezept", /Meal-Prep[\s\S]*Blechpizza/.test(await page.innerText("body")));
@@ -191,8 +191,9 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   check("Einkauf: lange drücken öffnet die Abteilungen, kein Pfeil-Symbol mehr", /Abteilung im Laden/.test(await page.innerText("#layer")) && !/⇅/.test(await page.innerText("#app"))); await klick('.sheet [data-g="Getränke"]');
   check("Gang gelernt", /Getränke[\s\S]*Chips/.test(await page.innerText("body")) && (await page.evaluate(() => JSON.stringify(window.localStorage) + "")).length >= 0);
   await coachWeg(); await page.click('.tabbar [data-t="rezepte"]'); await page.waitForTimeout(300);
+  await klick('[data-a="home-suche"]');
   // Kacheln: langes Drücken -> anpassen, „Ich habe …“ hinzufügen
-  check("Startseite: 6 Kacheln, erste „Zuletzt hinzugefügt“", (await page.$$(".kacheln .kachel")).length === 6 && /Zuletzt hinzugefügt/.test(await page.innerText(".kacheln .kachel")), (await page.$$(".kacheln .kachel")).length);
+  check("Suche: 5 Kacheln, erste „Zuletzt hinzugefügt“", (await page.$$(".kacheln .kachel")).length === 5 && /Zuletzt hinzugefügt/.test(await page.innerText(".kacheln .kachel")), (await page.$$(".kacheln .kachel")).length);
   const k0 = await page.$(".kacheln .kachel"); await k0.evaluate(e => e.scrollIntoView({ block: "center" })); await page.waitForTimeout(200); const bb = await k0.boundingBox();
   await page.mouse.move(bb.x + 20, bb.y + 20); await page.mouse.down(); await page.waitForTimeout(800); await page.mouse.up(); await page.waitForTimeout(300);
   check("Langes Drücken: Kacheln anpassen", /Kacheln anpassen/.test(await page.innerText("body")));
@@ -201,7 +202,7 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   await coachWeg(); await page.evaluate(() => document.querySelector(".kacheln [data-k=reste]").click()); await page.waitForTimeout(300); await page.fill("#reste-q", "Mozzarella, Mehl"); await page.keyboard.press("Enter"); await page.waitForTimeout(300);
   check("Reste-Suche findet Rezept", /Blechpizza/.test(await page.innerText(".sheet")), await page.innerText(".sheet"));
   await page.keyboard.press("Escape"); await page.waitForTimeout(200);
-  await klick('[data-a="woche-vorschlag"]');
+  await page.click('.tabbar [data-t="rezepte"]'); await page.waitForTimeout(200); await klick('[data-a="woche-vorschlag"]');
   check("Woche vorschlagen öffnet", /Woche vorschlagen/.test(await page.innerText(".sheet")));
   await page.keyboard.press("Escape"); await page.waitForTimeout(200);
   await page.evaluate(() => { location.hash = "u=" + encodeURIComponent("https://www.instagram.com/p/GETEILT1/") + "&t=" + encodeURIComponent("Bananenbrot\n\nZutaten\n3 Bananen\n250 g Mehl\n1 TL Backpulver\n\nZubereitung\nBananen zerdrücken und mit Mehl und Backpulver verrühren.\n50 Minuten bei 180 °C backen.") + "&g=1"; });
@@ -234,7 +235,7 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   const lahm = (t, u) => page.evaluate(([t, u]) => { location.hash = "u=" + encodeURIComponent("https://www.instagram.com/p/" + u + "/") + "&t=" + encodeURIComponent(t + "\n\nZutaten\n200 g Sojahack\n4 Dürüm\n1 Paprika\n\nZubereitung\nAlles pürieren und auf den Dürüm verteilen.\nIm Ofen backen."); }, [t, u]);
   await lahm("Veganes Lahmacun", "KAT1"); await page.waitForTimeout(1500);
   for (let k = 0; k < 4; k++) { if (!(await page.$(".sheet"))) break; await page.keyboard.press("Escape"); await page.waitForTimeout(400); }
-  await coachWeg(); await page.click('.tabbar [data-t="kategorien"]'); await page.waitForTimeout(300); await coachWeg();
+  await coachWeg(); await page.click('.tabbar [data-t="rezepte"]'); await page.waitForTimeout(200); await page.click('[data-a="home-suche"]'); await page.waitForTimeout(300); await coachWeg();
   check("Kategorien: Kachel „Nicht zugeordnet“", /Nicht zugeordnet/.test(await page.innerText("body")));
   await klick('[data-c="__offen"]');
   check("Nicht zugeordnet: Lahmacun steht drin", /Lahmacun/.test(await page.innerText("body")));
@@ -243,7 +244,7 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   check("Zuordnung gespeichert, Liste leer", /Alles zugeordnet/.test(await page.innerText("body")), (await page.innerText("body")).slice(0, 200));
   await lahm("Lahmacun mit Minze", "KAT2"); await page.waitForTimeout(1500);
   for (let k = 0; k < 4; k++) { if (!(await page.$(".sheet"))) break; await page.keyboard.press("Escape"); await page.waitForTimeout(400); }
-  await coachWeg(); await page.click('.tabbar [data-t="kategorien"]'); await page.waitForTimeout(300); await klick('[data-c="Snack"]');
+  await coachWeg(); await page.click('.tabbar [data-t="rezepte"]'); await page.waitForTimeout(200); await page.click('[data-a="home-suche"]'); await page.waitForTimeout(300); await klick('[data-c="Snack"]');
   const gelernt = await page.innerText("body");
   check("Neues ähnliches Rezept: Kategorie gelernt", /2 Rezepte/.test(gelernt) && (gelernt.match(/Lahmacun/g) || []).length === 2, gelernt.slice(0, 300));
   // Teilen allein ausprobieren: eigener Kombüse-Link -> als Kopie speichern

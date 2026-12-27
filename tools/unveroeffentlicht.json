@@ -308,6 +308,10 @@
   {
    "name": "Einführung: „Selbst testen“ für Vorrat, Kompass und Kinder",
    "merkmal": "var EINF_TEST"
+  },
+  {
+   "name": "Ein Reiter „Kombüse“: Kategorien zum Wischen, Suche mit Kacheln hinter der Lupe",
+   "merkmal": "function suchSeite"
   }
  ]
 }
