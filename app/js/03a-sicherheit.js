@@ -14,6 +14,12 @@
     Object.keys(x).forEach(function (k) { var v = x[k]; if (typeof v === "string") { if (ZAHLFELD.test(k) && /[<>"]/.test(v)) x[k] = null; } else zahlenPruefen(v, (tiefe || 0) + 1); });
     return x;
   }
+  // Sehr alte Rezepte, denen Zutaten oder Schritte ganz fehlen: ergänzen statt löschen (27.12.2026). true = aus der gemerkten Beschreibung neu lesen
+  function rezeptErgaenzen(e) {
+    if (!istObjekt(e) || !(istObjekt(e.input) && typeof e.input.caption === "string" || istObjekt(e.recipe) && typeof e.recipe.title === "string")) return false;
+    var r = e.recipe == null ? e.recipe = {} : e.recipe, n = 0; if (istObjekt(r)) ["ingredients", "steps"].forEach(function (k) { if (r[k] == null) { r[k] = []; n++; } });
+    return n > 0 && !!e.input;
+  }
   function rezeptSichern(e, id) { // Eintrag aus S.recipes: Form prüfen, Adressen säubern; null = unbrauchbar
     if (!istObjekt(e) || !istObjekt(e.recipe) || !Array.isArray(e.recipe.ingredients) || !Array.isArray(e.recipe.steps)) return null;
     var r = zahlenPruefen(e).recipe, s = r.source = istObjekt(r.source) ? r.source : {};
@@ -32,7 +38,7 @@
     if (!istObjekt(j) || j.app !== "rezeptbuch") return null;
     ["recipes", "pantry", "zuord", "fotos", "follow", "plan", "listen", "lernen", "prefs", "shopping", "konto", "kompass"].forEach(function (k) { if (!istObjekt(j[k])) j[k] = {}; }); j.kompass = kompassSichern(j.kompass);
     var nur = function (o, gut) { Object.keys(o).forEach(function (k) { if (!gut(o[k], k)) delete o[k]; }); };
-    nur(j.recipes, function (e, id) { return rezeptSichern(e, id); }); nur(j.fotos, sicheresBild); nur(j.pantry, istObjekt); zahlenPruefen(j.pantry); nur(j.zuord, istObjekt); zahlenPruefen(j.zuord);
+    nur(j.recipes, function (e, id) { var neu = rezeptErgaenzen(e); e = rezeptSichern(e, id); if (e && neu) try { reanalyse(e, true); } catch (x) { /* bleibt ergänzt */ } return e; }); nur(j.fotos, sicheresBild); nur(j.pantry, istObjekt); zahlenPruefen(j.pantry); nur(j.zuord, istObjekt); zahlenPruefen(j.zuord);
     nur(j.plan, function (l, d) { return /^\d{4}-\d{2}-\d{2}$/.test(d) && Array.isArray(l); }); Object.keys(j.plan).forEach(function (d) { j.plan[d] = j.plan[d].filter(function (id) { return typeof id === "string"; }); });
     nur(j.listen, function (l) { return istObjekt(l) && Array.isArray(l.ids); });
     nur(j.lernen, function (x) { return x != null; });
@@ -55,7 +61,7 @@
   function kompassSichern(k) { var z = function (x) { return x > 1e12 && x < 1e13 ? +x : 0; }; return { l: AusgewogenKern.sauber(k.l), ziele: (Array.isArray(k.ziele) ? k.ziele : []).filter(function (x, i, a) { return typeof x === "string" && AusgewogenKern.ZIELE.some(function (y) { return y[0] === x; }) && a.indexOf(x) === i; }), seit: z(k.seit), gezeigt: z(k.gezeigt), b12: z(k.b12), geleert: z(k.geleert), tipp: /^\d{4}-\d{2}-\d{2}$/.test(k.tipp) ? k.tipp : "" }; }
   function speicherHeilen() { // ein kaputter Eintrag (z. B. aus einer alten Sicherung) darf den Start nie verhindern
     ["recipes", "fotos", "pantry", "plan", "listen", "follow", "zuord", "kompass"].forEach(function (k) { if (!istObjekt(S[k])) S[k] = {}; }); if (!Array.isArray(S.kompass.l)) S.kompass.l = []; S.kompass.l = S.kompass.l.filter(istObjekt);
-    Object.keys(S.recipes).forEach(function (id) { if (!rezeptSichern(S.recipes[id], id)) delete S.recipes[id]; });
+    Object.keys(S.recipes).forEach(function (id) { if (rezeptErgaenzen(S.recipes[id])) S.meta.kern = ""; if (!rezeptSichern(S.recipes[id], id)) delete S.recipes[id]; }); // ergänzt → der Start liest neu
     Object.keys(S.fotos).forEach(function (id) { if (!sicheresBild(S.fotos[id])) delete S.fotos[id]; });
     Object.keys(S.pantry).forEach(function (k) { if (!istObjekt(S.pantry[k])) delete S.pantry[k]; });
   }
