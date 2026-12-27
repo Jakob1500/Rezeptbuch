@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-O2E4Z4AroUfTgxjnuwJIw1f8pqKCdTq5rwV21zzny5Q=' 'sha256-T1znylTO6JXY8ZAynCEJtga29nXxNn4Rigt/UHyt68Q=' 'sha256-mwsp2ZHVTyhGQ+Ngo1k8xDd4+S+LRFiW+uvVwOR1p60=' 'sha256-WRoOVdLpfRbofK9kwSvWJCnqSCdHCx38+xE6niGd814=' 'sha256-cVq9uY5vlj4mjRsnv74WcmPBh0GxoqaNFTKxhyTyHhg=' 'sha256-ihUvTGgtuLQY/gLRFxP/NkZMU0xzR1jK4hRWC1ElNA4=' 'sha256-9jbJ3oKGCgGO9XgB0YeG95XankFz0GrMUn2gpGKcLwg=' 'sha256-ZmxdGwU0mAdVvw24Aq5KPAHYW0wCJFpUx3wGVhLfIQU=' 'sha256-hYW+TXzN4WnEdnzn091pBdTaqcuuCTLLcKe9iQfQ3/4=' 'sha256-HrSOwGe+rUNcklfKUM3M1G1DoLa5GTevLT30yP8MH1Q=' 'sha256-f0vld+y1RHFPt13phJahmHgSnBIswdNTPsNzq+zAvcM=' 'sha256-q7tc9xmDEPJVTtbRXZ7tA57j+VQ5jkRKjFFUgB36EUQ=' 'sha256-CTfWnBBQN+Z7qK2E5zU2G4kmo/ycBeU0JwEK8Uak3Qs=' 'sha256-YQQa6Azylvuk5O5akSE3fJru7yBVI4D/AKVmNica3r4=' 'sha256-f0J+DfQssJlhMU713+dDaRTH77CO67x6Cjy099O/3n0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://de.openfoodfacts.org https://world.openfoodfacts.org https://www.eat-this.org https://biancazapatka.com https://drveganblog.com https://www.noracooks.com https://elavegan.com; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-O2E4Z4AroUfTgxjnuwJIw1f8pqKCdTq5rwV21zzny5Q=' 'sha256-T1znylTO6JXY8ZAynCEJtga29nXxNn4Rigt/UHyt68Q=' 'sha256-25sfxKIcad8hJnK4Cm+p1pnOqHq5HI0UWSigobAWE8w=' 'sha256-WRoOVdLpfRbofK9kwSvWJCnqSCdHCx38+xE6niGd814=' 'sha256-/txZPPJludKRhEP+l2JBdXyRXiSiSf0ypOvYtfjuZuA=' 'sha256-ihUvTGgtuLQY/gLRFxP/NkZMU0xzR1jK4hRWC1ElNA4=' 'sha256-9jbJ3oKGCgGO9XgB0YeG95XankFz0GrMUn2gpGKcLwg=' 'sha256-enwd0EOgty0NLFrqbheIVrxFrD+zGAHCUjkXpjje1jY=' 'sha256-ZmxdGwU0mAdVvw24Aq5KPAHYW0wCJFpUx3wGVhLfIQU=' 'sha256-hYW+TXzN4WnEdnzn091pBdTaqcuuCTLLcKe9iQfQ3/4=' 'sha256-HrSOwGe+rUNcklfKUM3M1G1DoLa5GTevLT30yP8MH1Q=' 'sha256-f0vld+y1RHFPt13phJahmHgSnBIswdNTPsNzq+zAvcM=' 'sha256-q7tc9xmDEPJVTtbRXZ7tA57j+VQ5jkRKjFFUgB36EUQ=' 'sha256-CTfWnBBQN+Z7qK2E5zU2G4kmo/ycBeU0JwEK8Uak3Qs=' 'sha256-YQQa6Azylvuk5O5akSE3fJru7yBVI4D/AKVmNica3r4=' 'sha256-824u7cAlqhAgIxr/Srlx6KFaUqyg3Ty/IL6zlwofsXc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://de.openfoodfacts.org https://world.openfoodfacts.org https://www.eat-this.org https://biancazapatka.com https://drveganblog.com https://www.noracooks.com https://elavegan.com; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -821,9 +821,14 @@ html:has(#layer > :is(.dstart, .kueche, .cook)) :is(#app, .tabbar, #fab) { visib
   .cook:not(.laden) > :is(.bar, .body) { grid-column: 1 / -1; max-width: none; } .cook:not(.laden) > :is(.stimme, .foot2) { margin: 0; padding-block: 0; align-self: end; }
   .cook .body { gap: 12px; padding-block: 6px 10px; } .cook .steptext, .cook .steptext.viel { font-size: 1.35rem; } .cook .kochzutaten .row { min-height: 44px; font-size: 1.05rem; }
 }
+/* Preise vergleichen (27.12.2026) */
+#sparblatt { display: grid; gap: 14px; } #sparblatt p { margin: 0; } .sparkarte .row, #sparblatt .row { width: 100%; } .sparrat .sparsumme { font-size: 1.9rem; font-weight: 700; line-height: 1.1; }
+.sparzur { background: none; border: 0; padding: 0 8px 0 0; font-size: 1rem; color: var(--brand-text); justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; } .sparzur svg { width: 18px; height: 18px; }
+.sparfelder { display: grid; grid-template-columns: 1fr 1fr 6.5rem; gap: 10px; } .sparfelder .field { min-width: 0; } #sparblatt .num, .sparkarte .num { white-space: nowrap; }
+@media (max-width: 359px) { .sparkarte .row > svg:first-child { display: none; } }
 </style>
 </head>
-<body><style>body{padding-top:21px}#testleiste{white-space:nowrap;overflow:hidden}.cook{padding-top:calc(env(safe-area-inset-top,0px) + 30px)!important}.einf .einfkopf{padding-top:calc(env(safe-area-inset-top,0px) + 26px)!important}</style><div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#E8590C;color:#fff;font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;cursor:pointer">TESTVERSION – nicht die echte Kombüse · Was ist neu? ▾</div><div id="testneu" style="display:none;position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 24px);z-index:99999;background:#fff;color:#222;border:2px solid #E8590C;border-radius:12px;padding:12px 14px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25)"><b>Nur in der Test-App (noch nicht veröffentlicht)</b><ul style="margin:8px 0 0;padding-left:18px"><li>Barcode: Kamera läuft mit, nach dem Erkennen geht es von selbst weiter</li></ul><div style="margin-top:8px;color:#888;font-size:12px">Alles andere ist wie in der echten Kombüse. Antippen zum Schließen.</div></div><script>document.getElementById("testleiste").addEventListener("click",function(){var n=document.getElementById("testneu");n.style.display=n.style.display==="block"?"none":"block"});document.getElementById("testneu").addEventListener("click",function(){this.style.display="none"})</script>
+<body><style>body{padding-top:21px}#testleiste{white-space:nowrap;overflow:hidden}.cook{padding-top:calc(env(safe-area-inset-top,0px) + 30px)!important}.einf .einfkopf{padding-top:calc(env(safe-area-inset-top,0px) + 26px)!important}</style><div id="testleiste" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#E8590C;color:#fff;font:600 12px/1.2 -apple-system,system-ui,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top) + 2px) 8px 3px;cursor:pointer">TESTVERSION – nicht die echte Kombüse · Was ist neu? ▾</div><div id="testneu" style="display:none;position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 24px);z-index:99999;background:#fff;color:#222;border:2px solid #E8590C;border-radius:12px;padding:12px 14px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25)"><b>Nur in der Test-App (noch nicht veröffentlicht)</b><ul style="margin:8px 0 0;padding-left:18px"><li>Barcode: Kamera läuft mit, nach dem Erkennen geht es von selbst weiter</li><li>Einkauf: Preise vergleichen aus Kassenbons, von Hand, Preisliste und Shop-Text</li><li>Allergene: Gluten-Warnung bleibt trotz „glutenfrei“ im Text</li><li>Vorrat: Nachkauf macht alte Ware nicht frisch</li></ul><div style="margin-top:8px;color:#888;font-size:12px">Alles andere ist wie in der echten Kombüse. Antippen zum Schließen.</div></div><script>document.getElementById("testleiste").addEventListener("click",function(){var n=document.getElementById("testneu");n.style.display=n.style.display==="block"?"none":"block"});document.getElementById("testneu").addEventListener("click",function(){this.style.display="none"})</script>
 
 
 <div class="app" id="app" aria-live="polite"></div>
@@ -4652,6 +4657,7 @@ Object.keys(SCHRITT_TIER).forEach(function (k) { var m = SCHRITT_TIER[k].exec(t)
 out[k] = m[0].trim(); });
 return out;
 }
+var GLUTEN_KLAR = /weizen|dinkel|roggen|gerste|grünkern|emmer|einkorn|kamut|couscous|bulgur|seitan|hartweizen|wheat|spelt|barley|\brye\b|semolina|all[- ]purpose|\bfarro\b/;
 var TIER_ALLERGEN = { "Milch": 1, "Ei": 1, "Fisch": 1, "Krebstiere": 1, "Weichtiere": 1 };
 function classify(r) {
 var tierText = [], allergen = {}, moeglich = {}, unsicher = [], suess = [], ersatz = false;
@@ -4749,7 +4755,8 @@ r.dietEvidence = { meat: meat, fish: fish, dairy: dairy, egg: egg, honey: honey 
 r.diet = diet;
 r.dietUnsicher = uniq(unsicher.concat(suess));
 var allergens = Object.keys(ALLERGENS).filter(function (a) { return allergen[a]; });
-if (/glutenfrei|gluten.?free/.test(allText))
+var gfTitel = lower([r.title, r.titleOriginal].join(" | ")), gfSagt = /glutenfrei|gluten.?free/.test(gfTitel) && !/(nicht|not|fast|auch|oder|or|wahlweise|optional|möglich|option)[ -]+(?:\S+ )?(?:glutenfrei|gluten.?free)|(?:glutenfrei\w*|gluten.?free)[ -]+(?:möglich|option|machbar|auf wunsch)/.test(gfTitel);
+if (gfSagt && !r.ingredients.some(function (i) { var x = lower([i.name, i.note, i.nameOriginal].map(ohneAlternative).join(" ")); return !/glutenfrei|gluten.?free|buchweizen|buckwheat/.test(x) && GLUTEN_KLAR.test(x); }))
 allergens = allergens.filter(function (a) { return a !== "Gluten"; });
 r.allergens = allergens;
 moeglich = Object.keys(moeglich).filter(function (a) { return !allergen[a]; });
@@ -7304,7 +7311,7 @@ var claims = r.creatorClaims || [];
 var sicher = !(r.dietUnsicher || []).length, frei = function (a) { return sicher && r.ingredients.length >= 3 && r.allergens.concat(r.allergensMoeglich || []).indexOf(a) === -1; };
 if (frei("Gluten"))
 add("Ernährung", "glutenfrei", claims.indexOf("glutenfrei") !== -1 ? "laut Creator" : "laut Zutaten");
-else if (claims.indexOf("glutenfrei") !== -1)
+else if (claims.indexOf("glutenfrei") !== -1 && (r.allergens || []).indexOf("Gluten") === -1)
 add("Ernährung", "glutenfrei", "laut Creator");
 if (frei("Milch") && (r.diet || []).indexOf("vegan") === -1)
 add("Ernährung", "laktosefrei", "laut Zutaten");
@@ -10059,11 +10066,14 @@ root.RezeptKern = api;
     var p = o.pack || (a && a.packEcht && a.pack) || packung(key, gang), da = a ? rest(a, key, jetzt) || 0 : 0, dazu = o.g || Math.max(1, Math.ceil(((o.bedarf || 0) - da) / p)) * p;
     if (o.g && a && a.gs && jetzt - (a.kauf || 0) < 3 * TAG) da = Math.max(-o.g, a.gs.v - Math.max(0, a.gs.v + a.gs.d - da));
     pantry[key] = { have: true, at: jetzt, kauf: jetzt, stand: jetzt, g: Math.round(da + dazu), pack: p, name: o.name || (a && a.name), gang: gang, quelle: o.quelle };
+    if (da >= dazu * 0.1 && a && a.kauf && jetzt - a.kauf > TAG) pantry[key].alt = { k: kaufVon(a, key, jetzt), neu: Math.round(dazu) }; /* Rest vom letzten Mal bleibt alt, bis er rechnerisch aufgebraucht ist */
     if (!o.g) pantry[key].gs = { v: Math.round(da), d: Math.round(dazu) }; // gs = Menge geschätzt: v vorher, d dazu
     if (a && a.v) pantry[key].v = a.v; // gelernter Verbrauch bleibt
     if (o.pack) pantry[key].packEcht = true;
     return vorher;
   }
+  /** Kaufdatum der ältesten Ware, die noch da ist: zuerst Gekauftes wird zuerst verbraucht */
+  function kaufVon(e, key, jetzt) { return e.alt && e.alt.k < e.kauf && rest(e, key, jetzt) > e.alt.neu ? e.alt.k : e.kauf; }
   /** Von Hand gesetzt (Antippen, „Habe ich zu Hause“, „ist noch da“) */
   function setzen(pantry, key, st, o) {
     o = o || {}; var jetzt = o.jetzt || Date.now(), a = pantry[key] || {}, gang = o.gang || a.gang || "", vorher = kopie(pantry[key]) || null, gelernt = lernen("basis" in o ? o.basis : pantry[key], key, st, jetzt);
@@ -10205,7 +10215,7 @@ root.RezeptKern = api;
     var w = kopf.split(/[^a-zäöüß0-9]+/); for (i = 0; i < LAEDEN.length; i++) { var n = LAEDEN[i][0].toLowerCase(); if (n.length < 4 || / /.test(n) || n === "netto" || n === "norma") continue; if (w.some(function (x) { return x.length >= 4 && abstand1(x.replace(/0/g, "o").replace(/1/g, "l"), n); })) return LAEDEN[i][0]; }
     return "";
   }
-  function bonDazu(a, b, gleich) { if (gleich && (a.stimmt || b.stimmt)) return a.stimmt ? a : b; /* gleiches Foto, Summe geht auf: diese Lesung ist vollständig */ var da = {}; a.artikel.forEach(function (x) { da[x.key] = 1; }); return { artikel: a.artikel.concat(b.artikel.filter(function (x) { return !da[x.key]; })), unbekannt: a.unbekannt.concat(b.unbekannt.filter(function (x) { return a.unbekannt.indexOf(x) === -1; })), kein: (a.kein || []).concat((b.kein || []).filter(function (x) { return (a.kein || []).indexOf(x) === -1; })), uebersprungen: a.uebersprungen + b.uebersprungen, laden: a.laden || b.laden, stimmt: null }; }
+  function bonDazu(a, b, gleich) { if (gleich && (a.stimmt || b.stimmt)) return a.stimmt ? a : b; /* gleiches Foto, Summe geht auf: diese Lesung ist vollständig */ var da = {}; a.artikel.forEach(function (x) { da[x.key] = 1; }); return { artikel: a.artikel.concat(b.artikel.filter(function (x) { return !da[x.key]; })), unbekannt: a.unbekannt.concat(b.unbekannt.filter(function (x) { return a.unbekannt.indexOf(x) === -1; })), kein: (a.kein || []).concat((b.kein || []).filter(function (x) { return (a.kein || []).indexOf(x) === -1; })), uebersprungen: a.uebersprungen + b.uebersprungen, laden: a.laden || b.laden, stimmt: null, liste: (a.liste || []).concat(b.liste || []) }; }
   function einzeln(a, je, tabelle) {
     if (/laugen|brezel|brötche|croissant/.test(a.key)) return je <= 120 ? packMenge("1 Stück", a.key, tabelle) || 80 : null;
     if (/^(avocado|mango|gurke|aubergine|kohlrabi|blumenkohl|brokkoli|ananas|granatapfel|kopfsalat|eisbergsalat|grapefruit)$/.test(a.key) || /\b(stück|stk)\b/i.test(a.zeile) || /^(kiwi|zitrone|limette|orange|paprika|zucchini)$/.test(a.key) && je <= 80) return packMenge("1 Stück", a.key, tabelle);
@@ -10250,7 +10260,7 @@ root.RezeptKern = api;
       if (alle.length > 1 && alle.every(function (x) { return x.kg; })) { a.g = Math.round(alle.reduce(function (s, x) { return s + x.kg; }, 0) * 1000); a.anzahl = 1; return; } // zweimal gewogen: Gewichte zusammenzählen
       if (a.g || a.haushalt) return; var p = g.posten.filter(function (x) { return x.name.indexOf(a.zeile) !== -1 && !x.kg; })[0], s = p && einzeln(a, p.c / p.n, tabelle); if (s) { a.g = s; a.stueck = true; } });
     var kein = g && g.steuer ? unbekannt.filter(function (u) { return g.posten.some(function (p) { return p.st.toUpperCase() === g.steuer && p.name.indexOf(u) !== -1; }); }) : []; // voller Steuersatz: vermutlich kein Lebensmittel
-    return { artikel: out, unbekannt: unbekannt.filter(function (u) { return kein.indexOf(u) === -1 && !(g && g.kopf.some(function (k) { return k.indexOf(u) !== -1; })); }), kein: kein, uebersprungen: skip, laden: laden, posten: g ? g.posten.reduce(function (n, p) { return n + p.n; }, 0) : null, zeilen: g ? g.posten.length : null, summe: g ? g.summe : null, stimmt: g ? g.stimmt : null };
+    return { artikel: out, unbekannt: unbekannt.filter(function (u) { return kein.indexOf(u) === -1 && !(g && g.kopf.some(function (k) { return k.indexOf(u) !== -1; })); }), kein: kein, uebersprungen: skip, laden: laden, posten: g ? g.posten.reduce(function (n, p) { return n + p.n; }, 0) : null, zeilen: g ? g.posten.length : null, summe: g ? g.summe : null, stimmt: g ? g.stimmt : null, liste: g ? g.posten : [] };
   }
   var L = ["0001101", "0011001", "0010011", "0111101", "0100011", "0110001", "0101111", "0111011", "0110111", "0001011"];
   var PAR = ["LLLLLL", "LLGLGG", "LLGGLG", "LLGGGL", "LGLLGG", "LGGLLG", "LGGGLL", "LGLGLG", "LGLGGL", "LGGLGL"];
@@ -10311,7 +10321,7 @@ root.RezeptKern = api;
     for (var i = 0; i < namen.length; i++) { var a = artikel(namen[i], tabelle); if (a && !a.drogerie) { a.g = g ? abgetropft(a.key, g) : a.g || packMenge(p.quantity, a.key, tabelle); a.produkt = p.product_name_de || p.product_name || namen[i]; return a; } }
     return namen.length ? { key: null, produkt: namen[0], g: g } : null;
   }
-  var api = { VERSION: "0.1.0", mit: mit, schluessel: schluessel, anzeige: anzeige, packung: packung, haltbar: haltbar, istDauer: istDauer, rest: rest, stufe: stufe, reicht: reicht, kaufen: kaufen, setzen: setzen, kochen: kochen, zurueck: zurueck, umstellen: umstellen, monatsfrage: monatsfrage,
+  var api = { VERSION: "0.1.0", mit: mit, schluessel: schluessel, anzeige: anzeige, packung: packung, haltbar: haltbar, istDauer: istDauer, rest: rest, stufe: stufe, reicht: reicht, kaufen: kaufen, kaufVon: kaufVon, setzen: setzen, kochen: kochen, zurueck: zurueck, umstellen: umstellen, monatsfrage: monatsfrage,
     artikel: artikel, eigenes: eigenes, haushalt: haushalt, mitProfil: mitProfil, mitBon: mitBon, bonVereinen: bonVereinen, personen: personen, schwund: schwund, lernen: lernen, tippQuote: tippQuote, tippMerken: tippMerken, vermutlichGekocht: vermutlichGekocht, bonLesen: bonLesen, bonDazu: bonDazu, ladenErkennen: ladenErkennen, mengeText: mengeText, packMenge: packMenge, abgetropft: abgetropft, barcodeLesen: barcodeLesen, pruefziffer: pruefziffer, produkt: produkt, PACK: PACK, TAGE: TAGE, RESERVE: RESERVE };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; try { mit(require("./rezept-kern.js")); } catch (e) { /* im Browser über mit() */ } }
   root.VorratKern = api; if (root.RezeptKern) mit(root.RezeptKern); if (root.BonKern) mitBon(root.BonKern);
@@ -10431,6 +10441,938 @@ root.RezeptKern = api;
   var api = { lesen: lesen, meter: meter, nahe: nahe, mitte: mitte, weit: weit, art: art, suche: suche };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LaedenKern = api;
 })(typeof window !== "undefined" ? window : this);
+</script>
+<script>/*
+ * Kombüse – Angebote-Kern
+ * Reine Funktionen, kein Netzwerk, kein LLM.
+ * Aufgabe: Angebote vereinheitlichen, mit der Einkaufsliste abgleichen,
+ *          Kosten und Ersparnis rechnen und den passenden Laden vorschlagen.
+ * Die Angebote holt später ein Kurzbefehl auf dem Gerät des Nutzers; sie bleiben auf dem Gerät.
+ */
+(function (root) {
+  "use strict";
+  var VERSION = "0.3.1";
+  function lower(s) { return String(s || "").toLowerCase(); }
+  function zahl(s) {
+    if (s == null) return null;
+    var m = String(s).replace(/\s/g, "").match(/-?\d+(?:[.,]\d+)?/);
+    return m ? parseFloat(m[0].replace(",", ".")) : null;
+  }
+  function rund(x, n) { var f = Math.pow(10, n || 2); return Math.round(x * f) / f; }
+  function datum(d) { return d instanceof Date ? d : new Date(String(d).length === 10 ? d + "T00:00:00" : d); }
+  function tag(d) { var x = datum(d); return x.getFullYear() * 10000 + (x.getMonth() + 1) * 100 + x.getDate(); }
+  var UNREGELMAESSIG = { "äpfel": "apfel", "apfel": "apfel", "nüsse": "nuss", "nuss": "nuss", "eier": "ei", "ei": "ei" };
+  function stamm(w) {
+    w = lower(w);
+    if (UNREGELMAESSIG[w]) return UNREGELMAESSIG[w];
+    w = w.replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss");
+    if (w.length > 4) w = w.replace(/(en|er|n|e|s)$/, "");
+    return w;
+  }
+  function woerter(s) { return lower(s).split(/[^a-zäöüß]+/).filter(function (w) { return w.length > 1; }); }
+  /**
+   * Menge aus Text: "500 g", "1kg", "1,5 l", "6 x 1,5 l", "4 Stück", "lose", "300g" ...
+   * -> { g: Gramm, ml: Milliliter, stk: Stück, lose: true }  (nur das Passende ist gesetzt)
+   */
+  function parseMenge(text) {
+    var t = lower(text).replace(/\u00a0/g, " ").replace(/(\d)\s*-\s*(kg|g|ml|cl|l)-/g, "$1 $2 ").replace(/(\d)\s*-\s*(kg|g|ml|cl|l)\b/g, "$1 $2");
+    if (!t) return null;
+    if (/\bkg-preis\b/.test(t)) return { lose: true };
+    var er = t.match(/(\d+)er-?(?:packung|pack|schale|karton|netz|box)/);
+    if (er) return { stk: parseInt(er[1], 10) };
+    if (/\blose\b|\bje kg\b|\bper kg\b|\b1 kg = \b/.test(t) && !/\d+\s*(g|kg|ml|l)\b/.test(t.replace(/1\s*kg\s*=.*/, ""))) return { lose: true };
+    var faktor = 1;
+    var mx = t.match(/(\d+)\s*[x×]\s*(?=\d)/);
+    if (mx) { faktor = parseInt(mx[1], 10); t = t.replace(mx[0], ""); }
+    var m = t.match(/(\d+(?:[.,]\d+)?)\s*(kg|g|gramm|l|liter|ml|cl|stück|stk|st\.)(?![a-zäöü])/);
+    if (!m) { // „Salatgurke Stück“, „1 Bund“, „2 Köpfe“: ohne Gewicht zählt das Stück
+      var st = t.match(/(?:^|\s)(?:(\d+)\s*)?(stück|bund|kopf|köpfe|topf|stange|knolle)(?![a-zäöü])/);
+      return st ? { stk: st[1] ? parseInt(st[1], 10) : 1 } : null;
+    }
+    var v = parseFloat(m[1].replace(",", ".")) * faktor, e = m[2];
+    if (e === "kg") return { g: v * 1000 };
+    if (e === "g" || e === "gramm") return { g: v };
+    if (e === "l" || e === "liter") return { ml: v * 1000 };
+    if (e === "cl") return { ml: v * 10 };
+    if (e === "ml") return { ml: v };
+    return { stk: v };
+  }
+  /**
+   * Grundpreis aus Text: "(3,38 €/1 kg)", "1kg = € 13,30", "0,17 €/100 Blatt", "1 l = 2,02 €"
+   * -> { preis: Euro, je: 1000, einheit: "g" | "ml" | "stk" } oder null
+   */
+  function parseGrundpreis(text) {
+    var t = lower(text).replace(/\u00a0/g, " ").replace(/€/g, " € ");
+    var m = t.match(/(\d+(?:[.,]\d+)?)\s*€?\s*\/\s*(\d+(?:[.,]\d+)?)?\s*(kg|g|liter|l|ml|stück|stk)\b/) ||
+            t.match(/(\d+(?:[.,]\d+)?)?\s*(kg|g|l|ml|stück|stk)\s*=\s*€?\s*(\d+(?:[.,]\d+)?)/);
+    if (!m) return null;
+    var preis, menge, einheit;
+    if (/\//.test(m[0])) { preis = zahl(m[1]); menge = m[2] ? zahl(m[2]) : 1; einheit = m[3]; }
+    else { menge = m[1] ? zahl(m[1]) : 1; einheit = m[2]; preis = zahl(m[3]); }
+    if (preis == null) return null;
+    if (einheit === "liter") einheit = "l";
+    if (einheit === "kg") return { preis: preis, je: menge * 1000, einheit: "g" };
+    if (einheit === "g") return { preis: preis, je: menge, einheit: "g" };
+    if (einheit === "l") return { preis: preis, je: menge * 1000, einheit: "ml" };
+    if (einheit === "ml") return { preis: preis, je: menge, einheit: "ml" };
+    return { preis: preis, je: menge, einheit: "stk" };
+  }
+  /**
+   * Ein Angebot in die einheitliche Form bringen.
+   * roh: { haendler, name, marke, menge (Text), preis, streichpreis, grundpreis (Text), gueltigVon, gueltigBis, link }
+   */
+  function angebot(roh) {
+    var a = {
+      haendler: roh.haendler, name: String(roh.name || "").trim(), marke: roh.marke || "",
+      mengeText: roh.menge || "", menge: parseMenge(roh.menge || roh.name),
+      preis: typeof roh.preis === "number" ? roh.preis : zahl(roh.preis),
+      streichpreis: roh.streichpreis == null ? null : (typeof roh.streichpreis === "number" ? roh.streichpreis : zahl(roh.streichpreis)),
+      grundpreis: roh.grundpreis ? (typeof roh.grundpreis === "object" ? roh.grundpreis : parseGrundpreis(roh.grundpreis)) : null,
+      gueltigVon: roh.gueltigVon || null, gueltigBis: roh.gueltigBis || null, link: roh.link || ""
+    };
+    if (!a.menge && a.preis && a.grundpreis && a.grundpreis.preis) {
+      var q = a.preis / a.grundpreis.preis * a.grundpreis.je, o = {};
+      o[a.grundpreis.einheit] = Math.round(q);
+      a.menge = o;
+    }
+    if (a.streichpreis != null && a.preis != null && a.streichpreis <= a.preis) a.streichpreis = null;
+    return a;
+  }
+  /** Abgelaufene Angebote entfernen (gueltigBis vor heute). Ohne Enddatum: gilt bis Ende der Woche (Samstag). */
+  function nochGueltig(angebote, heute) {
+    var h = tag(heute || new Date());
+    return angebote.filter(function (a) {
+      if (a.gueltigBis) return tag(a.gueltigBis) >= h;
+      if (a.gueltigVon) {
+        var v = datum(a.gueltigVon), sa = new Date(v); sa.setDate(v.getDate() + ((6 - v.getDay() + 7) % 7));
+        return tag(sa) >= h;
+      }
+      return true;
+    });
+  }
+  var ANDERES_PRODUKT = ["chips", "ketchup", "mark", "sauce", "soße", "sosse", "saft", "nektar", "smoothie", "riegel", "aufstrich",
+    "creme", "suppe", "pulver", "gewürz", "gewuerz", "pesto", "püree", "puree", "chutney", "konfitüre", "konfituere", "marmelade",
+    "gelee", "joghurt", "eis", "kuchen", "torte", "keks", "kekse", "bonbon", "gummi", "schokolade", "likör", "likoer", "tee",
+    "shampoo", "duschgel", "seife", "duft", "kerze", "pflanze", "samen", "saatgut", "topf", "dünger", "duenger", "erde",
+    "snack", "cracker", "rahm", "würz", "wurz", "dekor", "glasur", "aroma", "drink", "limonade", "sirup", "bowl", "salat"];
+  var SORTEN = ["rot", "rote", "roter", "rotes", "weiß", "weiße", "weißer", "weiss", "weisse", "gelb", "gelbe", "gelber", "grün", "grüne",
+    "grüner", "süß", "süße", "mehlig", "mehlige", "festkochend", "festkochende", "vorwiegend", "braun", "braune", "schwarz", "schwarze",
+    "geräuchert", "gekocht", "getrocknet", "getrocknete", "tiefgekühlt", "tk"];
+  var ERLAUBTE_VORSAETZE = ["rispen", "strauch", "dattel", "kirsch", "cherry", "fleisch", "speise", "bund", "baby", "mini", "bio",
+    "land", "berg", "gemüse", "gemuese", "kräuter", "kraeuter", "kultur", "tafel", "koch", "salat", "frisch", "mutzarella", "büffel",
+    "hähnchen", "haehnchen", "puten", "schweine", "rinder", "hack", "basmati", "jasmin", "langkorn", "vollkorn", "schlag", "creme",
+    "kokos", "hafer", "soja", "mandel", "weizen", "dinkel", "roggen", "tafel", "zucchini", "zucker", "frühlings", "fruehlings", "gemüsezwiebel", "schalotten", "blut", "baum", "tafel"];
+  var ERLAUBTE_NACHSAETZE = ["filet", "portion", "steak", "stück", "stuck", "würfel", "wurfel", "scheibe", "hälfte", "halft", "brust", "keule", "schenkel", "rispe", "netz", "schale", "kern", "knolle"];
+  function sortenIn(liste) {
+    return liste.filter(function (w) { return SORTEN.indexOf(w) !== -1; }).map(function (w) { return stamm(w).replace(/[aeiou]?$/, ""); });
+  }
+  var SORTE_JE = { hefe: ["back"], schokolade: ["zartbitter", "vollmilch", "bitter", "edel"], kakao: ["back"], toast: ["butter", "vollkorn", "weizen", "sandwich"], quark: ["mager", "speise", "sahne"], mais: ["gold", "gemüse", "zucker"], salat: ["eisberg", "kopf", "pflück", "römer", "blatt"], linse: ["teller", "berg", "beluga"], tomate: ["roma", "cocktail", "snack", "honig"], milch: ["voll", "h", "heu", "weide", "alpen", "mager", "land", "frisch", "bio"], butter: ["marken", "süßrahm", "sauerrahm", "weide"], reis: ["basmati", "jasmin", "langkorn", "rundkorn", "natur", "duft", "risotto", "vollkorn"],
+    zucker: ["fein", "kristall", "haushalts", "raffinade"], joghurt: ["natur"], spinat: ["blatt", "baby"], paprika: ["spitz", "gemüse"], "möhre": ["wasch"], gurke: ["schlangen", "salat"], kartoffel: ["speise", "früh"], nudel: ["band", "suppen", "vollkorn", "hartweizen"] };
+  var FREMD_JE = { bohne: ["kaffee", "espresso"], milch: ["erdbeer", "banane", "vanille", "schoko", "kakao", "hafer", "soja", "mandel", "kokos", "butter", "reis", "dinkel", "cashew", "erbsen", "kondens"], butter: ["erdnuss", "mandel", "kakao", "kräuter", "cashew"], mehl: ["mandel", "kokos", "soja", "kichererbsen", "hafer", "reis"], zwiebel: ["frühlings", "röst", "lauch"],
+    reis: ["milch"], zucker: ["puder", "trauben", "vanille", "kokos"], tofu: ["räucher", "seiden"], sahne: ["hafer", "soja", "kokos"], kartoffel: ["süß"], joghurt: ["soja", "kokos", "hafer", "erdbeer", "himbeer", "kirsch", "vanille", "pfirsich", "banane"], nudel: ["reis", "glas", "soja"], quark: ["kräuter", "frucht", "erdbeer", "himbeer", "kirsch", "vanille", "banane"], brot: ["banane"], "öl": ["duft"], creme: ["hand"] };
+  var NUDELFORM = /^(spaghetti|penne|fusilli|rigatoni|farfalle|tagliatelle|linguine|makkaroni|orecchiette|spirelli|conchiglie|bandnudeln|pasta)$/;
+  var ASIANUDEL = /^(mie|udon|soba|ramen|glasnudeln|reisnudeln)$/;
+  var GERICHT = /^(fertiggericht|gericht|bolognese|carbonara|eintopf|auflauf|pfanne|pizza|baguette|menü|lassi|led)$/;
+  var VERARBEITET = /(suppe|so(ß|ss)e|sauce|dressing|eistee|schorle|limonade|likör|punsch|kekse?|gebäck|kuchen|torte|strudel|stollen|waffeln?|croissants?|hörnchen|schnecken?|baguettes?|brötchen|zwieback|flips|cracker|gums|lasagne|tortellini|ravioli|maultaschen?|tortelloni|gnocchi|klöße|knödel|puffer|gratin|kroketten?|rösti|bällchen|frikadellen?|bratlinge?|burger|patt(y|ies)|nuggets|schnitzel|würstchen|lyoner|leberwurst|spieße?|hawaii|tikka|curry|chili|futter|leckerlis?)$/;
+  var TIERBEDARF = /^(hunde?|katzen?)/, ALS_BROT = /^(brot|käse|toast|kuchen)$/;
+  var UNBEDENKLICH = new RegExp("^(natur|naturell|classic|klassik|klassisch|original|frisch|frische|bio|fairtrade|regional|deutsch|deutsche|premium|extra|nativ|natives|mild|milde|würzig|kräftig|jung|junger|mittelalt|alt|reif|essreif|kernig|kernige|zart|zarte|fein|feine|grob|grobe|ganz|ganze|halb|hell|helle|dunkel|flüssig|cremig|creamy|ungesüßt|gesalzen|ungesalzen|entölt|schwach|stark|dreifach|zweifach|konzentriert|gewaschen|geschält|geschälte|ungeschält|gehackt|gehackte|gemahlen|gemahlene|geschrotet|gestückelt|stückig|gerieben|gewürfelt|geschnitten|vorgegart|gegart|vorgekocht|essfertig|kernlos|kernlose|entsteint|laktosefrei|laktosefreie|fettarm|fettarme|haltbar|haltbare|barista|gemischt|mix|mischung|bunt|tricolore|trio|type|typ|sorte|sorten|klasse|größe|grad|kaliber|stück|stücke|stücken|scheibe|scheiben|würfel|filet|filets|portion|portionen|kugel|kugeln|hälften|kerne|flocken|schoten|knolle|knollen|stange|stangen|bund|topf|im|am|im|aus|vom|von|der|die|das|und|oder|je|per|ca|ab|no|nr|er|fett|kg|ml|cl|gramm|liter|preis|packung|pack|beutel|netz|schale|dose|dosen|glas|flasche|karton|box|tüte|sack|eimer|xxl|xl|maxi|big|neu|aktion|angebot|sparpack|sparpackung|familienpackung|vorratspackung|großpackung|doppelpack|vorteilspack|multipack|tuben?|tray|lose|freiland|freilandhaltung|bodenhaltung|vollkorn|rigate|braeburn|elstar|gala|jonagold|boskoop|fuji|pink|lady|granny|smith|conference|navel|hass|gold|chiquita|medium|supreme|mager|haut|haltungsform|ernte|spanien|italien|deutschland|niederlande|herkunft|griechisch|griechischer|italienisch|italienischer|gesäuert|gesäuerte|weich|streichzart|traditionell|wraps|hokkaido|di|modena)$");
+  var DANACH = /^(milch|reis|mais|nüsse|senf|hähnchen|huhn|schnitten?)$/;
+  var PFLANZLICH = /^(vegan|vegane|veganer|veganes|vegetarisch|vegetarische|vegetarisches|pflanzlich|pflanzliche|pflanzliches|plant|alternative|ersatz)$/;
+  var TIERISCH = /(fleisch|hack|hähnchen|huhn|pute|rind|schwein|wurst|speck|schinken|salami|lachs|thunfisch|fisch|garnele)|(milch|butter|joghurt|sahne|quark|käse|feta|mozzarella|parmesan|ei)$/;
+  var TROCKEN_OK = /(linse|bohne|erbse|pilz|champignon|oregano|basilikum|thymian|rosmarin|kräuter|majoran|petersilie|dill|feige|dattel|aprikose|pflaume|cranberry)$/;
+  function flach(w) { return lower(w).replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss"); }
+  function gleich(a, b) {
+    var x = flach(a), y = flach(b); if (x === y || stamm(a) === stamm(b)) return true;
+    if (UNREGELMAESSIG[lower(a)] || UNREGELMAESSIG[lower(b)] || Math.min(x.length, y.length) < 4) return false;
+    return (x.length > y.length ? x.slice(y.length) : y.slice(x.length)).match(/^(e|n|en|s|er)$/) && (x.indexOf(y) === 0 || y.indexOf(x) === 0) ? true : false;
+  }
+  function einer(vorsatz, liste) { return (liste || []).some(function (v) { v = flach(v); return v.length < 3 ? vorsatz === v : vorsatz === v || vorsatz === v + "s" || (v.length > 3 && vorsatz.indexOf(v) === 0); }); }
+  var KRAUT = /basilikum|petersilie|schnittlauch|minze|koriander|thymian|rosmarin|kräuter|oregano|salbei|dill/;
+  function einheitlich(s) {
+    return lower(s).replace(/(hafer|soja|mandel|reis|dinkel|kokos|cashew|erbsen)[\s-]*(drink|milch)(?![a-zäöüß])/g, "$1milch").replace(/karotte/g, "möhre").replace(/broccoli/g, "brokkoli").replace(/porree/g, "lauch").replace(/parmigiano[\s-]+reggiano/g, "parmesan").replace(/kokosnussmilch/g, "kokosmilch").replace(/trocken-?hefe/g, "getrocknete hefe").replace(/(soja|chili|tomaten|worcester)[\s-]+(sauce|soße)/g, "$1sauce")
+      .replace(/hackfleisch\s+vom\s+(rind|schwein)/g, "$1erhackfleisch").replace(/schweinerhack/g, "schweinehack").replace(/\sim\stopf|\stopf(?=\s|$)/g, function (m, i, g) { return KRAUT.test(g) ? "" : m; }).replace(/lauchzwiebel/g, "frühlingszwiebel")
+      .replace(/(gehackte|geschälte|stückige|gewürfelte)[a-z]*[\s-]+tomate/g, "dosentomate").replace(/tomaten?[\s,]+(gehackt|geschält|stückig|gewürfelt)[a-z]*/g, "dosentomaten")
+      .replace(/geräucherte[rns]?[\s-]+tofu|tofu[\s,-]+geräuchert|räucher-tofu/g, "räuchertofu");
+  }
+  /** Schnelle Vorauswahl: false heißt sicher „nein“, true heißt „passt() fragen“. Spart bei tausenden Angeboten fast alle genauen Vergleiche. */
+  function suchtext(a) { return flach(einheitlich(a.name)).replace(/[^a-z]/g, ""); }
+  function vorab(key) {
+    var kt = einheitlich(key), w = woerter(kt); if (!w.length) return function () { return false; };
+    if (/^(nudeln?|pasta|feta|reibekäse|geriebener käse)$/.test(kt)) return function () { return true; };
+    var k = flach(stamm(w[w.length - 1])), i = Math.min(k.length, 5); k = k.slice(0, i);
+    return function (text) { return text.indexOf(k) !== -1; };
+  }
+  /**
+   * Passt ein Angebot zu einer Zutat?
+   * key: Zutatenschlüssel aus K.shoppingList (z. B. "rote zwiebel", "tomate", "basmati reis")
+   * -> { passt: "ja" | "vielleicht" | "nein", grund }
+   */
+  function passt(key, a) {
+    var kt = einheitlich(key), name = einheitlich(a.name), kw = woerter(kt);
+    if (!kw.length) return { passt: "nein", grund: "leer" };
+    var ow = woerter(name + " " + einheitlich(a.marke)), kopfWort = kw[kw.length - 1];
+    var haupt = woerter(name.split(/\s(?:in|mit|ohne|aus|für|nach|auf)\s/)[0]); if (!haupt.length) haupt = woerter(name);
+    var paare = haupt.slice(1).map(function (w, i) { return haupt[i] + w; });
+    var ganz = kw.length > 1 && SORTEN.indexOf(kw[0]) === -1 ? kw.join("") : "";
+    var art = "", kopf = flach(kopfWort), kopfStamm = stamm(kopfWort), je = Object.keys(SORTE_JE).filter(function (k) { return gleich(k, kopfWort); })[0], fremdJe = Object.keys(FREMD_JE).filter(function (k) { return gleich(k, kopfWort); })[0], ganzDa = false;
+    haupt.concat(paare).forEach(function (w, i) {
+      if (ganz && gleich(w, ganz)) { art = "gleich"; ganzDa = true; }
+      if (art) return;
+      if (i < haupt.length ? gleich(w, kopfWort) : gleich(w, kopfWort) && kopf.length > 5) { art = "gleich"; return; }
+      if (i >= haupt.length) return;
+      var s = flach(w), ende = [kopf, kopf + "n", kopf + "en", kopf + "e", kopf + "s", kopfStamm].filter(function (e) { return s.length > e.length && s.slice(-e.length) === e; })[0];
+      if (!ende && stamm(w).length > kopfStamm.length && stamm(w).slice(-kopfStamm.length) === kopfStamm) { s = stamm(w); ende = kopfStamm; }
+      if (ende) {
+        var vorsatz = s.slice(0, s.length - ende.length);
+        if (!einer(vorsatz, FREMD_JE[fremdJe]) && (einer(vorsatz, SORTE_JE[je]) || ERLAUBTE_VORSAETZE.some(function (v) { return vorsatz.indexOf(stamm(v).slice(0, 4)) === 0; }))) { art = "zusammengesetzt"; return; }
+      }
+      var st = stamm(w);
+      if (st.length > kopfStamm.length && st.indexOf(kopfStamm) === 0) {
+        var nach = st.slice(kopfStamm.length).replace(/^(en|es|n|s|e)/, "");
+        if (ERLAUBTE_NACHSAETZE.some(function (v) { return v === "kern" ? nach === "kern" : nach.indexOf(stamm(v)) === 0; })) art = "zusammengesetzt";
+      }
+    });
+    if (!art && /^kakao$/.test(kt) && haupt.some(function (w) { return /^kakaopulver$/.test(w); })) art = "gleich";
+    if (!art && ((/^feta$/.test(kt) && /hirtenkäse/.test(name)) || (/^(reibekäse|geriebener käse)$/.test(kt) && /gerieben/.test(name) && /käse|gouda|emmentaler|mozzarella/.test(name)))) return { passt: "vielleicht", grund: "ähnliches Produkt" };
+    var nudel = /^(nudeln?|pasta)$/.test(kt);
+    if (!art && nudel && haupt.some(function (w) { return NUDELFORM.test(w); })) art = "Nudelform";
+    if (!art) return { passt: "nein", grund: "Zutat nicht im Namen" };
+    var fremd = function (w) { return ANDERES_PRODUKT.indexOf(w) !== -1 || GERICHT.test(w); };
+    var anderes = ow.filter(fremd);
+    if (anderes.length && !kw.some(fremd)) return { passt: "nein", grund: "anderes Produkt (" + anderes[0] + ")" };
+    var bereit = function (w) { return VERARBEITET.test(w); }, eigen = kw.some(bereit);
+    if (/(^|\s)con carne(\s|$)/.test(name) || ow.some(function (w) { return TIERBEDARF.test(w); })) return { passt: "nein", grund: "anderes Produkt" };
+    var fertig = eigen ? null : haupt.filter(bereit)[0] || ow.filter(function (w) { return /(so(ß|ss)e|sauce)$/.test(w); })[0]; if (fertig) return { passt: "nein", grund: "anderes Produkt (" + fertig + ")" };
+    if (!ganzDa) for (var n = 0; n < haupt.length; n++) {
+      if (!gleich(haupt[n], kopfWort)) continue;
+      if (n && einer(flach(haupt[n - 1]), FREMD_JE[fremdJe]) && kw.indexOf(haupt[n - 1]) === -1) return { passt: "nein", grund: "anderes Produkt (" + haupt[n - 1] + " " + haupt[n] + ")" };
+      if (haupt[n + 1] && DANACH.test(haupt[n + 1]) && !(ALS_BROT.test(kopfWort) && /^schnitte/.test(haupt[n + 1]))) return { passt: "nein", grund: "anderes Produkt (" + haupt[n + 1] + ")" };
+    }
+    var pf = function (w) { return PFLANZLICH.test(w); };
+    if (TIERISCH.test(kopfWort) && ow.some(pf) && !kw.some(pf)) return { passt: "nein", grund: "pflanzliche Alternative" };
+    if (/^tomaten?$/.test(kt) && /passiert/.test(name)) return { passt: "nein", grund: "anderes Produkt (passiert)" };
+    if (/\bin (scheiben|stücken|saft|sirup)\b.*\bdose|\bkonserve\b/.test(name) && !/dose|konserve/.test(kt) && !/(bohne|linse|erbse|mais|tomate|fisch|pilz|champignon)/.test(kt)) return { passt: "nein", grund: "Konserve" };
+    if (/getrocknet/.test(name) && /^hefe$/.test(kt)) return { passt: "vielleicht", grund: "Trockenhefe" };
+    if (/getrocknet/.test(name) && !/getrocknet/.test(kt) && !TROCKEN_OK.test(kopfWort)) return { passt: "nein", grund: "getrocknet" };
+    var fehlt = ganzDa ? [] : kw.slice(0, -1).filter(function (w) {
+      if (SORTEN.indexOf(w) !== -1) return false;
+      var s = stamm(w);
+      return !ow.some(function (o) { return stamm(o).indexOf(s) !== -1 || (pf(w) && pf(o)); });
+    });
+    if (fehlt.length) return { passt: "nein", grund: "fehlt: " + fehlt.join(", ") };
+    var ks = sortenIn(kw), os = sortenIn(ow);
+    if (ks.length && os.length && !ks.some(function (s) { return os.indexOf(s) !== -1; })) return { passt: "nein", grund: "andere Sorte" };
+    if (ks.length && !os.length) return { passt: "vielleicht", grund: "Sorte nicht genannt" };
+    if (!ks.length && (os.length || (nudel && ow.some(function (w) { return ASIANUDEL.test(w); })))) return { passt: "vielleicht", grund: "Angebot ist eine bestimmte Sorte" };
+    if (!ganzDa && !/^(nudeln?|pasta)$/.test(kt)) for (var u = 0; u < haupt.length; u++) {
+      var nw = haupt[u + 1], kommt = flach(haupt[u]); if (!nw || (!gleich(haupt[u], kopfWort) && kommt.slice(-kopfStamm.length) !== kopfStamm && !gleich(kommt.slice(-kopf.length), kopf))) continue;
+      var mw = woerter(einheitlich(a.marke)); if (UNBEDENKLICH.test(nw) || SORTEN.indexOf(nw) !== -1 || pf(nw) || mw.indexOf(nw) !== -1 || kw.some(function (k) { return gleich(k, nw); })) break;
+      return { passt: "vielleicht", grund: "unbekannter Zusatz: " + nw };
+    }
+    return { passt: "ja", grund: art };
+  }
+  /** Bedarf aus einer Zeile von K.shoppingList: Gramm und, falls ohne Einheit angegeben, Stück. */
+  function bedarf(item) {
+    var b = { g: item.grams || null, stk: null };
+    var m = String(item.text || "").match(/^(?:ca\.\s*)?(\d+(?:[.,]\d+)?)\s+(?!g\b|kg\b|ml\b|l\b|EL\b|TL\b)[A-ZÄÖÜa-zäöü]/);
+    if (m) b.stk = parseFloat(m[1].replace(",", "."));
+    return b;
+  }
+  /**
+   * Was kostet die benötigte Menge mit diesem Angebot?
+   * -> { packungen, kosten, ersparnis (Euro oder null), rest (Text oder ""), genau (bool) }
+   */
+  function kosten(item, a) {
+    var b = bedarf(item), p = a.menge || {}, packungen = 1, genau = false, rest = "";
+    if (p.lose && b.g && a.preis != null) {
+      var gp = a.grundpreis || { preis: a.preis, je: 1000 };
+      var k = b.g / gp.je * gp.preis;
+      var sp = a.streichpreis != null ? b.g / gp.je * gp.preis * (a.streichpreis / a.preis) - k : null;
+      return { packungen: null, kosten: rund(k), ersparnis: sp != null ? rund(sp) : null, rest: "", genau: true, lose: true };
+    }
+    if (p.lose && a.grundpreis && b.g) {
+      var k = b.g / a.grundpreis.je * a.grundpreis.preis;
+      return { packungen: null, kosten: rund(k), ersparnis: null, rest: "", genau: true, lose: true };
+    }
+    var packMenge = p.g || p.ml || null;
+    if (packMenge && b.g) { packungen = Math.max(1, Math.ceil(b.g / packMenge - 0.1)); genau = true;
+      var ueber = packungen * packMenge - b.g; if (ueber >= 50) rest = "ca. " + (Math.round(ueber / 10) * 10) + (p.ml ? " ml" : " g") + " übrig"; }
+    else if (p.stk && b.stk) { packungen = Math.max(1, Math.ceil(b.stk / p.stk)); genau = true; }
+    else if (b.stk && !packMenge && !p.stk) { packungen = b.stk; genau = false; }
+    var kostenEuro = a.preis != null ? rund(packungen * a.preis) : null;
+    var ersparnis = a.streichpreis != null && a.preis != null ? rund(packungen * (a.streichpreis - a.preis)) : null;
+    return { packungen: packungen, kosten: kostenEuro, ersparnis: ersparnis, rest: rest, genau: genau };
+  }
+  /**
+   * items: Ergebnis von K.shoppingList (nur Zeilen mit have=false werden betrachtet)
+   * angebote: vereinheitlichte Angebote (angebot()) aller gewählten Händler
+   * optionen: { heute, maxLaeden: 1|2, schwelle: Euro für den zweiten Laden (Standard 3) }
+   */
+  function abgleich(items, angebote, optionen) {
+    optionen = optionen || {};
+    var schwelle = optionen.schwelle != null ? optionen.schwelle : 3;
+    var maxLaeden = optionen.maxLaeden || 2;
+    var aktuell = nochGueltig(angebote, optionen.heute);
+    var offen = items.filter(function (i) { return !i.have; });
+    var zeilen = {}, haendler = [];
+    aktuell.forEach(function (a) { if (haendler.indexOf(a.haendler) === -1) haendler.push(a.haendler); });
+    offen.forEach(function (it) {
+      var treffer = [], vielleicht = [];
+      aktuell.forEach(function (a) {
+        var p = passt(it.key, a);
+        if (p.passt === "nein") return;
+        var k = kosten(it, a);
+        var t = { haendler: a.haendler, angebot: a, kosten: k.kosten, ersparnis: k.ersparnis, packungen: k.packungen, rest: k.rest, genau: k.genau, grund: p.grund };
+        (p.passt === "ja" ? treffer : vielleicht).push(t);
+      });
+      var nachPreis = function (x, y) { return (x.kosten == null ? 1e9 : x.kosten) - (y.kosten == null ? 1e9 : y.kosten); };
+      treffer.sort(nachPreis); vielleicht.sort(nachPreis);
+      var best = {};
+      treffer.forEach(function (t) { if (!best[t.haendler]) best[t.haendler] = t; });
+      zeilen[it.key] = { item: it, besteJeHaendler: best, sicher: treffer, vielleicht: vielleicht };
+    });
+    function bewerte(laeden) {
+      var summe = 0, anzahl = 0, ausgaben = 0, wo = {};
+      Object.keys(zeilen).forEach(function (k) {
+        var z = zeilen[k], wahl = null;
+        laeden.forEach(function (h) {
+          var t = z.besteJeHaendler[h];
+          if (!t) return;
+          if (!wahl || (t.kosten != null && wahl.kosten != null ? (t.kosten < wahl.kosten || (t.kosten === wahl.kosten && (t.ersparnis || 0) > (wahl.ersparnis || 0))) : (t.ersparnis || 0) > (wahl.ersparnis || 0))) wahl = t;
+        });
+        if (wahl) { anzahl++; summe += wahl.ersparnis || 0; ausgaben += wahl.kosten || 0; wo[k] = wahl.haendler; }
+      });
+      return { laeden: laeden, ersparnis: rund(summe), anzahl: anzahl, ausgaben: rund(ausgaben), wo: wo };
+    }
+    function besser(a, b) { return a.ersparnis !== b.ersparnis ? a.ersparnis > b.ersparnis : a.anzahl !== b.anzahl ? a.anzahl > b.anzahl : a.ausgaben < b.ausgaben; }
+    var einzeln = haendler.map(function (h) { return bewerte([h]); });
+    var bester = null;
+    einzeln.forEach(function (e) { if (!bester || besser(e, bester)) bester = e; });
+    var zweiter = null;
+    if (bester && maxLaeden >= 2) {
+      haendler.forEach(function (h) {
+        if (h === bester.laeden[0]) return;
+        var p = bewerte([bester.laeden[0], h]);
+        if (p.ersparnis - bester.ersparnis >= schwelle && (!zweiter || besser(p, zweiter))) zweiter = p;
+      });
+    }
+    var empfehlung = null;
+    if (bester && bester.anzahl) {
+      empfehlung = { laden: bester.laeden[0], anzahl: bester.anzahl, ersparnis: bester.ersparnis,
+        zusatz: zweiter ? { laden: zweiter.laeden[1], anzahl: zweiter.anzahl - bester.anzahl, ersparnis: rund(zweiter.ersparnis - bester.ersparnis), wo: zweiter.wo } : null,
+        wo: bester.wo };
+      empfehlung.text = text(empfehlung, offen.length);
+    }
+    return { zeilen: zeilen, einzeln: einzeln, empfehlung: empfehlung, offen: offen.length, angebote: aktuell.length };
+  }
+  function euro(x) { return x.toFixed(2).replace(".", ",") + " €"; }
+  function text(e, offen) {
+    var s = "Diese Woche: " + e.laden + " – " + e.anzahl + " von " + offen + (offen === 1 ? " Zutat" : " Zutaten") + " im Angebot";
+    if (e.ersparnis > 0) s += ", ca. " + euro(e.ersparnis) + " gespart";
+    s += ".";
+    if (e.zusatz) s += " Mit " + e.zusatz.laden + " zusätzlich: " + (e.zusatz.anzahl > 0 ? e.zusatz.anzahl + " Zutaten, " : "") + "ca. " + euro(e.zusatz.ersparnis) + ".";
+    return s;
+  }
+  var ALDI_NORD = {
+    name: "ALDI Nord",
+    wocheUrl: "https://www.aldi-nord.de/api/offer/category/mgnl/de/current",
+    produktUrl: function (ids) { return "https://www.aldi-nord.de/api/product/pds/" + encodeURIComponent(ids.join(",")) + "?scope=de"; },
+    essen: /obst|gem(ü|ue)se|fleisch|fisch|geb(ä|ae)ck|wochen-angebote|wochenend|gek(ü|ue)hlt|haltbar|snacks|s(ü|ue)(ß|ss)es|getr(ä|ae)nke|backzutaten|frische/i
+  };
+  /** Produktnummern der Lebensmittel-Abschnitte (nur diese werden geladen). */
+  function aldiNordNummern(woche) {
+    var ids = [];
+    (woche.offers || []).forEach(function (o) {
+      (o.content || []).forEach(function (x) {
+        if (!ALDI_NORD.essen.test(x.title || "")) return;
+        (x.productIds || []).forEach(function (id) { if (id && ids.indexOf(id) === -1) ids.push(id); });
+      });
+    });
+    return ids;
+  }
+  /** Produkte (Antwort von /api/product/pds) -> einheitliche Angebote */
+  function ausAldiNord(produkte) {
+    return (produkte || []).map(function (p) {
+      var c = p.currentPrice || {}, pp = (p.promotionPrices || [])[0] || {};
+      var preis = pp.priceValue != null ? pp.priceValue : c.priceValue;
+      var sp = (pp.strikePrice || c.strikePrice || {}).strikePriceValue;
+      var bp = ((pp.basePrice || c.basePrice || [])[0]) || null, gp = null;
+      if (bp && bp.basePriceValue != null) {
+        var sc = lower(bp.basePriceScale).replace(/\s*\(.*\)/, "");
+        gp = sc === "kg" ? { preis: bp.basePriceValue, je: 1000, einheit: "g" } : sc === "liter" || sc === "l" ? { preis: bp.basePriceValue, je: 1000, einheit: "ml" } : { preis: bp.basePriceValue, je: 1, einheit: "stk" };
+      }
+      var attr = (p.additionalAttributes || []).filter(function (a) { return /\d\s*(g|kg|ml|l)\b/i.test(a); })[0];
+      return angebot({
+        haendler: ALDI_NORD.name, name: p.name, marke: p.brandName || "", menge: attr || p.salesUnit || "",
+        preis: preis, streichpreis: sp != null ? sp : null, grundpreis: gp,
+        gueltigVon: pp.validFromLocalDate || null, gueltigBis: pp.validUntilLocalDate || null,
+        link: p.productSlug ? "https://www.aldi-nord.de/produkt/" + p.productSlug + ".html" : ""
+      });
+    }).filter(function (a) { return a.preis != null; });
+  }
+  var api = {
+    VERSION: VERSION, parseMenge: parseMenge, parseGrundpreis: parseGrundpreis, angebot: angebot,
+    nochGueltig: nochGueltig, passt: passt, vorab: vorab, suchtext: suchtext, ALDI_NORD: ALDI_NORD, aldiNordNummern: aldiNordNummern, ausAldiNord: ausAldiNord, bedarf: bedarf, kosten: kosten, abgleich: abgleich, stamm: stamm
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.AngeboteKern = api;
+})(typeof self !== "undefined" ? self : this);
+
+;/*
+ * Kombüse – Sparen-Kern (27.12.2026)
+ * Rechnet aus Einkaufsliste und Preisen je Laden: Was kostet der Einkauf wo, was bringt ein zweiter Laden, wohin lohnt es sich?
+ * Reine Funktionen: kein Netz, keine Oberfläche, keine Sätze (nur Kennwörter und Zahlen, die Texte schreibt die App).
+ * Alle Beträge sind ganze Cent. Grundsatz: lieber „zu knapp“ oder „zu wenig Preise“ als eine erfundene Ersparnis.
+ */
+(function (root) {
+  "use strict";
+  var A = typeof module !== "undefined" && module.exports ? require("./angebote-kern.js") : root.AngeboteKern;
+  var VERSION = "0.1.1", TAG = 86400000;
+  var STANDARD = {
+    toleranz: 0.05,        // 510 g Bedarf dürfen aus einer 500-g-Packung kommen
+    mindestAbdeckung: 0.5, // unter der Hälfte echter Preise gibt es keine Empfehlung
+    kleinCent: 50,         // Unterschiede darunter gelten als „zu knapp“
+    luecke: 0.2,           // was in einem Laden keinen Preis hat, könnte dort um so viel teurer sein als im anderen; „billiger“ heißt es nur, wenn die Ersparnis das trägt
+    egalHoechstens: 5,     // „egal“ rechnet bis fünf Läden
+    laedenHoechstens: 30, listeHoechstens: 300
+  };
+  var ALTER = [[14, 0], [60, 5], [120, 10], [240, 15], [365, 20], [730, 30]];
+  function ganz(x) { return typeof x === "number" && isFinite(x) && Math.floor(x) === x; }
+  function pos(x) { return typeof x === "number" && isFinite(x) && x > 0; }
+  function hat(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function liste(x) { return Array.isArray(x) ? x : []; }
+  /** Euro (Zahl oder „1,99“) → ganze Cent oder null */
+  function cent(x) {
+    if (typeof x === "string") { if (!/^\s*\d{1,5}([.,]\d{1,2})?\s*(€|eur)?\s*$/i.test(x)) return null; x = parseFloat(x.replace(",", ".")); }
+    return typeof x === "number" && isFinite(x) && x >= 0 ? Math.round(x * 100 + 1e-6) : null;
+  }
+  /** „2026-12-24“ → Tageszahl, sonst null. Rechnet ohne Uhrzeit und Zeitzone, der 31.2. fällt durch. */
+  function tagNr(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof s === "string" ? s : ""); if (!m) return null;
+    var t = Date.UTC(+m[1], +m[2] - 1, +m[3]); return tagText(t / TAG) === s ? t / TAG : null;
+  }
+  function tagText(n) { return new Date(n * TAG).toISOString().slice(0, 10); }
+  function heuteText(h) {
+    if (tagNr(h) != null) return h; var d = h instanceof Date && isFinite(h) ? h : new Date(), z = function (n) { return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate());
+  }
+  var GLEICHER_LADEN = { aldinord: "aldi", aldisud: "aldi", aldisued: "aldi", nettomarkendiscount: "netto", edekacenter: "edeka", ecenter: "edeka", eneukauf: "edeka", mullerdrogerie: "mueller", muller: "mueller", dennsbiomarkt: "denns", dmdrogeriemarkt: "dm", rewecenter: "rewe", kplusk: "kk" };
+  /** Ladenname → Kennung wie in daten/laeden-de.json („ALDI Nord“ → „aldi“, „Müller“ → „mueller“) */
+  function ladenId(s) {
+    var t = String(s == null ? "" : s).slice(0, 60).toLowerCase().replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss").replace(/[^a-z0-9*]/g, "");
+    return hat(GLEICHER_LADEN, t) ? GLEICHER_LADEN[t] : t;
+  }
+  var BIO = /(^|[^a-zäöüß])bio([^a-zäöüß]|$)/i;
+  var TEIL = /zehe|scheibe|prise|blatt|blätter|zweig|stängel|spritzer|handvoll|tasse|becher|msp|messerspitze|schuss|tropfen|\bcm\b|\bel\b|\btl\b/i;
+  /** Eine Zeile: { key, menge, einheit, name, marke, vk } oder direkt eine Zeile aus K.shoppingList. Ohne brauchbare Menge: offen (dann eine Packung). */
+  function posten(it) {
+    if (!it || typeof it !== "object") return null;
+    var key = String(it.key || it.name || "").replace(/@.*$/, "").trim().toLowerCase().slice(0, 80); if (!key) return null;
+    var p = { key: key, vk: String(it.vk || it.vorratKey || "").toLowerCase() || null, name: String(it.name || it.key).slice(0, 80), bio: BIO.test(String(it.name || "")), marke: it.marke ? String(it.marke).slice(0, 40) : "", g: null, ml: null, stk: null, teil: false,
+      dichte: pos(it.dichte) ? it.dichte : /öl$/.test(key) ? 0.92 : 1 };
+    if (it.einheit) {
+      var m = pos(it.menge) ? it.menge : null, e = String(it.einheit).toLowerCase();
+      if (m) { if (e === "g" || e === "ml") p[e] = m; else if (e === "kg") p.g = m * 1000; else if (e === "l") p.ml = m * 1000; else if (e === "cl") p.ml = m * 10; else if (/^(stk|stück|bund|dose|glas|packung|kopf|x)$/.test(e)) p.stk = m; else if (TEIL.test(e)) p.teil = true; }
+      if (p.stk && pos(it.gramm)) p.g = it.gramm;
+    } else {
+      p.g = pos(it.gramm) ? it.gramm : pos(it.grams) ? it.grams : null;
+      var t = String(it.text || ""); p.teil = TEIL.test(t);
+      if (!p.teil && t) { var b = A.bedarf({ text: t }); if (pos(b.stk)) p.stk = b.stk; }
+    }
+    p.offen = !p.g && !p.ml && !p.stk;
+    return p;
+  }
+  /** Spanne in Prozent für einen eigenen Preis, null = zu alt */
+  function spanne(tage) { if (tage < 0) return null; for (var i = 0; i < ALTER.length; i++) if (tage <= ALTER[i][0]) return ALTER[i][1]; return null; }
+  function packungOk(p) {
+    if (!p || typeof p !== "object") return null; if (p.lose === true) return { lose: true };
+    var e = ["g", "ml", "stk"].filter(function (k) { return pos(p[k]) && p[k] >= (k === "stk" ? 1 : 0.1) && p[k] <= 50000; }); if (e.length !== 1) return null;
+    var o = {}; o[e[0]] = p[e[0]]; return o;
+  }
+  function abtropf(key, name, p) {
+    if (!p || !p.g || !/(kichererbse|bohne|bohnen|linse|mais)$/.test(key) || /getrocknet|trocken|tiefgekühlt|(^|\s)tk(\s|$)/i.test(name || "") || /^(rote|gelbe|beluga|berg|teller)\s?linse$|^(grüne|breite|busch|stangen|prinzess)\s?bohnen?$/.test(key)) return p; // rote Linsen und grüne Bohnen sind keine Dose
+    return p.g >= 350 && p.g <= 450 ? { g: 240 } : p.g >= 780 && p.g <= 850 ? { g: 480 } : p;
+  }
+  /**
+   * Preisquelle prüfen und vereinheitlichen. art: "angebot" (von, bis) | "eigen" (datum) | "schaetzung" (vonCent, bisCent)
+   * { laden, key?, name, marke, art, preisCent, packung: {g|ml|stk|lose}, von, bis, datum, karte: ""|"karte"|"app"|"coupon", mehrkauf: { nimm, gesamtCent, ab } }
+   * → { q } oder { weg: Grund }
+   */
+  function quelle(r, heute) {
+    if (!r || typeof r !== "object") return { weg: "unlesbar" };
+    var q = { laden: r.laden === "*" ? "*" : ladenId(r.laden), key: r.key ? String(r.key).toLowerCase() : null, name: String(r.name || r.key || "").slice(0, 120), marke: String(r.marke || "").slice(0, 60), art: r.art, packung: packungOk(r.packung), karte: /^(karte|app|coupon)$/.test(r.karte) ? r.karte : "", von: null, bis: null, datum: null, mehrkauf: null, vonCent: null, bisCent: null };
+    if (!q.laden || !q.name) return { weg: "unlesbar" };
+    var c = r.preisCent; if (c != null && !(ganz(c) && c > 0 && c <= 100000)) return { weg: "preis" };
+    if (r.art === "schaetzung") {
+      var a = r.vonCent != null ? r.vonCent : c, b = r.bisCent != null ? r.bisCent : c;
+      if (!(ganz(a) && ganz(b) && a > 0 && b >= a && b <= 100000)) return { weg: "preis" }; q.vonCent = a; q.bisCent = b; return { q: q };
+    }
+    if (r.art === "angebot") {
+      var v = tagNr(r.von), e = tagNr(r.bis); if (e == null || (r.von && v == null) || (v != null && v > e)) return { weg: "ohne-datum" };
+      q.von = r.von || null; q.bis = r.bis; if (e < heute) return { weg: "abgelaufen" }; if (v != null && v > heute) q.bald = true;
+      var mk = r.mehrkauf; if (mk) { if (!(ganz(mk.nimm) && mk.nimm >= 2 && mk.nimm <= 24 && ganz(mk.gesamtCent) && mk.gesamtCent > 0 && mk.gesamtCent <= 100000)) return { weg: "mehrkauf" }; q.mehrkauf = { nimm: mk.nimm, gesamtCent: mk.gesamtCent, ab: mk.ab === true }; }
+      if (c == null && !q.mehrkauf) return { weg: "preis" }; q.vonCent = q.bisCent = c == null ? null : c; return { q: q };
+    }
+    if (r.art === "eigen") {
+      var d = tagNr(r.datum); if (d == null) return { weg: "ohne-datum" }; if (c == null) return { weg: "preis" };
+      var alt = heute - d, s = spanne(alt); if (s == null) return { weg: alt < 0 ? "zukunft" : "zu-alt" };
+      if (r.unsicher) s = Math.max(s, 15); q.datum = r.datum; q.alter = alt; if (alt > 365) q.art = "schaetzung";
+      q.vonCent = Math.max(1, Math.round(c * (100 - s) / 100)); q.bisCent = Math.round(c * (100 + s) / 100); return { q: q };
+    }
+    return { weg: "unlesbar" };
+  }
+  /** Preis für n Packungen mit Mehrkauf; null, wenn n so nicht zu haben ist */
+  function preisFuer(n, einzeln, mk) {
+    if (!mk || n < mk.nimm) return einzeln == null ? null : n * einzeln;
+    if (mk.ab) return Math.min(Math.round(n * mk.gesamtCent / mk.nimm), einzeln == null ? Infinity : n * einzeln);
+    var gr = Math.floor(n / mk.nimm), r = n % mk.nimm; if (einzeln == null) return r ? null : gr * mk.gesamtCent;
+    return Math.min(gr * mk.gesamtCent + r * einzeln, n * einzeln);
+  }
+  /** Bedarf p mit Quelle q bezahlen → { n, vonCent, bisCent, cent, rest, … } oder { grund }. Immer ganze Packungen, außer bei loser Ware. */
+  function bezahlen(p, q, tol) {
+    var k = abtropf(p.key, q.name, q.packung), n = 1, rest = null, einheit = null, brauch = null, groesse = null;
+    if (tol == null) tol = STANDARD.toleranz;
+    if (k && k.lose) {
+      brauch = p.g || p.ml; if (!brauch) return { grund: p.offen ? "menge-offen" : "einheit" }; if (q.vonCent == null) return { grund: "nur-im-mehrkauf" };
+      return fertig(function (c) { return Math.max(1, Math.round(c * brauch / 1000)); }, { n: null, lose: true, einheit: "g", rest: 0, grundVon: q.vonCent, grundBis: q.bisCent, je: "kg" });
+    }
+    if (k) { einheit = k.g ? "g" : k.ml ? "ml" : "stk"; groesse = k[einheit]; }
+    if (!p.offen) {
+      if (!k) return { grund: "packung-fehlt" };
+      if (einheit === "g") brauch = p.g || (p.ml ? p.ml * p.dichte : null);
+      else if (einheit === "ml") brauch = p.ml || (p.g ? p.g / p.dichte : null);
+      else brauch = p.stk || (p.teil ? 1 : null);
+      if (!brauch) return { grund: "einheit" };
+      n = Math.max(1, Math.ceil(brauch * (1 - (einheit === "stk" ? 0 : tol)) / groesse - 1e-9)); if (n > 500) return { grund: "einheit" }; rest = Math.max(0, Math.round((n * groesse - brauch) * 10) / 10);
+    }
+    var je = einheit === "stk" ? 1 : 1000;
+    return fertig(function (c) { return preisFuer(n, c, q.mehrkauf); }, { n: n, lose: false, einheit: einheit, groesse: groesse, rest: rest, offen: p.offen, je: einheit === "g" ? "kg" : einheit === "ml" ? "l" : einheit ? "Stück" : null,
+      mehrkauf: !!(q.mehrkauf && n >= q.mehrkauf.nimm), jeMal: groesse ? je / (groesse * n) : null });
+    function fertig(f, o) {
+      var a = f(q.vonCent), b = f(q.bisCent); if (a == null || b == null) return { grund: "nur-im-mehrkauf" };
+      o.vonCent = a; o.bisCent = b; o.cent = Math.round((a + b) / 2);
+      o.grundCent = o.lose ? Math.round((o.grundVon + o.grundBis) / 2) : o.jeMal ? Math.round(o.cent * o.jeMal) : null; delete o.jeMal; delete o.grundVon; delete o.grundBis; return o;
+    }
+  }
+  function kombis(n, k) { var o = [], c = []; (function rek(a) { if (c.length === k) { o.push(c.slice()); return; } for (var i = a; i <= n - (k - c.length); i++) { c.push(i); rek(i + 1); c.pop(); } })(0); return o; }
+  /** Kilometer für eine Runde. Ohne Wege zwischen den Läden gilt vorsichtig: jeder Laden einzeln hin und zurück. */
+  function strecke(S, L, wege) {
+    var km = S.map(function (i) { return L[i].km; }); if (km.some(function (x) { return x == null; })) return { km: null, genau: false };
+    var zu = function (a, b) { var x = wege && (wege[L[a].id + "|" + L[b].id] != null ? wege[L[a].id + "|" + L[b].id] : wege[L[b].id + "|" + L[a].id]); return typeof x === "number" && x >= 0 ? x : null; };
+    if (S.length > 1 && S.length <= 5 && wege) {
+      var best = Infinity; (function rek(da, offen, l) { if (!offen.length) { best = Math.min(best, l + L[da].km); return; } offen.forEach(function (x, i) { var w = da == null ? L[x].km : zu(da, x); if (w != null) rek(x, offen.slice(0, i).concat(offen.slice(i + 1)), l + w); }); })(null, S, 0);
+      if (best < Infinity) return { km: best, genau: true };
+    }
+    return { km: km.reduce(function (a, b) { return a + 2 * b; }, 0), genau: S.length === 1 };
+  }
+  /**
+   * Der ganze Vergleich. e = { liste, preise, laeden: [{ id, name, km }], lieblingsladen, hoechstens: 1|2|3|"egal", nur: [ids], centProKm, mindestJeLaden (Cent),
+   *   wege: { "rewe|lidl": km }, karten: [ids], sorteEgal, marken: { key: Marke }, heute: "JJJJ-MM-TT", toleranz, mindestAbdeckung, kleinCent }
+   */
+  function vergleichen(e) {
+    e = e || {}; var heute = heuteText(e.heute), h = tagNr(heute), o = {}, k; for (k in STANDARD) o[k] = typeof e[k] === "number" && isFinite(e[k]) && e[k] >= 0 ? e[k] : STANDARD[k];
+    var mindest = ganz(e.mindestJeLaden) && e.mindestJeLaden > 0 ? e.mindestJeLaden : 0, proKm = pos(e.centProKm) ? e.centProKm : 0, karten = liste(e.karten).map(ladenId), verworfen = {}, lieb = e.lieblingsladen ? ladenId(e.lieblingsladen) : null;
+    var P = liste(e.liste).filter(function (it) { return it && !it.have; }).slice(0, STANDARD.listeHoechstens).map(posten).filter(Boolean);
+    if (e.marken) P.forEach(function (p) { if (hat(e.marken, p.key) && e.marken[p.key]) p.marke = String(e.marken[p.key]).slice(0, 40); });
+    var Q = []; liste(e.preise).forEach(function (r) { var x = quelle(r, h); if (x.q) Q.push(x.q); else verworfen[x.weg] = (verworfen[x.weg] || 0) + 1; });
+    var neu = Object.create(null), marke1 = function (q) { return q.laden + "|" + (q.key || "") + "|" + JSON.stringify(q.packung); };
+    Q.forEach(function (q) { if (q.alter == null) return; [marke1(q), marke1(q) + "|" + q.name].forEach(function (m) { if (!(m in neu) || q.alter < neu[m]) neu[m] = q.alter; }); });
+    Q = Q.filter(function (q) { if (q.alter == null || (q.alter === neu[marke1(q) + "|" + q.name] && q.alter <= neu[marke1(q)] + 60)) return true; verworfen["ueberholt"] = (verworfen["ueberholt"] || 0) + 1; return false; });
+    var L = [], idx = Object.create(null);
+    liste(e.laeden).forEach(function (l) {
+      var id = ladenId(l && (l.id || l.kette || l.name)); if (!id || id === "*") return; var km = typeof l.km === "number" && l.km >= 0 && isFinite(l.km) ? l.km : null;
+      if (id in idx) { if (km != null && (L[idx[id]].km == null || km < L[idx[id]].km)) L[idx[id]].km = km; return; } if (L.length >= STANDARD.laedenHoechstens) return;
+      idx[id] = L.length; L.push({ id: id, name: String(l.name || l.id).slice(0, 60), km: km });
+    });
+    if (!L.length) Q.forEach(function (q) { if (q.laden !== "*" && !(q.laden in idx) && L.length < STANDARD.laedenHoechstens) { idx[q.laden] = L.length; L.push({ id: q.laden, name: q.laden, km: null }); } });
+    if (lieb && !(lieb in idx)) { idx[lieb] = L.length; L.push({ id: lieb, name: String(e.lieblingsladen).slice(0, 60), km: null }); }
+    Q.forEach(function (q) { if (!q.key) q.such = A.suchtext(q); });
+    var Z = P.map(function (p) {
+      var z = { p: p, je: L.map(function () { return null; }), gruende: L.map(function () { return "kein-preis"; }), vielleicht: [], bald: [], mitKarte: [] }, vor = A.vorab(p.key), marke = p.marke.toLowerCase();
+      Q.forEach(function (q) {
+        if (q.laden !== "*" && !(q.laden in idx)) return; var art = "ja";
+        if (q.key) { if (q.key !== p.key && q.key !== p.vk) return; } else { if (!vor(q.such)) return; var t = A.passt(p.key, q); art = t.passt; if (art === "vielleicht" && e.sorteEgal && t.grund === "Angebot ist eine bestimmte Sorte") art = "ja"; if (art === "nein") return; }
+        if (p.bio && !BIO.test(q.name) && q.art !== "schaetzung" && !e.sorteEgal) art = "vielleicht"; // Bio gewünscht, Bio steht nicht dabei
+        var ziele = q.laden === "*" ? L.map(function (_, i) { return i; }) : [idx[q.laden]], falscheMarke = marke && (q.name + " " + q.marke).toLowerCase().indexOf(marke) === -1;
+        var b = falscheMarke ? { grund: "marke" } : bezahlen(p, q, o.toleranz);
+        ziele.forEach(function (i) {
+          if (b.grund) { if (art === "ja" && !q.bald) z.gruende[i] = b.grund; return; }
+          var c = { laden: L[i].id, l: i, q: q, b: b, vonCent: b.vonCent, bisCent: b.bisCent, cent: b.cent, echt: q.art !== "schaetzung", sicher: q.art !== "schaetzung" && b.vonCent === b.bisCent };
+          if (art === "vielleicht") { z.vielleicht.push(c); return; } if (q.bald) { z.bald.push(c); return; }
+          if (q.karte && karten.indexOf(L[i].id) === -1) { z.mitKarte.push(c); return; }
+          if (!z.je[i] || besser(c, z.je[i])) z.je[i] = c;
+        });
+      });
+      z.ersatz = z.je.reduce(function (m, c) { return c ? Math.max(m, c.bisCent) : m; }, 0);
+      return z;
+    });
+    function besser(a, b) { // echter Preis vor Schätzung, sonst billiger; bei Gleichstand sicherer, dann weniger Rest
+      if (a.echt !== b.echt) return a.echt;
+      if (a.cent !== b.cent) return a.cent < b.cent; if (a.sicher !== b.sicher) return a.sicher; return (a.b.rest || 0) < (b.b.rest || 0);
+    }
+    var weitester = L.reduce(function (m, l) { return Math.max(m, l.km || 0); }, 0), wegMerk = Object.create(null);
+    function wegZiel(S) { var k = S.join(); if (k in wegMerk) return wegMerk[k]; if (!proKm) return wegMerk[k] = 0; var w = strecke(S, L, e.wege); return wegMerk[k] = Math.round((w.km == null ? S.reduce(function (a, i) { return a + 2 * (L[i].km == null ? weitester : L[i].km); }, 0) : w.km) * proKm); }
+    function wahl(S) {
+      var w = { S: S, zellen: [], fehlt: [], cent: 0, vonCent: 0, bisCent: 0, sicherCent: 0, geschaetztCent: 0, echt: 0, mitPreis: 0, hvon: 0, hbis: 0, ohne: 0, voll: 0, ziel: 0 }, nutzt = {};
+      Z.forEach(function (z, i) {
+        var c = null; S.forEach(function (l) { var x = z.je[l]; if (x && (!c || x.cent < c.cent)) c = x; }); w.zellen.push(c);
+        if (c) { w.cent += c.cent; w.vonCent += c.vonCent; w.bisCent += c.bisCent; w[c.sicher ? "sicherCent" : "geschaetztCent"] += c.cent; w.mitPreis++; if (c.echt) w.echt++; nutzt[c.l] = (nutzt[c.l] || 0) + 1; w.ziel += c.cent; return; }
+        w.fehlt.push({ i: i, grund: S.map(function (l) { return z.gruende[l]; }).filter(function (g) { return g !== "kein-preis"; })[0] || "kein-preis" }); w.ziel += z.ersatz;
+        var da = z.je.filter(Boolean); if (!da.length) { w.ohne++; return; } w.voll++;
+        w.hvon += Math.min.apply(null, da.map(function (x) { return x.vonCent; })); w.hbis += Math.max.apply(null, da.map(function (x) { return x.bisCent; }));
+      });
+      var s = strecke(S, L, e.wege); w.km = s.km; w.kmGenau = s.genau; w.wegCent = s.km == null ? 0 : Math.round(s.km * proKm); w.ziel += wegZiel(S) + mindest * (S.length - 1); w.nutzt = nutzt; return w;
+    }
+    function zielSchnell(S) { var s = 0; for (var i = 0; i < Z.length; i++) { var m = Infinity, je = Z[i].je; for (var j = 0; j < S.length; j++) { var c = je[S[j]]; if (c && c.cent < m) m = c.cent; } s += m === Infinity ? Z[i].ersatz : m; } return s + wegZiel(S) + mindest * (S.length - 1); }
+    /** a gegen b, nur über Artikel mit vergleichbarem Preis in beiden. Minus = a ist billiger. extra = was a mindestens zusätzlich bringen muss */
+    function gegen(a, b, extra) {
+      var d = { vonCent: 0, bisCent: 0, cent: 0, gemeinsam: 0, echt: 0, nurHier: [], nurDort: [], andereMenge: [], bioUngleich: [], lueckeCent: 0 }, dort = 0, hier = 0;
+      Z.forEach(function (z, i) {
+        var x = a.zellen[i], y = b.zellen[i]; if (!x && !y) return; if (!y) { hier += x.bisCent; d.nurHier.push(z.p.key); return; } if (!x) { dort += y.bisCent; d.nurDort.push(z.p.key); return; }
+        if (x.q !== y.q && x.b.offen) { var g = x.b.groesse, f = y.b.groesse; if (!g || !f || x.b.einheit !== y.b.einheit || Math.max(g, f) / Math.min(g, f) > 1.25) { d.andereMenge.push(z.p.key); return; } }
+        d.gemeinsam++; if (x.echt && y.echt) d.echt++; if (x === y || x.q === y.q) return; // dieselbe Quelle hebt sich auf
+        if (BIO.test(x.q.name) !== BIO.test(y.q.name)) d.bioUngleich.push(z.p.key);
+        d.vonCent += x.vonCent - y.bisCent; d.bisCent += x.bisCent - y.vonCent; d.cent += x.cent - y.cent;
+      });
+      d.lueckeCent = Math.round(dort * o.luecke); hier = Math.round(hier * o.luecke);
+      var fehltWeg = proKm > 0 && (a.km == null || b.km == null), w = fehltWeg ? 0 : a.wegCent - b.wegCent; d.wegCent = w; if (fehltWeg) d.wegUnbekannt = true; d.vonCent += w; d.bisCent += w; d.cent += w; var gr = Math.max(1, o.kleinCent, extra || 0);
+      d.urteil = a === b ? "selbst" : !d.gemeinsam || d.echt < o.mindestAbdeckung * Z.length ? "zu-wenig-preise" : d.bisCent + d.lueckeCent <= -gr ? "billiger" : d.vonCent - hier >= Math.max(1, o.kleinCent) ? "teurer" : "zu-knapp";
+      return d;
+    }
+    var einzeln = L.map(function (_, i) { return wahl([i]); }), brauchbar = L.map(function (_, i) { return i; }).filter(function (i) { return einzeln[i].mitPreis; }), lw = lieb ? einzeln[idx[lieb]] : null;
+    var max = e.hoechstens === "egal" ? o.egalHoechstens : ganz(e.hoechstens) && e.hoechstens >= 1 ? Math.min(e.hoechstens, o.egalHoechstens) : 2, beste = [];
+    for (var n = 1; n <= Math.max(3, max) && n <= brauchbar.length; n++) {
+      if (n > 3 && brauchbar.length > 16) break; // darüber wären es zu viele Kombinationen
+      var S = null, z0 = Infinity; kombis(brauchbar.length, n).forEach(function (c) { var s = c.map(function (i) { return brauchbar[i]; }), z = zielSchnell(s); if (z < z0 || (z === z0 && lieb && s.indexOf(idx[lieb]) !== -1 && S.indexOf(idx[lieb]) === -1)) { z0 = z; S = s; } });
+      beste.push(n === 1 ? einzeln[S[0]] : wahl(S));
+    }
+    var zusatz = beste.slice(1).map(function (b, i) { var d = gegen(b, beste[i], mindest); return { laeden: i + 2, bringtCent: -d.cent, bringtVonCent: -d.bisCent, bringtBisCent: -d.vonCent, neuMitPreis: b.mitPreis - beste[i].mitPreis, lohnt: d.urteil === "billiger", urteil: d.urteil, neu: ids(b.S.filter(function (x) { return beste[i].S.indexOf(x) === -1; })), stattdessenOhne: ids(beste[i].S.filter(function (x) { return b.S.indexOf(x) === -1; })) }; });
+    function ids(s) { return s.map(function (i) { return L[i].id; }); }
+    function empfehlen() {
+      var r = { status: "", laeden: [], gleichauf: [], nichtVergleichbar: [], fastGleich: [], begruendung: [] }, genug = function (w) { return w.echt >= o.mindestAbdeckung * Z.length; };
+      if (!Z.length) { r.status = "liste-leer"; return r; }
+      var kand = brauchbar.map(function (i) { return einzeln[i]; }).filter(genug).sort(function (a, b) { return a.ziel - b.ziel || (b === lw) - (a === lw); });
+      if (!kand.length) { r.status = "zu-wenig-preise"; r.begruendung.push({ code: "abdeckung", artikel: beste[0] ? beste[0].echt : 0, von: Z.length }); return r; }
+      var b1 = kand.filter(function (a) { return !kand.some(function (b) { return b !== a && gegen(b, a).urteil === "billiger"; }); })[0] || kand[0], stand = b1, d;
+      if (lw && lw !== b1 && gegen(b1, lw).urteil === "zu-wenig-preise") { r.status = "lieblingsladen-ohne-preise"; r.begruendung.push({ code: "abdeckung", laden: lieb, artikel: lw.echt, von: Z.length }); return r; }
+      var andere = brauchbar.map(function (i) { return einzeln[i]; }).filter(function (w) { return w !== b1; }), klar = [];
+      andere.forEach(function (w) { d = gegen(b1, w); if (d.urteil === "billiger") klar.push({ w: w, d: d }); else if (d.urteil === "zu-wenig-preise") r.nichtVergleichbar.push(L[w.S[0]].id); else r.gleichauf.push(L[w.S[0]].id); });
+      if (!klar.length && !r.gleichauf.length) { r.status = "nur-ein-laden"; r.begruendung.push({ code: "abdeckung", laden: L[b1.S[0]].id, artikel: b1.echt, von: Z.length }); return r; }
+      for (var m = 2; m <= max && m <= beste.length; m++) {
+        var beste40 = kombis(brauchbar.length, m).map(function (c) { var s = c.map(function (i) { return brauchbar[i]; }); return { s: s, z: zielSchnell(s) }; }).sort(function (a, b) { return a.z - b.z; }).slice(0, 40);
+        for (var t = 0; t < beste40.length; t++) {
+          var b = wahl(beste40[t].s); if (!genug(b) || Object.keys(b.nutzt).length < m) continue;
+          var gut = [b1].concat(andere).every(function (w) { return r.nichtVergleichbar.indexOf(L[w.S[0]].id) !== -1 || gegen(b, w, mindest * (m - 1)).urteil === "billiger"; });
+          if (gut && (stand === b1 || gegen(b, stand, mindest * (m - stand.S.length)).urteil === "billiger")) { stand = b; break; }
+        }
+      }
+      var mehrere = stand !== b1; if (mehrere) r.gleichauf = [];
+      r.status = r.gleichauf.length ? "zu-knapp" : "empfehlung";
+      if (r.status === "zu-knapp") { r.gleichauf.unshift(L[b1.S[0]].id); r.lieblingsladenReicht = !!lieb && r.gleichauf.indexOf(lieb) !== -1; r.gleichauf.slice(1).forEach(function (id) { d = gegen(b1, einzeln[idx[id]]); r.begruendung.push({ code: "zu-knapp", laden: L[b1.S[0]].id, gegen: id, vonCent: d.vonCent, bisCent: d.bisCent, artikel: d.gemeinsam, lueckeCent: d.lueckeCent }); }); return r; }
+      r.laeden = ids(stand.S); r.korb = aus(stand);
+      if (mehrere) { d = gegen(stand, b1); r.begruendung.push({ code: "mehrere-laeden-lohnen", gegen: L[b1.S[0]].id, vonCent: d.vonCent, bisCent: d.bisCent, cent: d.cent, artikel: d.gemeinsam });
+        kombis(brauchbar.length, stand.S.length).slice(0, 5000).forEach(function (c) { var s = c.map(function (i) { return brauchbar[i]; }); if (Math.abs(zielSchnell(s) - stand.ziel) < o.kleinCent && ids(s).join() !== r.laeden.join()) r.fastGleich.push(ids(s)); }); r.fastGleich = r.fastGleich.slice(0, 5); }
+      else klar.sort(function (a, b) { return b.d.cent - a.d.cent; }).slice(0, 1).forEach(function (x) { r.begruendung.push({ code: "billiger-als-naechster", gegen: L[x.w.S[0]].id, vonCent: x.d.vonCent, bisCent: x.d.bisCent, cent: x.d.cent, artikel: x.d.gemeinsam }); });
+      if (lw && lw !== stand) { d = gegen(stand, lw); r.begruendung.push({ code: "gegen-lieblingsladen", gegen: lieb, vonCent: d.vonCent, bisCent: d.bisCent, cent: d.cent, artikel: d.gemeinsam }); }
+      r.begruendung.push({ code: "abdeckung", artikel: stand.echt, von: Z.length }); if (stand.km != null) r.begruendung.push({ code: "weg", km: stand.km, cent: stand.wegCent, genau: stand.kmGenau });
+      return r;
+    }
+    function eigenschaften(i) {
+      var w = einzeln[i], plus = [], minus = [], add = function (l, code, wert) { var x = { code: code }; if (wert != null) x.wert = wert; l.push(x); }, z = function (f) { return w.zellen.filter(function (c) { return c && f(c); }).length; };
+      if (L[i].id === lieb) add(plus, "lieblingsladen");
+      if (w.mitPreis) {
+        var u = brauchbar.filter(function (j) { return j !== i; }).map(function (j) { return gegen(w, einzeln[j]).urteil; }).filter(function (x) { return x !== "zu-wenig-preise"; });
+        if (u.length && u.every(function (x) { return x === "billiger"; })) add(plus, "billigster-korb", u.length); if (u.length && u.every(function (x) { return x === "teurer"; })) add(minus, "teuerster-korb", u.length);
+        var g = Z.filter(function (y) { var c = y.je[i], a = y.je.filter(function (x) { return x && x.l !== i; }); return c && a.length && a.every(function (x) { return c.bisCent < x.vonCent; }); }).length; if (g) add(plus, "guenstigste-artikel", g);
+        var an = z(function (c) { return c.q.art === "angebot"; }); if (an) add(plus, "angebote", an); if (w.echt === Z.length) add(plus, "alle-mit-preis");
+      }
+      var ks = L.map(function (l) { return l.km; }).filter(function (x) { return x != null; }), nah = ks.length > 1 ? Math.min.apply(null, ks) : null;
+      if (nah != null && L[i].km === nah) add(plus, "naechster", nah); else if (nah != null && L[i].km != null && L[i].km >= 3 && L[i].km >= 2 * nah) add(minus, "weit", L[i].km);
+      if (w.echt < Z.length) add(minus, "ohne-preis", Z.length - w.echt); var gs = z(function (c) { return c.echt && !c.sicher; }); if (gs) add(minus, "aeltere-preise", gs);
+      var ka = z(function (c) { return !!c.q.karte; }), kn = Z.filter(function (y) { return y.mitKarte.some(function (c) { return c.l === i && (!y.je[i] || c.cent < y.je[i].cent); }); }).length; if (ka) add(minus, "karte-gebraucht", ka); if (kn) add(minus, "guenstiger-nur-mit-karte", kn);
+      return { vorteile: plus, nachteile: minus };
+    }
+    function zelle(c) {
+      var x = { laden: c.laden, cent: c.cent, vonCent: c.vonCent, bisCent: c.bisCent, art: c.q.art, sicher: c.sicher, produkt: c.q.name, packungen: c.b.n, groesse: c.b.groesse || null, einheit: c.b.einheit, rest: c.b.rest, grundCent: c.b.grundCent, je: c.b.je };
+      if (c.q.bis) { x.von = c.q.von; x.bis = c.q.bis; } if (c.q.datum) x.datum = c.q.datum; if (c.q.karte) x.karte = c.q.karte; if (c.b.mehrkauf) x.mehrkauf = c.q.mehrkauf.nimm; if (c.b.offen) x.mengeOffen = true; return x;
+    }
+    function aus(w) {
+      var r = { laeden: ids(w.S), cent: w.cent, vonCent: w.vonCent, bisCent: w.bisCent, sicherCent: w.sicherCent, geschaetztCent: w.geschaetztCent, abdeckung: { echt: w.echt, mitPreis: w.mitPreis, von: Z.length },
+        fehlt: w.fehlt.map(function (f) { return { key: Z[f.i].p.key, name: Z[f.i].p.name, grund: f.grund }; }), km: w.km, kmGenau: w.kmGenau, wegCent: w.wegCent,
+        hochgerechnet: { vonCent: w.vonCent + w.hvon, bisCent: w.bisCent + w.hbis, aufgefuellt: w.voll, ohneJedenPreis: w.ohne },
+        wo: Z.map(function (z, i) { return w.zellen[i] ? { key: z.p.key, laden: w.zellen[i].laden, cent: w.zellen[i].cent } : null; }).filter(Boolean) };
+      if (lw) r.gegenLieblingsladen = gegen(w, lw); return r;
+    }
+    var nur = liste(e.nur).map(ladenId).filter(function (x, i, l) { return x in idx && l.indexOf(x) === i; });
+    return {
+      version: VERSION, heute: heute, artikel: Z.length, lieblingsladen: lieb, verworfen: verworfen,
+      jeLaden: L.map(function (l, i) { var r = aus(einzeln[i]), v = eigenschaften(i); r.laden = l.id; r.name = l.name; r.vorteile = v.vorteile; r.nachteile = v.nachteile; return r; }),
+      aufteilung: beste.map(aus), zusatz: zusatz, gewaehlt: nur.length ? aus(wahl(nur.map(function (x) { return idx[x]; }))) : null, empfehlung: empfehlen(),
+      zeilen: Z.map(function (z) {
+        var da = z.je.filter(Boolean).sort(function (a, b) { return a.cent - b.cent; }), kurz = function (l) { return l.sort(function (a, b) { return a.cent - b.cent; }).slice(0, 6).map(zelle); };
+        return { key: z.p.key, name: z.p.name, preise: da.map(zelle), vielleicht: kurz(z.vielleicht), bald: kurz(z.bald), mitKarte: kurz(z.mitKarte) };
+      })
+    };
+  }
+  function montag(d) { var n = tagNr(d); return tagText(n - (n + 3) % 7); }
+  /**
+   * Preise aus einem Kassenbon. V.bonLesen liefert nur „hat einen Preis“, nicht den Betrag; darum braucht es hier noch einmal den Text.
+   * text = Bontext, bon = Ergebnis von V.bonLesen(text), o = { heute, datum, laden, genauerTag, packung: function (key, gang) → übliche Größe in g }
+   * Datum: ohne „genauerTag“ nur der Montag der Woche, damit kein Tagesverlauf der Einkäufe entsteht (SICHERHEIT.md).
+   */
+  function bonPreise(text, bon, o) {
+    o = o || {}; bon = bon || {}; var laden = ladenId(o.laden || bon.laden), heute = heuteText(o.heute), h = tagNr(heute), zeilen = [], letzte = null, warte = null, summe = null, alles = 0, datum = null;
+    String(text || "").slice(0, 60000).split(/\r?\n/).forEach(function (z) {
+      z = z.replace(/\s+/g, " ").trim(); var m, dm = z.match(/(?:^|\D)(\d{2})\.(\d{2})\.(20\d{2}|\d{2})(?!\d)/); if (dm) { var dt = (dm[3].length === 2 ? "20" : "") + dm[3] + "-" + dm[2] + "-" + dm[1], dn = tagNr(dt); if (dn != null && dn <= h && dn > h - 730) datum = dt; }
+      if (!z || summe != null) return;
+      if (/^\W*(summe|gesamt(betrag|summe)?|total|zu zahlen|se-summe|betrag)\b/i.test(z)) { m = z.match(/(\d{1,4})[.,]\s?(\d{2})\D*$/); if (m && zeilen.length) summe = +m[1] * 100 + +m[2]; return; }
+      if (/^\W*zwischensumme/i.test(z)) return;
+      if ((m = z.match(/^(?:handeingabe\s*(?:e-bon)?\s*)?(\d+[.,]\d{3})\s*kg\s*(?:[x×*]|à)\s*(\d+)[.,](\d{2})/i))) { anhaengen({ kg: parseFloat(m[1].replace(",", ".")), c: +m[2] * 100 + +m[3] }); return; }
+      if ((m = z.match(/^(\d{1,2})\s*(?:stk\.?|st\.?|stück)?\s*(?:[x×*]|à)\s*(\d+)[.,](\d{2})(?:\s+(\d+[.,]\d{2}).{0,4})?$/i))) { anhaengen({ n: +m[1], c: +m[2] * 100 + +m[3] }); return; }
+      m = z.match(/^(.*?)\s*(-?)\s?(\d{1,3})[.,]\s?(\d{2})(-?)\s*(?:€|EUR)?\s*[A-F0-9*]{0,3}$/i); if (!m) return;
+      var c = +m[3] * 100 + +m[4]; if (m[2] || m[5]) { alles -= c; if (letzte && /rabatt|nachlass|aktion|coupon|reduz|preisvorteil|%/i.test(z)) letzte.r = true; return; }
+      if (m[1].replace(/[^A-Za-zÄÖÜäöüß]/g, "").length < 3) return; alles += c;
+      letzte = { roh: z, name: m[1], t: c, n: 1, c: c, kg: null }; var inl = m[1].match(/^(.*\D)\s(\d+)[.,](\d{2})\s*[x×*]\s*(\d{1,2}|\d+[.,]\d{3})$/i); // „Eier 1,99 x 2 3,98“
+      zeilen.push(letzte); if (inl) { letzte.name = inl[1]; var w = parseFloat(inl[4].replace(",", ".")); passtZu(letzte, /[.,]/.test(inl[4]) ? { kg: w, c: +inl[2] * 100 + +inl[3] } : { n: w, c: +inl[2] * 100 + +inl[3] }); }
+      if (warte) { passtZu(letzte, warte); warte = null; }
+    });
+    function passtZu(a, x) { var soll = x.kg ? Math.round(x.kg * x.c) : x.n * x.c; if (Math.abs(soll - a.t) > 2 || a.mal) return false; a.mal = true; a.c = x.c; if (x.kg) a.kg = x.kg; else a.n = x.n; return true; }
+    function anhaengen(x) { if (!letzte || !passtZu(letzte, x)) warte = x; }
+    var stimmt = summe == null ? null : Math.abs(summe - alles) <= 1, d = tagNr(o.datum) != null && tagNr(o.datum) <= h ? o.datum : datum || heute; if (!o.genauerTag) d = montag(d);
+    var out = [], ohne = [], schon = Object.create(null); if (!laden) return { preise: [], ohne: liste(bon.artikel).map(function (a) { return a.key; }), datum: d, summeStimmt: stimmt, laden: "" };
+    liste(bon.artikel).forEach(function (a) {
+      if (!a || !a.key || a.haushalt) return; var zn = String(a.zeile || "").replace(/\s+/g, " ").trim(), z = zn && zeilen.filter(function (x) { return x.name.indexOf(zn) !== -1 || x.roh.indexOf(zn) !== -1; })[0];
+      if (!z || z.c < 5 || z.c > 20000 || schon[a.key]) { ohne.push(a.key); return; } schon[a.key] = 1;
+      var p = { l: laden, k: a.key, n: zn.slice(0, 60), d: d, c: z.c }, m = z.kg ? { lose: true } : A.parseMenge(zn);
+      if (!m && a.g && !z.kg) m = { g: a.g }; if (!m && o.packung) { var g = o.packung(a.key, a.gang); if (pos(g)) { m = { g: g }; p.u = 1; } } // übliche Größe angenommen
+      m = packungOk(m); if (m) for (var k in m) p[k] = m[k]; if (z.r) p.r = 1; if (stimmt === false) p.u = 1; out.push(p);
+    });
+    return { preise: out, ohne: ohne, datum: d, summeStimmt: stimmt, laden: laden };
+  }
+  /** Gespeichertes oder fremdes (Sicherung) prüfen: nur bekannte Felder, alles in Grenzen */
+  function speicherPruefen(s) {
+    var out = { v: 1, p: [] }; liste(s && s.p).slice(-20000).forEach(function (x) {
+      if (!x || typeof x !== "object" || typeof x.k !== "string" || typeof x.l !== "string" || tagNr(x.d) == null || !ganz(x.c) || x.c < 1 || x.c > 100000 || !textOk(x.k, 80) || !textOk(x.n || x.k, 120)) return;
+      var y = { l: ladenId(x.l), k: x.k, n: String(x.n || x.k), d: x.d, c: x.c }, m = packungOk(x); if (!y.l) return; if (m) for (var k in m) y[k] = m[k]; if (x.r) y.r = 1; if (x.u) y.u = 1; out.p.push(y);
+    }); return out;
+  }
+  /** Neue Preise dazu: gleicher Artikel, Laden und Tag wird ersetzt, je Artikel und Laden höchstens 12, insgesamt 3000, nichts über zwei Jahre */
+  function preiseMerken(speicher, neu, heute) {
+    var h = tagNr(heuteText(heute)), je = Object.create(null), alle = speicherPruefen({ p: speicherPruefen(speicher).p.concat(liste(neu)) }).p, schon = Object.create(null), raus = [];
+    alle.map(function (x, i) { return { x: x, i: i }; }).sort(function (a, b) { return a.x.d < b.x.d ? 1 : a.x.d > b.x.d ? -1 : b.i - a.i; }).forEach(function (y) {
+      var x = y.x, s = x.l + "|" + x.k, g = s + "|" + x.d + "|" + x.n, alt = h - tagNr(x.d); if (schon[g] || alt > 730 || alt < 0 || (je[s] || 0) >= 12 || raus.length >= 3000) return; schon[g] = 1; je[s] = (je[s] || 0) + 1; raus.push(x);
+    }); return { v: 1, p: raus.reverse() };
+  }
+  /** Speicher → Preisquellen für vergleichen() */
+  function preiseAus(speicher) { return speicherPruefen(speicher).p.map(function (x) { return { laden: x.l, key: x.k, name: x.n, art: "eigen", preisCent: x.c, datum: x.d, packung: packungOk(x), unsicher: !!x.u }; }); }
+  /** Preisverlauf einer Zutat, je kg, l oder Stück; laden weglassen = alle Läden */
+  function preisVerlauf(speicher, key, laden) {
+    var l = laden ? ladenId(laden) : null, reihen = {}; speicherPruefen(speicher).p.forEach(function (x) {
+      if (x.k !== key || (l && x.l !== l)) return; var m = packungOk(x); if (!m) return; var e = m.lose || m.g ? "kg" : m.ml ? "l" : "Stück", c = m.lose ? x.c : Math.round(x.c * (e === "Stück" ? 1 / m.stk : 1000 / (m.g || m.ml)));
+      (reihen[e] = reihen[e] || []).push({ d: x.d, laden: x.l, cent: x.c, grundCent: c, name: x.n });
+    });
+    var e = Object.keys(reihen).sort(function (a, b) { return reihen[b].length - reihen[a].length; })[0]; if (!e) return { je: null, punkte: [], aenderung: null, tiefster: null };
+    var p = reihen[e].sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }), a = p[0], z = p[p.length - 1];
+    return { je: e, punkte: p, aenderung: p.length > 1 && p.every(function (x) { return x.laden === a.laden; }) ? Math.round((z.grundCent / a.grundCent - 1) * 100) : null, tiefster: p.reduce(function (m, x) { return x.grundCent < m.grundCent ? x : m; }, a) };
+  }
+  /** „3 für 2“, „2 für 3,00 €“, „ab 2 Stück je 1,49 €“ → { nimm, gesamtCent, ab } */
+  function mehrkaufLesen(text, einzelCent) {
+    var t = String(text || "").toLowerCase(), m = t.match(/ab\s*(\d{1,2})\s*(?:stück|stk\.?|packungen|x)?\s*(?:je|nur|à)?\s*(\d{1,3})[.,](\d{2})/), n;
+    if (m && +m[1] >= 2) return { nimm: +m[1], gesamtCent: +m[1] * (+m[2] * 100 + +m[3]), ab: true };
+    m = t.match(/(\d{1,2})\s*für\s*(\d{1,3})(?:[.,](\d{2}))?\s*(€|euro|eur)?/); if (!m || (n = +m[1]) < 2) return null;
+    if (m[3] || m[4]) return { nimm: n, gesamtCent: +m[2] * 100 + +(m[3] || 0), ab: false };
+    return +m[2] < n && +m[2] > 0 && ganz(einzelCent) ? { nimm: n, gesamtCent: +m[2] * einzelCent, ab: false } : null;
+  }
+  /** Einheitliches Angebot aus AngeboteKern.angebot() → Preisquelle. zusatz = { karte, mehrkaufText } */
+  function ausAngebot(a, zusatz) {
+    zusatz = zusatz || {}; var c = cent(a && a.preis); if (!c) return null; var p = a.menge || null; if (p && p.lose) { var g = a.grundpreis; if (g) { if (g.einheit === "stk" || !g.je) return null; c = Math.round(g.preis * 100 * 1000 / g.je); } }
+    return { laden: a.haendler, name: a.name, marke: a.marke, art: "angebot", preisCent: c, packung: p, von: a.gueltigVon, bis: a.gueltigBis, karte: zusatz.karte || "", mehrkauf: mehrkaufLesen(zusatz.mehrkaufText, c) };
+  }
+  var KOPF = ["format", "version", "woche", "region", "erstellt", "basis", "quellen", "ketten", "angebote"], KARTE = { "": "", k: "karte", a: "app", c: "coupon" }, GRENZE = { zeichen: 3000000, angebote: 20000, jeKette: 4000, ketten: 60, quellen: 60 };
+  function textOk(s, max, leer) { return typeof s === "string" && s.length <= max && (leer || s.trim().length > 0) && !/[<>\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]|&(#|lt|gt|quot|amp;)|javascript:/i.test(s); }
+  function zeitOk(s) { return typeof s === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?Z$/.test(s) && isFinite(Date.parse(s)) && tagNr(s.slice(0, 10)) != null; }
+  function wocheVon(d) { var n = tagNr(d); if (n == null) return null; var mo = n - (n + 3) % 7, j = +tagText(mo + 3).slice(0, 4), e = tagNr(j + "-01-04"), w = Math.round((mo - (e - (e + 3) % 7)) / 7) + 1; return j + "-W" + (w < 10 ? "0" : "") + w; }
+  /**
+   * Wochendatei streng prüfen. Fehler im Kopf → alles abgelehnt; einzelne schlechte Angebote fallen weg, bei mehr als jedem zehnten gilt die Datei als kaputt.
+   * → { ok, fehler: [Kennwörter], kopf, preise: [Preisquellen für vergleichen()], verworfen }
+   */
+  function wochePruefen(roh) {
+    var f = [], j = roh, r = { ok: false, fehler: f, kopf: null, preise: [], verworfen: 0 };
+    if (typeof roh === "string") { if (roh.length > GRENZE.zeichen) { f.push("zu-gross"); return r; } try { j = JSON.parse(roh); } catch (x) { f.push("kein-json"); return r; } }
+    if (!j || typeof j !== "object" || Array.isArray(j)) { f.push("kein-objekt"); return r; }
+    if (Object.keys(j).some(function (k) { return KOPF.indexOf(k) === -1; })) { f.push("fremdes-feld"); return r; }
+    if (j.format !== "angebote-woche") f.push("format"); if (j.version !== 1) f.push("version"); if (!zeitOk(j.erstellt)) f.push("erstellt");
+    if (typeof j.region !== "string" || !/^(de|plz-\d{1,5})$/.test(j.region)) f.push("region"); var b = tagNr(j.basis); if (b == null) f.push("basis"); else if (j.woche !== wocheVon(j.basis)) f.push("woche");
+    if (!Array.isArray(j.quellen) || !j.quellen.length || j.quellen.length > GRENZE.quellen || !j.quellen.every(function (q) { return Array.isArray(q) && q.length === 3 && textOk(q[0], 60) && textOk(q[1], 300) && /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[^\s"'`\\]*)?$/i.test(q[1]) && zeitOk(q[2]); })) f.push("quellen");
+    if (!Array.isArray(j.ketten) || !j.ketten.length || j.ketten.length > GRENZE.ketten || !j.ketten.every(function (k, i, l) { return Array.isArray(k) && k.length === 2 && typeof k[0] === "string" && /^[a-z0-9]{2,20}$/.test(k[0]) && !(k[0] in {}) && k[0] === ladenId(k[0]) && textOk(k[1], 60) && l.every(function (m, n) { return n >= i || m[0] !== k[0]; }); })) f.push("ketten");
+    if (!Array.isArray(j.angebote) || j.angebote.length > GRENZE.angebote) f.push("angebote"); if (f.length) return r;
+    var je = j.ketten.map(function () { return 0; });
+    j.angebote.forEach(function (a) {
+      var q = angebotPruefen(a, j, b); if (!q || ++je[a[0]] > GRENZE.jeKette) { r.verworfen++; return; } r.preise.push(q);
+    });
+    if (r.verworfen > j.angebote.length / 10) { f.push("zu-viele-fehler"); r.preise = []; return r; }
+    r.ok = true; r.kopf = { woche: j.woche, region: j.region, erstellt: j.erstellt, quellen: j.quellen.map(function (q) { return { name: q[0], adresse: q[1], abgerufen: q[2] }; }), ketten: j.ketten.map(function (k, i) { return { id: k[0], name: k[1], angebote: je[i] }; }) }; return r;
+  }
+  function angebotPruefen(a, j, b) {
+    if (!Array.isArray(a) || a.length < 10 || a.length > 14 || !ganz(a[0]) || !j.ketten[a[0]] || !ganz(a[1]) || !j.quellen[a[1]] || !textOk(a[2], 120) || !textOk(a[3], 60, true)) return null;
+    var p = a[4], e = a[6], hatMk = a[11] != null, pk = null; if (!(p === null && hatMk) && !(ganz(p) && p >= 5 && p <= 50000)) return null;
+    if (e === "lose") { if (a[5] != null) return null; pk = { lose: true }; } else if (e === "g" || e === "ml" || e === "stk") { if (!(pos(a[5]) && a[5] <= (e === "stk" ? 200 : 50000))) return null; pk = {}; pk[e] = a[5]; } else if (e !== "" || a[5] != null) return null;
+    if (!ganz(a[7]) || !ganz(a[8]) || a[7] < -14 || a[8] < a[7] || a[8] > 28 || a[8] - a[7] > 35 || typeof a[9] !== "string" || !hat(KARTE, a[9])) return null;
+    if (a[10] != null && !(ganz(a[10]) && a[10] > (p || 0) && a[10] <= 100000)) return null; var mk = null;
+    if (hatMk) { if (!(ganz(a[11]) && a[11] >= 2 && a[11] <= 24 && ganz(a[12]) && a[12] > 0 && a[12] <= 50000) || (a[13] != null && a[13] !== 0 && a[13] !== 1) || (p && a[12] >= a[11] * p)) return null; mk = { nimm: a[11], gesamtCent: a[12], ab: a[13] === 1 }; } else if (a[12] != null || a[13] != null) return null;
+    return { laden: j.ketten[a[0]][0], name: a[2], marke: a[3], art: "angebot", preisCent: p, packung: pk, von: tagText(b + a[7]), bis: tagText(b + a[8]), karte: KARTE[a[9]], streichCent: a[10] == null ? null : a[10], mehrkauf: mk, quelle: a[1] };
+  }
+  /** Gegenstück für den Server: Kopf { region, erstellt, basis, quellen, ketten } und Preisquellen (art „angebot“) → Text der Datei */
+  function wocheSchreiben(k, preise) {
+    var b = tagNr(k.basis), id = k.ketten.map(function (x) { return x[0]; }), kz = { karte: "k", app: "a", coupon: "c" };
+    return JSON.stringify({ format: "angebote-woche", version: 1, woche: wocheVon(k.basis), region: k.region, erstellt: k.erstellt, basis: k.basis, quellen: k.quellen, ketten: k.ketten, angebote: preise.map(function (q) {
+      var p = packungOk(q.packung), e = !p ? "" : p.lose ? "lose" : p.g ? "g" : p.ml ? "ml" : "stk", m = q.mehrkauf, a = [id.indexOf(ladenId(q.laden)), q.quelle || 0, q.name, q.marke || "", q.preisCent == null ? null : q.preisCent, p && !p.lose ? p[e] : null, e, tagNr(q.von) - b, tagNr(q.bis) - b, kz[q.karte] || ""];
+      if (q.streichCent || m) a.push(q.streichCent || null); if (m) a.push(m.nimm, m.gesamtCent, m.ab ? 1 : 0); return a;
+    }) });
+  }
+  /** Grobe Größe einer Woche. bytesJe: gemessen etwa 75 Byte je Angebot, gepackt (gzip) etwa ein Drittel */
+  function wocheGroesse(ketten, jeKette, bytesJe) { var b = Math.round(600 + ketten * 30 + ketten * jeKette * (bytesJe || 75)); return { angebote: ketten * jeKette, bytes: b, gepackt: Math.round(b / 3) }; }
+  var api = { VERSION: VERSION, STANDARD: STANDARD, ALTER: ALTER, cent: cent, tagNr: tagNr, ladenId: ladenId, posten: posten, bezahlen: bezahlen, vergleichen: vergleichen, spanne: spanne,
+    bonPreise: bonPreise, preiseMerken: preiseMerken, preiseAus: preiseAus, preisVerlauf: preisVerlauf, speicherPruefen: speicherPruefen,
+    mehrkaufLesen: mehrkaufLesen, ausAngebot: ausAngebot, wochePruefen: wochePruefen, wocheSchreiben: wocheSchreiben, wocheVon: wocheVon, wocheGroesse: wocheGroesse };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.SparenKern = api;
+})(typeof self !== "undefined" ? self : this);
+
+;/*
+ * Kombüse – Preisspeicher (27.12.2026)
+ * Merkt Preise je Kette und Zutat. Kein Datum und keine Woche: gespeichert ist nur, vor wie vielen Monaten der Preis dazukam (Jakob: „Ja, aber ohne Woche“).
+ * { v: 2, m: "2026-12", p: [{ l Kette, k Zutat, n Ware, a Monate alt, c Cent je Packung bzw. je kg, g|ml|stk|lose, r reduziert, u unsicher, q bon|hand|shop|liste }] }
+ */
+(function (root) {
+  "use strict";
+  var knoten = typeof module !== "undefined" && module.exports, A = knoten ? require("./angebote-kern.js") : root.AngeboteKern, S = knoten ? require("./sparen-kern.js") : root.SparenKern;
+  var QUELLE = { bon: 3, hand: 3, shop: 2, liste: 1 }, HOECHSTENS = 6000, ALT = 24, NAMEN = { rewe: "REWE", aldi: "ALDI", aldinord: "ALDI", lidl: "Lidl", penny: "PENNY", netto: "Netto", kaufland: "Kaufland", edeka: "EDEKA", dm: "dm", rossmann: "Rossmann", mueller: "Müller", denns: "denns BioMarkt", alnatura: "Alnatura", famila: "famila", combi: "Combi", tegut: "tegut", budni: "BUDNI", norma: "NORMA", globus: "Globus", hit: "HIT", biocompany: "Bio Company", nahkauf: "nahkauf", basic: "basic" };
+  function text(x, n) { return typeof x === "string" ? x.replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n) : ""; }
+  function pos(x) { return typeof x === "number" && isFinite(x) && x > 0; }
+  function monat(h) { var d = h instanceof Date && isFinite(h) ? h : new Date(); return d.getFullYear() + "-" + (d.getMonth() < 9 ? "0" : "") + (d.getMonth() + 1); }
+  function mNr(s) { var m = /^(20\d{2})-(0[1-9]|1[0-2])$/.exec(typeof s === "string" ? s : ""); return m ? +m[1] * 12 + +m[2] - 1 : null; }
+  function packung(x) { if (!x) return {}; if (x.lose === true || x.lose === 1) return { lose: 1 }; var o = {}; ["g", "ml", "stk"].some(function (k) { if (pos(x[k]) && x[k] >= (k === "stk" ? 1 : 0.1) && x[k] <= 50000) { o[k] = x[k]; return true; } return false; }); return o; }
+  function ladenName(id) { return Object.prototype.hasOwnProperty.call(NAMEN, id) ? NAMEN[id] : String(id || "").replace(/^./, function (c) { return c.toUpperCase(); }); }
+  function eintrag(x) {
+    if (!x || typeof x !== "object") return null; var l = S.ladenId(text(x.l, 60)), k = text(x.k, 80).toLowerCase(), c = x.c, a = x.a == null ? 0 : x.a;
+    if (!l || l === "*" || !k || !pos(c) || Math.floor(c) !== c || c > 100000 || typeof a !== "number" || !(a >= 0) || a > ALT) return null;
+    var o = { l: l, k: k, n: text(x.n, 80) || k, a: Math.floor(a), c: c }, p = packung(x), e; for (e in p) o[e] = p[e]; if (x.r) o.r = 1; if (x.u) o.u = 1; o.q = Object.prototype.hasOwnProperty.call(QUELLE, x.q) ? x.q : "hand"; return o;
+  }
+  function gleiche(x) { return x.l + "|" + x.k + "|" + x.n.toLowerCase() + "|" + (x.lose ? "lose" : x.g ? x.g + "g" : x.ml ? x.ml + "ml" : (x.stk || 0) + "s"); }
+  /** Gespeichertes oder Fremdes prüfen und auf den heutigen Monat bringen; was über zwei Jahre alt ist, fällt weg */
+  function pruefen(s, heute) {
+    var jetzt = mNr(monat(heute)), m = mNr(s && s.m), plus = m == null ? 0 : Math.max(0, jetzt - m), p = [];
+    (s && Array.isArray(s.p) ? s.p : []).slice(0, HOECHSTENS * 2).forEach(function (x) { var y = eintrag(x); if (!y) return; y.a += plus; if (y.a <= ALT) p.push(y); });
+    return { v: 2, m: monat(heute), p: p.slice(0, HOECHSTENS) };
+  }
+  /** Neue Preise dazu. Dieselbe Ware im selben Laden hat immer nur einen Preis: Eigenes schlägt die Liste, sonst gewinnt der neuere. */
+  function merken(s, neu, heute) {
+    var alt = pruefen(s, heute), da = Object.create(null), je = Object.create(null); neu = (Array.isArray(neu) ? neu : []).map(eintrag).filter(Boolean);
+    alt.p.forEach(function (x) { da[gleiche(x)] = x; });
+    neu.forEach(function (x) { var g = gleiche(x), y = da[g]; if (y && (QUELLE[y.q] > QUELLE[x.q] && y.a <= 6 || QUELLE[y.q] === QUELLE[x.q] && y.a < x.a)) return; delete da[g]; da[g] = x; });
+    var l = Object.keys(da).map(function (g, i) { return { x: da[g], i: i }; }).sort(function (a, b) { return QUELLE[b.x.q] - QUELLE[a.x.q] || a.x.a - b.x.a || b.i - a.i; }).map(function (y) { return y.x; }).filter(function (x) { var g = x.l + "|" + x.k; return (je[g] = (je[g] || 0) + 1) <= 8; });
+    return { v: 2, m: alt.m, p: l.slice(0, HOECHSTENS) };
+  }
+  /** Alter in Monaten → Tage für die Rechenspanne. Der laufende Monat gilt als frisch. */
+  function tage(a) { return a <= 0 ? 0 : a * 30 + 15; }
+  /** Speicher → Preisquellen für SparenKern.vergleichen */
+  function quellen(s, heute) {
+    var h = heute instanceof Date ? heute : new Date(), tag = Date.UTC(h.getFullYear(), h.getMonth(), h.getDate()) / 864e5;
+    return pruefen(s, heute).p.map(function (x) { var p = packung(x); if (p.lose) p.lose = true; return { laden: x.l, key: x.k, name: x.n, art: "eigen", preisCent: x.c, datum: new Date((tag - tage(x.a)) * 864e5).toISOString().slice(0, 10), packung: Object.keys(p).length ? p : null, unsicher: !!x.u }; });
+  }
+  /**
+   * Preise aus einem gelesenen Bon (Ergebnis von V.bonLesen mit „liste“ = Zeilen samt Betrag). Rabatte stehen in eigenen Zeilen, gemerkt wird der normale Preis.
+   * o.packung(key, gang) = übliche Größe in g, wenn auf dem Bon keine steht
+   */
+  function ausBon(b, o) {
+    o = o || {}; var l = S.ladenId(o.laden || b && b.laden), out = []; if (!l || !b) return out;
+    (b.artikel || []).forEach(function (a) {
+      if (!a || !a.key || !a.zeile) return; [a.zeile].concat(a.auch || []).forEach(function (n, i) {
+        var z = (b.liste || []).filter(function (x) { return x.name.indexOf(n) !== -1; })[0]; if (!z || !(z.c >= 5) || z.c > 20000) return;
+        var y = { l: l, k: a.key, n: n, a: 0, c: Math.round(z.c / (z.kg || z.n || 1)), q: "bon" }, m = z.kg ? { lose: 1 } : A.parseMenge(n), e;
+        if (!m && a.stueck) m = { stk: 1 }; if (!m && !i && a.g && !a.gewogen) m = { g: a.g }; if (!m && !a.haushalt && o.packung) { var g = o.packung(a.key, a.gang); if (pos(g)) { m = { g: g }; y.u = 1; } }
+        m = packung(m); for (e in m) y[e] = m[e]; if (b.stimmt !== true) y.u = 1; y = eintrag(y); if (y) out.push(y);
+      });
+    }); return out;
+  }
+  /** Preisliste aus einer Datei: { format: "kombuese-preise", v: 2, m, p, name, von } → { name, von, p } oder null. Alles darin zählt als „liste“. */
+  function listeLesen(j, heute) {
+    if (!j || typeof j !== "object" || j.format !== "kombuese-preise" || j.v !== 2 || !Array.isArray(j.p)) return null;
+    var s = pruefen({ m: j.m, p: j.p }, heute); s.p.forEach(function (x) { x.q = "liste"; }); return s.p.length ? { name: text(j.name, 60) || "Preisliste", von: text(j.von, 160), p: s.p } : null;
+  }
+  function grund(x) { return x.lose ? { c: x.c, je: "kg" } : x.g ? { c: x.c * 1000 / x.g, je: "kg" } : x.ml ? { c: x.c * 1000 / x.ml, je: "l" } : x.stk ? { c: x.c / x.stk, je: "Stück" } : null; }
+  /** Gleiche Zutat, gleicher Laden, billigere Ware: Tipp gegen die zuletzt selbst gekaufte. Nur ab 10 % und 10 Cent Unterschied, nie Bio gegen Nicht-Bio. */
+  function guenstiger(s, key, laden) {
+    var bio = function (x) { return /(^|[^a-zäöüß])bio/i.test(x.n); }, l = pruefen(s).p.filter(function (x) { return x.k === key && (!laden || x.l === laden) && grund(x) && !x.u && x.a <= 6; }), best = null;
+    l.filter(function (x) { return x.q === "bon" || x.q === "hand"; }).sort(function (a, b) { return a.a - b.a; }).slice(0, 3).forEach(function (x) {
+      l.forEach(function (y) { var a = grund(x), b = grund(y); if (y.l !== x.l || y === x || a.je !== b.je || bio(x) !== bio(y) || x.lose !== y.lose) return; var menge = x.g || x.ml || x.stk || 1000, d = Math.round((a.c - b.c) * menge / (a.je === "Stück" ? 1 : 1000)); if (d >= 10 && b.c <= a.c * 0.9 && (!best || d > best.d)) best = { d: d, statt: x, nimm: y }; });
+    }); return best;
+  }
+  /** Was eine Menge anteilig kostet (nicht ganze Packungen), im günstigsten bekannten Laden. it = { key, vk, gramm }, quellen vorher mit nachZutat() sortiert */
+  function nachZutat(s) { var r = Object.create(null); pruefen(s).p.forEach(function (x) { if (x.a <= 12) (r[x.k] = r[x.k] || []).push(x); }); return r; }
+  function anteil(it, je) { var l = je[it.vk] || je[it.key], c = null; if (!l || !pos(it.gramm)) return null; l.forEach(function (x) { var g = grund(x); if (!g || g.je === "Stück") return; var y = g.c * it.gramm / 1000; if (c == null || y < c) c = y; }); return c; }
+  /** Kosten eines Rezepts je Portion; null, wenn weniger als 80 % der abwiegbaren Zutaten einen Preis haben */
+  function rezept(zutaten, portionen, je) {
+    var von = 0, mit = 0, c = 0; zutaten.forEach(function (it) { if (!pos(it.gramm) || it.gramm < 5) return; von++; var x = anteil(it, je); if (x != null) { mit++; c += x; } });
+    return von < 3 || mit < von * 0.8 || !pos(portionen) ? null : { cent: Math.round(c / portionen), mit: mit, von: von };
+  }
+  var api = { VERSION: "0.1.0", pruefen: pruefen, merken: merken, quellen: quellen, ausBon: ausBon, listeLesen: listeLesen, guenstiger: guenstiger, nachZutat: nachZutat, anteil: anteil, rezept: rezept, grund: grund, ladenName: ladenName, NAMEN: NAMEN, monat: monat };
+  if (knoten) module.exports = api; root.PreiseKern = api;
+})(typeof self !== "undefined" ? self : this);
+
+;/*
+ * Kombüse – Shopseiten-Kern (27.12.2026)
+ * Liest Produkte und Preise aus dem sichtbaren Text einer Shop-Seite, die der Nutzer selbst geöffnet und geteilt hat. Kein Netz, ruft nie selbst etwas ab.
+ * Gegenprobe: Preis geteilt durch Packung muss den Grundpreis ergeben. Nur dann gilt ein Preis als sicher.
+ */
+(function (root) {
+  "use strict";
+  var knoten = typeof module !== "undefined" && module.exports;
+  var LADEN = [[/(^|\.)aldi-nord\.de$/, "ALDI Nord"], [/(^|\.)aldi-sued\.de$/, "ALDI SÜD"], [/(^|\.)rewe\.de$/, "REWE"], [/(^|\.)dm\.de$/, "dm"], [/(^|\.)lidl\.de$/, "Lidl"], [/(^|\.)kaufland\.de$/, "Kaufland"], [/(^|\.)combi\.de$/, "Combi"], [/(^|\.)penny\.de$/, "PENNY"], [/(^|\.)norma-online\.de$/, "NORMA"], [/(^|\.)hit\.de$/, "HIT"], [/(^|\.)biomarkt\.de$/, "denns BioMarkt"], [/(^|\.)biocompany\.de$/, "BIO COMPANY"], [/(^|\.)selgros\.de$/, "Selgros"], [/(^|\.)globus\.de$/, "Globus"]];
+  var Z = "(\\d{1,3})\\s?[.,]\\s?(\\d{2})", PREIS = new RegExp("^(?:nur\\s+|aktueller preis:?\\s*)?" + Z + "\\s*(?:€|EUR)?\\s*[*¹²³]{0,3}$", "i"), ALT = new RegExp("^(?:statt|uvp|bisher|vorher|alter preis|30-tage-bestpreis)\\W*" + Z, "i");
+  var EINH = { g: ["g", 1], gramm: ["g", 1], kg: ["g", 1000], kilogramm: ["g", 1000], ml: ["ml", 1], cl: ["ml", 10], l: ["ml", 1000], liter: ["ml", 1000], stk: ["stk", 1], "stück": ["stk", 1], stueck: ["stk", 1], st: ["stk", 1] };
+  var E = "(kg|kilogramm|gramm|g|ml|cl|liter|l|stück|stueck|stk|st)\\b\\.?", GRUND = [new RegExp("^\\(?\\s*(?:(\\d+(?:[.,]\\d+)?)\\s*)?" + E + "\\s*=\\s*" + Z + "\\s*(?:€|EUR)?\\s*\\)?$", "i"), new RegExp("^\\(?\\s*" + Z + "\\s*(?:€|EUR)\\s*(?:/|je|pro)\\s*(?:(\\d+(?:[.,]\\d+)?)\\s*)?" + E + "\\)?$", "i")];
+  var AB = /^(?:im angebot )?(?:ab|gültig ab)\s+(?:\S{2}\.?,?\s*)?(\d{1,2})\.(\d{1,2})\b/i, LOSE = /^(?:kg-preis|preis (?:pro|je) kg|je kg|per kg)$/i, STUECK = /^(?:je |pro |1 )?(?:stück|stk\.?)$/i, LAERM = /^(neu|anzahl .*|filtern|sortieren.*|topseller|vegan|vegetarisch|(?:lactose|laktose|gluten)frei|spare \d.*|gültig .*|angebotspreis.*|streichpreis.*|app-preis.*|(?:nur )?mit app.*|nur in der filiale|nur online|art\.? ?-?nr.*|(?:mo|di|mi|do|fr|sa|so)\. .*|\d{1,2}[.\/]\d{1,2}[.\/].*|[-–−]\s?\d*[.,]\d{2}\s*€?|.* für \d+[.,]\d{2} eur|im sortiment|wenige verfügbar|(?:nicht|sofort|online) verfügbar.*|regal:.*|auf lager|im angebot\b.*|bio|vegan|aktion|angebot|fairtrade|xxl|dauerhaft\b.*|in den warenkorb|merken|zum artikel|zum produkt|auf die (liste|merkliste|einkaufsliste)|hinzufügen|inkl\..*|zzgl\..*|preis.*|grundpreis.*|produktbewertung.*|\d+([.,]\d+)?|-?\d+ ?%|[+−–-]|\W+)$/i;
+  var SEIT = /^verfügbar (ab|seit) (\d{1,2})\.(\d{1,2})\b/i, ATG = /^abtropfgewicht\s*[:=]?\s*(.+)$/i; // Aktionsware bei ALDI SÜD; bei Konserven gilt der Grundpreis oft für das Abtropfgewicht
+  var ZWEI = /^(\d{1,3}[.,]\d{2} ?€)[*¹²³]?\s?(\d{1,3}[.,]\d{2} ?€)[*¹²³]?$/; // „0,99 €²1,29 €“: heutiger und alter Preis in einer Zeile
+  var KOMBI = /^((?:\d{1,3}\s*[x×]\s*)?\d+(?:[.,]\d+)?\s*-?\s*[a-zäöüß]+\.?)\s*(\(.+\))$/i;
+  var KNOPF = /^(auf die |in den warenkorb|merken|hinzufügen|zum (artikel|produkt))/i;
+  function zahl(s) { return parseFloat(String(s).replace(/\.(?=\d{3}\b)/g, "").replace(",", ".")); }
+  function laden(url) { var m = String(url || "").match(/^https?:\/\/([^\/?#:]+)/i), h = m ? m[1].toLowerCase() : "", t = LADEN.filter(function (x) { return x[0].test(h); })[0]; return t ? t[1] : ""; }
+  function grund(z) {
+    z = String(z).replace(/\s*\(ATG\)/i, ""); var m = z.match(GRUND[0]), n, e, c; if (m) { n = m[1]; e = m[2]; c = +m[3] * 100 + +m[4]; } else { m = z.match(GRUND[1]); if (!m) return null; c = +m[1] * 100 + +m[2]; n = m[3]; e = m[4]; }
+    var u = EINH[e.toLowerCase()], je = (n ? zahl(n) : 1) * u[1]; return je > 0 ? { c: c, je: je, e: u[0] } : null;
+  }
+  /** „1-kg-Packung“, „1.000-g-Packung“, „15x8-g-Packung“, „6 x 1,5 l“ → { g | ml | stk } */
+  function packung(z) {
+    var m = String(z).match(/(?:(\d{1,3})\s*[x×]\s*)?(\d{1,3}(?:\.\d{3})+|\d+(?:[.,]\d{1,3})?)\s*-?\s*(kg|gramm|g|ml|cl|liter|l|stück|stueck|stk)\b/i); if (!m) return null;
+    var u = EINH[m[3].toLowerCase()], w = (m[1] ? +m[1] : 1) * zahl(m[2]) * u[1], o = {}; if (!(w > 0) || w > 50000) return null; o[u[0]] = Math.round(w * 100) / 100; var nk = !m[1] && u[1] === 1000 && (m[2].match(/^\d+[.,](\d{2})$/) || [])[1]; if (nk) o.pm = 5; return o;
+  }
+  function nurPackung(z) { return z.replace(/[\d.,\s()×-]|x|[a-zäöüß]*(packung|flasche|dose|glas|beutel|becher|schale|spender|netz|tüte|riegel|tube|rolle|stück|kilogramm|gramm|liter)\b|(kg|ml|cl|g|l|stk|je|ca)\b/gi, "").length < 3; }
+  function stimmt(c, p, g) { if (!p || !g || !p[g.e]) return null; var s = c / p[g.e] * g.je; if (p.pm && g.c >= Math.floor(c / (p[g.e] + p.pm) * g.je) - 1 && g.c <= Math.ceil(c / (p[g.e] - p.pm) * g.je) + 1) return true; return Math.abs(s - g.c) <= Math.max(1, .5 / p[g.e] * g.je + 1, g.c * .01); }
+  function marke(z) { return z === z.toUpperCase() && /[A-ZÄÖÜ]/.test(z); }
+  var GEMESSEN = { "ALDI Nord": 1, "ALDI SÜD": 1, "Globus": 1, "Lidl": 1, "Combi": 1 };
+  /** text = sichtbarer Text der Seite. Ergebnis: [{ name, marke, c, p, grund, sicher, reduziert, aktion, ab, tropf }]. aktion oder reduziert: nicht der normale Preis */
+  function lesen(text, wo) {
+    var l = String(text || "").slice(0, 200000).split(/\r?\n/).map(function (z) { return z.replace(/[\u00a0\u202f\s]+/g, " ").trim(); }).filter(Boolean).reduce(function (a, z) { var zwei = z.match(ZWEI); if (zwei) { a.push(zwei[1], zwei[2]); return a; } z = z.replace(/^((?:vorher|statt|uvp)\W*?|)[-–−]([.,]\d{2}\*?)$/i, function (g, v, p) { return v + "0" + p; }); var k = z.match(KOMBI); if (k && packung(k[1]) && grund(k[2])) a.push(k[1].trim(), k[2]); else a.push(z); return a; }, []), art = l.map(function (z) { return grund(z) ? "g" : ALT.test(z) ? "a" : PREIS.test(z) ? "p" : "t"; }), aus = [], ende = 0;
+    for (var i = 0; i < l.length; i++) {
+      if (art[i] !== "p") continue; var j = i, preise = []; while (j < l.length && (art[j] === "p" || art[j] === "a")) { var m = l[j].match(art[j] === "p" ? PREIS : ALT); preise.push([art[j], +m[1] * 100 + +m[2]]); j++; }
+      var o = { name: "", marke: "", c: Math.min.apply(null, preise.map(function (x) { return x[1]; })), p: null, grund: null, sicher: false, reduziert: preise.length > 1 || i > 0 && art[i - 1] === "a" };
+      for (var v = i - 1; v >= ende && v >= i - 7; v--) { if (art[v] === "g") { o.grund = o.grund || grund(l[v]); continue; } if (art[v] !== "t" || LAERM.test(l[v]) || /^[-–−]\s?\d+\s?%$/.test(l[v])) { if (o.name && /^bio$/i.test(l[v]) && !o.marke) o.marke = "Bio"; continue; } if (!o.name) { var nur = packung(l[v]); if (nur && nurPackung(l[v])) { o.p = o.p || nur; continue; } if (!/[A-Za-zÄÖÜäöüß]{2}/.test(l[v])) continue; if (marke(l[v]) && v > ende && art[v - 1] === "t" && !LAERM.test(l[v - 1]) && !marke(l[v - 1]) && v - 1 >= ende) { o.marke = l[v]; continue; } o.name = l[v]; } else { if (!o.marke && (marke(l[v]) || wo === "Globus") && !SEIT.test(l[v]) && !/%/.test(l[v])) o.marke = l[v]; break; } }
+      if (/¹|\*\*/.test(l[i])) o.aktion = true; for (var w = i - 1; w >= ende && w >= i - 10; w--) { if (/^aktion$/i.test(l[w])) o.aktion = true; var se = l[w].match(SEIT); if (se) { o.aktion = true; if (/ab/i.test(se[1])) o.ab = { tag: +se[2], monat: +se[3] }; } }
+      for (var n = j; n < l.length && n < j + 3 && art[n] !== "p"; n++) { var tropf = l[n].match(ATG); if (tropf && packung(tropf[1])) { o.tropf = packung(tropf[1]); j = n + 1; } else if (LOSE.test(l[n])) { o.lose = true; o.p = o.p || { g: 1000 }; j = n + 1; } else if (STUECK.test(l[n])) { o.p = o.p || { stk: 1 }; j = n + 1; } else if (art[n] === "g") { o.grund = o.grund || grund(l[n]); j = n + 1; } else if (KNOPF.test(l[n])) break; else if (art[n] === "t" && !(o.p && o.grund) && packung(l[n]) && (nurPackung(l[n]) || art[n + 1] === "g") && l[n] !== o.name && !(art[n + 1] === "p")) { o.p = o.p || packung(l[n]); j = n + 1; } else if (art[n] === "t" && l[n] !== o.name && !LAERM.test(l[n])) break; } // ab hier beginnt das nächste Produkt: nie dessen Packung nehmen
+      if (l[j] && l[j] === o.name) j++; var ab = l[j] && l[j].match(AB); if (ab) { o.ab = { tag: +ab[1], monat: +ab[2] }; o.aktion = true; j++; } if (!o.p) o.p = packung(o.name); ende = j; i = j - 1;
+      if (!o.name || o.c < 5 || o.c > 20000) continue; var passt = stimmt(o.c, o.p, o.grund); if (passt !== true && o.tropf) { var pt = stimmt(o.c, o.tropf, o.grund); if (pt !== null) passt = pt; } o.sicher = passt === true && (wo == null || !!GEMESSEN[wo]); if (passt === false) o.widerspruch = true; aus.push(o);
+    }
+    return aus;
+  }
+  /** Produktseite mit eingebetteten Produktdaten (schema.org) */
+  function ausDaten(ld) {
+    var aus = []; (Array.isArray(ld) ? ld : [ld]).slice(0, 200).forEach(function (s) { var d; try { d = typeof s === "string" ? JSON.parse(s) : s; } catch (e) { return; } [].concat(d && d["@graph"] || d).slice(0, 500).forEach(function (x) { if (!x || x["@type"] !== "Product" || typeof x.name !== "string") return; var o = [].concat(x.offers || [])[0], w = o && o.price != null ? Math.round(zahl(String(o.price)) * 100) : 0; if (!(w >= 5 && w <= 20000) || o.priceCurrency && o.priceCurrency !== "EUR") return; aus.push({ name: x.name.slice(0, 120), marke: x.brand && typeof x.brand.name === "string" ? x.brand.name.slice(0, 60) : "", c: w, p: packung(x.name) || packung(x.description || ""), grund: null, sicher: false, reduziert: false }); }); }); return aus;
+  }
+  var K = { VERSION: "0.1.0", laden: laden, GEMESSEN: GEMESSEN, grund: grund, packung: packung, lesen: lesen, ausDaten: ausDaten }; if (knoten) module.exports = K; else root.ShopseiteKern = K;
+})(typeof self !== "undefined" ? self : this);
 </script>
 <script>
 (function (root) {
@@ -11055,7 +11997,7 @@ root.RezeptKern = api;
   V.mitProfil(function () { V.personen(haushaltPortionen()); return [ZENTRAL, S.lernen]; });
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.94";
+  var APP_VERSION = "0.20.95";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = true;
@@ -11274,7 +12216,7 @@ root.RezeptKern = api;
   }
   function sicherungPruefen(j) { // ganze Sicherungsdatei: jeder Bereich hat die erwartete Form, Unbrauchbares fällt weg
     if (!istObjekt(j) || j.app !== "rezeptbuch") return null;
-    ["recipes", "pantry", "zuord", "fotos", "follow", "plan", "listen", "lernen", "prefs", "shopping", "konto", "kompass"].forEach(function (k) { if (!istObjekt(j[k])) j[k] = {}; }); j.kompass = kompassSichern(j.kompass);
+    ["recipes", "pantry", "zuord", "fotos", "follow", "plan", "listen", "lernen", "prefs", "shopping", "konto", "kompass"].forEach(function (k) { if (!istObjekt(j[k])) j[k] = {}; }); j.kompass = kompassSichern(j.kompass); j.preise = PreiseKern.pruefen(j.preise);
     var nur = function (o, gut) { Object.keys(o).forEach(function (k) { if (!gut(o[k], k)) delete o[k]; }); };
     nur(j.recipes, function (e, id) { var neu = rezeptErgaenzen(e); e = rezeptSichern(e, id); if (e && neu) try { reanalyse(e, true); } catch (x) { /* bleibt ergänzt */ } return e; }); nur(j.fotos, sicheresBild); nur(j.pantry, istObjekt); zahlenPruefen(j.pantry); nur(j.zuord, istObjekt); zahlenPruefen(j.zuord);
     nur(j.plan, function (l, d) { return /^\d{4}-\d{2}-\d{2}$/.test(d) && Array.isArray(l); }); Object.keys(j.plan).forEach(function (d) { j.plan[d] = j.plan[d].filter(function (id) { return typeof id === "string"; }); });
@@ -11298,7 +12240,7 @@ root.RezeptKern = api;
   }
   function kompassSichern(k) { var z = function (x) { return x > 1e12 && x < 1e13 ? +x : 0; }; return { l: AusgewogenKern.sauber(k.l), ziele: (Array.isArray(k.ziele) ? k.ziele : []).filter(function (x, i, a) { return typeof x === "string" && AusgewogenKern.ZIELE.some(function (y) { return y[0] === x; }) && a.indexOf(x) === i; }), seit: z(k.seit), gezeigt: z(k.gezeigt), b12: z(k.b12), geleert: z(k.geleert), tipp: /^\d{4}-\d{2}-\d{2}$/.test(k.tipp) ? k.tipp : "" }; }
   function speicherHeilen() { // ein kaputter Eintrag (z. B. aus einer alten Sicherung) darf den Start nie verhindern
-    ["recipes", "fotos", "pantry", "plan", "listen", "follow", "zuord", "kompass"].forEach(function (k) { if (!istObjekt(S[k])) S[k] = {}; }); if (!Array.isArray(S.kompass.l)) S.kompass.l = []; S.kompass.l = S.kompass.l.filter(istObjekt);
+    ["recipes", "fotos", "pantry", "plan", "listen", "follow", "zuord", "kompass"].forEach(function (k) { if (!istObjekt(S[k])) S[k] = {}; }); if (!Array.isArray(S.kompass.l)) S.kompass.l = []; S.kompass.l = S.kompass.l.filter(istObjekt); S.preise = PreiseKern.pruefen(S.preise);
     Object.keys(S.recipes).forEach(function (id) { if (rezeptErgaenzen(S.recipes[id])) S.meta.kern = ""; if (!rezeptSichern(S.recipes[id], id)) delete S.recipes[id]; }); // ergänzt → der Start liest neu
     Object.keys(S.fotos).forEach(function (id) { if (!sicheresBild(S.fotos[id])) delete S.fotos[id]; });
     Object.keys(S.pantry).forEach(function (k) { if (!istObjekt(S.pantry[k])) delete S.pantry[k]; });
@@ -11324,7 +12266,7 @@ root.RezeptKern = api;
     }).then(function (j) { ende(); return j; }, function (e) { ende(); throw e; });
   }
   // ------------------------------------------------------------------ Zustand
-  var S = { konto: null, fotos: {}, recipes: {}, pantry: {}, shopping: { list: [], done: {}, extra: [] }, follow: {}, zuord: {}, lernen: null, plan: {}, listen: {}, kompass: { l: [], ziele: [] }, meta: { guides: {}, lastBackup: 0, lastChange: 0, setupAsked: false, examples: false },
+  var S = { konto: null, fotos: {}, recipes: {}, pantry: {}, shopping: { list: [], done: {}, extra: [] }, follow: {}, zuord: {}, lernen: null, plan: {}, listen: {}, kompass: { l: [], ziele: [] }, preise: null, meta: { guides: {}, lastBackup: 0, lastChange: 0, setupAsked: false, examples: false },
     prefs: { name: "", persons: 2, diet: "alles", theme: "system", onboarded: false, nutrition: true, showOriginal: false, ohne: [] } };
   var UI = { tab: "rezepte", detail: null, q: "", filter: {}, showOrig: {}, draft: null, importRes: null, showHave: false, sort: "neu", cook: null, cat: null, ohne: [], timers: [], chip: null, homeSuche: false };
 
@@ -14701,7 +15643,7 @@ root.RezeptKern = api;
     }
     if (!hatListe) return head + guide("einkauf") + extraZeile() + oftChips(items) + '<div class="group empty">' + ic("bag") + '<p><b>Die Einkaufsliste ist leer.</b></p><p class="muted small">Öffne ein Rezept und lege die fehlenden Zutaten auf die Liste.</p><button class="btn soft" style="width:auto" data-a="tab" data-t="rezepte">Zu den Rezepten</button></div>';
     var progress = need.length ? '<div class="progress" aria-hidden="true"><i style="width:' + Math.round(cart.length / need.length * 100) + '%"></i></div>' : '';
-    return head + progress + guide("einkauf") + (open.length ? '<button class="btn accent" data-a="laden-start">' + ic("bag") + 'Im Laden</button>' : '') + monatsKarte() + extraZeile() + oftChips(items) +
+    return head + progress + guide("einkauf") + sparKarte() + (open.length ? '<button class="btn accent" data-a="laden-start">' + ic("bag") + 'Im Laden</button>' : '') + monatsKarte() + extraZeile() + oftChips(items) +
       '<div class="wrapchips">' + recs.map(function (x) {
         return '<span class="rchip"><span>' + esc(titleOf(S.recipes[x.id])) + ' · ' + portionText(x.servings) + '</span><button data-a="unlist" data-id="' + esc(x.id) + '" aria-label="' + esc(titleOf(S.recipes[x.id])) + ' von der Liste nehmen">' + ic("x") + '</button></span>';
       }).join("") + '</div>' +
@@ -14883,6 +15825,151 @@ root.RezeptKern = api;
     else if (a === "laden-waehlen") ladenWaehlen(+el.dataset.k);
     else return false; return true;
   }
+  // ------------------------------------------------------------------ Einkauf: Preise vergleichen (Jakob, 27.12.2026). Alles auf dem Gerät, keine geschätzten Preise.
+  // Rechnen: kern/sparen-kern.js · Speicher ohne Datum: kern/preise-kern.js · Shop-Text: kern/shopseite-kern.js
+  var PK = window.PreiseKern, SK = window.SparenKern, SPAR_N = [[1, "Ein Laden"], [2, "Zwei"], ["egal", "Egal"]];
+  function eur(c) { return (c / 100).toFixed(2).replace(".", ",") + "\u00a0€"; }
+  function kettenVon() { var o = []; laedenOft().forEach(function (l) { var id = SK.ladenId(l.kette || l.name); if (id && o.indexOf(id) === -1) o.push(id); }); return o; }
+  // Verglichen werden deine Läden und die, aus denen du selbst Preise hast. Sind das weniger als zwei, alle bekannten.
+  function sparLaeden() {
+    var p = PK.pruefen(S.preise).p, mein = kettenVon(), da = {}; p.forEach(function (x) { da[x.l] = 1; if (x.q !== "liste" && mein.indexOf(x.l) === -1) mein.push(x.l); });
+    if (mein.filter(function (l) { return da[l]; }).length < 2) mein = mein.concat(Object.keys(da).filter(function (l) { return mein.indexOf(l) === -1; })); return mein;
+  }
+  function sparListe() { return listeItems().filter(function (i) { return !i.have && !S.shopping.done[i.key]; }).map(function (i) { return { key: i.vk || i.key.replace(/^x:/, ""), vk: i.vk, name: i.name, text: i.text, gramm: i.gramm || i.kaufG || null }; }); }
+  function sparRechnen() {
+    var l = sparListe(), n = S.prefs.sparLaeden || 1, merk = JSON.stringify([l, n, kettenVon(), new Date().getDate()]), alt = sparRechnen.merk; if (alt && alt.k === merk && alt.p === S.preise) return alt.r;
+    var r = SK.vergleichen({ liste: l, preise: PK.quellen(S.preise), laeden: sparLaeden().map(function (id) { return { id: id, name: PK.ladenName(id) }; }), lieblingsladen: kettenVon()[0], hoechstens: n });
+    sparRechnen.merk = { k: merk, p: S.preise, r: r }; return r;
+  }
+  function namenVon(l) { var n = l.map(PK.ladenName); return n.length > 1 ? n.slice(0, -1).join(", ") + " und " + n[n.length - 1] : n[0] || ""; }
+  // Der Rat in zwei Sätzen: { t, s, c (Betrag), l (Läden) }
+  function sparRat(r) {
+    var e = r.empfehlung, ab = e.begruendung.filter(function (x) { return x.code === "abdeckung"; })[0] || {}, kennt = "Bekannt: " + (ab.artikel || 0) + " von " + r.artikel + " Preisen";
+    if (e.status === "zu-knapp") return { t: e.lieblingsladenReicht ? "Bleib bei " + PK.ladenName(r.lieblingsladen) : "Fast gleich teuer", s: (e.gleichauf.length > 3 ? e.gleichauf.slice(0, 3).map(PK.ladenName).join(", ") + " und weitere" : namenVon(e.gleichauf)) + " liegen gleichauf" };
+    if (e.status !== "empfehlung") return { t: "Noch zu wenig Preise", s: e.status === "nur-ein-laden" ? "Nur von einem Laden genug bekannt" : kennt };
+    var g = e.begruendung.filter(function (x) { return x.code === "gegen-lieblingsladen"; })[0] || e.begruendung.filter(function (x) { return x.gegen; })[0];
+    return { t: e.laeden.length > 1 ? namenVon(e.laeden) : "Am günstigsten: " + PK.ladenName(e.laeden[0]), c: e.korb.cent, l: e.laeden, s: g ? "etwa " + eur(Math.abs(g.cent)) + " weniger als " + PK.ladenName(g.gegen) + (g.artikel < r.artikel ? ", verglichen über " + g.artikel + " Sachen" : "") : kennt };
+  }
+  function budgetText(r) {
+    var b = S.prefs.sparBudget, k = r.empfehlung.korb || r.jeLaden.slice().sort(function (a, c) { return c.abdeckung.echt - a.abdeckung.echt || a.cent - c.cent; })[0]; if (!b || !k || !k.abdeckung.echt) return "";
+    return "Liste " + eur(k.cent) + " von " + eur(b) + (k.fehlt.length ? ", " + (k.fehlt.length === 1 ? "1 Preis fehlt" : k.fehlt.length + " Preise fehlen") : "") + (k.cent > b ? ". Über dem Budget" : "");
+  }
+  // Karte oben im Einkauf
+  function sparKarte() {
+    if (!fnAn("sparen")) return ""; var p = S.preise && S.preise.p && S.preise.p.length, t = "Preise vergleichen", s = "Kassenbon einlesen, dann kennt die App deine Preise", x;
+    if (p) { if (!sparListe().length) return ""; var r = sparRechnen(); x = sparRat(r); t = x.t; s = budgetText(r) || x.s; }
+    return '<div class="group sparkarte"><button class="row" data-a="spar-auf">' + ic("bag") + '<span class="main"><span class="title">' + esc(t) + '</span><span class="sub">' + esc(s) + '</span></span>' + (x && x.c ? '<b class="num">' + eur(x.c) + '</b>' : '') + ic("chev", "chev") + '</button></div>';
+  }
+  // ---------------------------------------------------------------- Fenster: eine Fläche, mehrere Seiten
+  function sparSheet(seite, x) {
+    var war = $("#sparblatt"); UI.spar = { s: seite || "start", x: x }; var h = (SPAR_SEITEN[UI.spar.s] || SPAR_SEITEN.start)(x);
+    if (!war) { sheet('<div id="sparblatt">' + h + '</div>'); return; }
+    war.innerHTML = h; var d = war.closest(".sheet"); if (d) { d.scrollTop = 0; try { d.focus({ preventScroll: true }); } catch (e) { /* egal */ } }
+  }
+  function sparKopf(t, zu, zx, i) { return (zu ? '<button class="link sparzur" data-a="spar-geh" data-s="' + zu + '"' + (zx ? ' data-x="' + esc(zx) + '"' : '') + '>' + ic("back") + 'Zurück</button>' : '') + '<div class="sec-head kopfinfo"><h2>' + esc(t) + '</h2>' + (i || '') + '</div>'; }
+  function sparZeile(s, x, t, sub, wert, icon, leise) { return '<button class="row" data-a="spar-geh" data-s="' + s + '"' + (x != null ? ' data-x="' + esc(x) + '"' : '') + '>' + (icon ? ic(icon) : '') + '<span class="main"><span class="title">' + esc(t) + '</span>' + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</span>' + (wert ? leise ? '<span class="num muted">' + wert + '</span>' : '<b class="num">' + wert + '</b>' : '') + ic("chev", "chev") + '</button>'; }
+  function grundText(x) { var g = PK.grund(x); return g ? eur(Math.round(g.c)) + " je " + g.je : ""; }
+  function alterText(a) { return a < 1 ? "diesen Monat" : a === 1 ? "vor 1 Monat" : "vor " + a + " Monaten"; }
+  function packText(x) { return x.lose ? "je kg" : x.g ? mengeKurz(x.g, "", "") : x.ml ? (x.ml >= 1000 ? fmtKomma(x.ml / 1000) + " l" : x.ml + " ml") : x.stk ? x.stk + " Stück" : "Packung unbekannt"; }
+  var SPAR_HERKUNFT = { bon: "dein Bon", hand: "von dir", shop: "Shop-Seite", liste: "Preisliste" };
+  function gegenText(d, lieb) { return !d ? "" : d.urteil === "selbst" ? "dein häufigster Laden" : d.urteil === "zu-wenig-preise" ? "zu wenig gleiche Preise" : d.urteil === "zu-knapp" ? "fast gleich wie " + PK.ladenName(lieb) : "etwa " + eur(Math.abs(d.cent)) + (d.cent < 0 ? " weniger als " : " mehr als ") + PK.ladenName(lieb); }
+  function sparRezepte() {
+    var je = PK.nachZutat(S.preise); return sichtbare(entries()).map(function (e) {
+      var r = e.recipe || {}, z = (r.ingredients || []).filter(K.zaehltMit).map(function (i) { return { key: i.key, vk: V.schluessel(i), gramm: K.zutatGramm(i, NW) }; }), k = PK.rezept(z, r.servings, je); return k ? { e: e, k: k } : null;
+    }).filter(Boolean).sort(function (a, b) { return a.k.cent - b.k.cent; });
+  }
+  var SPAR_INFO = '<p>Verglichen werden nur Preise, die du kennst: von deinen Bons, von Hand oder aus einer Liste, die du geladen hast. Geschätzt wird nichts. Was fehlt, steht da.</p><p>Preise ändern sich. Darum rechnet die App bei älteren mit einer Spanne und rät nur, wenn der Unterschied sie übersteht.</p><p>Gespeichert sind Kette, Ware, Preis und das Alter in Monaten. Kein Tag, keine Filiale. Nichts davon wird verschickt.</p>';
+  var SPAR_SEITEN = {
+    start: function () {
+      var leer = !(S.preise && S.preise.p && S.preise.p.length), dazu = '<div class="sec-head"><h2>Preise dazu</h2></div><div class="group">' + (fnAn("bon") ? '<button class="row" data-a="bon">' + ic("camera") + '<span class="main"><span class="title">Kassenbon</span><span class="sub">Bleibt auf dem Gerät</span></span>' + ic("chev", "chev") + '</button>' : '') +
+        sparZeile("neu", null, "Von Hand", "Ein Preis, ein Laden", "", "edit") + (TESTPROTOKOLL ? sparZeile("shop", null, "Shop-Seite", "Text der Seite einfügen", "", "file") : '') + sparZeile("preise", null, "Gemerkte Preise", leer ? "noch keine" : S.preise.p.length + " Preise", "", "sliders") + '</div>';
+      if (leer) return sparKopf("Preise vergleichen", "", "", erklaer("So wird verglichen", SPAR_INFO)) + '<p>Lies nach dem Einkauf den Bon ein. Ab dem zweiten Laden zeigt die App, wo deine Liste weniger kostet.</p>' + dazu;
+      var r = sparRechnen(), x = sparRat(r), n = S.prefs.sparLaeden || 1, bud = budgetText(r), h = sparKopf("Preise vergleichen", "", "", erklaer("So wird verglichen", SPAR_INFO));
+      if (r.artikel) {
+        h += '<div class="seg" role="group" aria-label="Wie viele Läden?">' + SPAR_N.map(function (y) { return '<button data-a="spar-n" data-v="' + y[0] + '" aria-pressed="' + (n === y[0]) + '">' + y[1] + '</button>'; }).join("") + '</div>' +
+          '<section class="note info sparrat"><b>' + esc(x.t) + '</b>' + (x.c ? '<span class="sparsumme num">' + eur(x.c) + '</span>' : '') + '<span>' + esc(x.s) + '</span>' + sparZusatz(r, n) + '</section>';
+        var l = r.jeLaden.filter(function (y) { return y.abdeckung.echt; }).sort(function (a, b) { return b.abdeckung.echt - a.abdeckung.echt || a.cent - b.cent; }), voll = l.length ? l[0].abdeckung.echt : 0; /* meiste Preise zuerst: eine kleine Summe aus wenigen Sachen ist kein guter Preis */
+        h += '<div class="sec-head"><h2>Deine Liste</h2></div><div class="group">' + l.slice(0, 8).map(function (y) { var genug = y.abdeckung.echt * 2 >= r.artikel, d = genug && gegenText(y.gegenLieblingsladen, r.lieblingsladen); return sparZeile("laden", y.laden, y.name, (d ? d + " · " : "") + "für " + y.abdeckung.echt + " von " + r.artikel + " Sachen", genug ? eur(y.cent) : "", "", y.abdeckung.echt < voll); }).join("") + sparZeile("liste", null, "Preise je Zutat", "", "", "") + '</div>';
+      } else h += '<p class="muted">Deine Einkaufsliste ist leer.</p>';
+      var tipps = sparListe().map(function (i) { return PK.guenstiger(S.preise, i.vk || i.key); }).filter(Boolean).sort(function (a, b) { return b.d - a.d; }).slice(0, 3), zuhaus = listeItems().filter(function (i) { return i.have && i.gramm; }), je = PK.nachZutat(S.preise), sp = 0, sn = 0;
+      zuhaus.forEach(function (i) { var c = PK.anteil(i, je); if (c) { sp += c; sn++; } });
+      if (tipps.length) h += '<div class="sec-head"><h2>Günstiger im selben Laden</h2></div><div class="group">' + tipps.map(function (g) { return sparZeile("zutat", g.nimm.k, g.nimm.n, PK.ladenName(g.nimm.l) + " · statt " + g.statt.n, "−" + eur(g.d)); }).join("") + '</div>';
+      var rez = sparRezepte().length, bald = fnAn("vorrat") ? baldListe(vorratListe()).length : 0;
+      h += '<div class="sec-head"><h2>Mehr sparen</h2></div><div class="group">' + (sn ? '<div class="row">' + ic("jar") + '<span class="main"><span class="title">Aus dem Vorrat</span><span class="sub">' + (sn === 1 ? "1 Zutat" : sn + " Zutaten") + ' von deiner Liste schon zu Hause</span></span><b class="num">' + eur(Math.round(sp)) + '</b></div>' : '') +
+        (bald ? '<button class="row" data-a="bald-rezept">' + ic("clock") + '<span class="main"><span class="title">Bald aufbrauchen</span><span class="sub">Rezept dafür finden</span></span>' + ic("chev", "chev") + '</button>' : '') +
+        (rez ? sparZeile("rezepte", null, "Günstige Rezepte", rez === 1 ? "1 Rezept mit bekannten Preisen" : rez + " Rezepte mit bekannten Preisen", "", "book") : '') + sparZeile("budget", null, "Wochenbudget", bud || "Aus", "", "sliders") + '</div>';
+      return h + dazu;
+    },
+    laden: function (id) {
+      var r = sparRechnen(), l = r.jeLaden.filter(function (y) { return y.laden === id; })[0]; if (!l) return SPAR_SEITEN.start();
+      return sparKopf(l.name, "start") + '<p class="muted">' + l.abdeckung.echt + ' von ' + r.artikel + ' Preisen bekannt, zusammen <b class="num">' + eur(l.cent) + '</b></p><div class="group">' + l.wo.map(function (w) {
+        var z = r.zeilen.filter(function (y) { return y.key === w.key; })[0], p = z.preise.filter(function (y) { return y.laden === id; })[0]; return sparZeile("zutat", w.key, z.name, p.produkt + (p.packungen > 1 ? " · " + p.packungen + " Packungen" : ""), eur(w.cent)); }).join("") + '</div>' +
+        (l.fehlt.length ? '<p class="small muted">Nicht mitgerechnet: ' + l.fehlt.map(function (f) { return esc(f.name); }).join(", ") + '</p>' : '');
+    },
+    liste: function () { var r = sparRechnen(); return sparKopf("Preise je Zutat", "start") + '<div class="group">' + r.zeilen.map(function (z) { var p = z.preise[0]; return sparZeile("zutat", z.key, z.name, p ? PK.ladenName(p.laden) : "noch kein Preis", p ? eur(p.cent) : ""); }).join("") + '</div>'; },
+    zutat: function (k) {
+      var l = PK.pruefen(S.preise).p.filter(function (x) { return x.k === k; }).sort(function (a, b) { var x = PK.grund(a), y = PK.grund(b); return (x ? x.c : 1e9) - (y ? y.c : 1e9); }), i = sparListe().filter(function (y) { return y.key === k || y.vk === k; })[0], n = i ? i.name : V.anzeige(k, "");
+      return sparKopf(n, "liste") + (l.length ? '<div class="group">' + l.slice(0, 40).map(function (x) { return '<div class="row"><span class="main"><span class="title">' + esc(PK.ladenName(x.l)) + ' · ' + eur(x.c) + '</span><span class="sub">' + esc([x.n, packText(x), x.lose ? "" : grundText(x), SPAR_HERKUNFT[x.q] + ", " + alterText(x.a) + (x.u ? ", unsicher" : "")].filter(Boolean).join(" · ")) + '</span></span><button class="ibtn" data-a="spar-weg" data-x="' + esc(JSON.stringify([x.l, x.k, x.n, x.c])) + '" aria-label="Preis von ' + esc(PK.ladenName(x.l)) + ' löschen">' + ic("x") + '</button></div>'; }).join("") + '</div>' : '<p class="muted">Noch kein Preis bekannt.</p>') + '<button class="btn soft" data-a="spar-geh" data-s="neu" data-x="' + esc(k) + '">' + ic("plus") + 'Preis eintragen</button>';
+    },
+    neu: function (k) {
+      var i = k && sparListe().filter(function (y) { return y.key === k || y.vk === k; })[0];
+      return sparKopf("Preis eintragen", k ? "zutat" : "start", k) + '<div class="field"><label for="sp-n">Zutat</label><input class="input" id="sp-n" autocomplete="off" maxlength="60" value="' + esc(k ? i ? i.name : V.anzeige(k, "") : "") + '"' + (k ? ' data-k="' + esc(k) + '"' : '') + '></div>' + ladenFeld("sp-l") +
+        '<div class="sparfelder"><div class="field"><label for="sp-c">Preis in €</label><input class="input num" id="sp-c" inputmode="decimal" autocomplete="off" placeholder="1,99"></div><div class="field"><label for="sp-m">Packung</label><input class="input num" id="sp-m" inputmode="decimal" autocomplete="off" placeholder="500"></div><div class="field"><label for="sp-e">Einheit</label><select class="input" id="sp-e">' + [["g", "g"], ["kg", "kg"], ["ml", "ml"], ["l", "l"], ["stk", "Stück"]].map(function (e) { return '<option value="' + e[0] + '">' + e[1] + '</option>'; }).join("") + '</select></div></div>' +
+        '<button class="btn accent" data-a="spar-neu-ok">Merken</button>';
+    },
+    shop: function () {
+      return sparKopf("Shop-Seite einlesen", "start", "", erklaer("So geht es", '<p>Öffne im Browser eine Seite mit Produkten deines Ladens. Markiere alles, kopiere es und füge es hier ein.</p><p>Die App öffnet die Seite nicht selbst und schickt nichts weg. Diese Funktion gibt es nur in der Test-App.</p>')) + ladenFeld("sp-l") +
+        '<div class="field"><label for="sp-t">Text der Seite</label><textarea class="input" id="sp-t" rows="6"></textarea></div><button class="btn accent" data-a="spar-shop-lesen">Auswerten</button>';
+    },
+    shopda: function (l) {
+      return sparKopf(l.length + (l.length === 1 ? " Preis erkannt" : " Preise erkannt"), "shop") + (l.length ? '<p class="small muted">Haken weg, was nicht stimmt.</p><div class="group">' + l.map(function (x, n) { return '<label class="row checkrow"><input type="checkbox" data-shop="' + n + '"' + (x.ok ? ' checked' : '') + '><span class="main"><span class="title">' + esc(x.p.n) + '</span><span class="sub">' + esc(V.anzeige(x.p.k, "") + " · " + packText(x.p) + (x.ok ? "" : " · bitte prüfen")) + '</span></span><b class="num">' + eur(x.p.c) + '</b></label>'; }).join("") + '</div><button class="btn accent" data-a="spar-shop-ok">Merken</button>' : '<p class="muted">Aktionspreise und Waren, die keine Zutat sind, lässt die App weg.</p>');
+    },
+    rezepte: function () { return sparKopf("Günstige Rezepte", "start", "", erklaer("So wird gerechnet", '<p>Gerechnet wird, was du anteilig verbrauchst, nicht die ganze Packung. Gezeigt werden Rezepte, bei denen mindestens vier von fünf Zutaten einen Preis haben.</p>')) + '<div class="group">' + sparRezepte().slice(0, 20).map(function (x) { return '<button class="row" data-a="open" data-id="' + esc(x.e.id) + '"><span class="main"><span class="title">' + titelHtml(x.e) + '</span><span class="sub">je Portion' + (x.k.mit < x.k.von ? ', ' + (x.k.von - x.k.mit === 1 ? '1 Preis fehlt' : (x.k.von - x.k.mit) + ' Preise fehlen') : '') + '</span></span><b class="num">' + eur(x.k.cent) + '</b></button>'; }).join("") + '</div>'; },
+    budget: function () { return sparKopf("Wochenbudget", "start") + '<p class="muted">Die App vergleicht deine Liste damit. Was du ausgibst, schreibt sie nicht mit.</p><div class="field"><label for="sp-b">Budget in €</label><input class="input num" id="sp-b" inputmode="decimal" autocomplete="off" placeholder="60" value="' + (S.prefs.sparBudget ? (S.prefs.sparBudget / 100).toFixed(2).replace(".", ",") : "") + '"></div><button class="btn accent" data-a="spar-budget-ok">Merken</button>' + (S.prefs.sparBudget ? '<button class="btn soft" data-a="spar-budget-weg">Ausschalten</button>' : ''); },
+    preise: function () {
+      var p = PK.pruefen(S.preise).p, je = {}, li = S.meta.preisliste, vl = p.filter(function (x) { return x.q === "liste"; }).length; p.forEach(function (x) { je[x.l] = (je[x.l] || 0) + 1; });
+      return sparKopf("Gemerkte Preise", "start") + (p.length ? '<div class="group">' + Object.keys(je).sort(function (a, b) { return je[b] - je[a]; }).map(function (l) { return '<div class="row"><span class="main">' + esc(PK.ladenName(l)) + '</span><span class="muted num">' + je[l] + '</span></div>'; }).join("") + '</div>' : '<p class="muted">Noch keine.</p>') +
+        (vl && li ? '<p class="small muted">' + esc(li.name + (li.von ? ". " + li.von : "")) + '</p>' : '') + '<label class="btn soft" for="sp-datei">' + ic("file") + 'Preisliste laden</label><input type="file" id="sp-datei" class="sr" accept=".json,application/json">' +
+        (vl ? '<button class="btn soft" data-a="spar-liste-weg">Preisliste entfernen</button>' : '') + (p.length ? '<button class="btn ghost" data-a="spar-alle-weg">Alle Preise löschen</button>' : '');
+    }
+  };
+  function sparZusatz(r, n) { var z = n === 1 ? r.aufteilung.length > 1 && r.zusatz[0] : null; return z && z.urteil !== "zu-wenig-preise" ? '<span class="small">' + (z.lohnt ? 'Ein zweiter Laden brächte noch etwa ' + eur(z.bringtCent) + '.' : 'Ein zweiter Laden lohnt sich nicht.') + '</span>' : ''; }
+  function ladenFeld(id, wahl) { var l = kettenVon(); Object.keys(PK.NAMEN).forEach(function (k) { var i = SK.ladenId(k); if (l.indexOf(i) === -1) l.push(i); }); return '<div class="field"><label for="' + id + '">Laden</label><select class="input" id="' + id + '">' + (wahl ? '<option value="">Bitte wählen</option>' : '') + l.map(function (x) { return '<option value="' + esc(x) + '">' + esc(PK.ladenName(x)) + '</option>'; }).join("") + '</select></div>'; }
+  function preiseDazu(l) { var alt = S.preise; S.preise = PK.merken(S.preise, l); save("preise"); return function () { S.preise = alt; save("preise"); }; }
+  function zutatKey(t) { var a = V.artikel(t, NW.zutaten || NW); return a && !a.drogerie && a.key ? a.key : gangFuer(t) === "Drogerie & Haushalt" ? haushaltArtikel(t).key : ""; }
+  // ---------------------------------------------------------------- Kassenbon: Preise gleich mitmerken
+  function sparBonPreis(b, a) { if (!fnAn("sparen")) return ""; var p = PK.ausBon({ laden: "x", artikel: [a], liste: b.liste, stimmt: b.stimmt }, { packung: V.packung })[0]; return p ? eur(p.c) + (p.lose ? " je kg" : "") + " · " : ""; }
+  function sparBonMerker(b) { var h = $("#bonpreise"), l = $("#bonladen"); if (h) b.preiseAn = h.checked; if (l) b.ladenWahl = l.value; }
+  function sparBon(b) {
+    if (!fnAn("sparen")) return ""; var n = PK.ausBon(b, { laden: b.laden || "x", packung: V.packung }).length; if (!n) return "";
+    return '<label class="row checkrow"><input type="checkbox" id="bonpreise"' + ((b.preiseAn == null ? b.stimmt === true : b.preiseAn) ? ' checked' : '') + '><span class="main"><span class="title">' + (n === 1 ? '1 Preis merken' : n + ' Preise merken') + '</span><span class="sub">' + (b.stimmt === true ? 'Ohne Tag und Filiale, nur auf diesem Gerät' : 'Bitte erst die Beträge oben vergleichen') + '</span></span></label>' + (b.laden ? '' : ladenFeld("bonladen", true));
+  }
+  function sparBonFertig(b) { sparBonMerker(b); if (!fnAn("sparen") || !(b.preiseAn == null ? b.stimmt === true : b.preiseAn)) return null; var l = PK.ausBon(b, { laden: b.laden || b.ladenWahl, packung: V.packung }); return l.length ? preiseDazu(l) : null; }
+  // ---------------------------------------------------------------- Tippen
+  function sparZahl(id) { var t = String(($("#" + id) || {}).value || "").trim().replace(/\s*€$/, "").replace(",", "."); return /^\d{1,5}(\.\d{1,3})?$/.test(t) ? +t : null; }
+  function sparKlick(a, el) {
+    var x = el.dataset.x;
+    if (a === "spar-auf") sparSheet("start"); else if (a === "spar-geh") sparSheet(el.dataset.s, x);
+    else if (a === "spar-n") { S.prefs.sparLaeden = el.dataset.v === "egal" ? "egal" : +el.dataset.v; save("prefs"); sparSheet("start"); render(); }
+    else if (a === "spar-weg") { var w = JSON.parse(x), alt = S.preise; S.preise = Object.assign({}, PK.pruefen(S.preise)); S.preise.p = S.preise.p.filter(function (y) { return !(y.l === w[0] && y.k === w[1] && y.n === w[2] && y.c === w[3]); }); save("preise"); sparSheet("zutat", w[1]); render(); toastZurueck("Preis gelöscht", function () { S.preise = alt; save("preise"); if ($("#sparblatt")) sparSheet("zutat", w[1]); render(); }); }
+    else if (a === "spar-neu-ok") {
+      var f = $("#sp-n"), n = f.value.replace(/\s+/g, " ").trim(), k = f.dataset.k && f.defaultValue === f.value ? f.dataset.k : zutatKey(n), c = sparZahl("sp-c"), m = sparZahl("sp-m"), e = $("#sp-e").value, p = { l: $("#sp-l").value, k: k, n: n, a: 0, c: c == null ? 0 : Math.round(c * 100), q: "hand" };
+      if (!k) { toast(n ? "Diese Zutat kennt die App nicht" : "Bitte eine Zutat eintragen"); return; } if (!(p.c > 0)) { toast("Bitte einen Preis eintragen, zum Beispiel 1,99"); return; } if (!(m > 0)) { toast("Bitte die Packung eintragen, zum Beispiel 500 g"); return; }
+      p[e === "kg" ? "g" : e === "l" ? "ml" : e] = e === "kg" || e === "l" ? m * 1000 : m; var z = preiseDazu([p]); sparSheet("zutat", k); render(); toastZurueck("Preis gemerkt", function () { z(); if ($("#sparblatt")) sparSheet("zutat", k); render(); });
+    }
+    else if (a === "spar-shop-lesen") {
+      var t = $("#sp-t").value.slice(0, 400000), l = $("#sp-l").value; if (t.trim().length < 20) { toast("Noch kein Text im Feld"); return; } var da = {};
+      UI.sparShop = window.ShopseiteKern.lesen(t, l === "aldi" ? "ALDI Nord" : PK.ladenName(l)).filter(function (y) { return !y.reduziert && !y.aktion && !y.widerspruch; }).map(function (y) { var k2 = zutatKey(y.name), q = Object.assign({ l: l, k: k2, n: y.name, a: 0, c: y.c, q: "shop" }, y.p || {}); return { p: q, ok: !!y.sicher }; }).filter(function (y) { var g = y.p.n + "|" + y.p.c; return y.p.k && !da[g] && (da[g] = 1); }).slice(0, 300); sparSheet("shopda", UI.sparShop);
+    }
+    else if (a === "spar-shop-ok") { var g = (UI.sparShop || []).filter(function (y, i) { var h = $('#sparblatt [data-shop="' + i + '"]'); return h && h.checked; }).map(function (y) { return y.p; }); UI.sparShop = null; if (!g.length) { sparSheet("start"); return; } var zs = preiseDazu(g); sparSheet("start"); render(); toastZurueck(g.length === 1 ? "1 Preis gemerkt" : g.length + " Preise gemerkt", function () { zs(); if ($("#sparblatt")) sparSheet("start"); render(); }); }
+    else if (a === "spar-budget-ok") { var b = sparZahl("sp-b"); if (!(b > 0)) { toast("Bitte einen Betrag eintragen, zum Beispiel 60"); return; } S.prefs.sparBudget = Math.round(b * 100); save("prefs"); sparSheet("start"); render(); }
+    else if (a === "spar-budget-weg") { delete S.prefs.sparBudget; save("prefs"); sparSheet("start"); render(); }
+    else if (a === "spar-liste-weg" || a === "spar-alle-weg") { var v = S.preise; S.preise = PK.pruefen(a === "spar-alle-weg" ? null : { m: S.preise.m, p: S.preise.p.filter(function (y) { return y.q !== "liste"; }) }); save("preise"); sparSheet("preise"); render(); toastZurueck("Gelöscht", function () { S.preise = v; save("preise"); if ($("#sparblatt")) sparSheet("preise"); render(); }); }
+  }
+  document.addEventListener("change", function (ev) {
+    var f = ev.target; if (!f || f.id !== "sp-datei" || !f.files || !f.files[0]) return; if (f.files[0].size > 5e6) { toast("Die Datei ist zu groß"); return; }
+    f.files[0].text().then(function (t) { var l = null; try { l = PK.listeLesen(JSON.parse(t)); } catch (e) { /* unten */ } if (!l) { toast("Das ist keine Preisliste für die Kombüse"); return; } preiseDazu(l.p); S.meta.preisliste = { name: l.name, von: l.von }; save("meta"); if ($("#sparblatt")) sparSheet("preise"); render(); toast(l.p.length + " Preise geladen"); }, function () { toast("Die Datei lässt sich nicht lesen"); });
+  });
   // ------------------------------------------------------------------ Ansicht: Vorrat
   var STUFE_TEXT = { da: "da", wenig: "wenig", leer: "leer" };
   // Kreis: voll = da, halb = wenig, leer (Jakob, 24.12.2026)
@@ -14935,7 +16022,7 @@ root.RezeptKern = api;
     var jetzt = Date.now(), std = K.standardVorrat(), l = [], keys = {}; ortHalt();
     Object.keys(S.pantry).concat(Object.keys(std).filter(function (k) { return !S.pantry[k]; })).forEach(function (k) {
       if (keys[k]) return; keys[k] = 1; var e = S.pantry[k], st = e ? V.stufe(e, k, jetzt) : std[k].have ? "da" : "leer", name = V.anzeige(k, e && e.name), gang = gangFuer(name, e && e.gang);
-      l.push({ k: k, st: st, name: name, ort: ortVon(k, gang), noch: e && e.g != null && e.kauf && st !== "leer" ? Math.ceil((e.halt || V.haltbar(k, e.gang)) - (jetzt - e.kauf) / 864e5) : null });
+      l.push({ k: k, st: st, name: name, ort: ortVon(k, gang), noch: e && e.g != null && e.kauf && st !== "leer" ? Math.ceil((e.halt || V.haltbar(k, e.gang)) - (jetzt - V.kaufVon(e, k, jetzt)) / 864e5) : null });
     });
     return l.sort(function (a, b) { return a.name.localeCompare(b.name, "de"); });
   }
@@ -15041,10 +16128,10 @@ root.RezeptKern = api;
     var euro = function (c) { return (c / 100).toFixed(2).replace(".", ",") + " €"; };
     sheet('<h2>' + b.artikel.length + ' Artikel erkannt</h2>' + (b.laden ? '<p class="small muted">Laden: ' + esc(b.laden) + '</p>' : '') +
       (b.stimmt ? '<p class="small bonok">' + ic("check") + '<span>Alles gelesen: ' + b.zeilen + ' Zeilen, Summe ' + euro(b.summe) + ' stimmt.</span></p>' : b.zeilen ? '<p class="small muted">' + (b.stimmt === false ? 'Nicht jeder Betrag war lesbar. Schau kurz, ob etwas fehlt.' : 'Ohne Summe kann die App nicht prüfen, ob etwas fehlt.') + '</p>' : '') + '<div class="group bonliste">' + b.artikel.map(function (x, n) {
-      return '<div class="row"><span class="main"><span class="title">' + esc(x.name) + '</span><span class="sub">' + esc((x.anzahl > 1 ? x.anzahl + " × " : "") + (x.gang === "Drogerie & Haushalt" ? "" : mengeKurz(x.g, x.gang, x.allgemein || x.name) + " · ") + "Bon: " + x.zeile) + '</span></span><button class="ibtn" data-a="bon-weg" data-n="' + n + '" data-k="' + esc(x.key) + '" aria-label="' + esc(x.name) + ' nicht übernehmen">' + ic("x") + '</button></div>'; }).join("") + '</div>' +
+      return '<div class="row"><span class="main"><span class="title">' + esc(x.name) + '</span><span class="sub">' + esc((x.anzahl > 1 ? x.anzahl + " × " : "") + (x.gang === "Drogerie & Haushalt" ? "" : mengeKurz(x.g, x.gang, x.allgemein || x.name) + " · ") + sparBonPreis(b, x) + "Bon: " + x.zeile) + '</span></span><button class="ibtn" data-a="bon-weg" data-n="' + n + '" data-k="' + esc(x.key) + '" aria-label="' + esc(x.name) + ' nicht übernehmen">' + ic("x") + '</button></div>'; }).join("") + '</div>' +
       (b.unbekannt.length ? '<p class="small muted">Nicht zugeordnet – antippen und der App zeigen, was es ist:</p><div class="lmvor">' + b.unbekannt.slice(0, 12).map(function (u, n) { return '<button class="chip" data-a="bon-zuordnen" data-n="' + n + '">' + esc(u) + '</button>'; }).join("") + '</div>' : '') +
       (b.kein && b.kein.length ? '<p class="small muted">Wohl kein Lebensmittel, bleibt draußen: ' + b.kein.map(esc).join(", ") + '</p>' : '') +
-      '<button class="btn accent" data-a="bon-ok">In den Vorrat</button><button class="btn soft" data-a="bon-mehr">Bon geht weiter: noch ein Foto</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>');
+      sparBon(b) + '<button class="btn accent" data-a="bon-ok">In den Vorrat</button><button class="btn soft" data-a="bon-mehr">Bon geht weiter: noch ein Foto</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>');
   }
   // Eingekauftes übernehmen und auf der Einkaufsliste abhaken
   function eingekauft(liste) {
@@ -15059,8 +16146,8 @@ root.RezeptKern = api;
     return function () { S.pantry = JSON.parse(vorP); S.shopping = JSON.parse(vorS); save("pantry"); save("shopping"); };
   }
   function bonUebernehmen() {
-    var b = UI.bon; if (!b) return; UI.bon = null; b.artikel.forEach(function (x) { x.quelle = "bon"; x.laden = b.laden; });
-    var zur = eingekauft(b.artikel); closeSheet(); render(); toastZurueck(b.artikel.length + " Zutaten im Vorrat", zur);
+    var b = UI.bon; if (!b) return; var zurP = sparBonFertig(b); UI.bon = null; b.artikel.forEach(function (x) { x.quelle = "bon"; x.laden = b.laden; });
+    var zur = eingekauft(b.artikel); closeSheet(); render(); toastZurueck(b.artikel.length + " Zutaten im Vorrat" + (zurP ? ", Preise gemerkt" : ""), function () { zur(); if (zurP) zurP(); });
   }
 
   // ------------------------------------------------------------------ Rezept fotografieren (Jakob, 26.12.2026): Kochbuch, Zeitschrift, ausgedruckter Zettel
@@ -15421,7 +16508,7 @@ root.RezeptKern = api;
       '<div class="field"><label class="mitinfo">Rezepte ohne Foto' + erklaer("Beispielbilder", '<p>Beispielbilder sind mit KI erstellt und erscheinen, wenn eines zum Gericht passt.</p>') + '</label><div class="seg" role="group" aria-label="Rezepte ohne Foto">' + [["bild", "Beispielbild"], ["farbe", "Farbfläche"], ["symbol", "Symbol"]].map(function (x) {
         return '<button data-a="pref-ohnefoto" data-v="' + x[0] + '" aria-pressed="' + ((p.ohneFoto || "bild") === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>'; } },
     funktionen: { t: "Funktionen", i: "sparkle", s: "Bereiche und Helfer an oder aus", h: function () {
-      return '<p class="small muted" style="padding-inline:4px">Was du ausschaltest, verschwindet aus der App.</p>' + '<div class="sec-head"><h2>Bereiche</h2></div>' + funktionsFelder("pref-funktion") + (fnAn("vorrat") ? '<div class="sec-head"><h2>Vorrat schneller füllen</h2></div>' + funktionsFelder("pref-funktion", FUNKTIONEN_EXTRA) : '') + '<div class="sec-head"><h2>Im Rezept</h2></div>' + pruefRow() + sprEinstellung(); } },
+      return '<p class="small muted" style="padding-inline:4px">Was du ausschaltest, verschwindet aus der App.</p>' + '<div class="sec-head"><h2>Bereiche</h2></div>' + funktionsFelder("pref-funktion") + (fnAn("vorrat") ? '<div class="sec-head"><h2>Vorrat schneller füllen</h2></div>' + funktionsFelder("pref-funktion", FUNKTIONEN_EXTRA) : '') + (fnAn("einkauf") ? '<div class="sec-head"><h2>Im Einkauf</h2></div>' + funktionsFelder("pref-funktion", FUNKTIONEN_SPAREN) : '') + '<div class="sec-head"><h2>Im Rezept</h2></div>' + pruefRow() + sprEinstellung(); } },
     holen: { t: "Rezepte holen", i: "share", s: "Kurzbefehl, Instagram-Export, nicht Gespeichertes", h: function () { return (
       '<section class="sec"><div class="sec-head"><h2>Instagram</h2></div>' + '<div class="group"><button class="row" data-a="export-anleitung">' + ic("file") + '<span class="main"><span class="title">Alle aus Instagram holen</span><span class="sub">Instagram-Export (ZIP oder JSON) einlesen – nur neue Rezepte kommen dazu</span></span>' + ic("chev", "chev") + '</button></div>' + '<div class="group"><button class="row" data-a="setup">' + ic("share") + '<span class="main"><span class="title">Kurzbefehl einrichten</span><span class="sub">„In die Kombüse“ im Teilen-Menü' + (scVersion() ? ' · Version ' + (scVersion() === "komplett" ? "Komplett" : "Einfach") : '') + '</span></span>' + ic("chev", "chev") + '</button></div></section>' +
       (verworfene().length ? '<section class="sec"><div class="group"><button class="row" data-a="verworfen-zeigen">' + ic("x") + '<span class="main"><span class="title">Nicht gespeichert</span><span class="sub">' + verworfene().length + ' Rezept' + (verworfene().length === 1 ? '' : 'e') + ', 30 Tage aufgehoben</span></span></button></div></section>' : '') + ''); } },
@@ -15473,7 +16560,7 @@ root.RezeptKern = api;
   // Speicherplatz: eigene Daten gezählt, den Rest (App, Bilder, Übersetzer) meldet das Gerät
   function mb(b) { return b < 1048576 ? Math.max(1, Math.round(b / 1024)) + " KB" : (b / 1048576).toFixed(b < 1e7 ? 1 : 0).replace(".", ",") + " MB"; }
   function speicherAnzeige() {
-    var gr = function (x) { return JSON.stringify(x || {}).length; }, rez = gr(S.recipes), fo = gr(S.fotos), rest = gr(S.pantry) + gr(S.shopping) + gr(S.plan) + gr(S.lernen) + gr(S.prefs) + gr(S.meta) + gr(S.listen) + gr(S.zuord) + gr(S.kompass) + gr(S.protokoll);
+    var gr = function (x) { return JSON.stringify(x || {}).length; }, rez = gr(S.recipes), fo = gr(S.fotos), rest = gr(S.pantry) + gr(S.shopping) + gr(S.plan) + gr(S.lernen) + gr(S.prefs) + gr(S.meta) + gr(S.listen) + gr(S.zuord) + gr(S.kompass) + gr(S.preise) + gr(S.protokoll);
     var z = function (t, w, id) { return '<div class="row"><span class="main">' + t + '</span><span class="muted num"' + (id ? ' id="' + id + '"' : '') + '>' + w + '</span></div>'; };
     if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) { var a = $("#sp-app"), g = $("#sp-alles"); if (a && e.usage) { a.textContent = mb(Math.max(0, e.usage - rez - fo - rest)); g.textContent = mb(e.usage); } }, function () {});
     return '<section class="sec"><div class="sec-head"><h2>Speicherplatz</h2></div><div class="group">' + z("Rezepte", mb(rez)) + z("Deine Fotos", mb(fo)) + z("Vorrat, Listen, Gelerntes", mb(rest)) + z("App, Bilder und Übersetzer", "unbekannt", "sp-app") + z("<b>Zusammen</b>", "unbekannt", "sp-alles") + '</div></section>';
@@ -15481,8 +16568,8 @@ root.RezeptKern = api;
   // „Ich & Haushalt“ (Jakob, 12.12.): alles, was die Person und ihren Haushalt betrifft – bleibt auf ihren Geräten
   var NIVEAUS = [["einsteiger", "Einsteiger", "einfache Rezepte, mehr Hinweise"], ["geuebt", "Geübt", "koche regelmäßig"], ["profi", "Profi", "darf gern aufwendig sein"]];
   var FUNKTIONEN = [["einkauf", "Einkaufsliste", "bag", "Was dir für Rezepte fehlt"], ["vorrat", "Vorrat", "jar", "Was du zu Hause hast"], ["woche", "Wochenplan", "clock", "Was du wann kochst"], ["kompass", "Kompass", "compass", "Was in deinen Gerichten selten vorkam"]];
-  var FUNKTIONEN_EXTRA = [["bon", "Kassenbon einlesen", "file", "Foto genügt. Bleibt auf dem Gerät"], ["barcode", "Barcode scannen", "camera", "Nur die Nummer geht an Open Food Facts"]]; // erst einschalten (Jakob, 24.12.); in der Test-App von Anfang an da (Jakob, 25.12.)
-  function fnAn(k) { if (k === "kompass") return kpAn(); var f = S.prefs.funktionen || {}; if (k === "bon" || k === "barcode") return (f[k] == null ? TESTPROTOKOLL : f[k] === true) && f.vorrat !== false; return f[k] !== false; }
+  var FUNKTIONEN_EXTRA = [["bon", "Kassenbon einlesen", "file", "Foto genügt. Bleibt auf dem Gerät"], ["barcode", "Barcode scannen", "camera", "Nur die Nummer geht an Open Food Facts"]]; var FUNKTIONEN_SPAREN = [["sparen", "Preise vergleichen", "bag", "Aus deinen Bons. Bleibt auf dem Gerät"]]; // erst einschalten (Jakob, 24.12.); in der Test-App von Anfang an da (Jakob, 25.12.)
+  function fnAn(k) { if (k === "kompass") return kpAn(); var f = S.prefs.funktionen || {}; if (k === "bon" || k === "barcode") return (f[k] == null ? TESTPROTOKOLL : f[k] === true) && f.vorrat !== false; if (k === "sparen") return (f[k] == null ? TESTPROTOKOLL : f[k] === true) && f.einkauf !== false; return f[k] !== false; }
   // Küchen-Rundgang: eigene 3D-Küche, sechs Bereiche, 54 Geräte. Beim Einrichten und unter „Ich & Haushalt“ → „Deine Küche“ (Jakob, 25.12.2026)
   var KUECHE = [
 ["Arbeitsplatte","Mixen, rühren, zerkleinern",["Pürierstab","Handrührgerät","Küchenmaschine","Standmixer","Zerkleinerer","Thermomix","Mörser","Gewürzmühle","Passiermühle"]],
@@ -15913,7 +17000,7 @@ root.RezeptKern = api;
   }
   function kontoNummer() { var id = String((S.konto && S.konto.id) || "").replace(/[^a-z0-9]/gi, "").toUpperCase(); return id ? "K-" + id.slice(0, 4) + "-" + id.slice(4, 8) : "–"; }
   function backupData() {
-    return JSON.stringify({ app: "rezeptbuch", version: 1, erstellt: new Date().toISOString(), konto: S.konto ? { id: S.konto.id, erstellt: S.konto.erstellt } : null, recipes: S.recipes, pantry: S.pantry, shopping: S.shopping, follow: S.follow, zuord: S.zuord, lernen: S.lernen, prefs: S.prefs, plan: S.plan, listen: S.listen, fotos: S.fotos, kompass: S.kompass, portionen: S.meta.portionen || {}, planOk: S.meta.planOk || {}, esser: S.meta.esser || {}, produkte: S.meta.produkte || {} }, null, 0);
+    return JSON.stringify({ app: "rezeptbuch", version: 1, erstellt: new Date().toISOString(), konto: S.konto ? { id: S.konto.id, erstellt: S.konto.erstellt } : null, recipes: S.recipes, pantry: S.pantry, shopping: S.shopping, follow: S.follow, zuord: S.zuord, lernen: S.lernen, prefs: S.prefs, plan: S.plan, listen: S.listen, fotos: S.fotos, kompass: S.kompass, preise: S.preise, portionen: S.meta.portionen || {}, planOk: S.meta.planOk || {}, esser: S.meta.esser || {}, produkte: S.meta.produkte || {} }, null, 0);
   }
   function doBackup() {
     if (/claude|claudeusercontent/.test(location.hostname)) { toast("Sichern funktioniert in der installierten App, nicht in dieser Vorschau"); return; }
@@ -15947,8 +17034,9 @@ root.RezeptKern = api;
     ["tassenOriginal", "vorlesen"].forEach(function (k) { if (typeof p[k] === "boolean") P[k] = p[k]; }); if ([0, 1, 2, 3].indexOf(p.stimmeTempo) !== -1) P.stimmeTempo = p.stimmeTempo;
     if (typeof p.erstbefragung === "number") P.erstbefragung = p.erstbefragung; if (istObjekt(p.einf)) { P.einf = {}; EINF_FRAGEN.forEach(function (k) { if (p.einf[k] === true) P.einf[k] = true; }); }
     var g = texte(p.geraete, 80), e = texte(p.geraeteEigen, 30); if (g) P.geraete = K.geraeteUmstellen(g); if (e) P.geraeteEigen = e;
-    if (istObjekt(p.funktionen)) { P.funktionen = {}; FUNKTIONEN.concat(FUNKTIONEN_EXTRA).forEach(function (f) { if (typeof p.funktionen[f[0]] === "boolean") P.funktionen[f[0]] = p.funktionen[f[0]]; }); }
+    if (istObjekt(p.funktionen)) { P.funktionen = {}; FUNKTIONEN.concat(FUNKTIONEN_EXTRA, FUNKTIONEN_SPAREN).forEach(function (f) { if (typeof p.funktionen[f[0]] === "boolean") P.funktionen[f[0]] = p.funktionen[f[0]]; }); }
     if (istObjekt(p.orte)) { P.orte = {}; Object.keys(p.orte).slice(0, 2000).forEach(function (k) { if (typeof p.orte[k] === "string") P.orte[k] = p.orte[k].slice(0, 40); }); }
+    if ([1, 2, "egal"].indexOf(p.sparLaeden) !== -1) P.sparLaeden = p.sparLaeden; if (p.sparBudget > 0 && p.sparBudget <= 1e7) P.sparBudget = Math.round(p.sparBudget);
     if (Array.isArray(p.kacheln)) P.kacheln = texte(p.kacheln, 20);
     save("prefs"); applyTheme();
   }
@@ -15982,6 +17070,7 @@ root.RezeptKern = api;
     Object.keys(j.fotos || {}).forEach(function (k) { if (!S.fotos[k]) S.fotos[k] = j.fotos[k]; }); // Fotos vom Essen (eigene)
     Object.keys(j.follow || {}).forEach(function (k) { if (!S.follow[k]) S.follow[k] = j.follow[k]; });
     if (frisch) persoenlichesUebernehmen(j.prefs, j.portionen);
+    if (j.preise.p.length) { S.preise = PK.merken(j.preise, PK.pruefen(S.preise).p); save("preise"); }
     if (j.kompass.l.length || j.kompass.ziele.length) { var kpD = kpDaten(), kpDa = {}; kpD.l.forEach(function (x) { kpDa[x.t] = 1; }); kpD.l = kpD.l.concat(j.kompass.l.filter(function (x) { return !kpDa[x.t]; })); if (frisch) { kpD.ziele = j.kompass.ziele; kpD.seit = j.kompass.seit; kpD.b12 = j.kompass.b12; } save("kompass"); }
     if (Array.isArray(j.shopping && j.shopping.list)) j.shopping.list.forEach(function (x) { if (istObjekt(x) && S.recipes[x.id] && x.servings > 0 && x.servings <= 100 && !S.shopping.list.some(function (y) { return y.id === x.id; })) { S.shopping.list.push({ id: x.id, servings: +x.servings }); save("shopping"); } });
     if (frisch && istObjekt(j.lernen) && j.lernen.app === "rezeptbuch-lernen") { // neues iPhone: alles Gelernte, nur in der erwarteten Form
@@ -16247,6 +17336,11 @@ root.RezeptKern = api;
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
+    { id: 12, version: "0.20.95", punkte: [
+      "Neu im Einkauf: Preise vergleichen. Lies Kassenbons ein, dann siehst du, wo deine Liste weniger kostet. Alles bleibt auf deinem Gerät.",
+      "Allergene: „glutenfrei“ in einem Tipp oder Hashtag nimmt die Gluten-Warnung bei Weizen nicht mehr weg.",
+      "Vorrat: Nachgekauftes macht ältere Ware nicht mehr frisch."
+    ] },
     { id: 11, version: "0.20.94", punkte: [
       "Barcode: Die Kamera läuft in der App mit. Sobald der Code erkannt ist, geht es von selbst weiter."
     ] },
@@ -16783,6 +17877,7 @@ root.RezeptKern = api;
     if (/^einf-/.test(a)) { einfKlick(a, el); return; }
     if (/^kp-|^nw-auf$/.test(a)) { kpKlick(a, el); return; } if (/^spr-/.test(a)) { sprKlick(a, el); return; }
     if (/^kind-/.test(a)) { kindKlick(a, el); return; }
+    if (/^spar-/.test(a)) { sparKlick(a, el); return; }
     if (/^rf-/.test(a)) { rfKlick(a, el); return; }
     if (/^stimme-/.test(a)) { stimmeKlick(a, el); return; }
     if (/^(laden-|gang-(reihe|hoch|runter)|oft-)/.test(a)) { ladenKlick(a, el); return; }
@@ -17113,7 +18208,7 @@ root.RezeptKern = api;
       case "bon-text": bonTextSheet(); break;
       case "bon-stopp": UI.bonLauf = 0; if (UI.bonWorker) { UI.bonWorker.terminate(); UI.bonWorker = null; } closeSheet(); break;
       case "bon-lesen": bonAuswerten(); break;
-      case "bon-weg": if (UI.bon) { UI.bon.artikel.splice(+el.dataset.n, 1); bonErgebnis(); } break;
+      case "bon-weg": if (UI.bon) { sparBonMerker(UI.bon); UI.bon.artikel.splice(+el.dataset.n, 1); bonErgebnis(); } break;
       case "bon-ok": bonUebernehmen(); break;
       case "barcode": barcodeSheet(); break;
       case "barcode-nr": var bn = (($("#ean") || {}).value || "").replace(/\D/g, ""); if (/^(\d{8}|\d{12,13})$/.test(bn) && V.pruefziffer(bn.length === 12 ? "0" + bn : bn)) barcodeSuchen(bn.length === 12 ? "0" + bn : bn); else toast("Bitte alle Ziffern unter dem Strichcode eingeben"); break;
@@ -17307,7 +18402,7 @@ root.RezeptKern = api;
 
   // ------------------------------------------------------------------ Start
   dbOpen().then(function () {
-    return Promise.all(["fotos", "recipes", "pantry", "shopping", "follow", "zuord", "meta", "prefs", "lernen", "plan", "listen", "konto", "kompass"].concat(TESTPROTOKOLL ? ["protokoll"] : []).map(function (k) { return dbGet(k).then(function (v) { if (v) S[k] = (k === "meta" || k === "prefs") ? Object.assign(S[k], v) : v; }); }));
+    return Promise.all(["fotos", "recipes", "pantry", "shopping", "follow", "zuord", "meta", "prefs", "lernen", "plan", "listen", "konto", "kompass", "preise"].concat(TESTPROTOKOLL ? ["protokoll"] : []).map(function (k) { return dbGet(k).then(function (v) { if (v) S[k] = (k === "meta" || k === "prefs") ? Object.assign(S[k], v) : v; }); }));
   }).then(function () {
     speicherHeilen();
     if (!S.lernen || S.lernen.app !== "rezeptbuch-lernen") S.lernen = K.neuerLernspeicher();
