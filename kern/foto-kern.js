@@ -61,7 +61,8 @@
       var l = zeilen(tsv), koerper = mitte(l.filter(function (z) { return z.t.length > 12; }).map(function (z) { return z.h; })) || 1;
       // Kopf- und Fußzeilen mit Seitenzahl
       var unten = Math.max.apply(null, l.map(function (z) { return z.y; }).concat(0)), oben = Math.min.apply(null, l.map(function (z) { return z.y; }).concat(1e9));
-      l = l.filter(function (z) { return !((z.y > unten - koerper * 2 || z.y < oben + koerper * 2) && z.t.length < 45 && (/^\d{1,3}$/.test(z.t) || z.h < koerper * 0.95 && (/^\d{1,3} \D+$|^\D+ \d{1,3}$/.test(z.t)))); });
+      var inListe = function (z) { return hatMenge(z.t) && l.some(function (q) { return q !== z && Math.abs(q.x - z.x) < koerper && Math.abs(q.y - z.y) < koerper * 3.5 && hatMenge(q.t); }); }; // „2 Eier“ als letzte Zutat unten auf der Seite ist keine Seitenzahl
+      l = l.filter(function (z) { return inListe(z) || !((z.y > unten - koerper * 2 || z.y < oben + koerper * 2) && z.t.length < 45 && (/^\d{1,3}$/.test(z.t) || z.h < koerper * 0.95 && (/^\d{1,3} \D+$|^\D+ \d{1,3}$/.test(z.t)))); });
       l.forEach(function (z) { z.s = n; z.rel = z.h / koerper; }); alle = alle.concat(l);
     });
     if (!alle.length) return out;

@@ -567,6 +567,7 @@
           break;
         }
         var emb2 = /Gefällt|Liked by|class="Caption"/.test(txt2) ? K.parseInstagramEmbed(txt2) : null;
+        var mr2 = K.mehrereRezepte(emb2 ? emb2.caption : txt2); if (mr2 && mr2.teile.length >= 2) { UI.pasteText = ""; mehrereSheet({ caption: emb2 ? emb2.caption : txt2, account: emb2 ? emb2.account : "", url: "" }, mr2); break; }
         startDraft({ caption: emb2 ? emb2.caption : txt2, account: emb2 ? emb2.account : "", url: "" }); render(); break;
       case "drop-draft": UI.draft = null; UI.pasteText = ""; render(); break;
       case "save-draft":

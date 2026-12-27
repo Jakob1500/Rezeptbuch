@@ -2031,5 +2031,1359 @@
     "diet": "vegan"
    }
   }
+ ],
+ "Neu": [
+  {
+   "n": "Wok ohne Punkte, Emoji-Zutaten",
+   "text": "Schneller Asia-Wok für stressige Tage 🥢🔥\n\nDas kommt rein:\n🍜 200g Mie-Nudeln\n🥦 1 kleiner Brokkoli\n🥕 2 Möhren\n🧄 2 Zehen Knoblauch\n🥄 4 EL Sojasauce\n🍯 1 EL Ahornsirup\n🌰 1 Handvoll Cashewkerne\n\nSo geht's:\n👉 Nudeln in heißem Wasser einweichen\n👉 Brokkoli in Röschen teilen, Möhren in Stifte schneiden\n👉 Knoblauch und Gemüse im Wok scharf anbraten\n👉 Sojasauce mit Ahornsirup verrühren und zugeben\n👉 Nudeln untermischen, Cashews drüber und genießen\n\nMarkiert jemanden, der das kochen soll 😋\n#wok #schnellekueche",
+   "soll": {
+    "zut": [
+     [
+      "nudel",
+      200,
+      "g"
+     ],
+     [
+      "brokkoli",
+      1
+     ],
+     [
+      "möhre|karotte",
+      2
+     ],
+     [
+      "knoblauch",
+      2
+     ],
+     [
+      "sojasauce",
+      4,
+      "EL"
+     ],
+     [
+      "ahornsirup",
+      1,
+      "EL"
+     ],
+     [
+      "cashew",
+      1,
+      "Handvoll"
+     ]
+    ],
+    "schritte": 5,
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Carbonara mit Guanciale",
+   "text": "Carbonara, wie sie sein soll 🇮🇹\n\nZutaten für 2 Personen\n200 g Spaghetti\n100 g Guanciale\n3 Eigelb\n50 g Pecorino\nfrisch gemahlener Pfeffer\n\nZubereitung\n1. Guanciale in Streifen schneiden und langsam auslassen.\n2. Eigelb mit Pecorino und viel Pfeffer verrühren.\n3. Spaghetti al dente kochen, etwas Kochwasser auffangen.\n4. Nudeln zum Guanciale geben, vom Herd nehmen und die Eimasse unterziehen.\n\nBitte keine Sahne!!! 😤",
+   "soll": {
+    "zut": [
+     [
+      "spaghetti",
+      200,
+      "g"
+     ],
+     [
+      "guanciale",
+      100,
+      "g"
+     ],
+     [
+      "eigelb",
+      3
+     ],
+     [
+      "pecorino",
+      50,
+      "g"
+     ],
+     [
+      "pfeffer",
+      null
+     ]
+    ],
+    "schritte": 4,
+    "portionen": 2,
+    "titel": "Carbonara",
+    "diet": "fleisch"
+   }
+  },
+  {
+   "n": "Baiser mit Eiweiß",
+   "text": "Zitronen-Baiser\n\n4 Eiweiß\n200 g Puderzucker\n1 TL Zitronensaft\n1 Prise Salz\n\nEiweiß mit Salz steif schlagen. Puderzucker nach und nach einrieseln lassen. Zitronensaft unterrühren. Mit dem Spritzbeutel Tupfen aufs Blech setzen und bei 100 °C 90 Minuten trocknen.",
+   "soll": {
+    "zut": [
+     [
+      "eiweiß",
+      4
+     ],
+     [
+      "puderzucker",
+      200,
+      "g"
+     ],
+     [
+      "zitronensaft",
+      1,
+      "TL"
+     ],
+     [
+      "salz",
+      1,
+      "Prise"
+     ]
+    ],
+    "schritte": 4,
+    "schritteMin": 3,
+    "titel": "Baiser",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Zwei Smoothies nummeriert",
+   "text": "2 Smoothies für den Start in die Woche 💪\n\n1) Grüner Power-Smoothie\nZutaten:\n1 Banane\n2 Handvoll Spinat\n250 ml Haferdrink\nZubereitung:\nAlles in den Mixer geben und cremig mixen.\n\n2) Beeren-Traum\nZutaten:\n150 g TK-Beeren\n200 g Naturjoghurt\n1 EL Honig\nZubereitung:\nBeeren kurz antauen lassen.\nMit Joghurt und Honig pürieren.\n\nWelcher ist dein Favorit?",
+   "soll": {
+    "mehrere": 2,
+    "zut": []
+   }
+  },
+  {
+   "n": "Rabattcode und Pers.",
+   "text": "Ofen-Feta mit Tomaten 🍅\n\nAnzeige | Mit GLUECK10 bekommst du 10 % auf die Pfannen von @kochshop\n\nFür 3 Pers.\n250 g Feta\n500 g Kirschtomaten\n4 EL Olivenöl\n2 Knoblauchzehen\n1 TL Oregano\n300 g Penne\n\n1. Tomaten, Öl, Knoblauch und Oregano in eine Form geben.\n2. Feta in die Mitte setzen und 30 Min. bei 200 Grad backen.\n3. Penne kochen.\n4. Alles zerdrücken und mit den Nudeln mischen.",
+   "soll": {
+    "zut": [
+     [
+      "feta",
+      250,
+      "g"
+     ],
+     [
+      "tomate",
+      500,
+      "g"
+     ],
+     [
+      "olivenöl",
+      4,
+      "EL"
+     ],
+     [
+      "knoblauch",
+      2
+     ],
+     [
+      "oregano",
+      1,
+      "TL"
+     ],
+     [
+      "penne",
+      300,
+      "g"
+     ]
+    ],
+    "schritte": 4,
+    "portionen": 3,
+    "diet": "vegetarisch",
+    "titel": "Ofen-Feta"
+   }
+  },
+  {
+   "n": "Gulasch Std. und Min.",
+   "text": "Rindergulasch nach Mamas Art\n\nVorbereitung: 25 Min. | Garzeit: 2 Std. 30 Min.\n\nZutaten (6 Personen)\n1,5 kg Rindfleisch\n1 kg Zwiebeln\n2 EL Butterschmalz\n3 EL Paprikapulver edelsüß\n500 ml Rinderbrühe\n2 EL Tomatenmark\n\nZubereitung\nFleisch in große Würfel schneiden\nButterschmalz erhitzen und das Fleisch portionsweise anbraten\nZwiebeln grob würfeln und mitrösten\nTomatenmark und Paprikapulver einrühren\nMit Brühe aufgießen und zugedeckt schmoren lassen",
+   "soll": {
+    "zut": [
+     [
+      "rind",
+      1.5,
+      "kg"
+     ],
+     [
+      "zwiebel",
+      1,
+      "kg"
+     ],
+     [
+      "butterschmalz",
+      2,
+      "EL"
+     ],
+     [
+      "paprikapulver",
+      3,
+      "EL"
+     ],
+     [
+      "rinderbrühe",
+      500,
+      "ml"
+     ],
+     [
+      "tomatenmark",
+      2,
+      "EL"
+     ]
+    ],
+    "schritte": 5,
+    "portionen": 6,
+    "zeit": 175,
+    "titel": "gulasch",
+    "diet": "fleisch"
+   }
+  },
+  {
+   "n": "Gesprochen: Chili, große Zahlwörter",
+   "text": "Das beste Chili sin Carne 🌶️ Rezept im Video!",
+   "ton": "Hallo zusammen, heute zeige ich euch mein Chili sin Carne. Dafür braucht ihr vierhundert Gramm Kidneybohnen, achthundert Gramm stückige Tomaten, zwei Zwiebeln, drei Esslöffel Olivenöl und hundertfünfzig Gramm Mais. Als Erstes schwitzt ihr die Zwiebeln im Olivenöl an. Danach kommen die Tomaten dazu. Dann lasst ihr das Ganze fünfundvierzig Minuten köcheln. Zum Schluss gebt ihr Bohnen und Mais rein und wärmt sie noch mal auf. Speichert euch das Video ab und bis zum nächsten Mal.",
+   "soll": {
+    "zut": [
+     [
+      "kidneybohne",
+      400,
+      "g"
+     ],
+     [
+      "tomate",
+      800,
+      "g"
+     ],
+     [
+      "zwiebel",
+      2
+     ],
+     [
+      "olivenöl",
+      3,
+      "EL"
+     ],
+     [
+      "mais",
+      150,
+      "g"
+     ]
+    ],
+    "schritte": 4,
+    "mehr": 2,
+    "titel": "Chili",
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Gesprochen: du-Form ohne Satzzeichen",
+   "text": "Bananenpfannkuchen, nur 3 Zutaten\n\n2 Bananen\n3 Eier\n60 g Haferflocken",
+   "ton": "als erstes zerdrückst du die bananen mit einer gabel dann rührst du die eier und die haferflocken unter jetzt lässt du den teig zehn minuten quellen danach backst du kleine pfannkuchen in etwas öl aus",
+   "soll": {
+    "zut": [
+     [
+      "banane",
+      2
+     ],
+     [
+      "ei",
+      3
+     ],
+     [
+      "haferflocken",
+      60,
+      "g"
+     ]
+    ],
+    "schritte": 4,
+    "schritteMin": 3,
+    "mehr": 1,
+    "titel": "pfannkuchen",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Gesprochen englisch: Pancakes",
+   "text": "Fluffy pancakes 🥞 save for the weekend!",
+   "ton": "Hey everyone, today we're making the fluffiest pancakes. You'll need two hundred and fifty grams of flour, three hundred milliliters of milk, two eggs, one tablespoon of baking powder and twenty five grams of butter. First whisk the flour with the baking powder. Then add the milk and the eggs and stir until smooth. Let the batter rest for fifteen minutes. Finally fry the pancakes in butter until golden on both sides. Don't forget to follow for more.",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      250,
+      "g"
+     ],
+     [
+      "milch",
+      300,
+      "ml"
+     ],
+     [
+      "ei",
+      2
+     ],
+     [
+      "backpulver",
+      1,
+      "EL"
+     ],
+     [
+      "butter",
+      25,
+      "g"
+     ]
+    ],
+    "schritte": 4,
+    "mehr": 2,
+    "schritteMin": 3,
+    "titel": "Pancake",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Englisch ohne Punkte",
+   "text": "15-Minute Garlic Butter Shrimp 🍤\n\nServes 2\n\nIngredients:\n300g shrimp, peeled\n3 tbsp butter\n4 cloves garlic, minced\n1 lemon, juiced\n1 tsp chili flakes\nhandful of parsley\n\nMethod:\nMelt the butter in a large pan\nAdd garlic and chili flakes and cook for 1 minute\nAdd the shrimp and fry for 2 minutes per side\nSqueeze over the lemon juice\nScatter with parsley and serve with crusty bread\n\nTag a seafood lover 👇",
+   "soll": {
+    "zut": [
+     [
+      "garnele|shrimp",
+      300,
+      "g"
+     ],
+     [
+      "butter",
+      3,
+      "EL"
+     ],
+     [
+      "knoblauch",
+      4
+     ],
+     [
+      "zitrone",
+      1
+     ],
+     [
+      "chili",
+      1,
+      "TL"
+     ],
+     [
+      "petersilie",
+      null
+     ]
+    ],
+    "schritte": 5,
+    "portionen": 2,
+    "zeit": 15,
+    "diet": "fisch"
+   }
+  },
+  {
+   "n": "Englisch: discount code",
+   "text": "Creamy Tomato Orzo\n\nUse my code LINA20 for 20% off your first box!\n\nWhat you need (serves 4)\n300 g orzo\n2 tbsp olive oil\n1 onion, finely chopped\n400 g canned tomatoes\n700 ml vegetable stock\n100 g cream cheese\n60 g spinach\n\n1. Heat the oil and soften the onion.\n2. Stir in the orzo and toast for 1 minute.\n3. Add tomatoes and stock, then simmer for 12 minutes.\n4. Stir through the cream cheese and spinach.",
+   "soll": {
+    "zut": [
+     [
+      "orzo",
+      300,
+      "g"
+     ],
+     [
+      "olivenöl",
+      2,
+      "EL"
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "tomate",
+      400,
+      "g"
+     ],
+     [
+      "gemüsebrühe",
+      700,
+      "ml"
+     ],
+     [
+      "frischkäse",
+      100,
+      "g"
+     ],
+     [
+      "spinat",
+      60,
+      "g"
+     ]
+    ],
+    "schritte": 4,
+    "portionen": 4,
+    "titel": "Orzo",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Abgeschnitten … mehr",
+   "text": "Spinat-Lachs-Lasagne 💚\n\nZutaten für 4 Portionen:\n400 g Lachsfilet\n500 g Blattspinat\n250 g Lasagneplatten\n400 ml Milch\n40 g Butter\n40 g Mehl\n150 g geriebener Käse\n\nZubereitung:\n1. Aus Butter, Mehl und Milch eine Béchamelsoße kochen.\n2. Spinat zusammenfallen lassen und würzen.\n3. Lachs in Würfel schnei… mehr",
+   "soll": {
+    "zut": [
+     [
+      "lachs",
+      400,
+      "g"
+     ],
+     [
+      "spinat",
+      500,
+      "g"
+     ],
+     [
+      "lasagne",
+      250,
+      "g"
+     ],
+     [
+      "milch",
+      400,
+      "ml"
+     ],
+     [
+      "butter",
+      40,
+      "g"
+     ],
+     [
+      "mehl",
+      40,
+      "g"
+     ],
+     [
+      "käse",
+      150,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "schritteMin": 2,
+    "portionen": 4,
+    "diet": "fisch",
+    "fehlt": "Teile der Zubereitung"
+   }
+  },
+  {
+   "n": "Mengen hinten mit Doppelpunkt",
+   "text": "Mein Lieblings-Porridge\n\nHaferflocken: 60 g\nMandeldrink: 250 ml\nZimt: 1/2 TL\nApfel: 1\nWalnüsse: 20 g\n\nHaferflocken mit Mandeldrink aufkochen.\nApfel reiben und mit dem Zimt unterrühren.\nMit Walnüssen bestreuen.",
+   "soll": {
+    "zut": [
+     [
+      "haferflocken",
+      60,
+      "g"
+     ],
+     [
+      "mandel",
+      250,
+      "ml"
+     ],
+     [
+      "zimt",
+      0.5,
+      "TL"
+     ],
+     [
+      "apfel",
+      1
+     ],
+     [
+      "walnüsse|walnuss",
+      20,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "titel": "Porridge",
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Gruppen Boden und Creme",
+   "text": "No-Bake Cheesecake mit Himbeeren 🍰\n\nBoden:\n200 g Butterkekse\n90 g geschmolzene Butter\n\nCreme:\n600 g Frischkäse\n200 g Schlagsahne\n80 g Zucker\n1 Pck. Vanillezucker\n6 Blatt Gelatine\n\nTopping:\n250 g Himbeeren\n\nKekse zerbröseln, mit Butter mischen und in eine Springform drücken.\nGelatine einweichen und auflösen.\nFrischkäse mit Zucker und Vanillezucker glatt rühren, Gelatine und geschlagene Sahne unterheben.\nCreme auf den Boden streichen und mindestens 4 Stunden kalt stellen.\nHimbeeren darauf verteilen.",
+   "soll": {
+    "zut": [
+     [
+      "keks",
+      200,
+      "g"
+     ],
+     [
+      "butter",
+      90,
+      "g"
+     ],
+     [
+      "frischkäse",
+      600,
+      "g"
+     ],
+     [
+      "sahne",
+      200,
+      "g"
+     ],
+     [
+      "zucker",
+      80,
+      "g"
+     ],
+     [
+      "vanillezucker",
+      1
+     ],
+     [
+      "gelatine",
+      6
+     ],
+     [
+      "himbeere",
+      250,
+      "g"
+     ]
+    ],
+    "schritte": 5,
+    "titel": "Cheesecake",
+    "diet": "fleisch"
+   }
+  },
+  {
+   "n": "Stichworte kurz",
+   "text": "Couscous-Salat to go\n\n150 g Couscous\n1 Gurke\n1 Paprika\n100 g Schafskäse\nSaft von 1 Zitrone\n2 EL Olivenöl\nMinze\n\nCouscous mit heißem Wasser übergießen\nGemüse klein würfeln\nKäse zerkrümeln\nAlles mischen, mit Zitronensaft und Öl anmachen\nMinze hacken und unterheben",
+   "soll": {
+    "zut": [
+     [
+      "couscous",
+      150,
+      "g"
+     ],
+     [
+      "gurke",
+      1
+     ],
+     [
+      "paprika",
+      1
+     ],
+     [
+      "schafskäse",
+      100,
+      "g"
+     ],
+     [
+      "zitrone",
+      1
+     ],
+     [
+      "olivenöl",
+      2,
+      "EL"
+     ],
+     [
+      "minze",
+      null
+     ]
+    ],
+    "schritte": 5,
+    "titel": "Couscous",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Blog mit JSON-LD: Quiche",
+   "text": "Lauchquiche wie in Frankreich, Rezept wie immer auf dem Blog https://blog.example.com/lauchquiche/",
+   "blog": {
+    "url": "https://blog.example.com/lauchquiche/",
+    "titel": "Lauchquiche mit Speck",
+    "ld": true,
+    "zeit": "PT1H15M",
+    "zut": [
+     "200 g Mehl",
+     "100 g kalte Butter",
+     "3 Stangen Lauch",
+     "150 g Speckwürfel",
+     "3 Eier (Gr. M)",
+     "200 ml Sahne"
+    ],
+    "schr": [
+     "Mehl und Butter mit 3 EL kaltem Wasser verkneten und kalt stellen.",
+     "Lauch in Ringe schneiden und mit dem Speck andünsten.",
+     "Eier und Sahne verquirlen und würzen.",
+     "Teig in die Form legen, Füllung darauf geben und 40 Minuten bei 180 °C backen."
+    ]
+   },
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      200,
+      "g"
+     ],
+     [
+      "butter",
+      100,
+      "g"
+     ],
+     [
+      "lauch",
+      3
+     ],
+     [
+      "speck",
+      150,
+      "g"
+     ],
+     [
+      "ei",
+      3
+     ],
+     [
+      "sahne",
+      200,
+      "ml"
+     ]
+    ],
+    "schritte": 4,
+    "portionen": 4,
+    "zeit": 75,
+    "titel": "quiche",
+    "diet": "fleisch"
+   }
+  },
+  {
+   "n": "Blog ohne Daten: Brötchen",
+   "text": "Sonntagsbrötchen 🥐 Link im Profil",
+   "blog": {
+    "url": "https://blog.example.com/broetchen/",
+    "titel": "Sonntagsbrötchen über Nacht",
+    "zut": [
+     "500 g Weizenmehl Type 550",
+     "½ Würfel Hefe",
+     "300 ml kaltes Wasser",
+     "10 g Salz",
+     "1 TL Honig"
+    ],
+    "schr": [
+     "Alle Zutaten zehn Minuten verkneten.",
+     "Teig abgedeckt über Nacht in den Kühlschrank stellen.",
+     "Brötchen formen und 30 Minuten gehen lassen.",
+     "Bei 230 °C mit Dampf 18 Minuten backen."
+    ]
+   },
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      500,
+      "g"
+     ],
+     [
+      "hefe",
+      0.5
+     ],
+     [
+      "wasser",
+      300,
+      "ml"
+     ],
+     [
+      "salz",
+      10,
+      "g"
+     ],
+     [
+      "honig",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 4,
+    "portionen": 4,
+    "titel": "brötchen",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Fließtext mit Mengen",
+   "text": "Ihr wolltet das Rezept für meine Kürbissuppe, hier ist es 🎃\n\nZutaten: 1 Hokkaido, 2 Kartoffeln, 1 Stück Ingwer, 1 l Gemüsebrühe, 200 ml Kokosmilch, Salz und Pfeffer\n\nKürbis und Kartoffeln grob würfeln. Ingwer schälen und reiben. Alles in der Brühe 20 Minuten weich kochen. Kokosmilch dazu und fein pürieren. Mit Salz und Pfeffer abschmecken.",
+   "soll": {
+    "zut": [
+     [
+      "hokkaido|kürbis",
+      1
+     ],
+     [
+      "kartoffel",
+      2
+     ],
+     [
+      "ingwer",
+      1
+     ],
+     [
+      "gemüsebrühe",
+      1,
+      "l"
+     ],
+     [
+      "kokosmilch",
+      200,
+      "ml"
+     ],
+     [
+      "salz",
+      null
+     ],
+     [
+      "pfeffer",
+      null
+     ]
+    ],
+    "schritte": 5,
+    "schritteMin": 5,
+    "titel": "suppe",
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Englisch mit cups und Gruppen",
+   "text": "Crispy Tofu Tacos 🌮\n\nMakes 8 tacos\n\nFor the tofu:\n1 block firm tofu (400g)\n2 tbsp cornstarch\n1 tsp smoked paprika\n2 tbsp oil\n\nFor the slaw:\n2 cups shredded red cabbage\n1 lime, juiced\n1/4 cup vegan mayo\n\n8 small tortillas\n\nDirections:\n1. Press the tofu and tear it into chunks.\n2. Toss with cornstarch and paprika.\n3. Fry in oil until crispy, about 8 minutes.\n4. Mix cabbage, lime juice and mayo.\n5. Fill the tortillas and serve.",
+   "soll": {
+    "zut": [
+     [
+      "tofu",
+      [
+       1,
+       400
+      ]
+     ],
+     [
+      "stärke",
+      2,
+      "EL"
+     ],
+     [
+      "paprika",
+      1,
+      "TL"
+     ],
+     [
+      "öl",
+      2,
+      "EL"
+     ],
+     [
+      "rotkohl",
+      null
+     ],
+     [
+      "limette",
+      1
+     ],
+     [
+      "mayo",
+      null
+     ],
+     [
+      "tortilla",
+      8
+     ]
+    ],
+    "schritte": 5,
+    "portionen": 8,
+    "titel": "Taco",
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Austernsauce und Hähnchen",
+   "text": "Pad See Ew mit Hähnchen\n\n⏱ 25 Minuten\nFür 2\n\n- 200 g breite Reisnudeln\n- 250 g Hähnchenbrust\n- 2 EL Austernsauce\n- 1 EL Fischsauce\n- 2 Eier\n- 200 g Pak Choi\n\n1. Reisnudeln nach Packungsanweisung einweichen\n2. Hähnchen in Streifen schneiden und scharf anbraten\n3. Eier dazugeben und stocken lassen\n4. Nudeln, Pak Choi und Saucen unterrühren\n5. 3 Minuten unter Rühren braten",
+   "soll": {
+    "zut": [
+     [
+      "reisnudel",
+      200,
+      "g"
+     ],
+     [
+      "hähnchen",
+      250,
+      "g"
+     ],
+     [
+      "austernsauce",
+      2,
+      "EL"
+     ],
+     [
+      "fischsauce",
+      1,
+      "EL"
+     ],
+     [
+      "ei",
+      2
+     ],
+     [
+      "pak choi",
+      200,
+      "g"
+     ]
+    ],
+    "schritte": 5,
+    "portionen": 2,
+    "zeit": 25,
+    "diet": "fleisch"
+   }
+  },
+  {
+   "n": "Kein Rezept: Restaurant",
+   "text": "Dieses kleine Café in der Altstadt hat uns umgehauen 😍☕\nDer Käsekuchen ist ein Traum und die Bedienung super lieb.\nUnbedingt reservieren, am Wochenende ist es immer voll!\n📍 Altstadt\n#cafe #ausflug",
+   "soll": {
+    "keins": 1,
+    "zut": []
+   }
+  },
+  {
+   "n": "Kleinschreibung mit Punkten",
+   "text": "ofenkartoffeln mit kräuterquark\n\ndu brauchst\n800g kleine kartoffeln\n2 el öl\n250g magerquark\n1 bund schnittlauch\n50ml milch\nsalz\n\nso gehts\nkartoffeln halbieren und mit öl und salz mischen. 35 min bei 200 grad in den ofen. quark mit milch glatt rühren. schnittlauch schneiden und unterrühren.",
+   "soll": {
+    "zut": [
+     [
+      "kartoffel",
+      800,
+      "g"
+     ],
+     [
+      "öl",
+      2,
+      "EL"
+     ],
+     [
+      "quark",
+      250,
+      "g"
+     ],
+     [
+      "schnittlauch",
+      1,
+      "Bund"
+     ],
+     [
+      "milch",
+      50,
+      "ml"
+     ],
+     [
+      "salz",
+      null
+     ]
+    ],
+    "schritte": 4,
+    "schritteMin": 3,
+    "titel": "kartoffel",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Marinade über Nacht, Ruhezeit",
+   "text": "Pulled Lachs vom Grill\n\nZubereitungszeit: 15 Minuten\nRuhezeit: 1 Stunde\nGarzeit: 45 Minuten\n\nZutaten:\n1 kg Lachsseite\n3 EL brauner Zucker\n2 EL Senf\n1 EL geräuchertes Paprikapulver\n1 Bio-Zitrone\n\nAnleitung:\n1. Zucker, Senf und Paprikapulver zu einer Paste verrühren.\n2. Lachs damit einstreichen und 1 Stunde ziehen lassen.\n3. Zitrone in Scheiben schneiden und auf den Lachs legen.\n4. Bei 120 °C indirekt 45 Minuten grillen.",
+   "soll": {
+    "zut": [
+     [
+      "lachs",
+      1,
+      "kg"
+     ],
+     [
+      "zucker",
+      3,
+      "EL"
+     ],
+     [
+      "senf",
+      2,
+      "EL"
+     ],
+     [
+      "paprikapulver",
+      1,
+      "EL"
+     ],
+     [
+      "zitrone",
+      1
+     ]
+    ],
+    "schritte": 4,
+    "zeit": 120,
+    "titel": "Lachs",
+    "diet": "fisch"
+   }
+  },
+  {
+   "n": "Nährwerte neben Zutaten",
+   "text": "High-Protein Quarkauflauf\n\nZutaten:\n500 g Skyr\n2 Eier\n40 g Grieß\n150 g Blaubeeren\n30 g Vanille-Proteinpulver\n\nNährwerte pro Portion:\nKalorien: 340 kcal\nEiweiß: 42 g\nKohlenhydrate: 28 g\nFett: 6 g\n\nZubereitung:\nSkyr, Eier, Grieß und Proteinpulver verrühren\nBlaubeeren unterheben\nIn eine kleine Auflaufform füllen\n35 Minuten bei 180 °C Umluft backen",
+   "soll": {
+    "zut": [
+     [
+      "skyr",
+      500,
+      "g"
+     ],
+     [
+      "ei",
+      2
+     ],
+     [
+      "grieß",
+      40,
+      "g"
+     ],
+     [
+      "blaubeere|heidelbeere",
+      150,
+      "g"
+     ],
+     [
+      "protein",
+      30,
+      "g"
+     ]
+    ],
+    "schritte": 4,
+    "titel": "auflauf",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Mehrere: Rezept 1 und Rezept 2 ohne Zutaten-Kopf",
+   "text": "Zwei Brotaufstriche, die immer gehen\n\nRezept 1: Linsen-Curry-Aufstrich\n150 g rote Linsen\n1 TL Currypulver\n2 EL Tomatenmark\nLinsen weich kochen und mit den restlichen Zutaten pürieren.\n\nRezept 2: Radieschen-Frischkäse\n200 g Frischkäse\n1 Bund Radieschen\nRadieschen raspeln.\nMit Frischkäse verrühren und salzen.",
+   "soll": {
+    "mehrere": 2,
+    "zut": []
+   }
+  },
+  {
+   "n": "Kommentar-Aufruf und Kochbuch dazwischen",
+   "text": "Süßkartoffel-Curry aus einem Topf 🍠\n\nKommentiere „CURRY“ und ich schicke dir das Rezept als PDF 📩\n\n2 Süßkartoffeln\n1 Dose Kichererbsen\n400 ml Kokosmilch\n2 EL rote Currypaste\n150 g Blattspinat\n1 Limette\n\nSüßkartoffeln schälen, würfeln und mit der Currypaste anrösten.\nKokosmilch angießen und 15 Minuten köcheln lassen.\nMein neues Kochbuch könnt ihr ab sofort vorbestellen!\nKichererbsen und Spinat zugeben und kurz erhitzen.\nMit Limettensaft abschmecken.",
+   "soll": {
+    "zut": [
+     [
+      "süßkartoffel",
+      2
+     ],
+     [
+      "kichererbse",
+      1
+     ],
+     [
+      "kokosmilch",
+      400,
+      "ml"
+     ],
+     [
+      "currypaste",
+      2,
+      "EL"
+     ],
+     [
+      "spinat",
+      150,
+      "g"
+     ],
+     [
+      "limette",
+      1
+     ]
+    ],
+    "schritte": 4,
+    "titel": "Curry",
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Englisch, Fließtext-Schritte",
+   "text": "Banana Bread that never fails 🍌🍞\n\n3 ripe bananas\n75g melted butter\n150g sugar\n1 egg, beaten\n1 tsp vanilla extract\n1 tsp baking soda\n200g plain flour\n\nPreheat the oven to 175°C. Mash the bananas and mix in the butter. Add sugar, egg and vanilla. Fold in the baking soda and flour. Pour into a loaf tin and bake for 55 minutes. Let it cool before slicing.",
+   "soll": {
+    "zut": [
+     [
+      "banane",
+      3
+     ],
+     [
+      "butter",
+      75,
+      "g"
+     ],
+     [
+      "zucker",
+      150,
+      "g"
+     ],
+     [
+      "ei",
+      1
+     ],
+     [
+      "vanille",
+      1,
+      "TL"
+     ],
+     [
+      "natron",
+      1,
+      "TL"
+     ],
+     [
+      "mehl",
+      200,
+      "g"
+     ]
+    ],
+    "schritte": 6,
+    "schritteMin": 5,
+    "titel": "Banan",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Ton ergänzt Beschreibung",
+   "text": "Knuspriger Blumenkohl aus dem Ofen\n\n1 Blumenkohl\n100 g Paniermehl\n80 g Mehl\n150 ml Haferdrink\n2 EL BBQ-Sauce\n\nZubereitung im Video 🎬",
+   "ton": "Den Blumenkohl zerteilt ihr in mundgerechte Stücke. Aus Mehl und Haferdrink rührt ihr einen glatten Teig. Dann zieht ihr die Röschen erst durch den Teig und wälzt sie im Paniermehl. Das Ganze backt ihr bei zweihundertzwanzig Grad fünfundzwanzig Minuten. Zum Schluss noch mit BBQ-Sauce bestreichen.",
+   "soll": {
+    "zut": [
+     [
+      "blumenkohl",
+      1
+     ],
+     [
+      "paniermehl",
+      100,
+      "g"
+     ],
+     [
+      "mehl",
+      80,
+      "g"
+     ],
+     [
+      "hafer",
+      150,
+      "ml"
+     ],
+     [
+      "bbq",
+      2,
+      "EL"
+     ]
+    ],
+    "schritte": 4,
+    "mehr": 1,
+    "schritteMin": 4,
+    "titel": "Blumenkohl",
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Einkaufsliste mit Alternativen",
+   "text": "Vegane Bolognese 🍝\n\nZutaten für 4 Portionen:\n- 150 g Sojagranulat\n- 2 Karotten, fein gewürfelt\n- 1 Stange Sellerie\n- 100 ml Rotwein (oder Brühe)\n- 800 g passierte Tomaten\n- 500 g Pasta nach Wahl\n- Hefeflocken zum Bestreuen\n\nZubereitung:\n• Granulat in heißer Brühe quellen lassen und ausdrücken\n• Mit Karotten und Sellerie kräftig anbraten\n• Mit Rotwein ablöschen, einkochen lassen\n• Tomaten dazu, 30 Minuten leise köcheln\n• Mit Pasta und Hefeflocken servieren",
+   "soll": {
+    "zut": [
+     [
+      "soja",
+      150,
+      "g"
+     ],
+     [
+      "karotte",
+      2
+     ],
+     [
+      "sellerie",
+      1
+     ],
+     [
+      "rotwein",
+      100,
+      "ml"
+     ],
+     [
+      "tomate",
+      800,
+      "g"
+     ],
+     [
+      "pasta|nudel",
+      500,
+      "g"
+     ],
+     [
+      "hefeflocken",
+      null
+     ]
+    ],
+    "schritte": 5,
+    "portionen": 4,
+    "titel": "Bolognese",
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Englisch: overnight oats, no code",
+   "text": "Overnight oats 3 ways? No. Just this one, forever. 🫐\n\n- 50 g rolled oats\n- 120 ml soy milk\n- 1 tbsp chia seeds\n- 80 g blueberries\n- 1 tsp maple syrup\n\nMix everything in a jar\nLeave in the fridge overnight\nTop with extra berries in the morning\n\nWould you try it? Let me know below!",
+   "soll": {
+    "zut": [
+     [
+      "haferflocken",
+      50,
+      "g"
+     ],
+     [
+      "soja",
+      120,
+      "ml"
+     ],
+     [
+      "chia",
+      1,
+      "EL"
+     ],
+     [
+      "blaubeere|heidelbeere",
+      80,
+      "g"
+     ],
+     [
+      "ahornsirup",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 3,
+    "titel": "Oats",
+    "diet": "vegan"
+   }
+  }
+ ],
+ "Regeln": [
+  {
+   "n": "Rabatt: Code: OFEN20 für 20 % Rabatt",
+   "text": "Linsensuppe\n\nZutaten für 4 Pers.:\n250 g Linsen\n2 Karotten\n1 l Gemüsebrühe\n\nZubereitung:\n1. Karotten würfeln.\n2. Mit Linsen und Brühe 25 Minuten kochen.\nCode: OFEN20 für 20 % Rabatt",
+   "soll": {
+    "schritte": 2,
+    "portionen": 4,
+    "titel": "Linsensuppe",
+    "zut": [
+     [
+      "linsen",
+      250,
+      "g"
+     ],
+     [
+      "karotte",
+      2
+     ],
+     [
+      "gemüsebrühe",
+      1,
+      "l"
+     ]
+    ]
+   }
+  },
+  {
+   "n": "Rabatt: Spare 10 % mit meinem Rabattcode SUPPE10",
+   "text": "Linsensuppe\n\nZutaten für 4 Pers.:\n250 g Linsen\n2 Karotten\n1 l Gemüsebrühe\n\nZubereitung:\n1. Karotten würfeln.\n2. Mit Linsen und Brühe 25 Minuten kochen.\nSpare 10 % mit meinem Rabattcode SUPPE10",
+   "soll": {
+    "schritte": 2,
+    "portionen": 4,
+    "titel": "Linsensuppe",
+    "zut": [
+     [
+      "linsen",
+      250,
+      "g"
+     ],
+     [
+      "karotte",
+      2
+     ],
+     [
+      "gemüsebrühe",
+      1,
+      "l"
+     ]
+    ]
+   }
+  },
+  {
+   "n": "Rabatt: Use code SOUP10 for 10% off",
+   "text": "Linsensuppe\n\nZutaten für 4 Pers.:\n250 g Linsen\n2 Karotten\n1 l Gemüsebrühe\n\nZubereitung:\n1. Karotten würfeln.\n2. Mit Linsen und Brühe 25 Minuten kochen.\nUse code SOUP10 for 10% off",
+   "soll": {
+    "schritte": 2,
+    "portionen": 4,
+    "titel": "Linsensuppe",
+    "zut": [
+     [
+      "linsen",
+      250,
+      "g"
+     ],
+     [
+      "karotte",
+      2
+     ],
+     [
+      "gemüsebrühe",
+      1,
+      "l"
+     ]
+    ]
+   }
+  },
+  {
+   "n": "Zeit: Vorbereitung: 1 Std. 15 Min.",
+   "text": "Linsensuppe\n\nVorbereitung: 1 Std. 15 Min.\n\nZutaten für 4 Pers.:\n250 g Linsen\n2 Karotten\n1 l Gemüsebrühe\n\nZubereitung:\n1. Karotten würfeln.\n2. Mit Linsen und Brühe 25 Minuten kochen.",
+   "soll": {
+    "schritte": 2,
+    "zeit": 75,
+    "zut": [
+     [
+      "linsen",
+      250,
+      "g"
+     ],
+     [
+      "karotte",
+      2
+     ],
+     [
+      "gemüsebrühe",
+      1,
+      "l"
+     ]
+    ]
+   }
+  },
+  {
+   "n": "Zeit: Zeit: 1,5 Std.",
+   "text": "Linsensuppe\n\nZeit: 1,5 Std.\n\nZutaten für 4 Pers.:\n250 g Linsen\n2 Karotten\n1 l Gemüsebrühe\n\nZubereitung:\n1. Karotten würfeln.\n2. Mit Linsen und Brühe 25 Minuten kochen.",
+   "soll": {
+    "schritte": 2,
+    "zeit": 90,
+    "zut": [
+     [
+      "linsen",
+      250,
+      "g"
+     ],
+     [
+      "karotte",
+      2
+     ],
+     [
+      "gemüsebrühe",
+      1,
+      "l"
+     ]
+    ]
+   }
+  },
+  {
+   "n": "Zeit: Zubereitungszeit: 20 Min / Kühlzeit: 2 Std.",
+   "text": "Linsensuppe\n\nZubereitungszeit: 20 Min\nKühlzeit: 2 Std.\n\nZutaten für 4 Pers.:\n250 g Linsen\n2 Karotten\n1 l Gemüsebrühe\n\nZubereitung:\n1. Karotten würfeln.\n2. Mit Linsen und Brühe 25 Minuten kochen.",
+   "soll": {
+    "schritte": 2,
+    "zeit": 140,
+    "zut": [
+     [
+      "linsen",
+      250,
+      "g"
+     ],
+     [
+      "karotte",
+      2
+     ],
+     [
+      "gemüsebrühe",
+      1,
+      "l"
+     ]
+    ]
+   }
+  },
+  {
+   "n": "Zeit: Prep time: 10 min / Cook time: 1 hr 20 min",
+   "text": "Linsensuppe\n\nPrep time: 10 min\nCook time: 1 hr 20 min\n\nZutaten für 4 Pers.:\n250 g Linsen\n2 Karotten\n1 l Gemüsebrühe\n\nZubereitung:\n1. Karotten würfeln.\n2. Mit Linsen und Brühe 25 Minuten kochen.",
+   "soll": {
+    "schritte": 2,
+    "zeit": 90,
+    "zut": [
+     [
+      "linsen",
+      250,
+      "g"
+     ],
+     [
+      "karotte",
+      2
+     ],
+     [
+      "gemüsebrühe",
+      1,
+      "l"
+     ]
+    ]
+   }
+  },
+  {
+   "n": "Abgeschnitten im letzten Schritt",
+   "text": "Linsensuppe\n\nZutaten für 4 Pers.:\n250 g Linsen\n2 Karotten\n1 l Gemüsebrühe\n\nZubereitung:\n1. Karotten würfeln.\n2. Mit Linsen und Brühe 25 Minuten kochen.\n3. Mit Petersilie bestreuen und mit fri… mehr",
+   "soll": {
+    "schritte": 2,
+    "schritteMin": 1,
+    "fehlt": "Teile der Zubereitung",
+    "zut": [
+     [
+      "linsen",
+      250,
+      "g"
+     ],
+     [
+      "karotte",
+      2
+     ],
+     [
+      "gemüsebrühe",
+      1,
+      "l"
+     ]
+    ],
+    "mehr": 1
+   }
+  },
+  {
+   "n": "Boden und Creme mit eigener Zubereitung sind ein Rezept",
+   "text": "Schoko-Torte\n\nBoden\nZutaten:\n200 g Mehl\n100 g Butter\nZubereitung:\nAlles verkneten.\nBacken.\n\nCreme\nZutaten:\n200 ml Sahne\n100 g Schokolade\nZubereitung:\nSahne schlagen.\nSchokolade unterheben.",
+   "soll": {
+    "mehrere": 1,
+    "zut": []
+   }
+  },
+  {
+   "n": "Deutsch und Englisch sind ein Rezept",
+   "text": "Eierkuchen\nZutaten:\n200 g Mehl\n2 Eier\nZubereitung:\n1. Alles verrühren.\n\nPancakes\nIngredients:\n200 g flour\n2 eggs\nInstructions:\n1. Mix.",
+   "soll": {
+    "mehrere": 1,
+    "zut": []
+   }
+  }
  ]
 }

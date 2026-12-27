@@ -6511,7 +6511,7 @@
   function recipeId(r) {
     var sc = shortcodeOf(r.source && r.source.url);
     if (sc) return "ig:" + sc + (r.teil ? "#" + r.teil : "");
-    if (r.source && r.source.blogUrl) return "web:" + String(r.source.blogUrl).replace(/^https?:\/\/(www\.)?/, "").replace(/[?#].*$/, "").replace(/\/$/, "");
+    if (r.source && r.source.blogUrl) return "web:" + String(r.source.blogUrl).replace(/^https?:\/\/(www\.)?/, "").replace(/[?#].*$/, "").replace(/\/$/, "") + (r.teil ? "#" + r.teil : "");
     return "t:" + normName(r.title || "").replace(/\s+/g, "-");
   }
 
