@@ -120,16 +120,15 @@
     var geplant = {}; if (fnAn("woche")) Object.keys(S.plan).forEach(function (d) { if (d >= heute) (S.plan[d] || []).forEach(function (id) { if (!ok[d + "|" + id]) geplant[id] = 1; }); });
     if (fnAn("vorrat")) (S.meta.mahl || []).forEach(function (m) { var e = S.recipes[m.id]; if (e && !geplant[m.id]) l.push({ id: m.id, d: "0", m: m, r: e.recipe, g: mahlMengen(e.recipe, m.s) }); });
     if (fnAn("vorrat") && fnAn("woche")) Object.keys(S.plan).sort().forEach(function (d) { if (d < heute) return; (S.plan[d] || []).forEach(function (id) {
-      var e = S.recipes[id]; if (!e || ok[d + "|" + id]) return; l.push({ id: id, d: d, r: e.recipe, g: mahlMengen(e.recipe, UI.servings[id] || defaultServings(e.recipe, d)) });
+      var e = S.recipes[id]; if (!e || ok[d + "|" + id]) return; l.push({ id: id, d: d, r: e.recipe, g: mahlMengen(e.recipe, portionenWahl(id) || defaultServings(e.recipe, d)) });
     }); });
     return planTermine.l = l;
   }
   // Was ist für andere geplante Gerichte vergeben? Ist das Rezept selbst geplant, zählen nur die Gerichte davor.
   function reserviert(k, r) { var sum = 0; planTermine().some(function (t) { if (t.r === r) return true; sum += t.g[k] || 0; return false; }); return sum; }
   function planGekocht(id) { // gekocht: heutiger, sonst nächster Termin gilt als erledigt und reserviert nichts mehr
-    planTermine.l = null; var t = planTermine().filter(function (x) { return x.id === id; })[0], altT = S.meta.tipp, altM = JSON.stringify(S.meta.mahl || []); S.meta.mahl = (S.meta.mahl || []).filter(function (m) { return m.id !== id; }); if (S.recipes[id]) delete S.recipes[id].kochSpur;
-    if (!t) return null; S.meta.tipp = V.tippMerken(altT, true); var k = t.d + "|" + id; if (!t.m) (S.meta.planOk = S.meta.planOk || {})[k] = 1; planTermine.l = null; save("meta");
-    return function () { S.meta.tipp = altT; S.meta.mahl = JSON.parse(altM); if (S.meta.planOk) delete S.meta.planOk[k]; planTermine.l = null; save("meta"); };
+    planTermine.l = null; var t = planTermine().filter(function (x) { return x.id === id; })[0]; S.meta.mahl = (S.meta.mahl || []).filter(function (m) { return m.id !== id; }); if (S.recipes[id]) delete S.recipes[id].kochSpur;
+    if (!t) return false; S.meta.tipp = V.tippMerken(S.meta.tipp, true); var k = t.d + "|" + id; if (!t.m) (S.meta.planOk = S.meta.planOk || {})[k] = 1; planTermine.l = null; save("meta"); return true;
   }
   // Nach „Einkauf abschließen“: Gerichte, deren Zutaten (fast) alle im Wagen waren, sind ohne Wochenplan reserviert
   function mahlEinkauf() {
@@ -146,7 +145,7 @@
   function kochSpur() {
     if (!UI.cook || !fnAn("vorrat")) return; var id = UI.cook.id, e = S.recipes[id]; if (!e || UI.cook.spur || Date.now() - UI.cook.start < 180000 || UI.cook.step < (cookList(e.recipe).length - 1) * 0.6) return;
     UI.cook.spur = 1; e.kochSpur = Date.now(); save("recipes"); if ((S.plan[tagKey(new Date())] || []).indexOf(id) !== -1) return;
-    var m = (S.meta.mahl || []).filter(function (x) { return x.id === id; })[0]; if (!m) (S.meta.mahl = S.meta.mahl || []).push(m = { id: id, s: UI.servings[id] || defaultServings(e.recipe), at: Date.now() }); m.bis = Date.now() + 4 * 36e5; m.koch = 1; save("meta");
+    var m = (S.meta.mahl || []).filter(function (x) { return x.id === id; })[0]; if (!m) (S.meta.mahl = S.meta.mahl || []).push(m = { id: id, s: portionenWahl(id) || defaultServings(e.recipe), at: Date.now() }); m.bis = Date.now() + 4 * 36e5; m.koch = 1; save("meta");
   }
   // Tag vorbei, niemand hat „Gekocht“ getippt: Die App entscheidet nach Spuren und danach, wie oft hier sonst getippt wird
   function mahlVorbei(x) {

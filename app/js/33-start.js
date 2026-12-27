@@ -8,7 +8,7 @@
     if (S.prefs.kacheln && S.prefs.kacheln.indexOf("neu") === -1 && !S.meta.kachelNeu) { S.prefs.kacheln.unshift("neu"); S.meta.kachelNeu = true; save("prefs"); save("meta"); } // neue Kachel „Zuletzt hinzugefügt“
     // Was Jakob zentral übernommen hat, lokal abräumen (nicht doppelt zählen, nicht erneut senden)
     try { if (K.lernAbgleich(S.lernen, ZENTRAL)) save("lernen"); } catch (x) { /* Lernspeicher bleibt */ }
-    verworfenAufraeumen(); rfAufraeumen();
+    verworfenAufraeumen(); rfAufraeumen(); portionenAufraeumen(); kochLaden();
     // einmalig: schon früher geänderte Titel ins Gelernte übernehmen
     if (!S.lernen.titelNachgetragen) { Object.keys(S.recipes).forEach(function (rid) { if (S.recipes[rid].userTitle) titelLernen(rid); }); S.lernen.titelNachgetragen = true; save("lernen"); }
     // Vorrat einmalig auf Stufen und Mengen umstellen (24.12.2026)

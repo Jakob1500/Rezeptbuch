@@ -1,7 +1,7 @@
   // ------------------------------------------------------------------ Zustand
   var S = { konto: null, fotos: {}, recipes: {}, pantry: {}, shopping: { list: [], done: {}, extra: [] }, follow: {}, zuord: {}, lernen: null, plan: {}, listen: {}, kompass: { l: [], ziele: [] }, meta: { guides: {}, lastBackup: 0, lastChange: 0, setupAsked: false, examples: false },
     prefs: { name: "", persons: 2, diet: "alles", theme: "system", onboarded: false, nutrition: true, showOriginal: false, ohne: [] } };
-  var UI = { tab: "rezepte", detail: null, q: "", filter: {}, servings: {}, showOrig: {}, draft: null, importRes: null, showHave: false, sort: "neu", cook: null, cat: null, ohne: [], timers: [], chip: null, homeSuche: false };
+  var UI = { tab: "rezepte", detail: null, q: "", filter: {}, showOrig: {}, draft: null, importRes: null, showHave: false, sort: "neu", cook: null, cat: null, ohne: [], timers: [], chip: null, homeSuche: false };
 
   function entries() { return Object.keys(S.recipes).map(function (id) { return S.recipes[id]; }).filter(function (e) { return !e.verworfen; }).sort(function (a, b) { return (b.addedAt || 0) - (a.addedAt || 0); }); }
   function titleOf(e) {

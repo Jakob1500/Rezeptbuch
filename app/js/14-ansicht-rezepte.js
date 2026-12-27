@@ -42,7 +42,7 @@
   }
   // Was fehlt für genau diesen Termin, wenn die Gerichte davor schon gekocht sind?
   function planFehlt(id, d) {
-    var r = S.recipes[id].recipe, f = r.servings ? (UI.servings[id] || defaultServings(r, d)) / r.servings : 1, res = {};
+    var r = S.recipes[id].recipe, f = r.servings ? (portionenWahl(id) || defaultServings(r, d)) / r.servings : 1, res = {};
     planTermine().some(function (t) { if (t.id === id && t.d === d) return true; Object.keys(t.g).forEach(function (k) { res[k] = (res[k] || 0) + t.g[k]; }); return false; });
     var need = r.ingredients.filter(function (i) { return !i.optional && !i.teilrezept && !i.weg; });
     return { total: need.length, missing: need.filter(function (i) { return !vorratStand(i, function () { var g = K.zutatGramm(i, NW); return g == null ? null : g * f; }, res[V.schluessel(i)] || 0).da; }).length };

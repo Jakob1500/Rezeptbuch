@@ -129,7 +129,7 @@
         UI.chip = UI.chip === el.dataset.k ? null : el.dataset.k; UI.sucheDirekt = false; render(); window.scrollTo(0, 0); break;
       case "woche-einkauf":
         var we = S.recipes[id];
-        if (we && !S.shopping.list.some(function (x) { return x.id === id; })) { listeNeuRechnen(we.recipe); S.shopping.list.push({ id: id, servings: UI.servings[id] || defaultServings(we.recipe) }); save("shopping"); }
+        if (we && !S.shopping.list.some(function (x) { return x.id === id; })) { listeNeuRechnen(we.recipe); S.shopping.list.push({ id: id, servings: portionenWahl(id) || defaultServings(we.recipe) }); save("shopping"); }
         UI.tab = "einkauf"; UI.detail = null; render(); window.scrollTo(0, 0); toast("Fehlende Zutaten stehen auf der Einkaufsliste"); break;
       case "cat": UI.katY = window.scrollY; UI.katX = ($("#app .katreihe") || {}).scrollLeft; UI.cat = el.dataset.c; render(); window.scrollTo(0, 0); break;
       case "cat-back": UI.cat = null; render(); if ($("#app .katreihe")) $("#app .katreihe").scrollLeft = UI.katX || 0; window.scrollTo(0, UI.katY || 0); break;
@@ -178,7 +178,7 @@
       case "bau-weiter": if (UI.bau.i < UI.bau.teile.length - 1) bauSchritt(UI.bau.i + 1); else designFertig("Dein Design ist gespeichert"); break;
       case "bau-fertig": designFertig("Dein Design ist gespeichert"); break;
       case "ob-wahl": var obk = el.dataset.k, obv = el.dataset.v, obf = OB_FRAGEN[obk].feld;
-        S.prefs[obf] = obk === "diet" || obk === "niveau" ? obv : +obv; if (obk === "persons") { UI.servings = {}; V.personen(haushaltPortionen()); } save("prefs"); render();
+        S.prefs[obf] = obk === "diet" || obk === "niveau" ? obv : +obv; if (obk === "persons") { portionenLeer(); V.personen(haushaltPortionen()); } save("prefs"); render();
         UI.ob.i++; if (UI.ob.i >= obSchritte().length) { obNachtragFertig(); break; } setTimeout(function () { onboardSheet(); }, 180); break;
       case "ob-weiter": UI.ob.i++; if (UI.ob.i >= obSchritte().length) { obNachtragFertig(); break; } onboardSheet(); break;
       case "ob-zurueck": UI.ob.i = Math.max(0, UI.ob.i - 1); onboardSheet(); break;
@@ -190,7 +190,7 @@
         if (!S.meta.exportHinweisWeg && !Object.keys(S.recipes).some(function (k) { return !S.recipes[k].example; })) { exportAnleitungSheet(el.dataset.sc ? "teilen" : ""); break; }
         if (el.dataset.sc) coachStarten("teilen"); // Schritt für Schritt mit Bildern, Schritt 1 lädt den Kurzbefehl
         break;
-      case "pref-persons": S.prefs.persons = Math.max(1, Math.min(12, (S.prefs.persons || 2) + (+el.dataset.d))); V.personen(haushaltPortionen()); save("prefs"); el.parentNode.querySelector("output").textContent = S.prefs.persons; UI.servings = {}; render(); break;
+      case "pref-persons": S.prefs.persons = Math.max(1, Math.min(12, (S.prefs.persons || 2) + (+el.dataset.d))); V.personen(haushaltPortionen()); save("prefs"); el.parentNode.querySelector("output").textContent = S.prefs.persons; portionenLeer(); render(); break;
       case "pref-diet": S.prefs.diet = el.dataset.v; save("prefs"); Array.prototype.forEach.call(el.parentNode.children, function (b) { b.setAttribute("aria-pressed", String(b === el)); }); render(); break;
       case "pref-ohnefoto": S.prefs.ohneFoto = el.dataset.v; save("prefs"); Array.prototype.forEach.call(el.parentNode.children, function (b) { b.setAttribute("aria-pressed", String(b === el)); }); render(); break;
       case "pref-theme": S.prefs.theme = el.dataset.v; save("prefs"); applyTheme(); Array.prototype.forEach.call(el.parentNode.children, function (b) { b.setAttribute("aria-pressed", String(b === el)); }); break;
@@ -206,17 +206,18 @@
         var at = (($("#addtext") || {}).value || "").trim(), ae = S.recipes[id];
         if (at && ae && ae.input) { ae.input.commentText = (ae.input.commentText ? ae.input.commentText + "\n\n" : "") + at; reanalyse(ae); save("recipes"); toast("Rezept ergänzt"); }
         closeSheet(); render(); break;
-      case "cook-next": UI.cook.step++; renderCook(); kochSpur(); break;
+      case "cook-next": if (!UI.cook || UI.cook.step >= cookList(S.recipes[UI.cook.id].recipe).length - 1) break; UI.cook.step++; renderCook(); kochSpur(); break;
       case "vermutet-ja": vermutetWeg(id, "ja"); render(); toast("Danke"); break;
       case "vermutet-nein": vermutetWeg(id, "nein"); render(); toast("Zurück im Vorrat, noch 3 Tage reserviert"); break;
       case "vermutet-test": var vtN = (S.meta.mahl || []).length; (S.meta.mahl || []).forEach(function (m) { m.bis = 0; m.sicher = 1; }); mahlPruefen(); closeSheet(); UI.detail = null; UI.tab = "vorrat"; render(); toast(vtN ? "So sieht es aus, wenn „Gekocht“ nie getippt wird" : "Erst einen Einkauf abschließen"); break;
       case "cook-prev": if (UI.cook.step > 0) { UI.cook.step--; renderCook(); } break;
       case "cook-close": endCook(); break;
-      case "cook-done": var cid = UI.cook.id, ce = S.recipes[cid]; ce.cooked = (ce.cooked || 0) + 1; ce.lastCooked = Date.now();
+      case "cook-done": if (!UI.cook || Date.now() - UI.cook.seit < 500) break; // zweiter Tipp auf „Weiter“ trifft sonst „Fertig gekocht“
+        var cid = UI.cook.id, ce = S.recipes[cid];
         var cmin = Math.round((Date.now() - (UI.cook.start || Date.now())) / 60000), cr = ce.recipe;
         var cpr = K.zeitAusreisser({ min: cmin, geschaetzt: cr.timeTotal && !cr.timeOvernight ? cr.timeTotal : null, schritte: cookList(cr).length, besucht: Object.keys(UI.cook.besucht || {}).length,
           aktionen: [UI.cook.start].concat(UI.cook.aktionen || []), ende: Date.now(), laengsterSchritt: Math.max.apply(null, [0].concat((cr.steps || []).map(function (st) { return K.schrittMinutenAngabe(st) || 0; }))) });
-        save("recipes"); kpKochen(cid); vorratKochen(cid); kindNeueRunde(cid); endCook(); render();
+        gekochtEintragen(cid); endCook(); render();
         if (cpr.ok) { zeitMerken(ce, cmin, "kochmodus"); fotoFrage(cid); }
         else if (cpr.grund === "kurz") { fotoFrage(cid); }
         else zeitFrageSheet(cid, cmin, cpr); break;
@@ -226,10 +227,9 @@
       case "nochmal": S.recipes[id].nochmal = el.dataset.v === "ja"; save("recipes"); closeSheet(); render(); toast(el.dataset.v === "ja" ? "Gemerkt: kommt wieder in die Vorschläge" : "Gemerkt: taucht in Vorschlägen nicht mehr auf"); break;
       case "plan": planSheet(id); break;
       case "plan-tag": var pd = el.dataset.d, pl = S.plan[pd] = S.plan[pd] || [], pi = pl.indexOf(id); if (pi === -1 && !planDieseWoche().some(function (t) { return t.ids.indexOf(id) !== -1; })) kindNeueRunde(id); if (pi === -1) pl.push(id); else { pl.splice(pi, 1); if (S.meta.esser) { delete S.meta.esser[pd + "|" + id]; save("meta"); } } planTermine.l = null; save("plan"); render(); if (pi !== -1 || !kindErst(id, "plan")) planSheet(id); break;
-      case "plan-weg": var pwZ = standMerken(["plan"]); S.plan[el.dataset.d] = (S.plan[el.dataset.d] || []).filter(function (x) { return x !== id; }); save("plan"); render(); toastZurueck("Aus dem Wochenplan genommen", pwZ); break;
       case "plan-einkauf":
         var pn = 0, pz = {}; planTermine.l = null;
-        planDieseWoche().forEach(function (t) { t.ids.forEach(function (pid) { if (!(S.meta.planOk || {})[t.key + "|" + pid]) pz[pid] = (pz[pid] || 0) + (UI.servings[pid] || defaultServings(S.recipes[pid].recipe, t.key)); }); }); // zweimal geplant = doppelte Menge
+        planDieseWoche().forEach(function (t) { t.ids.forEach(function (pid) { if (!(S.meta.planOk || {})[t.key + "|" + pid]) pz[pid] = (pz[pid] || 0) + (portionenWahl(pid) || defaultServings(S.recipes[pid].recipe, t.key)); }); }); // zweimal geplant = doppelte Menge
         Object.keys(pz).forEach(function (pid) {
           var pr = S.recipes[pid].recipe, ps = pz[pid], px = S.shopping.list.filter(function (x) { return x.id === pid; })[0];
           if (px && px.servings >= ps) return; listeNeuRechnen(pr); if (px) px.servings = ps; else S.shopping.list.push({ id: pid, servings: ps }); pn++; });
@@ -303,7 +303,7 @@
       case "mark-cooked":
         var mc = S.recipes[id];
         if (mc.lastCooked && relDay(mc.lastCooked) === "heute") { toast("Für heute schon eingetragen"); break; }
-        mc.cooked = (mc.cooked || 0) + 1; mc.lastCooked = Date.now(); save("recipes"); kpKochen(id); vorratKochen(id); kindNeueRunde(id); render(); setTimeout(function () { if (!fotoFrage(id) && !document.querySelector(".toast.mitknopf")) toast("Als gekocht eingetragen"); }, 300); break;
+        gekochtEintragen(id); render(); setTimeout(function () { fotoFrage(id); }, 300); break;
       case "abhaken": // Zutat durchstreichen = „lasse ich weg“: bleibt gespeichert, gilt für Einkaufsliste, Vorrat und Nährwerte (Jakob, 25.12.2026)
         var abE = S.recipes[id], abI = abE && abE.recipe.ingredients[+el.dataset.n]; if (!abI) break;
         if (abI.weg) delete abI.weg; else abI.weg = true;
@@ -312,7 +312,7 @@
         break;
       case "ing-da": // Punkt im Rezept: hast du / fehlt – direkt im Vorrat
         var idE = S.recipes[id], idI = idE && idE.recipe.ingredients[+el.dataset.n]; if (!idI) break;
-        var idF = idE.recipe.servings ? (UI.servings[id] || defaultServings(idE.recipe)) / idE.recipe.servings : 1, idHat = haveKey(idI, idF, idE.recipe), idZ = standMerken(["pantry", "shopping"]), idG = K.zutatGramm(idI, NW), idR = reserviert(V.schluessel(idI), idE.recipe) || 0;
+        var idF = idE.recipe.servings ? (portionenWahl(id) || defaultServings(idE.recipe)) / idE.recipe.servings : 1, idHat = haveKey(idI, idF, idE.recipe), idZ = standMerken(["pantry", "shopping"]), idG = K.zutatGramm(idI, NW), idR = reserviert(V.schluessel(idI), idE.recipe) || 0;
         setHave(V.schluessel(idI), !idHat, { name: idI.name, gang: idI.aisle, bedarf: idG == null ? null : idG * idF + idR }); render();
         toastZurueck(idI.name + (idHat ? " → Nicht zu Hause" : " ist jetzt im Vorrat"), idZ); break;
       case "schritte-zusammen":
@@ -387,25 +387,27 @@
       case "diesmal-weg": var dwZ = standMerken(["shopping"]); S.shopping.weg = S.shopping.weg || {}; S.shopping.weg[el.dataset.k] = true; delete S.shopping.done[el.dataset.k]; save("shopping"); render(); toastZurueck("Diesmal von der Liste genommen", dwZ); break;
       case "extra-weg": var exZ = standMerken(["shopping"]); S.shopping.extra = (S.shopping.extra || []).filter(function (x) { return x.t !== el.dataset.t; }); delete S.shopping.done["x:" + el.dataset.t]; save("shopping"); render(); toastZurueck("„" + el.dataset.t + "“ gelöscht", exZ); break;
       case "timer-start": timerStart(+el.dataset.min, el.dataset.t); break;
-      case "timer-stop": UI.timers = UI.timers.filter(function (t) { return String(t.id) !== el.dataset.id; }); timerZeigen(); break;
+      case "timer-stop": UI.timers = UI.timers.filter(function (t) { return String(t.id) !== el.dataset.id; }); timerMerken(); timerZeigen(); break;
+      case "koch-weiter": kochWeiter(); break;
+      case "koch-weg": delete S.meta.kochen; UI.timers = UI.timers.filter(function (t) { return !t.fertig; }); timerMerken(); render(); break;
       case "remove-examples": var reR = {}, reZ = standMerken(["shopping"]); Object.keys(S.recipes).forEach(function (k) { if (S.recipes[k].example) reR[k] = S.recipes[k]; }); Object.keys(S.recipes).forEach(function (k) { if (S.recipes[k].example) delete S.recipes[k]; }); S.shopping.list = S.shopping.list.filter(function (x) { return S.recipes[x.id]; }); save("recipes"); save("shopping"); render(); toastZurueck("Beispiele entfernt", function () { Object.assign(S.recipes, reR); save("recipes"); reZ(); }); break;
       case "orig": UI.showOrig[id] = !UI.showOrig[id]; closeSheet(); render(); break;
-      case "serv": var e = S.recipes[id], cur = UI.servings[id] || defaultServings(e.recipe); UI.servings[id] = +el.dataset.d > 0 ? Math.floor(cur + 1) : Math.max(kinderListe().length ? 0.5 : 1, Math.ceil(cur - 1)); render(); break; // 2,5 → 3 oder 2
+      case "serv": var e = S.recipes[id], cur = portionenWahl(id) || defaultServings(e.recipe); portionenSetzen(id, +el.dataset.d > 0 ? Math.min(100, Math.floor(cur + 1)) : Math.max(kinderListe().length ? 0.5 : 1, Math.ceil(cur - 1))); render(); break; // 2,5 → 3 oder 2
       case "to-list":
-        var e2 = S.recipes[id], sv = UI.servings[id] || defaultServings(e2.recipe);
+        var e2 = S.recipes[id], sv = portionenWahl(id) || defaultServings(e2.recipe);
         var ex = S.shopping.list.filter(function (x) { return x.id === id; })[0];
         if (!ex || ex.servings !== sv) listeNeuRechnen(e2.recipe);
         if (ex) ex.servings = sv; else S.shopping.list.push({ id: id, servings: sv });
         save("shopping"); render();
         toast(missingOf(e2.recipe, sv).missing + " Zutaten auf der Einkaufsliste");
         break;
-      case "unlist": var ulZ = standMerken(["shopping"]); S.shopping.list = S.shopping.list.filter(function (x) { return x.id !== id; }); save("shopping"); render(); toastZurueck("Von der Liste genommen", ulZ); break;
+      case "unlist": var ulZ = standMerken(["shopping"]), ulP = portionenWahl(id); S.shopping.list = S.shopping.list.filter(function (x) { return x.id !== id; }); portionenAufraeumen([id]); save("shopping"); render(); toastZurueck("Von der Liste genommen", function () { ulZ(); if (ulP) portionenSetzen(id, ulP); }); break;
       case "clear-list":
         var altL = JSON.stringify(S.shopping), gekN = Object.keys(S.shopping.gekauft || {}).length, altP = JSON.stringify(S.pantry);
-        var altMa = JSON.stringify(S.meta.mahl || []), mahlN = mahlEinkauf();
+        var altMa = JSON.stringify(S.meta.mahl || []), mahlN = mahlEinkauf(), altPo = JSON.stringify(S.meta.portionen || {}), altIds = S.shopping.list.map(function (x) { return x.id; });
         oftZaehlen(shoppingItems().concat(extraItems()).filter(function (i) { return S.shopping.done[i.key]; }));
-        S.shopping = { list: [], done: {}, extra: [], gaenge: S.shopping.gaenge || {}, oft: S.shopping.oft, reihe: S.shopping.reihe }; save("shopping"); render();
-        toastZurueck(gekN ? gekN + (gekN === 1 ? " Zutat" : " Zutaten") + " im Vorrat" + (mahlN ? ", reserviert für " + mahlN + (mahlN === 1 ? " Gericht" : " Gerichte") : "") : "Liste geleert", function () { S.meta.mahl = JSON.parse(altMa); save("meta"); S.shopping = JSON.parse(altL); S.pantry = JSON.parse(altP); save("shopping"); save("pantry"); }); break;
+        S.shopping = { list: [], done: {}, extra: [], gaenge: S.shopping.gaenge || {}, oft: S.shopping.oft, reihe: S.shopping.reihe }; portionenAufraeumen(altIds); save("shopping"); render();
+        toastZurueck(gekN ? gekN + (gekN === 1 ? " Zutat" : " Zutaten") + " im Vorrat" + (mahlN ? ", reserviert für " + mahlN + (mahlN === 1 ? " Gericht" : " Gerichte") : "") : "Liste geleert", function () { S.meta.mahl = JSON.parse(altMa); S.meta.portionen = JSON.parse(altPo); save("meta"); S.shopping = JSON.parse(altL); S.pantry = JSON.parse(altP); save("shopping"); save("pantry"); }); break;
       case "done":
         var dIt = shoppingItems().concat(extraItems()).filter(function (x) { return x.key === el.dataset.k; })[0];
         if (S.shopping.done[el.dataset.k]) delete S.shopping.done[el.dataset.k]; else S.shopping.done[el.dataset.k] = true;
@@ -545,10 +547,10 @@
       case "rename-save": var nt = ($("#newtitle").value || "").trim(); if (nt) { S.recipes[id].userTitle = nt; S.recipes[id].updatedAt = Date.now(); save("recipes"); titelLernen(id); } closeSheet(); render(); break;
       case "delete":
         if (!el.dataset.ok) { confirmSheet("Rezept löschen?", "delete", id, "Löschen"); break; }
-        var delR = S.recipes[id], delZ = standMerken(["shopping", "plan", "listen"]);
+        var delR = S.recipes[id], delP = portionenWahl(id), delZ = standMerken(["shopping", "plan", "listen"]);
         delete S.recipes[id]; S.shopping.list = S.shopping.list.filter(function (x) { return x.id !== id; }); save("recipes"); save("shopping");
         Object.keys(S.plan).forEach(function (d) { S.plan[d] = S.plan[d].filter(function (x) { return x !== id; }); }); save("plan");
-        Object.keys(S.listen).forEach(function (k) { S.listen[k].ids = S.listen[k].ids.filter(function (x) { return x !== id; }); }); save("listen"); UI.detail = null; closeSheet(); render(); toastZurueck("Rezept gelöscht", function () { S.recipes[id] = delR; save("recipes"); delZ(); }); break;
+        Object.keys(S.listen).forEach(function (k) { S.listen[k].ids = S.listen[k].ids.filter(function (x) { return x !== id; }); }); save("listen"); portionenSetzen(id); UI.detail = null; closeSheet(); render(); toastZurueck("Rezept gelöscht", function () { S.recipes[id] = delR; save("recipes"); if (delP) portionenSetzen(id, delP); delZ(); }); break;
       case "zuordnen": zuordnenSheet(id, el.dataset.name); break;
       case "zuord-pick":
         var s = UI.sug[+el.dataset.n]; S.zuord[el.dataset.key] = s.entry; save("zuord");
