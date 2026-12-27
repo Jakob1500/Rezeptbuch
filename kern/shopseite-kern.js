@@ -6,11 +6,12 @@
 (function (root) {
   "use strict";
   var knoten = typeof module !== "undefined" && module.exports;
-  var LADEN = [[/(^|\.)aldi-nord\.de$/, "ALDI Nord"], [/(^|\.)aldi-sued\.de$/, "ALDI SÜD"], [/(^|\.)rewe\.de$/, "REWE"], [/(^|\.)dm\.de$/, "dm"], [/(^|\.)lidl\.de$/, "Lidl"], [/(^|\.)kaufland\.de$/, "Kaufland"]];
+  var LADEN = [[/(^|\.)aldi-nord\.de$/, "ALDI Nord"], [/(^|\.)aldi-sued\.de$/, "ALDI SÜD"], [/(^|\.)rewe\.de$/, "REWE"], [/(^|\.)dm\.de$/, "dm"], [/(^|\.)lidl\.de$/, "Lidl"], [/(^|\.)kaufland\.de$/, "Kaufland"], [/(^|\.)globus\.de$/, "Globus"]];
   var Z = "(\\d{1,3})\\s?[.,]\\s?(\\d{2})", PREIS = new RegExp("^(?:nur\\s+|aktueller preis:?\\s*)?" + Z + "\\s*(?:€|EUR)?\\s*[*¹²³]{0,3}$", "i"), ALT = new RegExp("^(?:statt|uvp|bisher|vorher|alter preis|30-tage-bestpreis)\\W*" + Z, "i");
   var EINH = { g: ["g", 1], gramm: ["g", 1], kg: ["g", 1000], kilogramm: ["g", 1000], ml: ["ml", 1], cl: ["ml", 10], l: ["ml", 1000], liter: ["ml", 1000], stk: ["stk", 1], "stück": ["stk", 1], stueck: ["stk", 1], st: ["stk", 1] };
   var E = "(kg|kilogramm|gramm|g|ml|cl|liter|l|stück|stueck|stk|st)\\b\\.?", GRUND = [new RegExp("^\\(?\\s*(?:(\\d+(?:[.,]\\d+)?)\\s*)?" + E + "\\s*=\\s*" + Z + "\\s*(?:€|EUR)?\\s*\\)?$", "i"), new RegExp("^\\(?\\s*" + Z + "\\s*(?:€|EUR)\\s*(?:/|je|pro)\\s*(?:(\\d+(?:[.,]\\d+)?)\\s*)?" + E + "\\)?$", "i")];
-  var AB = /^(?:im angebot )?(?:ab|gültig ab)\s+(?:\S{2}\.?,?\s*)?(\d{1,2})\.(\d{1,2})\b/i, LOSE = /^(?:kg-preis|preis (?:pro|je) kg|je kg|per kg)$/i, STUECK = /^(?:je |pro |1 )?(?:stück|stk\.?)$/i, LAERM = /^(neu|im angebot\b.*|bio|vegan|aktion|angebot|fairtrade|xxl|dauerhaft\b.*|in den warenkorb|merken|zum artikel|zum produkt|auf die (liste|merkliste|einkaufsliste)|hinzufügen|inkl\..*|zzgl\..*|preis.*|grundpreis.*|produktbewertung.*|\d+([.,]\d+)?|-?\d+ ?%|[+−–-]|\W+)$/i;
+  var AB = /^(?:im angebot )?(?:ab|gültig ab)\s+(?:\S{2}\.?,?\s*)?(\d{1,2})\.(\d{1,2})\b/i, LOSE = /^(?:kg-preis|preis (?:pro|je) kg|je kg|per kg)$/i, STUECK = /^(?:je |pro |1 )?(?:stück|stk\.?)$/i, LAERM = /^(neu|im sortiment|wenige verfügbar|(?:nicht|sofort|online) verfügbar.*|regal:.*|auf lager|im angebot\b.*|bio|vegan|aktion|angebot|fairtrade|xxl|dauerhaft\b.*|in den warenkorb|merken|zum artikel|zum produkt|auf die (liste|merkliste|einkaufsliste)|hinzufügen|inkl\..*|zzgl\..*|preis.*|grundpreis.*|produktbewertung.*|\d+([.,]\d+)?|-?\d+ ?%|[+−–-]|\W+)$/i;
+  var KOMBI = /^((?:\d{1,3}\s*[x×]\s*)?\d+(?:[.,]\d+)?\s*-?\s*[a-zäöüß]+\.?)\s*(\(.+\))$/i;
   function zahl(s) { return parseFloat(String(s).replace(/\.(?=\d{3}\b)/g, "").replace(",", ".")); }
   function laden(url) { var m = String(url || "").match(/^https?:\/\/([^\/?#:]+)/i), h = m ? m[1].toLowerCase() : "", t = LADEN.filter(function (x) { return x[0].test(h); })[0]; return t ? t[1] : ""; }
   function grund(z) {
@@ -20,13 +21,13 @@
   /** „1-kg-Packung“, „1.000-g-Packung“, „15x8-g-Packung“, „6 x 1,5 l“ → { g | ml | stk } */
   function packung(z) {
     var m = String(z).match(/(?:(\d{1,3})\s*[x×]\s*)?(\d{1,3}(?:\.\d{3})+|\d+(?:[.,]\d{1,3})?)\s*-?\s*(kg|gramm|g|ml|cl|liter|l|stück|stueck|stk)\b/i); if (!m) return null;
-    var u = EINH[m[3].toLowerCase()], w = (m[1] ? +m[1] : 1) * zahl(m[2]) * u[1], o = {}; if (!(w > 0) || w > 50000) return null; o[u[0]] = Math.round(w * 100) / 100; return o;
+    var u = EINH[m[3].toLowerCase()], w = (m[1] ? +m[1] : 1) * zahl(m[2]) * u[1], o = {}; if (!(w > 0) || w > 50000) return null; o[u[0]] = Math.round(w * 100) / 100; var nk = !m[1] && u[1] === 1000 && (m[2].match(/^\d+[.,](\d{2})$/) || [])[1]; if (nk) o.pm = 5; return o;
   }
-  function stimmt(c, p, g) { if (!p || !g || !p[g.e]) return null; var s = c / p[g.e] * g.je; return Math.abs(s - g.c) <= Math.max(1, .5 / p[g.e] * g.je + 1, g.c * .01); }
+  function stimmt(c, p, g) { if (!p || !g || !p[g.e]) return null; var s = c / p[g.e] * g.je; if (p.pm && g.c >= Math.floor(c / (p[g.e] + p.pm) * g.je) - 1 && g.c <= Math.ceil(c / (p[g.e] - p.pm) * g.je) + 1) return true; return Math.abs(s - g.c) <= Math.max(1, .5 / p[g.e] * g.je + 1, g.c * .01); }
   function marke(z) { return z === z.toUpperCase() && /[A-ZÄÖÜ]/.test(z); }
   /** text = sichtbarer Text der Seite. Ergebnis: [{ name, marke, c, p, grund, sicher, reduziert }] */
   function lesen(text) {
-    var l = String(text || "").slice(0, 200000).split(/\r?\n/).map(function (z) { return z.replace(/[\u00a0\u202f\s]+/g, " ").trim(); }).filter(Boolean), art = l.map(function (z) { return grund(z) ? "g" : ALT.test(z) ? "a" : PREIS.test(z) ? "p" : "t"; }), aus = [], ende = 0;
+    var l = String(text || "").slice(0, 200000).split(/\r?\n/).map(function (z) { return z.replace(/[\u00a0\u202f\s]+/g, " ").trim(); }).filter(Boolean).reduce(function (a, z) { var k = z.match(KOMBI); if (k && packung(k[1]) && grund(k[2])) a.push(k[1].trim(), k[2]); else a.push(z); return a; }, []), art = l.map(function (z) { return grund(z) ? "g" : ALT.test(z) ? "a" : PREIS.test(z) ? "p" : "t"; }), aus = [], ende = 0;
     for (var i = 0; i < l.length; i++) {
       if (art[i] !== "p") continue; var j = i, preise = []; while (j < l.length && (art[j] === "p" || art[j] === "a")) { var m = l[j].match(art[j] === "p" ? PREIS : ALT); preise.push([art[j], +m[1] * 100 + +m[2]]); j++; }
       var o = { name: "", marke: "", c: Math.min.apply(null, preise.map(function (x) { return x[1]; })), p: null, grund: null, sicher: false, reduziert: preise.length > 1 || i > 0 && art[i - 1] === "a" };
