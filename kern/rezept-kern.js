@@ -2171,6 +2171,26 @@
     if (lang === "de") return DE_ACT.test(stl) || STEP_VERBS.test(st) || DE_VERBS.test(st) || DE_INF_END.test(st) || infHaupt;
     return EN_IMP.test(st) || EN_ACT.test(st) || DE_ACT.test(stl) || STEP_VERBS.test(st) || DE_VERBS.test(st) || DE_INF_END.test(st) || infHaupt;
   }
+  // Zeilen ohne Punkt am Ende (27.12.2026): Endet die Zeile auf ein Kochverb („Zwiebeln würfeln“, „…, Feta drauf“) oder beginnt sie mit einem Befehl, ist sie ein ganzer Schritt
+  var VERB_ENDE = new RegExp("(?:^|[\\s,(-])(?:(?:an|auf|aus|ein|mit|unter|durch|zu|ab|hinein|heraus|dazu|hinzu|über|darüber|drüber|nach|vor|weg|zusammen|um|ver|zer|be|ent|weiter|her|herunter|glatt|klein|fest|los|kalt|warm|weich|fertig|bereit|gar|vorbei|rein|raus)*" +
+    "(?:dünst|rühr|meng|tauch|leg|gieß|giess|drück|press|schwenk|streu|heb|brat|koch|back|gar|röst|misch|mix|schneid|würfel|hack|reib|teil|geb|füll|form|roll|knet|träufel|würz|schmeck|kühl|hitz|heiz|wend|dreh|deck|lass|stell|schäl|wasch|spül|tupf|zupf|rupf|schicht|streich|quell|zieh|dämpf|toast|brösel|kleiner|schlag|sieb|lösch|lös|tunk|halb|viertel|köchel|schütt|wickel|steck|ordn|füg|nehm|quirl|sprüh|pinsel|lager|kleb|stampf|hobel|richt|schwitz|schmor|brutzel|bräun|tränk|schöpf|klopf|raspel|kern|stein|pell|putz|trockn|tropf|schmelz|stäub|ruh|geh|warm|wärm|entfern|feiner|falt|flecht|fett|mehl|salz|pfeffer|zucker|süß|säuer|stech|spieß|schnippel|bring|hol|schwenk|weich|setz|klapp|kleid|rast|back|genieß|zerr|fried|frost|frier|tau|press|quetsch|schwemm|pack|umhüll|hüll|wälz|panier|binden|bind|kratz|reduzier|lad|servier|wart|steh|stock|schließ|pochier|saft|mörser|fisch|häut|spalt|kneif|seih)(?:en|ern|eln|n)|[a-zäöüß]{2,}ieren)$");
+  var SCHRITT_REST = /(?:^|\s)(?:drauf|drüber|darüber|rein|dazu|raus|drunter|fertig|unterheben|beiseite)$/i;
+  var OFFEN_ENDE = /(?:\b(?:und|oder|mit|von|zu|auf|bei|bis|in|im|am|aus|für|nach|über|unter|ohne|den|die|das|dem|der|einer?|einem|einen|ca\.?|etwa|and|or|with|to|at|of|the|then|a|an|into|for|until|about|even|on|over)|[,&+–-])$/i;
+  var EN_BEFEHL = /\s(?:the|a|an|in|on|until|with|over|into|and|to|for|at|together|well|everything|all|\d+)(?=\s|$)/i;
+  function zeileNackt(x) { return clean(stripEmoji(String(x || "")).replace(BULLET_RE, "").replace(/^(?:schritt\s*|step\s*)?\d{1,2}\s*[.):]\s*/i, "").replace(/\s*\([^)]*\)/g, "")).replace(/[.!…]+$/, ""); }
+  function ganzerSchritt(x) {
+    var y = zeileNackt(x); if (y.split(/\s+/).length < 2 || OFFEN_ENDE.test(y)) return false;
+    if (/\b(?:zum|zur)\s+\S+$/i.test(y) && y.split(/\s+/).length < 5) return false; // „Öl zum braten“
+    if (VERB_ENDE.test(y) || SCHRITT_REST.test(y)) return true;
+    var teil = y.split(/[,;]\s|\s(?:bis|sodass|damit|und dann)\s/)[0]; if (teil !== y && teil.split(/\s+/).length >= 2 && VERB_ENDE.test(teil)) return true;
+    return befehlEn(y);
+  }
+  function befehlEn(y) { return !/[äöüß]/i.test(y) && !/^\S+(?:\s+\S+)?\s+of\b/i.test(y) && (EN_ANFANG.test(y) || EN_IMP.test(y.split(/,\s/)[0]) && y.split(/\s+/).length >= 3 && EN_BEFEHL.test(y)); }
+  // Stehen die Schritte zeilenweise da? Dann ist jede Zeile einer; sonst sind es umgebrochene Absätze
+  function zeilenweise(list) {
+    var l = list.filter(function (x) { return !/^#|:\s*$/.test(x); }); if (l.length < 2) return false;
+    return l.filter(function (x) { return !/[.!?]\s*$/.test(x) && ganzerSchritt(x); }).length >= Math.max(2, l.length * 0.6);
+  }
   function cleanSteps(raw, trusted) {
     var out = [], desc = [], ings = [];
     // "5-7min/FRY with the onion/STIR in …" -> einzelne Schritte
@@ -2180,9 +2200,10 @@
     });
     // Bruchstücke vorab zusammenführen ("Mit Olivenöl beträufeln und mit" + "Salz und Pfeffer würzen.")
     var joined = [];
+    var ZW = zeilenweise(list), eigen = function (prev, c) { return !OFFEN_ENDE.test(prev) && !/^(?:und|oder|sodass|damit|bis|and|or|until)\b/.test(c) && (ZW || ganzerSchritt(prev) && ganzerSchritt(c)); };
     list.forEach(function (st) {
       var prev = joined[joined.length - 1], c = clean(stripEmoji(st));
-      if (prev && !/:\s*$/.test(prev) && !/^#/.test(c) && (/\b(und|oder|mit|von|zu|auf|bei|bis|in|and|or|with|to|at|of|the|den|die|das|dem|einer|einem|eine|ein)$/i.test(prev) || (/^[a-zäöü]/.test(c) && !/[.!?:)]$/.test(prev)))) joined[joined.length - 1] = prev + " " + c;
+      if (prev && !/:\s*$/.test(prev) && !/^#/.test(c) && !eigen(prev, c) && (/\b(und|oder|mit|von|zu|auf|bei|bis|in|and|or|with|to|at|of|the|den|die|das|dem|einer|einem|eine|ein)$/i.test(prev) || /^[A-ZÄÖÜ]/.test(c) && /\s(?:(?:in|mit|auf|aus|zu)\s+[a-zäöü]+e[nrsm]?|etwas|wenig)$/.test(prev) && !ganzerSchritt(prev) || (/^[a-zäöü]/.test(c) && !/[.!?:)]$/.test(prev)))) joined[joined.length - 1] = prev + " " + c;
       else joined.push(c);
     });
     list = joined;
@@ -2213,14 +2234,14 @@
       }
       // Zutatenzeile mitten in den Schritten
       var q = readQuantity(t);
-      if (q && !q.fromWord && t.length < 90 && (readUnit(q.rest) || /^\s*(x\s|[A-Za-zÄÖÜäöü])/.test(q.rest)) && !EN_IMP.test(q.rest.replace(/^[^A-Za-z]+/, "")) && !DE_VERBS.test(t) && !/[.!]$/.test(t) && !/\b(min|mins|minuten|minutes|°|grad|sek|sec)\b/i.test(t)) { ings.push(t); return; }
+      if (q && !q.fromWord && t.length < 90 && (readUnit(q.rest) || /^\s*(x\s|[A-Za-zÄÖÜäöü])/.test(q.rest)) && !(/^\s*(?:std|stunden?|hours?|tage?)\b/i.test(q.rest) || ganzerSchritt(t)) && !EN_IMP.test(q.rest.replace(/^[^A-Za-z]+/, "")) && !DE_VERBS.test(t) && !/[.!]$/.test(t) && !/\b(min|mins|minuten|minutes|°|grad|sek|sec)\b/i.test(t)) { ings.push(t); return; }
       if (/^optional\s*:/i.test(t) && (isStepLike(t.replace(/^[^:]+:\s*/, "")) || DE_INF_END.test(t.replace(/\s*\([^)]*\)/g, "").replace(/[.!]+$/, "")) || t.length > 50)) t = "Optional: " + t.replace(/^[^:]+:\s*/, "");
       else if (/^(gewürze|spices|toppings?|optional)\s*:/i.test(t) && t.length < 120) { ings.push.apply(ings, t.replace(/^[^:]+:\s*/, "").split(/\s*,\s*/)); return; }
       if (/^(a\s+)?(drizzle|splash|pinch|handful|squeeze|dash|sprinkle|knob|glug|lots|plenty|dollop) of\b/i.test(t) && !/[.!]$/.test(t) && t.length < 140) { ings.push.apply(ings, t.split(/\s*,\s*/)); return; } // "Drizzle of balsamic, lots of black pepper"
       if (caps) t = capsToSentence(t);
       t = capsToSentence(t.replace(/\b([A-ZÄÖÜ]{3,})\b/, function (w) { return w; }));
       var lang = langOfText(t);
-      var instr = isInstruction(t, lang, !trusted);
+      var instr = isInstruction(t, lang, !trusted) || ZW && ganzerSchritt(t) && !NARRATIVE.test(t);
       if (!instr && (EN_ANFANG.test(t) || trusted && /[.!]$/.test(t) && EN_SATZFORM.test(t)) && !NARRATIVE.test(t)) instr = true;
       // kurze Anweisung („Blend until smooth.“, „Alles mixen.“, „Backen.“) – Prüfstand: kurze Schritte (09.11.)
       if (!instr && /[.!]$/.test(t) && t.split(/\s+/).length <= 6 && (EN_IMP.test(t) || DE_VERBS.test(t))) instr = true;
@@ -2239,14 +2260,14 @@
     var merged = [];
     out.forEach(function (st) {
       var prev = merged[merged.length - 1];
-      if (prev && !/^## /.test(prev) && !/^## /.test(st) && (/\b(to|or|and|with|at|about|even|auf|bei|mit|und|oder|von|zu|ca\.?|etwa)$/i.test(prev) || (/^[a-zäöü\d(]/.test(st) && !/[.!?:)]$/.test(prev)))) {
+      if (prev && !/^## /.test(prev) && !/^## /.test(st) && !eigen(prev, st) && (/\b(to|or|and|with|at|about|even|auf|bei|mit|und|oder|von|zu|ca\.?|etwa)$/i.test(prev) || (/^[a-zäöü\d(]/.test(st) && !/[.!?:)]$/.test(prev)))) {
         merged[merged.length - 1] = prev + " " + st;
       } else merged.push(st);
     });
     // Kurze Zwischentitel ohne Satzzeichen ("Suppe mixen", "Anrichten") vor einem längeren Schritt -> Überschrift
     merged = merged.map(function (st, i) {
       var nx = merged[i + 1];
-      if (!/^## /.test(st) && nx && !/^## /.test(nx) && st.split(/\s+/).length <= 3 && !/[.!?,:;)]$/.test(st) && !/\d/.test(st) && nx.length > st.length * 2 && nx.length > 30) return "## " + st;
+      if (!ZW && !/^## /.test(st) && nx && !/^## /.test(nx) && st.split(/\s+/).length <= 3 && !/[.!?,:;)]$/.test(st) && !/\d/.test(st) && nx.length > st.length * 2 && nx.length > 30) return "## " + st;
       return st;
     });
     // Überschriften ohne folgenden Schritt entfernen
@@ -2317,7 +2338,7 @@
     var P = lines.map(function (l) { return clean(stripEmoji(l)); });
     if (P.some(function (x) { return HEAD_STEP.test(x) || /^\W*(?:step|schritt|stap)\s*\d/i.test(x) || /(?:zubereitung|anleitung)\s*:?$/i.test(x); })) return lines;
     var tut = function (x) { var y = x.replace(/^\d{1,2}\s*[.):]\s*/, ""); return !fremderSatz(y) && y.split(/\s+/).length >= 2 && !/\b(?:ich|wir|I|we|my)\b/.test(y) && !readQuantityEcht(y) && (EN_IMP.test(y) || EN_ANFANG.test(y) || NL_IMP.test(y) || isStepLike(y) || DE_INF_END.test(y.replace(/\s*\([^)]*\)/g, "")) || DE_INF_END.test(y.split(/[,;]\s/)[0]) || /^(?:mit|in|alles|über nacht|morgens)\b.*(?:en|ern|eln)[.!]?$/i.test(y)); };
-    var zut = 0, ab = -1;
+    var zut = 0, ab = -1, knapp = function (x) { return !readQuantityEcht(x.replace(/^\d+(?:[-–]\d+)?\s*(?:min|std|stunden?|minuten|hours?|minutes?)\b.*/i, "")) && !fremderSatz(x) && ganzerSchritt(x); };
     for (var i = 0; i < P.length && ab < 0; i++) {
       if (zut >= 2 && /^1\s*[.):]\s*[^\d\s]/.test(P[i])) {
         var num = [P[i]]; for (var k = i + 1; k < P.length && num.length < 12; k++) if (new RegExp("^" + (num.length + 1) + "\\s*[.):]\\s*\\D").test(P[k])) num.push(P[k]);
@@ -2325,6 +2346,10 @@
       } else if (zut >= 2 && !readQuantityEcht(P[i]) && /[.!]$/.test(P[i]) && tut(P[i])) {
         var folge = P.slice(i, i + 6).filter(function (x) { return /[.!]$/.test(x) && !fremderSatz(x); });
         if (folge.length >= 3 && folge.filter(tut).length >= folge.length * 0.6) ab = i;
+      }
+      if (ab < 0 && zut >= 2 && knapp(P[i])) { // „Reis kochen / Tofu würfeln …“ ohne Punkt und ohne Überschrift
+        var kurzF = P.slice(i, i + 6).filter(function (x) { return x && !fremderSatz(x); });
+        if (kurzF.length >= 2 && kurzF.filter(knapp).length >= Math.max(2, kurzF.length * 0.6)) ab = i;
       }
       if (readQuantityEcht(P[i])) zut++;
     }
@@ -2558,6 +2583,13 @@
       } else if (!steps.length) loose.forEach(function (l) { if (nummeriert(l)) steps.push(l); });
     }
 
+    // Umgebrochene Zeilen in nummerierten Schritten („2. Zwiebel in etwas“ / „Butter anbraten“) gehören zur Nummer davor
+    var mitNr = function (l) { return /^\s*\d{1,2}\s*[.):]\s/.test(stripEmoji(String(l))); };
+    if (steps.filter(mitNr).length >= 2 && steps.filter(mitNr).length >= steps.length / 3) steps = steps.reduce(function (a, l) {
+      var v = a[a.length - 1], k = clean(stripEmoji(String(l)));
+      if (v && mitNr(v) && !mitNr(l) && !/[.!?:]\s*$/.test(v) && !/:\s*$/.test(k) && !ganzerSchritt(v) && k.split(/\s+/).length <= 12 && !fremderSatz(k) && k !== k.toUpperCase()) a[a.length - 1] = v + " " + k; else a.push(l);
+      return a;
+    }, []);
     // Mehrere nummerierte Schritte in einer Zeile aufteilen
     var expanded = [];
     var trusted = stepHeadingSeen || steps.some(function (s) { return /^\s*\d{1,2}\s*[.):]\s/.test(stripEmoji(String(s))); });
