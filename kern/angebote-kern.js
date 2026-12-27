@@ -7,7 +7,7 @@
  */
 (function (root) {
   "use strict";
-  var VERSION = "0.2.1";
+  var VERSION = "0.3.0";
 
   // ------------------------------------------------------------------ Hilfen
   function lower(s) { return String(s || "").toLowerCase(); }
@@ -40,14 +40,17 @@
     var t = lower(text).replace(/\u00a0/g, " ").replace(/(\d)\s*-\s*(kg|g|ml|cl|l)-/g, "$1 $2 ").replace(/(\d)\s*-\s*(kg|g|ml|cl|l)\b/g, "$1 $2");
     if (!t) return null;
     if (/\bkg-preis\b/.test(t)) return { lose: true };
-    var er = t.match(/(\d+)er-?(?:packung|pack|schale|karton)/);
+    var er = t.match(/(\d+)er-?(?:packung|pack|schale|karton|netz|box)/);
     if (er) return { stk: parseInt(er[1], 10) };
     if (/\blose\b|\bje kg\b|\bper kg\b|\b1 kg = \b/.test(t) && !/\d+\s*(g|kg|ml|l)\b/.test(t.replace(/1\s*kg\s*=.*/, ""))) return { lose: true };
     var faktor = 1;
     var mx = t.match(/(\d+)\s*[x×]\s*(?=\d)/);
     if (mx) { faktor = parseInt(mx[1], 10); t = t.replace(mx[0], ""); }
     var m = t.match(/(\d+(?:[.,]\d+)?)\s*(kg|g|gramm|l|liter|ml|cl|stück|stk|st\.)(?![a-zäöü])/);
-    if (!m) return null;
+    if (!m) { // „Salatgurke Stück“, „1 Bund“, „2 Köpfe“: ohne Gewicht zählt das Stück
+      var st = t.match(/(?:^|\s)(?:(\d+)\s*)?(stück|bund|kopf|köpfe|topf|stange|knolle)(?![a-zäöü])/);
+      return st ? { stk: st[1] ? parseInt(st[1], 10) : 1 } : null;
+    }
     var v = parseFloat(m[1].replace(",", ".")) * faktor, e = m[2];
     if (e === "kg") return { g: v * 1000 };
     if (e === "g" || e === "gramm") return { g: v };
@@ -132,56 +135,109 @@
     "kokos", "hafer", "soja", "mandel", "weizen", "dinkel", "roggen", "tafel", "zucchini", "zucker", "frühlings", "fruehlings", "gemüsezwiebel", "schalotten", "blut", "baum", "tafel"];
 
   // Erlaubte Endungen: Zutat + Endung (Lachsfilet|portionen, Hähnchenbrust|filet)
-  var ERLAUBTE_NACHSAETZE = ["filet", "portion", "steak", "stück", "stuck", "würfel", "wurfel", "scheibe", "hälfte", "halft", "brust", "keule", "schenkel", "rispe", "netz", "schale"];
+  var ERLAUBTE_NACHSAETZE = ["filet", "portion", "steak", "stück", "stuck", "würfel", "wurfel", "scheibe", "hälfte", "halft", "brust", "keule", "schenkel", "rispe", "netz", "schale", "kern", "knolle"];
 
   function sortenIn(liste) {
     return liste.filter(function (w) { return SORTEN.indexOf(w) !== -1; }).map(function (w) { return stamm(w).replace(/[aeiou]?$/, ""); });
   }
 
+  // Je Zutat: Vorsätze, die nur eine Sorte nennen (Basmati|reis zählt als Reis) …
+  var SORTE_JE = { hefe: ["back"], schokolade: ["zartbitter", "vollmilch", "bitter", "edel"], kakao: ["back"], toast: ["butter", "vollkorn", "weizen", "sandwich"], quark: ["mager", "speise", "sahne"], mais: ["gold", "gemüse", "zucker"], salat: ["eisberg", "kopf", "pflück", "römer", "blatt"], linse: ["teller", "berg", "beluga"], tomate: ["roma", "cocktail", "snack", "honig"], milch: ["voll", "h", "heu", "weide", "alpen", "mager", "land", "frisch", "bio"], butter: ["marken", "süßrahm", "sauerrahm", "weide"], reis: ["basmati", "jasmin", "langkorn", "rundkorn", "natur", "duft", "risotto", "vollkorn"],
+    zucker: ["fein", "kristall", "haushalts", "raffinade"], joghurt: ["natur"], spinat: ["blatt", "baby"], paprika: ["spitz", "gemüse"], "möhre": ["wasch"], gurke: ["schlangen", "salat"], kartoffel: ["speise", "früh"], nudel: ["band", "suppen", "vollkorn", "hartweizen"] };
+  // … und solche, die etwas anderes daraus machen (Hafer|milch ist keine Milch). Geht vor den erlaubten.
+  var FREMD_JE = { milch: ["hafer", "soja", "mandel", "kokos", "butter", "reis", "dinkel", "cashew", "erbsen", "kondens"], butter: ["erdnuss", "mandel", "kakao", "kräuter", "cashew"], mehl: ["mandel", "kokos", "soja", "kichererbsen", "hafer", "reis"], zwiebel: ["frühlings", "röst", "lauch"],
+    reis: ["milch"], zucker: ["puder", "trauben", "vanille", "kokos"], tofu: ["räucher", "seiden"], sahne: ["hafer", "soja", "kokos"], kartoffel: ["süß"], joghurt: ["soja", "kokos", "hafer"], nudel: ["reis", "glas", "soja"], quark: ["kräuter", "frucht"], "öl": ["duft"], creme: ["hand"] };
+  var NUDELFORM = /^(spaghetti|penne|fusilli|rigatoni|farfalle|tagliatelle|linguine|makkaroni|orecchiette|spirelli|conchiglie|bandnudeln|pasta)$/;
+  var ASIANUDEL = /^(mie|udon|soba|ramen|glasnudeln|reisnudeln)$/;
+  var GERICHT = /^(fertiggericht|gericht|bolognese|carbonara|eintopf|auflauf|pfanne|pizza|baguette|menü|lassi|led)$/;
+  var PFLANZLICH = /^(vegan|vegane|veganer|veganes|vegetarisch|vegetarische|vegetarisches|pflanzlich|pflanzliche|pflanzliches|plant|alternative|ersatz)$/;
+  var TIERISCH = /(fleisch|hack|hähnchen|huhn|pute|rind|schwein|wurst|speck|schinken|salami|lachs|thunfisch|fisch|garnele)|(milch|butter|joghurt|sahne|quark|käse|feta|mozzarella|parmesan|ei)$/;
+  var TROCKEN_OK = /(linse|bohne|erbse|pilz|champignon|oregano|basilikum|thymian|rosmarin|kräuter|majoran|petersilie|dill|feige|dattel|aprikose|pflaume|cranberry)$/;
+  function flach(w) { return lower(w).replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss"); }
+  function gleich(a, b) {
+    var x = flach(a), y = flach(b); if (x === y || stamm(a) === stamm(b)) return true;
+    if (UNREGELMAESSIG[lower(a)] || UNREGELMAESSIG[lower(b)] || Math.min(x.length, y.length) < 4) return false;
+    return (x.length > y.length ? x.slice(y.length) : y.slice(x.length)).match(/^(e|n|en|s|er)$/) && (x.indexOf(y) === 0 || y.indexOf(x) === 0) ? true : false;
+  }
+  function einer(vorsatz, liste) { return (liste || []).some(function (v) { v = flach(v); return v.length < 3 ? vorsatz === v : vorsatz === v || vorsatz === v + "s" || (v.length > 3 && vorsatz.indexOf(v) === 0); }); }
+  var KRAUT = /basilikum|petersilie|schnittlauch|minze|koriander|thymian|rosmarin|kräuter|oregano|salbei|dill/;
+  // Verschiedene Namen für dasselbe, in Zutat und Angebot gleich behandelt
+  function einheitlich(s) {
+    return lower(s).replace(/(hafer|soja|mandel|reis|dinkel|kokos|cashew|erbsen)[\s-]*(drink|milch)(?![a-zäöüß])/g, "$1milch").replace(/karotte/g, "möhre").replace(/broccoli/g, "brokkoli").replace(/porree/g, "lauch").replace(/parmigiano[\s-]+reggiano/g, "parmesan").replace(/kokosnussmilch/g, "kokosmilch").replace(/trocken-?hefe/g, "getrocknete hefe").replace(/(soja|chili|tomaten|worcester)[\s-]+(sauce|soße)/g, "$1sauce")
+      .replace(/hackfleisch\s+vom\s+(rind|schwein)/g, "$1erhackfleisch").replace(/schweinerhack/g, "schweinehack").replace(/\sim\stopf|\stopf(?=\s|$)/g, function (m, i, g) { return KRAUT.test(g) ? "" : m; }).replace(/lauchzwiebel/g, "frühlingszwiebel")
+      .replace(/(gehackte|geschälte|stückige|gewürfelte)[a-z]*[\s-]+tomate/g, "dosentomate").replace(/tomaten?[\s,]+(gehackt|geschält|stückig|gewürfelt)[a-z]*/g, "dosentomaten")
+      .replace(/geräucherte[rns]?[\s-]+tofu|tofu[\s,-]+geräuchert|räucher-tofu/g, "räuchertofu");
+  }
+  /** Schnelle Vorauswahl: false heißt sicher „nein“, true heißt „passt() fragen“. Spart bei tausenden Angeboten fast alle genauen Vergleiche. */
+  function suchtext(a) { return flach(einheitlich(a.name)).replace(/[^a-z]/g, ""); }
+  function vorab(key) {
+    var kt = einheitlich(key), w = woerter(kt); if (!w.length) return function () { return false; };
+    if (/^(nudeln?|pasta|feta|reibekäse|geriebener käse)$/.test(kt)) return function () { return true; };
+    var k = flach(stamm(w[w.length - 1])), i = Math.min(k.length, 5); k = k.slice(0, i);
+    return function (text) { return text.indexOf(k) !== -1; };
+  }
   /**
    * Passt ein Angebot zu einer Zutat?
    * key: Zutatenschlüssel aus K.shoppingList (z. B. "rote zwiebel", "tomate", "basmati reis")
    * -> { passt: "ja" | "vielleicht" | "nein", grund }
    */
   function passt(key, a) {
-    var kw = woerter(key);
+    var kt = einheitlich(key), name = einheitlich(a.name), kw = woerter(kt);
     if (!kw.length) return { passt: "nein", grund: "leer" };
-    var kopf = stamm(kw[kw.length - 1]);
-    var ow = woerter(a.name + " " + (a.marke || ""));
-    var treffer = -1, art = "";
-    ow.forEach(function (w, i) {
-      if (treffer !== -1) return;
-      var s = stamm(w);
-      if (s === kopf) { treffer = i; art = "gleich"; return; }
+    var ow = woerter(name + " " + einheitlich(a.marke)), kopfWort = kw[kw.length - 1];
+    // „Thunfisch in Olivenöl“, „Cola ohne Zucker“: nur was vor dem Verhältniswort steht, ist das Produkt
+    var haupt = woerter(name.split(/\s(?:in|mit|ohne|aus|für|nach|auf)\s/)[0]); if (!haupt.length) haupt = woerter(name);
+    // „Kidney Bohnen“ = „Kidneybohnen“, auch umgekehrt bei „basmati reis“
+    var paare = haupt.slice(1).map(function (w, i) { return haupt[i] + w; });
+    var ganz = kw.length > 1 && SORTEN.indexOf(kw[0]) === -1 ? kw.join("") : "";
+    var art = "", kopf = flach(kopfWort), kopfStamm = stamm(kopfWort), je = Object.keys(SORTE_JE).filter(function (k) { return gleich(k, kopfWort); })[0], fremdJe = Object.keys(FREMD_JE).filter(function (k) { return gleich(k, kopfWort); })[0], ganzDa = false;
+    haupt.concat(paare).forEach(function (w, i) {
+      if (ganz && gleich(w, ganz)) { art = "gleich"; ganzDa = true; }
+      if (art) return;
+      if (i < haupt.length ? gleich(w, kopfWort) : gleich(w, kopfWort) && kopf.length > 5) { art = "gleich"; return; }
+      if (i >= haupt.length) return;
       // Zusammengesetztes Wort, das auf die Zutat endet: "Datteltomaten", "Speisemöhren"
-      if (s.length > kopf.length && s.slice(-kopf.length) === kopf) {
-        var vor = lower(w).slice(0, lower(w).length - lower(kw[kw.length - 1]).length - 1);
-        var vorsatz = s.slice(0, s.length - kopf.length);
-        if (ERLAUBTE_VORSAETZE.some(function (v) { return vorsatz.indexOf(stamm(v).slice(0, 4)) === 0 || vor.indexOf(v) === 0; })) { treffer = i; art = "zusammengesetzt"; }
+      var s = flach(w), ende = [kopf, kopf + "n", kopf + "en", kopf + "e", kopf + "s", kopfStamm].filter(function (e) { return s.length > e.length && s.slice(-e.length) === e; })[0];
+      if (!ende && stamm(w).length > kopfStamm.length && stamm(w).slice(-kopfStamm.length) === kopfStamm) { s = stamm(w); ende = kopfStamm; }
+      if (ende) {
+        var vorsatz = s.slice(0, s.length - ende.length);
+        if (!einer(vorsatz, FREMD_JE[fremdJe]) && (einer(vorsatz, SORTE_JE[je]) || ERLAUBTE_VORSAETZE.some(function (v) { return vorsatz.indexOf(stamm(v).slice(0, 4)) === 0; }))) { art = "zusammengesetzt"; return; }
       }
       // Zusammengesetztes Wort, das mit der Zutat beginnt: "Lachsfiletportionen" (nicht "Tomatenmark")
-      if (treffer === -1 && s.length > kopf.length && s.indexOf(kopf) === 0) {
-        var nach = s.slice(kopf.length).replace(/^(en|es|n|s|e)/, "");
-        if (ERLAUBTE_NACHSAETZE.some(function (v) { return nach.indexOf(stamm(v)) === 0; })) { treffer = i; art = "zusammengesetzt"; }
+      var st = stamm(w);
+      if (st.length > kopfStamm.length && st.indexOf(kopfStamm) === 0) {
+        var nach = st.slice(kopfStamm.length).replace(/^(en|es|n|s|e)/, "");
+        if (ERLAUBTE_NACHSAETZE.some(function (v) { return v === "kern" ? nach === "kern" : nach.indexOf(stamm(v)) === 0; })) art = "zusammengesetzt";
       }
     });
-    if (treffer === -1) return { passt: "nein", grund: "Zutat nicht im Namen" };
+    if (!art && /^kakao$/.test(kt) && haupt.some(function (w) { return /^kakaopulver$/.test(w); })) art = "gleich";
+    if (!art && ((/^feta$/.test(kt) && /hirtenkäse/.test(name)) || (/^(reibekäse|geriebener käse)$/.test(kt) && /gerieben/.test(name) && /käse|gouda|emmentaler|mozzarella/.test(name)))) return { passt: "vielleicht", grund: "ähnliches Produkt" };
+    var nudel = /^(nudeln?|pasta)$/.test(kt);
+    if (!art && nudel && haupt.some(function (w) { return NUDELFORM.test(w); })) art = "Nudelform";
+    if (!art) return { passt: "nein", grund: "Zutat nicht im Namen" };
     // Anderes Produkt? ("Paprika Chips", "Tomatenketchup" wird schon oben nicht getroffen)
-    var anderes = ow.filter(function (w) { return ANDERES_PRODUKT.indexOf(w) !== -1; });
-    var keyAnderes = kw.filter(function (w) { return ANDERES_PRODUKT.indexOf(w) !== -1; });
-    if (anderes.length && !keyAnderes.length) return { passt: "nein", grund: "anderes Produkt (" + anderes[0] + ")" };
+    var fremd = function (w) { return ANDERES_PRODUKT.indexOf(w) !== -1 || GERICHT.test(w); };
+    var anderes = ow.filter(fremd);
+    if (anderes.length && !kw.some(fremd)) return { passt: "nein", grund: "anderes Produkt (" + anderes[0] + ")" };
+    // Pflanzliche Alternative statt des tierischen Produkts (umgekehrt greift „fehlt: vegan“)
+    var pf = function (w) { return PFLANZLICH.test(w); };
+    if (TIERISCH.test(kopfWort) && ow.some(pf) && !kw.some(pf)) return { passt: "nein", grund: "pflanzliche Alternative" };
+    if (/^tomaten?$/.test(kt) && /passiert/.test(name)) return { passt: "nein", grund: "anderes Produkt (passiert)" };
+    if (/\bin (scheiben|stücken|saft|sirup)\b.*\bdose|\bkonserve\b/.test(name) && !/dose|konserve/.test(kt) && !/(bohne|linse|erbse|mais|tomate|fisch|pilz|champignon)/.test(kt)) return { passt: "nein", grund: "Konserve" };
+    if (/getrocknet/.test(name) && /^hefe$/.test(kt)) return { passt: "vielleicht", grund: "Trockenhefe" };
+    if (/getrocknet/.test(name) && !/getrocknet/.test(kt) && !TROCKEN_OK.test(kopfWort)) return { passt: "nein", grund: "getrocknet" };
     // Weitere Wörter der Zutat ("basmati" in "basmati reis") müssen vorkommen
-    var fehlt = kw.slice(0, -1).filter(function (w) {
+    var fehlt = ganzDa ? [] : kw.slice(0, -1).filter(function (w) {
       if (SORTEN.indexOf(w) !== -1) return false;
       var s = stamm(w);
-      return !ow.some(function (o) { return stamm(o).indexOf(s) !== -1; });
+      return !ow.some(function (o) { return stamm(o).indexOf(s) !== -1 || (pf(w) && pf(o)); });
     });
     if (fehlt.length) return { passt: "nein", grund: "fehlt: " + fehlt.join(", ") };
     // Sorten vergleichen
     var ks = sortenIn(kw), os = sortenIn(ow);
     if (ks.length && os.length && !ks.some(function (s) { return os.indexOf(s) !== -1; })) return { passt: "nein", grund: "andere Sorte" };
     if (ks.length && !os.length) return { passt: "vielleicht", grund: "Sorte nicht genannt" };
-    if (!ks.length && os.length) return { passt: "vielleicht", grund: "Angebot ist eine bestimmte Sorte" };
+    if (!ks.length && (os.length || (nudel && ow.some(function (w) { return ASIANUDEL.test(w); })))) return { passt: "vielleicht", grund: "Angebot ist eine bestimmte Sorte" };
     return { passt: "ja", grund: art };
   }
 
@@ -342,7 +398,7 @@
 
   var api = {
     VERSION: VERSION, parseMenge: parseMenge, parseGrundpreis: parseGrundpreis, angebot: angebot,
-    nochGueltig: nochGueltig, passt: passt, ALDI_NORD: ALDI_NORD, aldiNordNummern: aldiNordNummern, ausAldiNord: ausAldiNord, bedarf: bedarf, kosten: kosten, abgleich: abgleich, stamm: stamm
+    nochGueltig: nochGueltig, passt: passt, vorab: vorab, suchtext: suchtext, ALDI_NORD: ALDI_NORD, aldiNordNummern: aldiNordNummern, ausAldiNord: ausAldiNord, bedarf: bedarf, kosten: kosten, abgleich: abgleich, stamm: stamm
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.AngeboteKern = api;

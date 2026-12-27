@@ -11,7 +11,7 @@ alles bleibt auf dem Gerät (kein Server, kein Tracking, keine fremden Schriften
 | `app/js/03a-sicherheit.js`, `03b-netz.js` | Prüfung aller fremden Daten, einziger Weg ins Netz |
 | `app/js/06-aussehen.js`, `app/stil.css` | Farbwelten, Baukasten, Gestaltung |
 | `app/seite.html` | Gerüst der Seite |
-| `kern/` | Rechnen ohne Oberfläche und Netz: Rezepte, Vorrat; vorbereitet: `angebote-kern` (Sparen), `haushalt-kern` (Server) |
+| `kern/` | Rechnen ohne Oberfläche und Netz: Rezepte, Vorrat; vorbereitet: `angebote-kern` und `sparen-kern` (Sparen), `haushalt-kern` (Server) |
 | `server/` | Vorbereitet, nicht gestartet: `laden-melder` (Mitteilung in der Nähe eines Ladens) |
 | `daten/` | Nährwerte, Suchliste, Zutaten-Verzeichnis |
 | `tools/` | Bauen und Prüfen |
