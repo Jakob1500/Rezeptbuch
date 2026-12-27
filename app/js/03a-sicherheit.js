@@ -37,7 +37,20 @@
     nur(j.listen, function (l) { return istObjekt(l) && Array.isArray(l.ids); });
     nur(j.lernen, function (x) { return x != null; });
     if (j.konto.id && !/^[\w-]{4,64}$/.test(j.konto.id)) j.konto = {};
+    Object.keys(j.listen).forEach(function (k) { var l = j.listen[k]; l.ids = l.ids.filter(function (x) { return typeof x === "string"; }); if (l.name != null && typeof l.name !== "string") l.name = "Liste"; });
+    j.shopping = listeSichern(j.shopping);
     return j;
+  }
+  // Einkaufsliste aus einer Datei: nur bekannte Felder, Texte gekürzt, Zahlen im Rahmen (27.12.2026)
+  function listeSichern(s) {
+    var text = function (x, n) { return typeof x === "string" ? x.replace(/\s+/g, " ").trim().slice(0, n) : ""; }, gang = function (g) { return K.AISLES.indexOf(g) !== -1; }, o = { list: [], done: {}, extra: [], weg: {}, gaenge: {}, oft: {} };
+    (Array.isArray(s.list) ? s.list : []).slice(0, 500).forEach(function (x) { if (istObjekt(x) && typeof x.id === "string" && x.servings > 0 && x.servings <= 100) o.list.push({ id: x.id, servings: +x.servings }); });
+    (Array.isArray(s.extra) ? s.extra : []).slice(0, 500).forEach(function (x) { var t = istObjekt(x) && text(x.t, 60); if (t) o.extra.push({ t: t, at: +x.at || 0 }); });
+    ["done", "weg"].forEach(function (f) { if (istObjekt(s[f])) Object.keys(s[f]).slice(0, 2000).forEach(function (k) { if (s[f][k] === true && k.length < 120) o[f][k] = true; }); });
+    if (istObjekt(s.gaenge)) Object.keys(s.gaenge).slice(0, 2000).forEach(function (k) { if (gang(s.gaenge[k])) o.gaenge[k.slice(0, 120)] = s.gaenge[k]; });
+    if (istObjekt(s.oft)) Object.keys(s.oft).slice(0, 2000).forEach(function (k) { var x = s.oft[k], t = istObjekt(x) && text(x.t, 60); if (t && x.n > 0 && x.n < 1e5) o.oft[k.slice(0, 120)] = { t: t, n: Math.round(x.n), at: +x.at || 0, vk: text(x.vk, 80) }; });
+    if (Array.isArray(s.reihe)) o.reihe = s.reihe.filter(function (g, i, a) { return gang(g) && a.indexOf(g) === i; });
+    return o;
   }
   function kompassSichern(k) { var z = function (x) { return x > 1e12 && x < 1e13 ? +x : 0; }; return { l: AusgewogenKern.sauber(k.l), ziele: (Array.isArray(k.ziele) ? k.ziele : []).filter(function (x, i, a) { return typeof x === "string" && AusgewogenKern.ZIELE.some(function (y) { return y[0] === x; }) && a.indexOf(x) === i; }), seit: z(k.seit), gezeigt: z(k.gezeigt), b12: z(k.b12), geleert: z(k.geleert), tipp: /^\d{4}-\d{2}-\d{2}$/.test(k.tipp) ? k.tipp : "" }; }
   function speicherHeilen() { // ein kaputter Eintrag (z. B. aus einer alten Sicherung) darf den Start nie verhindern

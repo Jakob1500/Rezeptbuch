@@ -87,6 +87,7 @@
     if (j.shopping && Array.isArray(j.shopping.extra)) { S.shopping.extra = S.shopping.extra || []; j.shopping.extra.forEach(function (x) { if (x && x.t && !S.shopping.extra.some(function (y) { return y.t === x.t; })) S.shopping.extra.push(x); }); save("shopping"); }
     Object.keys(j.plan || {}).forEach(function (d) { var a = S.plan[d] = S.plan[d] || []; (j.plan[d] || []).forEach(function (id) { if (a.indexOf(id) === -1) a.push(id); }); });
     Object.keys(j.listen || {}).forEach(function (k) { var a = S.listen[k], b = j.listen[k]; if (!a) S.listen[k] = b; else (b.ids || []).forEach(function (id) { if (a.ids.indexOf(id) === -1) a.ids.push(id); }); });
+    if (frisch) { ["done", "weg", "gaenge", "oft"].forEach(function (f) { S.shopping[f] = Object.assign({}, j.shopping[f], S.shopping[f]); }); if (j.shopping.reihe && !S.shopping.reihe) S.shopping.reihe = j.shopping.reihe; save("shopping"); } // Abgehaktes, Gänge und Reihenfolge der Liste
     ["recipes", "pantry", "zuord", "follow", "plan", "listen", "fotos"].forEach(save);
     closeSheet(); render(); toast(added + " neu, " + newer + " aktualisiert");
   }
