@@ -1208,5 +1208,10 @@ check("Gericht steht vor „in a … sauce“", /peppers in/i.test(hz.titleOrigi
   const S = "1. Zwiebel anbraten.\n2. Linsen 15 Minuten kochen.";
   [" Tipp: Mit Zitrone abschmecken.", "\nProfi-Tipp: Linsen über Nacht einweichen.", "\nTipp – Linsen über Nacht einweichen.", "\n(Tipp: Linsen über Nacht einweichen.)", "\n\nTipp:\nLinsen über Nacht einweichen.\nReste einfrieren.", "\n\nTipps\n- Du kannst auch rote Linsen nehmen\n- Reste halten 3 Tage"].forEach(t => { r = A("200 g Linsen", S + t); check("Tipp ist kein Schritt: " + t.trim().slice(0, 25), r.steps.length === 2 && r.steps[1] === "Linsen 15 Minuten kochen." && (r.tipps || []).length > 0, [r.steps, r.tipps]); });
 }
+{ // „glutenfrei“ im Text nimmt die Warnung bei Weizen nie weg (27.12.2026)
+  const B = "\n\nZutaten\n250 g Weizenmehl\n100 g Butter\n2 Eier\n\nZubereitung\n1. Alles verkneten.\n2. 30 Minuten backen.", g = x => { const r = K.analyse({ caption: x }).recipe; return [r.allergens.includes("Gluten"), r.labels.some(l => l.label === "glutenfrei")].join(); };
+  check("Gluten: Tipp, Hashtag, Verneinung und falscher Titel lassen die Warnung stehen", ["Mürbeteig" + B + "\n\nTipp: Mit Buchweizenmehl wird das Rezept glutenfrei.", "Mürbeteig" + B + "\n\nLeider nicht glutenfrei.", "Glutenfreier Kuchen" + B, "Mürbeteig" + B + "\n\n#glutenfrei"].every(x => g(x) === "true,false"));
+  check("Gluten: „Glutenfreie Pasta“ mit Nudeln und glutenfreies Mehl warnen nicht", g("Glutenfreie Pasta\n\nZutaten\n250 g Nudeln\n200 g Tomaten\n1 Zwiebel\n\nZubereitung\n1. Nudeln kochen.\n2. Mit Tomaten braten.").startsWith("false") && g("Pfannkuchen\n\nZutaten\n250 g glutenfreies Mehl\n2 Eier\n300 ml Milch\n\nZubereitung\n1. Verrühren.\n2. Braten.").startsWith("false"));
+}
 console.log(`\n${pass} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);

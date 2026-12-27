@@ -3129,6 +3129,7 @@
       return klingtNurWeg(lower(x)).replace(/\b(?:oder|or|statt|instead of)\b[^.,;]*/g, " ").replace(/(?:vegan\w*|pflanzlich\w*|plant[- ]based|soja|hafer|kokos|mandel|cashew|coconut|peanut|almond|erdnuss)[- ]?[a-zäöüß]+/g, " "); }).join(" | "), out = {};
     Object.keys(SCHRITT_TIER).forEach(function (k) { var m = SCHRITT_TIER[k].exec(t); if (m) out[k] = m[0].trim(); }); return out;
   }
+  var GLUTEN_KLAR = /weizen|dinkel|roggen|gerste|grünkern|emmer|einkorn|kamut|couscous|bulgur|seitan|hartweizen|wheat|spelt|barley|\brye\b|semolina|all[- ]purpose|\bfarro\b/;
   var TIER_ALLERGEN = { "Milch": 1, "Ei": 1, "Fisch": 1, "Krebstiere": 1, "Weichtiere": 1 };
   function classify(r) {
     var tierText = [], allergen = {}, moeglich = {}, unsicher = [], suess = [], ersatz = false;
@@ -3184,7 +3185,9 @@
 
     // Allergene
     var allergens = Object.keys(ALLERGENS).filter(function (a) { return allergen[a]; });
-    if (/glutenfrei|gluten.?free/.test(allText)) allergens = allergens.filter(function (a) { return a !== "Gluten"; });
+    // „glutenfrei“ im Titel erklärt nur Unklares wie „Mehl“ oder „Nudeln“. Ein Tipp, ein Hashtag oder „nicht glutenfrei“ nimmt die Warnung nie weg, und Weizen bleibt Weizen (27.12.2026)
+    var gfTitel = lower([r.title, r.titleOriginal].join(" | ")), gfSagt = /glutenfrei|gluten.?free/.test(gfTitel) && !/(nicht|not|fast|auch|oder|or|wahlweise|optional|möglich|option)[ -]+(?:\S+ )?(?:glutenfrei|gluten.?free)|(?:glutenfrei\w*|gluten.?free)[ -]+(?:möglich|option|machbar|auf wunsch)/.test(gfTitel);
+    if (gfSagt && !r.ingredients.some(function (i) { var x = lower([i.name, i.note, i.nameOriginal].map(ohneAlternative).join(" ")); return !/glutenfrei|gluten.?free|buchweizen|buckwheat/.test(x) && GLUTEN_KLAR.test(x); })) allergens = allergens.filter(function (a) { return a !== "Gluten"; });
     r.allergens = allergens; moeglich = Object.keys(moeglich).filter(function (a) { return !allergen[a]; }); if (moeglich.length) r.allergensMoeglich = moeglich; else delete r.allergensMoeglich;
 
     // Kategorie: Titel zählt dreifach
@@ -5188,7 +5191,7 @@
     var claims = r.creatorClaims || [];
     var sicher = !(r.dietUnsicher || []).length, frei = function (a) { return sicher && r.ingredients.length >= 3 && r.allergens.concat(r.allergensMoeglich || []).indexOf(a) === -1; };
     if (frei("Gluten")) add("Ernährung", "glutenfrei", claims.indexOf("glutenfrei") !== -1 ? "laut Creator" : "laut Zutaten");
-    else if (claims.indexOf("glutenfrei") !== -1) add("Ernährung", "glutenfrei", "laut Creator");
+    else if (claims.indexOf("glutenfrei") !== -1 && (r.allergens || []).indexOf("Gluten") === -1) add("Ernährung", "glutenfrei", "laut Creator");
     if (frei("Milch") && (r.diet || []).indexOf("vegan") === -1) add("Ernährung", "laktosefrei", "laut Zutaten");
     // Zeit
     if (r.timeTotal) {

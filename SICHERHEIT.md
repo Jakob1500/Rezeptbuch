@@ -34,6 +34,13 @@ Gilt für jede neue Funktion. `tools/sicherheit-test.js` greift die App an (prä
 - Nur hinter HTTPS starten. Die geheime Adresse ist wie ein Passwort: nie teilen, nie protokollieren.
 - Dahinter begrenzt der Vorschaltserver die Anfragen je Adresse, sonst zählen alle Geräte zusammen.
 
+## Preise vergleichen (auf dem Gerät)
+- Gespeichert (`S.preise`, `kern/preise-kern.js`): nur Kette, Zutat, Warenname, Preis, Packung, Herkunft und Alter in Monaten. Nie Tag, Woche, Uhrzeit, Filiale, Straße, Bonsumme oder Bonfoto (Jakob: „Ja, aber ohne Woche“).
+- Nichts davon geht ins Netz, auch nicht ins Testprotokoll. In die eigene Sicherungsdatei kommt es mit; beim Einlesen prüft `PreiseKern.pruefen` jedes Feld.
+- Preislisten aus Dateien zählen immer als „liste“ und überschreiben keine eigenen Preise. Echte Händlerpreise liegen nie im Repo.
+- Das Wochenbudget wird nur mit der Einkaufsliste verglichen; Ausgaben werden nicht mitgeschrieben.
+- Shop-Text einfügen gibt es nur in der Test-App (`TESTPROTOKOLL`). Die App ruft keine Händlerseite ab.
+
 ## Sparen (Angebote) – Pflicht vor dem Start
 - `kern/angebote-kern.js` rechnet und hat kein Netz. Angebote kommen vom Gerät oder über `netzHolen()`.
 - Preise müssen Zahlen in sinnvollem Bereich sein, Ladennamen und Produkte nur mit `esc()`.

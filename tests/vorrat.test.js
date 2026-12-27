@@ -113,4 +113,8 @@ check("Foto: Rand-Buchstaben weg", V.bonLesen(": © BANANEN 6,32 A |\nee ei: a",
   const l = V.bonLesen("REWE\nVOLLMILCH 1L 1,19 B\nKERBEL 0,99 B\nZUCKERWATTE 1,99 B\nBLUMENKOHL 1,99 B\nESSIGESSENZ 1,49 B\nROSEN ROT 4,99 A\nSUMME EUR 9,99", T); check("Lebensmittel bleiben Lebensmittel, Blumen draußen", !l.artikel.some(x => x.haushalt) && l.artikel.some(x => x.key === "milch") && l.artikel.some(x => x.key === "blumenkohl") && !l.artikel.some(x => /rose/i.test(x.name)) && !l.unbekannt.some(x => /ROSEN/.test(x)), l);
   ["Sonnenblumenöl", "Sonnenblumenkerne", "Blumenkohl", "Löwenzahn"].forEach(x => { const a = V.artikel(x, T); check(x + " ist keine Drogerie", !(a && a.drogerie), a); });
   const pan = {}; V.kaufen(pan, V.haushalt("SPUELMITTEL").key, { g: 500, name: "Spülmittel", gang: "Drogerie & Haushalt" }); check("Ohne Menge, nur Stufe", pan["spülmittel"].stufe === "da" && pan["spülmittel"].g == null, pan); check("Klopapier = Toilettenpapier", V.haushalt("Klopapier").key === V.haushalt("TOILETTENPAPIER").key); }
+{ // Nachkauf macht alte Ware nicht frisch (27.12.2026)
+  const T0 = Date.UTC(2026, 11, 1), tag = 864e5, p = {}; V.kaufen(p, "joghurt", { g: 500, jetzt: T0, gang: "Kühlregal" }); V.kaufen(p, "joghurt", { g: 500, jetzt: T0 + 3 * tag, gang: "Kühlregal" });
+  check("Nachkauf: ältere Ware zählt weiter", V.kaufVon(p.joghurt, "joghurt", T0 + 3 * tag) === T0, p.joghurt); p.joghurt.g = 400; check("Älteres verbraucht: neues Datum gilt", V.kaufVon(p.joghurt, "joghurt", T0 + 3 * tag) === T0 + 3 * tag, p.joghurt);
+}
 console.log(`Vorrat-Kern: ${ok} bestanden, ${bad} fehlgeschlagen`); process.exit(bad ? 1 : 0);

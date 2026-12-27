@@ -65,10 +65,10 @@
     var euro = function (c) { return (c / 100).toFixed(2).replace(".", ",") + " €"; };
     sheet('<h2>' + b.artikel.length + ' Artikel erkannt</h2>' + (b.laden ? '<p class="small muted">Laden: ' + esc(b.laden) + '</p>' : '') +
       (b.stimmt ? '<p class="small bonok">' + ic("check") + '<span>Alles gelesen: ' + b.zeilen + ' Zeilen, Summe ' + euro(b.summe) + ' stimmt.</span></p>' : b.zeilen ? '<p class="small muted">' + (b.stimmt === false ? 'Nicht jeder Betrag war lesbar. Schau kurz, ob etwas fehlt.' : 'Ohne Summe kann die App nicht prüfen, ob etwas fehlt.') + '</p>' : '') + '<div class="group bonliste">' + b.artikel.map(function (x, n) {
-      return '<div class="row"><span class="main"><span class="title">' + esc(x.name) + '</span><span class="sub">' + esc((x.anzahl > 1 ? x.anzahl + " × " : "") + (x.gang === "Drogerie & Haushalt" ? "" : mengeKurz(x.g, x.gang, x.allgemein || x.name) + " · ") + "Bon: " + x.zeile) + '</span></span><button class="ibtn" data-a="bon-weg" data-n="' + n + '" data-k="' + esc(x.key) + '" aria-label="' + esc(x.name) + ' nicht übernehmen">' + ic("x") + '</button></div>'; }).join("") + '</div>' +
+      return '<div class="row"><span class="main"><span class="title">' + esc(x.name) + '</span><span class="sub">' + esc((x.anzahl > 1 ? x.anzahl + " × " : "") + (x.gang === "Drogerie & Haushalt" ? "" : mengeKurz(x.g, x.gang, x.allgemein || x.name) + " · ") + sparBonPreis(b, x) + "Bon: " + x.zeile) + '</span></span><button class="ibtn" data-a="bon-weg" data-n="' + n + '" data-k="' + esc(x.key) + '" aria-label="' + esc(x.name) + ' nicht übernehmen">' + ic("x") + '</button></div>'; }).join("") + '</div>' +
       (b.unbekannt.length ? '<p class="small muted">Nicht zugeordnet – antippen und der App zeigen, was es ist:</p><div class="lmvor">' + b.unbekannt.slice(0, 12).map(function (u, n) { return '<button class="chip" data-a="bon-zuordnen" data-n="' + n + '">' + esc(u) + '</button>'; }).join("") + '</div>' : '') +
       (b.kein && b.kein.length ? '<p class="small muted">Wohl kein Lebensmittel, bleibt draußen: ' + b.kein.map(esc).join(", ") + '</p>' : '') +
-      '<button class="btn accent" data-a="bon-ok">In den Vorrat</button><button class="btn soft" data-a="bon-mehr">Bon geht weiter: noch ein Foto</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>');
+      sparBon(b) + '<button class="btn accent" data-a="bon-ok">In den Vorrat</button><button class="btn soft" data-a="bon-mehr">Bon geht weiter: noch ein Foto</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>');
   }
   // Eingekauftes übernehmen und auf der Einkaufsliste abhaken
   function eingekauft(liste) {
@@ -83,7 +83,7 @@
     return function () { S.pantry = JSON.parse(vorP); S.shopping = JSON.parse(vorS); save("pantry"); save("shopping"); };
   }
   function bonUebernehmen() {
-    var b = UI.bon; if (!b) return; UI.bon = null; b.artikel.forEach(function (x) { x.quelle = "bon"; x.laden = b.laden; });
-    var zur = eingekauft(b.artikel); closeSheet(); render(); toastZurueck(b.artikel.length + " Zutaten im Vorrat", zur);
+    var b = UI.bon; if (!b) return; var zurP = sparBonFertig(b); UI.bon = null; b.artikel.forEach(function (x) { x.quelle = "bon"; x.laden = b.laden; });
+    var zur = eingekauft(b.artikel); closeSheet(); render(); toastZurueck(b.artikel.length + " Zutaten im Vorrat" + (zurP ? ", Preise gemerkt" : ""), function () { zur(); if (zurP) zurP(); });
   }
 

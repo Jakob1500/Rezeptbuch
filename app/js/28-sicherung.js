@@ -10,7 +10,7 @@
   }
   function kontoNummer() { var id = String((S.konto && S.konto.id) || "").replace(/[^a-z0-9]/gi, "").toUpperCase(); return id ? "K-" + id.slice(0, 4) + "-" + id.slice(4, 8) : "–"; }
   function backupData() {
-    return JSON.stringify({ app: "rezeptbuch", version: 1, erstellt: new Date().toISOString(), konto: S.konto ? { id: S.konto.id, erstellt: S.konto.erstellt } : null, recipes: S.recipes, pantry: S.pantry, shopping: S.shopping, follow: S.follow, zuord: S.zuord, lernen: S.lernen, prefs: S.prefs, plan: S.plan, listen: S.listen, fotos: S.fotos, kompass: S.kompass, portionen: S.meta.portionen || {}, planOk: S.meta.planOk || {}, esser: S.meta.esser || {}, produkte: S.meta.produkte || {} }, null, 0);
+    return JSON.stringify({ app: "rezeptbuch", version: 1, erstellt: new Date().toISOString(), konto: S.konto ? { id: S.konto.id, erstellt: S.konto.erstellt } : null, recipes: S.recipes, pantry: S.pantry, shopping: S.shopping, follow: S.follow, zuord: S.zuord, lernen: S.lernen, prefs: S.prefs, plan: S.plan, listen: S.listen, fotos: S.fotos, kompass: S.kompass, preise: S.preise, portionen: S.meta.portionen || {}, planOk: S.meta.planOk || {}, esser: S.meta.esser || {}, produkte: S.meta.produkte || {} }, null, 0);
   }
   function doBackup() {
     if (/claude|claudeusercontent/.test(location.hostname)) { toast("Sichern funktioniert in der installierten App, nicht in dieser Vorschau"); return; }
@@ -44,8 +44,9 @@
     ["tassenOriginal", "vorlesen"].forEach(function (k) { if (typeof p[k] === "boolean") P[k] = p[k]; }); if ([0, 1, 2, 3].indexOf(p.stimmeTempo) !== -1) P.stimmeTempo = p.stimmeTempo;
     if (typeof p.erstbefragung === "number") P.erstbefragung = p.erstbefragung; if (istObjekt(p.einf)) { P.einf = {}; EINF_FRAGEN.forEach(function (k) { if (p.einf[k] === true) P.einf[k] = true; }); }
     var g = texte(p.geraete, 80), e = texte(p.geraeteEigen, 30); if (g) P.geraete = K.geraeteUmstellen(g); if (e) P.geraeteEigen = e;
-    if (istObjekt(p.funktionen)) { P.funktionen = {}; FUNKTIONEN.concat(FUNKTIONEN_EXTRA).forEach(function (f) { if (typeof p.funktionen[f[0]] === "boolean") P.funktionen[f[0]] = p.funktionen[f[0]]; }); }
+    if (istObjekt(p.funktionen)) { P.funktionen = {}; FUNKTIONEN.concat(FUNKTIONEN_EXTRA, FUNKTIONEN_SPAREN).forEach(function (f) { if (typeof p.funktionen[f[0]] === "boolean") P.funktionen[f[0]] = p.funktionen[f[0]]; }); }
     if (istObjekt(p.orte)) { P.orte = {}; Object.keys(p.orte).slice(0, 2000).forEach(function (k) { if (typeof p.orte[k] === "string") P.orte[k] = p.orte[k].slice(0, 40); }); }
+    if ([1, 2, "egal"].indexOf(p.sparLaeden) !== -1) P.sparLaeden = p.sparLaeden; if (p.sparBudget > 0 && p.sparBudget <= 1e7) P.sparBudget = Math.round(p.sparBudget);
     if (Array.isArray(p.kacheln)) P.kacheln = texte(p.kacheln, 20);
     save("prefs"); applyTheme();
   }
@@ -79,6 +80,7 @@
     Object.keys(j.fotos || {}).forEach(function (k) { if (!S.fotos[k]) S.fotos[k] = j.fotos[k]; }); // Fotos vom Essen (eigene)
     Object.keys(j.follow || {}).forEach(function (k) { if (!S.follow[k]) S.follow[k] = j.follow[k]; });
     if (frisch) persoenlichesUebernehmen(j.prefs, j.portionen);
+    if (j.preise.p.length) { S.preise = PK.merken(j.preise, PK.pruefen(S.preise).p); save("preise"); }
     if (j.kompass.l.length || j.kompass.ziele.length) { var kpD = kpDaten(), kpDa = {}; kpD.l.forEach(function (x) { kpDa[x.t] = 1; }); kpD.l = kpD.l.concat(j.kompass.l.filter(function (x) { return !kpDa[x.t]; })); if (frisch) { kpD.ziele = j.kompass.ziele; kpD.seit = j.kompass.seit; kpD.b12 = j.kompass.b12; } save("kompass"); }
     if (Array.isArray(j.shopping && j.shopping.list)) j.shopping.list.forEach(function (x) { if (istObjekt(x) && S.recipes[x.id] && x.servings > 0 && x.servings <= 100 && !S.shopping.list.some(function (y) { return y.id === x.id; })) { S.shopping.list.push({ id: x.id, servings: +x.servings }); save("shopping"); } });
     if (frisch && istObjekt(j.lernen) && j.lernen.app === "rezeptbuch-lernen") { // neues iPhone: alles Gelernte, nur in der erwarteten Form

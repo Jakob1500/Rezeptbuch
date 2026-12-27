@@ -33,7 +33,7 @@
     var jetzt = Date.now(), std = K.standardVorrat(), l = [], keys = {}; ortHalt();
     Object.keys(S.pantry).concat(Object.keys(std).filter(function (k) { return !S.pantry[k]; })).forEach(function (k) {
       if (keys[k]) return; keys[k] = 1; var e = S.pantry[k], st = e ? V.stufe(e, k, jetzt) : std[k].have ? "da" : "leer", name = V.anzeige(k, e && e.name), gang = gangFuer(name, e && e.gang);
-      l.push({ k: k, st: st, name: name, ort: ortVon(k, gang), noch: e && e.g != null && e.kauf && st !== "leer" ? Math.ceil((e.halt || V.haltbar(k, e.gang)) - (jetzt - e.kauf) / 864e5) : null });
+      l.push({ k: k, st: st, name: name, ort: ortVon(k, gang), noch: e && e.g != null && e.kauf && st !== "leer" ? Math.ceil((e.halt || V.haltbar(k, e.gang)) - (jetzt - V.kaufVon(e, k, jetzt)) / 864e5) : null });
     });
     return l.sort(function (a, b) { return a.name.localeCompare(b.name, "de"); });
   }

@@ -106,11 +106,14 @@
     // Echte Menge (Barcode, Bon mit Gewicht) ersetzt eine frische Schätzung vom Abhaken, statt sich dazuzuzählen (Jakob, 24.12.)
     if (o.g && a && a.gs && jetzt - (a.kauf || 0) < 3 * TAG) da = Math.max(-o.g, a.gs.v - Math.max(0, a.gs.v + a.gs.d - da));
     pantry[key] = { have: true, at: jetzt, kauf: jetzt, stand: jetzt, g: Math.round(da + dazu), pack: p, name: o.name || (a && a.name), gang: gang, quelle: o.quelle };
+    if (da >= dazu * 0.1 && a && a.kauf && jetzt - a.kauf > TAG) pantry[key].alt = { k: kaufVon(a, key, jetzt), neu: Math.round(dazu) }; /* Rest vom letzten Mal bleibt alt, bis er rechnerisch aufgebraucht ist */
     if (!o.g) pantry[key].gs = { v: Math.round(da), d: Math.round(dazu) }; // gs = Menge geschätzt: v vorher, d dazu
     if (a && a.v) pantry[key].v = a.v; // gelernter Verbrauch bleibt
     if (o.pack) pantry[key].packEcht = true;
     return vorher;
   }
+  /** Kaufdatum der ältesten Ware, die noch da ist: zuerst Gekauftes wird zuerst verbraucht */
+  function kaufVon(e, key, jetzt) { return e.alt && e.alt.k < e.kauf && rest(e, key, jetzt) > e.alt.neu ? e.alt.k : e.kauf; }
   /** Von Hand gesetzt (Antippen, „Habe ich zu Hause“, „ist noch da“) */
   function setzen(pantry, key, st, o) {
     o = o || {}; var jetzt = o.jetzt || Date.now(), a = pantry[key] || {}, gang = o.gang || a.gang || "", vorher = kopie(pantry[key]) || null, gelernt = lernen("basis" in o ? o.basis : pantry[key], key, st, jetzt);
@@ -263,7 +266,7 @@
     return "";
   }
   // Zweites Foto desselben Bons: Doppeltes aus der Überlappung nicht noch einmal zählen
-  function bonDazu(a, b, gleich) { if (gleich && (a.stimmt || b.stimmt)) return a.stimmt ? a : b; /* gleiches Foto, Summe geht auf: diese Lesung ist vollständig */ var da = {}; a.artikel.forEach(function (x) { da[x.key] = 1; }); return { artikel: a.artikel.concat(b.artikel.filter(function (x) { return !da[x.key]; })), unbekannt: a.unbekannt.concat(b.unbekannt.filter(function (x) { return a.unbekannt.indexOf(x) === -1; })), kein: (a.kein || []).concat((b.kein || []).filter(function (x) { return (a.kein || []).indexOf(x) === -1; })), uebersprungen: a.uebersprungen + b.uebersprungen, laden: a.laden || b.laden, stimmt: null }; }
+  function bonDazu(a, b, gleich) { if (gleich && (a.stimmt || b.stimmt)) return a.stimmt ? a : b; /* gleiches Foto, Summe geht auf: diese Lesung ist vollständig */ var da = {}; a.artikel.forEach(function (x) { da[x.key] = 1; }); return { artikel: a.artikel.concat(b.artikel.filter(function (x) { return !da[x.key]; })), unbekannt: a.unbekannt.concat(b.unbekannt.filter(function (x) { return a.unbekannt.indexOf(x) === -1; })), kein: (a.kein || []).concat((b.kein || []).filter(function (x) { return (a.kein || []).indexOf(x) === -1; })), uebersprungen: a.uebersprungen + b.uebersprungen, laden: a.laden || b.laden, stimmt: null, liste: (a.liste || []).concat(b.liste || []) }; }
   // Einzeln verkauft (eine Avocado, drei Kiwis, ein Brötchen): Stückgewicht statt ganzer Packung; bei Netz-Ware entscheidet der Preis je Stück (Cent)
   function einzeln(a, je, tabelle) {
     if (/laugen|brezel|brötche|croissant/.test(a.key)) return je <= 120 ? packMenge("1 Stück", a.key, tabelle) || 80 : null;
@@ -310,7 +313,7 @@
       if (alle.length > 1 && alle.every(function (x) { return x.kg; })) { a.g = Math.round(alle.reduce(function (s, x) { return s + x.kg; }, 0) * 1000); a.anzahl = 1; return; } // zweimal gewogen: Gewichte zusammenzählen
       if (a.g || a.haushalt) return; var p = g.posten.filter(function (x) { return x.name.indexOf(a.zeile) !== -1 && !x.kg; })[0], s = p && einzeln(a, p.c / p.n, tabelle); if (s) { a.g = s; a.stueck = true; } });
     var kein = g && g.steuer ? unbekannt.filter(function (u) { return g.posten.some(function (p) { return p.st.toUpperCase() === g.steuer && p.name.indexOf(u) !== -1; }); }) : []; // voller Steuersatz: vermutlich kein Lebensmittel
-    return { artikel: out, unbekannt: unbekannt.filter(function (u) { return kein.indexOf(u) === -1 && !(g && g.kopf.some(function (k) { return k.indexOf(u) !== -1; })); }), kein: kein, uebersprungen: skip, laden: laden, posten: g ? g.posten.reduce(function (n, p) { return n + p.n; }, 0) : null, zeilen: g ? g.posten.length : null, summe: g ? g.summe : null, stimmt: g ? g.stimmt : null };
+    return { artikel: out, unbekannt: unbekannt.filter(function (u) { return kein.indexOf(u) === -1 && !(g && g.kopf.some(function (k) { return k.indexOf(u) !== -1; })); }), kein: kein, uebersprungen: skip, laden: laden, posten: g ? g.posten.reduce(function (n, p) { return n + p.n; }, 0) : null, zeilen: g ? g.posten.length : null, summe: g ? g.summe : null, stimmt: g ? g.stimmt : null, liste: g ? g.posten : [] };
   }
 
   // ------------------------------------------------------------------ Barcode (EAN-13, EAN-8, UPC-A) aus einem Graustufenbild – eigener kleiner Leser, keine fremde Bibliothek
@@ -374,7 +377,7 @@
     return namen.length ? { key: null, produkt: namen[0], g: g } : null;
   }
 
-  var api = { VERSION: "0.1.0", mit: mit, schluessel: schluessel, anzeige: anzeige, packung: packung, haltbar: haltbar, istDauer: istDauer, rest: rest, stufe: stufe, reicht: reicht, kaufen: kaufen, setzen: setzen, kochen: kochen, zurueck: zurueck, umstellen: umstellen, monatsfrage: monatsfrage,
+  var api = { VERSION: "0.1.0", mit: mit, schluessel: schluessel, anzeige: anzeige, packung: packung, haltbar: haltbar, istDauer: istDauer, rest: rest, stufe: stufe, reicht: reicht, kaufen: kaufen, kaufVon: kaufVon, setzen: setzen, kochen: kochen, zurueck: zurueck, umstellen: umstellen, monatsfrage: monatsfrage,
     artikel: artikel, eigenes: eigenes, haushalt: haushalt, mitProfil: mitProfil, mitBon: mitBon, bonVereinen: bonVereinen, personen: personen, schwund: schwund, lernen: lernen, tippQuote: tippQuote, tippMerken: tippMerken, vermutlichGekocht: vermutlichGekocht, bonLesen: bonLesen, bonDazu: bonDazu, ladenErkennen: ladenErkennen, mengeText: mengeText, packMenge: packMenge, abgetropft: abgetropft, barcodeLesen: barcodeLesen, pruefziffer: pruefziffer, produkt: produkt, PACK: PACK, TAGE: TAGE, RESERVE: RESERVE };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; try { mit(require("./rezept-kern.js")); } catch (e) { /* im Browser über mit() */ } }
   root.VorratKern = api; if (root.RezeptKern) mit(root.RezeptKern); if (root.BonKern) mitBon(root.BonKern);

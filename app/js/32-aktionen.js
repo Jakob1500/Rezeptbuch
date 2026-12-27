@@ -112,6 +112,7 @@
     if (/^einf-/.test(a)) { einfKlick(a, el); return; }
     if (/^kp-|^nw-auf$/.test(a)) { kpKlick(a, el); return; } if (/^spr-/.test(a)) { sprKlick(a, el); return; }
     if (/^kind-/.test(a)) { kindKlick(a, el); return; }
+    if (/^spar-/.test(a)) { sparKlick(a, el); return; }
     if (/^rf-/.test(a)) { rfKlick(a, el); return; }
     if (/^stimme-/.test(a)) { stimmeKlick(a, el); return; }
     if (/^(laden-|gang-(reihe|hoch|runter)|oft-)/.test(a)) { ladenKlick(a, el); return; }
@@ -442,7 +443,7 @@
       case "bon-text": bonTextSheet(); break;
       case "bon-stopp": UI.bonLauf = 0; if (UI.bonWorker) { UI.bonWorker.terminate(); UI.bonWorker = null; } closeSheet(); break;
       case "bon-lesen": bonAuswerten(); break;
-      case "bon-weg": if (UI.bon) { UI.bon.artikel.splice(+el.dataset.n, 1); bonErgebnis(); } break;
+      case "bon-weg": if (UI.bon) { sparBonMerker(UI.bon); UI.bon.artikel.splice(+el.dataset.n, 1); bonErgebnis(); } break;
       case "bon-ok": bonUebernehmen(); break;
       case "barcode": barcodeSheet(); break;
       case "barcode-nr": var bn = (($("#ean") || {}).value || "").replace(/\D/g, ""); if (/^(\d{8}|\d{12,13})$/.test(bn) && V.pruefziffer(bn.length === 12 ? "0" + bn : bn)) barcodeSuchen(bn.length === 12 ? "0" + bn : bn); else toast("Bitte alle Ziffern unter dem Strichcode eingeben"); break;

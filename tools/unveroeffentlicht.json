@@ -4,6 +4,18 @@
   {
    "name": "Barcode: Kamera läuft mit, nach dem Erkennen geht es von selbst weiter",
    "merkmal": "function barcodeLive"
+  },
+  {
+   "name": "Einkauf: Preise vergleichen aus Kassenbons, von Hand, Preisliste und Shop-Text",
+   "merkmal": "function sparKarte"
+  },
+  {
+   "name": "Allergene: Gluten-Warnung bleibt trotz „glutenfrei“ im Text",
+   "merkmal": "GLUTEN_KLAR"
+  },
+  {
+   "name": "Vorrat: Nachkauf macht alte Ware nicht frisch",
+   "merkmal": "function kaufVon"
   }
  ]
 }

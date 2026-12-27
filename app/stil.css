@@ -790,3 +790,8 @@ html:has(#layer > :is(.dstart, .kueche, .cook)) :is(#app, .tabbar, #fab) { visib
   .cook:not(.laden) > :is(.bar, .body) { grid-column: 1 / -1; max-width: none; } .cook:not(.laden) > :is(.stimme, .foot2) { margin: 0; padding-block: 0; align-self: end; }
   .cook .body { gap: 12px; padding-block: 6px 10px; } .cook .steptext, .cook .steptext.viel { font-size: 1.35rem; } .cook .kochzutaten .row { min-height: 44px; font-size: 1.05rem; }
 }
+/* Preise vergleichen (27.12.2026) */
+#sparblatt { display: grid; gap: 14px; } #sparblatt p { margin: 0; } .sparkarte .row, #sparblatt .row { width: 100%; } .sparrat .sparsumme { font-size: 1.9rem; font-weight: 700; line-height: 1.1; }
+.sparzur { background: none; border: 0; padding: 0 8px 0 0; font-size: 1rem; color: var(--brand-text); justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; } .sparzur svg { width: 18px; height: 18px; }
+.sparfelder { display: grid; grid-template-columns: 1fr 1fr 6.5rem; gap: 10px; } .sparfelder .field { min-width: 0; } #sparblatt .num, .sparkarte .num { white-space: nowrap; }
+@media (max-width: 359px) { .sparkarte .row > svg:first-child { display: none; } }

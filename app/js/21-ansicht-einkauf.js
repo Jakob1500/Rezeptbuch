@@ -130,7 +130,7 @@
     }
     if (!hatListe) return head + guide("einkauf") + extraZeile() + oftChips(items) + '<div class="group empty">' + ic("bag") + '<p><b>Die Einkaufsliste ist leer.</b></p><p class="muted small">Öffne ein Rezept und lege die fehlenden Zutaten auf die Liste.</p><button class="btn soft" style="width:auto" data-a="tab" data-t="rezepte">Zu den Rezepten</button></div>';
     var progress = need.length ? '<div class="progress" aria-hidden="true"><i style="width:' + Math.round(cart.length / need.length * 100) + '%"></i></div>' : '';
-    return head + progress + guide("einkauf") + (open.length ? '<button class="btn accent" data-a="laden-start">' + ic("bag") + 'Im Laden</button>' : '') + monatsKarte() + extraZeile() + oftChips(items) +
+    return head + progress + guide("einkauf") + sparKarte() + (open.length ? '<button class="btn accent" data-a="laden-start">' + ic("bag") + 'Im Laden</button>' : '') + monatsKarte() + extraZeile() + oftChips(items) +
       '<div class="wrapchips">' + recs.map(function (x) {
         return '<span class="rchip"><span>' + esc(titleOf(S.recipes[x.id])) + ' · ' + portionText(x.servings) + '</span><button data-a="unlist" data-id="' + esc(x.id) + '" aria-label="' + esc(titleOf(S.recipes[x.id])) + ' von der Liste nehmen">' + ic("x") + '</button></span>';
       }).join("") + '</div>' +

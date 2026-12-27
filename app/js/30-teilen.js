@@ -192,6 +192,11 @@
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
+    { id: 12, version: "0.20.95", punkte: [
+      "Neu im Einkauf: Preise vergleichen. Lies Kassenbons ein, dann siehst du, wo deine Liste weniger kostet. Alles bleibt auf deinem Gerät.",
+      "Allergene: „glutenfrei“ in einem Tipp oder Hashtag nimmt die Gluten-Warnung bei Weizen nicht mehr weg.",
+      "Vorrat: Nachgekauftes macht ältere Ware nicht mehr frisch."
+    ] },
     { id: 11, version: "0.20.94", punkte: [
       "Barcode: Die Kamera läuft in der App mit. Sobald der Code erkannt ist, geht es von selbst weiter."
     ] },
