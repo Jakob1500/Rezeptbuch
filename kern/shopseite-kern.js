@@ -1,0 +1,46 @@
+/*
+ * Kombüse – Shopseiten-Kern (27.12.2026)
+ * Liest Produkte und Preise aus dem sichtbaren Text einer Shop-Seite, die der Nutzer selbst geöffnet und geteilt hat. Kein Netz, ruft nie selbst etwas ab.
+ * Gegenprobe: Preis geteilt durch Packung muss den Grundpreis ergeben. Nur dann gilt ein Preis als sicher.
+ */
+(function (root) {
+  "use strict";
+  var knoten = typeof module !== "undefined" && module.exports;
+  var LADEN = [[/(^|\.)aldi-nord\.de$/, "ALDI Nord"], [/(^|\.)aldi-sued\.de$/, "ALDI SÜD"], [/(^|\.)rewe\.de$/, "REWE"], [/(^|\.)dm\.de$/, "dm"], [/(^|\.)lidl\.de$/, "Lidl"], [/(^|\.)kaufland\.de$/, "Kaufland"]];
+  var Z = "(\\d{1,3})\\s?[.,]\\s?(\\d{2})", PREIS = new RegExp("^(?:nur\\s+|aktueller preis:?\\s*)?" + Z + "\\s*(?:€|EUR)?\\s*[*¹²³]{0,3}$", "i"), ALT = new RegExp("^(?:statt|uvp|bisher|vorher|alter preis|30-tage-bestpreis)\\W*" + Z, "i");
+  var EINH = { g: ["g", 1], gramm: ["g", 1], kg: ["g", 1000], kilogramm: ["g", 1000], ml: ["ml", 1], cl: ["ml", 10], l: ["ml", 1000], liter: ["ml", 1000], stk: ["stk", 1], "stück": ["stk", 1], stueck: ["stk", 1], st: ["stk", 1] };
+  var E = "(kg|kilogramm|gramm|g|ml|cl|liter|l|stück|stueck|stk|st)\\b\\.?", GRUND = [new RegExp("^\\(?\\s*(?:(\\d+(?:[.,]\\d+)?)\\s*)?" + E + "\\s*=\\s*" + Z + "\\s*(?:€|EUR)?\\s*\\)?$", "i"), new RegExp("^\\(?\\s*" + Z + "\\s*(?:€|EUR)\\s*(?:/|je|pro)\\s*(?:(\\d+(?:[.,]\\d+)?)\\s*)?" + E + "\\)?$", "i")];
+  var AB = /^(?:im angebot )?(?:ab|gültig ab)\s+(?:\S{2}\.?,?\s*)?(\d{1,2})\.(\d{1,2})\b/i, LOSE = /^(?:kg-preis|preis (?:pro|je) kg|je kg|per kg)$/i, STUECK = /^(?:je |pro |1 )?(?:stück|stk\.?)$/i, LAERM = /^(neu|im angebot\b.*|bio|vegan|aktion|angebot|fairtrade|xxl|dauerhaft\b.*|in den warenkorb|merken|zum artikel|zum produkt|auf die (liste|merkliste|einkaufsliste)|hinzufügen|inkl\..*|zzgl\..*|preis.*|grundpreis.*|produktbewertung.*|\d+([.,]\d+)?|-?\d+ ?%|[+−–-]|\W+)$/i;
+  function zahl(s) { return parseFloat(String(s).replace(/\.(?=\d{3}\b)/g, "").replace(",", ".")); }
+  function laden(url) { var m = String(url || "").match(/^https?:\/\/([^\/?#:]+)/i), h = m ? m[1].toLowerCase() : "", t = LADEN.filter(function (x) { return x[0].test(h); })[0]; return t ? t[1] : ""; }
+  function grund(z) {
+    var m = z.match(GRUND[0]), n, e, c; if (m) { n = m[1]; e = m[2]; c = +m[3] * 100 + +m[4]; } else { m = z.match(GRUND[1]); if (!m) return null; c = +m[1] * 100 + +m[2]; n = m[3]; e = m[4]; }
+    var u = EINH[e.toLowerCase()], je = (n ? zahl(n) : 1) * u[1]; return je > 0 ? { c: c, je: je, e: u[0] } : null;
+  }
+  /** „1-kg-Packung“, „1.000-g-Packung“, „15x8-g-Packung“, „6 x 1,5 l“ → { g | ml | stk } */
+  function packung(z) {
+    var m = String(z).match(/(?:(\d{1,3})\s*[x×]\s*)?(\d{1,3}(?:\.\d{3})+|\d+(?:[.,]\d{1,3})?)\s*-?\s*(kg|gramm|g|ml|cl|liter|l|stück|stueck|stk)\b/i); if (!m) return null;
+    var u = EINH[m[3].toLowerCase()], w = (m[1] ? +m[1] : 1) * zahl(m[2]) * u[1], o = {}; if (!(w > 0) || w > 50000) return null; o[u[0]] = Math.round(w * 100) / 100; return o;
+  }
+  function stimmt(c, p, g) { if (!p || !g || !p[g.e]) return null; var s = c / p[g.e] * g.je; return Math.abs(s - g.c) <= Math.max(1, .5 / p[g.e] * g.je + 1, g.c * .01); }
+  function marke(z) { return z === z.toUpperCase() && /[A-ZÄÖÜ]/.test(z); }
+  /** text = sichtbarer Text der Seite. Ergebnis: [{ name, marke, c, p, grund, sicher, reduziert }] */
+  function lesen(text) {
+    var l = String(text || "").slice(0, 200000).split(/\r?\n/).map(function (z) { return z.replace(/[\u00a0\u202f\s]+/g, " ").trim(); }).filter(Boolean), art = l.map(function (z) { return grund(z) ? "g" : ALT.test(z) ? "a" : PREIS.test(z) ? "p" : "t"; }), aus = [], ende = 0;
+    for (var i = 0; i < l.length; i++) {
+      if (art[i] !== "p") continue; var j = i, preise = []; while (j < l.length && (art[j] === "p" || art[j] === "a")) { var m = l[j].match(art[j] === "p" ? PREIS : ALT); preise.push([art[j], +m[1] * 100 + +m[2]]); j++; }
+      var o = { name: "", marke: "", c: Math.min.apply(null, preise.map(function (x) { return x[1]; })), p: null, grund: null, sicher: false, reduziert: preise.length > 1 || i > 0 && art[i - 1] === "a" };
+      // davor: Name, Marke, manchmal Packung und Grundpreis. Danach: nur Packung und Grundpreis, bis ein anderer Text kommt
+      for (var v = i - 1; v >= ende && v >= i - 7; v--) { if (art[v] === "g") { o.grund = o.grund || grund(l[v]); continue; } if (art[v] !== "t" || LAERM.test(l[v])) { if (o.name && /^bio$/i.test(l[v]) && !o.marke) o.marke = "Bio"; continue; } if (!o.name) { if (!/[A-Za-zÄÖÜäöüß]{2}/.test(l[v])) continue; var nur = packung(l[v]); if (nur && l[v].replace(/[\d.,\s]|x|[a-zäöüß]*-?(packung|flasche|dose|glas|beutel|becher)|\b(kg|g|ml|l|stück|je|ca)\b|-/gi, "").length < 3) { o.p = o.p || nur; continue; } if (marke(l[v]) && v > ende && art[v - 1] === "t" && !LAERM.test(l[v - 1]) && !marke(l[v - 1]) && v - 1 >= ende) { o.marke = l[v]; continue; } o.name = l[v]; } else { if (!o.marke && marke(l[v])) o.marke = l[v]; break; } }
+      for (var n = j; n < l.length && n < j + 3 && art[n] !== "p"; n++) { if (LOSE.test(l[n])) { o.lose = true; o.p = o.p || { g: 1000 }; j = n + 1; } else if (STUECK.test(l[n])) { o.p = o.p || { stk: 1 }; j = n + 1; } else if (art[n] === "g") { o.grund = o.grund || grund(l[n]); j = n + 1; } else if (art[n] === "t" && packung(l[n]) && l[n] !== o.name && !(art[n + 1] === "p")) { o.p = o.p || packung(l[n]); j = n + 1; } }
+      if (l[j] && l[j] === o.name) j++; var ab = l[j] && l[j].match(AB); if (ab) { o.ab = { tag: +ab[1], monat: +ab[2] }; j++; } if (!o.p) o.p = packung(o.name); ende = j; i = j - 1;
+      if (!o.name || o.c < 5 || o.c > 20000) continue; o.sicher = stimmt(o.c, o.p, o.grund) === true; if (stimmt(o.c, o.p, o.grund) === false) o.widerspruch = true; aus.push(o);
+    }
+    return aus;
+  }
+  /** Produktseite mit eingebetteten Produktdaten (schema.org) */
+  function ausDaten(ld) {
+    var aus = []; (Array.isArray(ld) ? ld : [ld]).slice(0, 200).forEach(function (s) { var d; try { d = typeof s === "string" ? JSON.parse(s) : s; } catch (e) { return; } [].concat(d && d["@graph"] || d).slice(0, 500).forEach(function (x) { if (!x || x["@type"] !== "Product" || typeof x.name !== "string") return; var o = [].concat(x.offers || [])[0], w = o && o.price != null ? Math.round(zahl(String(o.price)) * 100) : 0; if (!(w >= 5 && w <= 20000) || o.priceCurrency && o.priceCurrency !== "EUR") return; aus.push({ name: x.name.slice(0, 120), marke: x.brand && typeof x.brand.name === "string" ? x.brand.name.slice(0, 60) : "", c: w, p: packung(x.name) || packung(x.description || ""), grund: null, sicher: false, reduziert: false }); }); }); return aus;
+  }
+  var K = { VERSION: "0.1.0", laden: laden, grund: grund, packung: packung, lesen: lesen, ausDaten: ausDaten }; if (knoten) module.exports = K; else root.ShopseiteKern = K;
+})(typeof self !== "undefined" ? self : this);
