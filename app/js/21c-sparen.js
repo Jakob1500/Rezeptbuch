@@ -121,6 +121,7 @@
   // ---------------------------------------------------------------- Tippen
   function sparZahl(id) { var t = String(($("#" + id) || {}).value || "").trim().replace(/\s*€$/, "").replace(",", "."); return /^\d{1,5}(\.\d{1,3})?$/.test(t) ? +t : null; }
   function sparKlick(a, el) {
+    if (!fnAn("sparen")) return;
     var x = el.dataset.x;
     if (a === "spar-auf") sparSheet("start"); else if (a === "spar-geh") sparSheet(el.dataset.s, x);
     else if (a === "spar-n") { S.prefs.sparLaeden = el.dataset.v === "egal" ? "egal" : +el.dataset.v; save("prefs"); sparSheet("start"); render(); }

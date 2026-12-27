@@ -2,20 +2,8 @@
  "hinweis": "Was nur in der Test-App steckt (Zweig kurzbefehl-download, noch nicht in der echten Kombüse). Jede Zeile: Beschreibung für die Leiste „Was ist neu?“ und ein Merkmal im Code, das nur in docs/test/index.html vorkommt. Wird ein Punkt veröffentlicht, Zeile löschen. Prüfung: node tools/unveroeffentlicht-test.js <main-docs>",
  "punkte": [
   {
-   "name": "Barcode: Kamera läuft mit, nach dem Erkennen geht es von selbst weiter",
-   "merkmal": "function barcodeLive"
-  },
-  {
-   "name": "Einkauf: Preise vergleichen aus Kassenbons, von Hand, Preisliste und Shop-Text",
-   "merkmal": "function sparKarte"
-  },
-  {
-   "name": "Allergene: Gluten-Warnung bleibt trotz „glutenfrei“ im Text",
-   "merkmal": "GLUTEN_KLAR"
-  },
-  {
-   "name": "Vorrat: Nachkauf macht alte Ware nicht frisch",
-   "merkmal": "function kaufVon"
+   "name": "Einkauf: Preise vergleichen und sparen (in der echten App gesperrt)",
+   "merkmal": "var TESTPROTOKOLL = true;"
   }
  ]
 }
