@@ -115,7 +115,7 @@
     var seed = UI.wocheSeed || 0, schon = {}; planDieseWoche().forEach(function (t) { t.ids.forEach(function (id) { schon[id] = 1; }); });
     // „Anderer Vorschlag“: zuletzt vorgeschlagene Rezepte weglassen
     var weg = seed && UI.wocheLetzte ? UI.wocheLetzte : [];
-    return K.wochenVorschlag(mine.filter(function (e) { return !schon[e.id] && weg.indexOf(e.id) === -1; }), { anzahl: 4, hat: haveKey, punkte: kpAn() ? (function () { var a = kpAuswertung(), z = kpDaten().ziele; return function (e) { return KP.punkte(kpGramm(e.recipe), a, z); }; })() : null });
+    return K.wochenVorschlag(mine.filter(function (e) { return !schon[e.id] && weg.indexOf(e.id) === -1; }), { anzahl: 4, hat: function (k) { return vorratStand(k, null, reserviert(V.schluessel(k))).da; }, punkte: kpAn() ? (function () { var a = kpAuswertung(), z = kpDaten().ziele; return function (e) { return KP.punkte(kpGramm(e.recipe), a, z); }; })() : null });
   }
   function wocheSheet() {
     var v = wocheVorschlag(); UI.wocheAktuell = v.rezepte.map(function (e) { return e.id; });
