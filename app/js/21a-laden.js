@@ -5,7 +5,7 @@
   function meter(a, b) { var r = Math.PI / 180, x = (b.lon - a.lon) * r * Math.cos((a.lat + b.lat) / 2 * r), y = (b.lat - a.lat) * r; return Math.sqrt(x * x + y * y) * 6371000; }
   function standort(ok, schade) { if (!navigator.geolocation) { schade(0); return; } navigator.geolocation.getCurrentPosition(function (p) { ok({ lat: p.coords.latitude, lon: p.coords.longitude, genau: p.coords.accuracy || 0 }); }, function (e) { schade(e.code); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }); }
   function ladenBei(p) { return laeden().map(function (l) { return { l: l, m: meter(l, p) }; }).filter(function (x) { return x.m <= LADEN_NAH + Math.min(100, p.genau || 0); }).sort(function (a, b) { return a.m - b.m; }).map(function (x) { return x.l; })[0] || null; }
-  function offeneAnzahl() { return shoppingItems().concat(extraItems()).filter(function (i) { return !i.have && !S.shopping.done[i.key]; }).length; }
+  function offeneAnzahl() { return listeItems().filter(function (i) { return !i.have && !S.shopping.done[i.key]; }).length; }
   // Beim Öffnen der App: nur wenn eingeschaltet, ein Laden gemerkt ist und etwas auf der Liste steht. Höchstens alle drei Stunden von selbst.
   function ladenPruefen() {
     if (!S.meta.ladenOrt || !laeden().length || UI.laden || UI.cook || !fnAn("einkauf") || document.hidden || Date.now() - (UI.ladenAuto || 0) < LADEN_PAUSE || !offeneAnzahl()) return;
@@ -17,11 +17,11 @@
   function ladenZu() { UI.laden = null; ebeneWeg(); wachAus(); render(); }
   function ladenZeile(i) {
     var d = !!S.shopping.done[i.key];
-    return '<button class="ladenzeile' + (d ? ' done' : '') + '" role="checkbox" aria-checked="' + d + '" data-a="done" data-k="' + esc(i.key) + '"><span class="check">' + ic("check") + '</span><span class="main"><b>' + esc(i.text) + '</b>' + (i.auchFuer && !d ? '<span class="small muted">+ ' + esc(mengeKurz(Math.round(i.auchFuer.g), i.aisle)) + ' für ' + esc(i.auchFuer.n.join(", ")) + '</span>' : '') + '</span></button>';
+    return '<button class="ladenzeile' + (d ? ' done' : '') + '" role="checkbox" aria-checked="' + d + '" data-a="done" data-k="' + esc(i.key) + '"><span class="check">' + ic("check") + '</span><span class="main"><b>' + esc(i.text) + '</b>' + (i.auchFuer && !d ? '<span class="small muted">+ ' + esc(mengeKurz(Math.round(i.auchFuer.g), i.aisle, i.name)) + ' für ' + esc(i.auchFuer.n.join(", ")) + '</span>' : '') + '</span></button>';
   }
   function ladenMalen(neu) {
     if (!UI.laden) return; gangReihe.f = null;
-    var alle = shoppingItems().concat(extraItems()).filter(function (i) { return !i.have; }), offen = alle.filter(function (i) { return !S.shopping.done[i.key]; }), wagen = alle.filter(function (i) { return S.shopping.done[i.key]; }), g = {}, ort = UI.laden.ort;
+    var alle = listeItems().filter(function (i) { return !i.have; }), offen = alle.filter(function (i) { return !S.shopping.done[i.key]; }), wagen = alle.filter(function (i) { return S.shopping.done[i.key]; }), g = {}, ort = UI.laden.ort;
     offen.forEach(function (i) { (g[i.aisle] = g[i.aisle] || []).push(i); });
     var html = '<div class="progress" aria-hidden="true"><i style="width:' + (alle.length ? Math.round(wagen.length / alle.length * 100) : 0) + '%"></i></div>' +
       (offen.length ? Object.keys(g).sort(gangReihe).map(function (a) { return '<section><h2 class="stephead">' + esc(a) + '</h2>' + g[a].map(ladenZeile).join("") + '</section>'; }).join("") : '<div class="ladenfertig">' + ic("check") + '<h2>Alles im Wagen</h2><p class="muted">Mit „Einkauf abschließen“ kommt alles in den Vorrat.</p></div>') +

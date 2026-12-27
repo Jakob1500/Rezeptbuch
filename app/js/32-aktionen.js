@@ -384,7 +384,7 @@
       case "ob-ohne": if (S.prefs.ohne.indexOf(el.dataset.w) === -1) S.prefs.ohne.push(el.dataset.w); else S.prefs.ohne = S.prefs.ohne.filter(function (w) { return w !== el.dataset.w; }); save("prefs"); onboardSheet(); break;
       case "extra-add": extraAdd(); break;
       case "vorrat-add": vorratAdd(); break;
-      case "diesmal-weg": var dwZ = standMerken(["shopping"]); S.shopping.weg = S.shopping.weg || {}; S.shopping.weg[el.dataset.k] = true; delete S.shopping.done[el.dataset.k]; save("shopping"); render(); toastZurueck("Diesmal von der Liste genommen", dwZ); break;
+      case "diesmal-weg": var dwZ = standMerken(["shopping"]); S.shopping.weg = S.shopping.weg || {}; eigeneWeg(shoppingItems().filter(function (x) { return x.key === el.dataset.k; })[0]); S.shopping.weg[el.dataset.k] = true; delete S.shopping.done[el.dataset.k]; save("shopping"); render(); toastZurueck("Diesmal von der Liste genommen", dwZ); break;
       case "extra-weg": var exZ = standMerken(["shopping"]); S.shopping.extra = (S.shopping.extra || []).filter(function (x) { return x.t !== el.dataset.t; }); delete S.shopping.done["x:" + el.dataset.t]; save("shopping"); render(); toastZurueck("„" + el.dataset.t + "“ gelöscht", exZ); break;
       case "timer-start": timerStart(+el.dataset.min, el.dataset.t); break;
       case "timer-stop": UI.timers = UI.timers.filter(function (t) { return String(t.id) !== el.dataset.id; }); timerMerken(); timerZeigen(); break;
@@ -399,22 +399,22 @@
         if (!ex || ex.servings !== sv) listeNeuRechnen(e2.recipe);
         if (ex) ex.servings = sv; else S.shopping.list.push({ id: id, servings: sv });
         save("shopping"); render();
-        toast(missingOf(e2.recipe, sv).missing + " Zutaten auf der Einkaufsliste");
+        var tlN = missingOf(e2.recipe, sv).missing; toast(tlN + (tlN === 1 ? " Zutat" : " Zutaten") + " auf der Einkaufsliste");
         break;
       case "unlist": var ulZ = standMerken(["shopping"]), ulP = portionenWahl(id); S.shopping.list = S.shopping.list.filter(function (x) { return x.id !== id; }); portionenAufraeumen([id]); save("shopping"); render(); toastZurueck("Von der Liste genommen", function () { ulZ(); if (ulP) portionenSetzen(id, ulP); }); break;
       case "clear-list":
         var altL = JSON.stringify(S.shopping), gekN = Object.keys(S.shopping.gekauft || {}).length, altP = JSON.stringify(S.pantry);
         var altMa = JSON.stringify(S.meta.mahl || []), mahlN = mahlEinkauf(), altPo = JSON.stringify(S.meta.portionen || {}), altIds = S.shopping.list.map(function (x) { return x.id; });
-        oftZaehlen(shoppingItems().concat(extraItems()).filter(function (i) { return S.shopping.done[i.key]; }));
+        oftZaehlen(listeItems().filter(function (i) { return S.shopping.done[i.key]; }));
         S.shopping = { list: [], done: {}, extra: [], gaenge: S.shopping.gaenge || {}, oft: S.shopping.oft, reihe: S.shopping.reihe }; portionenAufraeumen(altIds); save("shopping"); render();
         toastZurueck(gekN ? gekN + (gekN === 1 ? " Zutat" : " Zutaten") + " im Vorrat" + (mahlN ? ", reserviert für " + mahlN + (mahlN === 1 ? " Gericht" : " Gerichte") : "") : "Liste geleert", function () { S.meta.mahl = JSON.parse(altMa); S.meta.portionen = JSON.parse(altPo); save("meta"); S.shopping = JSON.parse(altL); S.pantry = JSON.parse(altP); save("shopping"); save("pantry"); }); break;
       case "done":
-        var dIt = shoppingItems().concat(extraItems()).filter(function (x) { return x.key === el.dataset.k; })[0];
-        if (S.shopping.done[el.dataset.k]) delete S.shopping.done[el.dataset.k]; else S.shopping.done[el.dataset.k] = true;
-        if (dIt && dIt.vk) einkaufVorrat(dIt.vk); save("shopping"); render(); if (UI.laden) ladenMalen(); break;
+        var dIt = listeItems().filter(function (x) { return x.key === el.dataset.k; })[0];
+        if (!dIt) break; hakenSetzen(dIt, !S.shopping.done[dIt.key]);
+        if (dIt.vk) einkaufVorrat(dIt.vk); save("shopping"); render(); if (UI.laden) ladenMalen(); break;
       case "have": case "noch-da":
-        var hIt = shoppingItems().filter(function (x) { return x.key === el.dataset.k; })[0] || {};
-        delete S.shopping.done[el.dataset.k]; setHave(el.dataset.k, true, { name: hIt.name, gang: hIt.aisle, bedarf: hIt.bedarf }); save("shopping"); if (el.closest && el.closest("#layer")) closeSheet(); render(); toast(a === "noch-da" ? "Gemerkt: ist noch da" : "Im Vorrat gemerkt"); break;
+        var hIt = shoppingItems().filter(function (x) { return x.key === el.dataset.k; })[0] || { key: el.dataset.k };
+        hakenSetzen(hIt, false); eigeneWeg(hIt); setHave(el.dataset.k, true, { name: hIt.name, gang: hIt.aisle, bedarf: hIt.bedarf }); save("shopping"); if (el.closest && el.closest("#layer")) closeSheet(); render(); toast(a === "noch-da" ? "Gemerkt: ist noch da" : "Im Vorrat gemerkt"); break;
       case "need": setHave(el.dataset.k, false); render(); break;
       case "vorrat-stufe":
         var vsK = el.dataset.k, vsF = { da: "wenig", wenig: "leer", leer: "da" }, vsA = el.dataset.v || "leer", vsN = vsF[vsA];
@@ -459,7 +459,7 @@
       case "produkt-falsch": var pfP = (S.meta.produkte || {})[el.dataset.code] || {}; sheet('<h2>Zutat ändern</h2>' + (pfP.produkt ? '<p>' + esc(pfP.produkt) + '</p>' : '') + zuordnenFeld(el.dataset.code, pfP)); break;
       case "toggle-have": UI.showHave = !UI.showHave; render(); break;
       case "copy-item": copy(el.dataset.t, "„" + el.dataset.t + "“ kopiert"); break;
-      case "copy-all": copy(K.shoppingText(shoppingItems().concat(extraItems()).filter(function (i) { return !S.shopping.done[i.key]; })), "Einkaufsliste kopiert"); break;
+      case "copy-all": copy(K.shoppingText(listeItems().filter(function (i) { return !S.shopping.done[i.key]; })), "Einkaufsliste kopiert"); break;
       case "share-list":
         var lp = listePaket(), offen = lp.offen;
         var lLink = teilLink("l", lp.paket), txt = K.shoppingText(offen) + "\n\nIn deiner Kombüse übernehmen:\n" + lLink;

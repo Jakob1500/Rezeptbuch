@@ -92,7 +92,7 @@
   }
   function kurzBlock(mine) {
     var art = dz("kurz"), z = []; if (art === "aus") return UI.bau ? '<div class="kurzplatz"></div>' : "";
-    if (fnAn("einkauf")) { var n = shoppingItems().concat(extraItems()).filter(function (i) { return !i.have && !S.shopping.done[i.key]; }).length; z.push(["einkauf", "bag", "Einkauf", n ? n + (n === 1 ? " Ding" : " Dinge") : "Liste leer"]); }
+    if (fnAn("einkauf")) { var n = listeItems().filter(function (i) { return !i.have && !S.shopping.done[i.key]; }).length; z.push(["einkauf", "bag", "Einkauf", n ? n + (n === 1 ? " Ding" : " Dinge") : "Liste leer"]); }
     if (fnAn("vorrat")) { var v = mine.filter(function (e) { var m = missingOf(e.recipe); return m.total >= 3 && !m.missing; }).length; z.push(["vorrat", "jar", "Vorrat", v ? "reicht für " + v : "ansehen"]); }
     if (!z.length) return "";
     if (art === "zeilen") return '<div class="group kurzplatz">' + z.map(function (x) { return '<button class="row" data-a="tab" data-t="' + x[0] + '"><span class="main"><span class="title">' + x[2] + '</span></span><span class="muted">' + x[3] + '</span></button>'; }).join("") + '</div>';

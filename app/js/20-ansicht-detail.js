@@ -173,7 +173,7 @@
     return appBasis() + "#" + art + "=" + K.paketKodieren(paket);
   }
   function listePaket() {
-    var offen = shoppingItems().concat(extraItems()).filter(function (i) { return !S.shopping.done[i.key] && !i.have; });
+    var offen = listeItems().filter(function (i) { return !S.shopping.done[i.key] && !i.have; });
     return { offen: offen, paket: { v: 1, typ: "liste", von: S.prefs.name || "", z: offen.map(function (i) { return i.text; }) } };
   }
   function wochePaket() {
@@ -265,15 +265,15 @@
     var onList = S.shopping.list.some(function (x) { return x.id === id; });
     var kindH = orig ? [] : kindHinweise(id), lastGroup = "", wegN = r.ingredients.filter(function (i) { return i.weg; }).length;
     var ings = r.ingredients.map(function (i, ingN) {
-      var q = i.qty != null ? (i.qtyEstimated ? "≈ " : "") + sq(i, i.qty, f) + (i.qtyMax != null ? "–" + sq(i, i.qtyMax, f) : "") : "";
-      var name = orig && i.nameOriginal ? i.nameOriginal : i.name;
+      var q = (i.qty != null && i.qtyEstimated ? "≈ " : "") + mengeVon(i, f);
+      var name = orig && i.nameOriginal ? i.nameOriginal : nameVon(i, f);
       var have = haveKey(i, f, r);
       var gh = "";
       if ((i.group || "") !== lastGroup) { lastGroup = i.group || ""; gh = '<div class="row ing-group"><span class="main"><span class="small muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.04em">' + esc(lastGroup ? (orig ? lastGroup : K.gruppeDe(lastGroup)) : "Weitere Zutaten") + '</span></span></div>'; }
       var weg = !orig && i.weg;
       return gh + '<div class="row ing' + (weg ? ' erledigt' : '') + '"' + (orig ? '' : ' role="button" tabindex="0" aria-pressed="' + !!weg + '" aria-label="' + esc(name) + (weg ? ' – lässt du weg. Antippen, um es wieder zu nehmen' : ' – antippen, um es wegzulassen') + '" data-a="abhaken" data-id="' + esc(id) + '" data-n="' + ingN + '"') + '>' + (orig || !fnAn("vorrat") ? '<span class="dot' + (have ? " have" : "") + '"><span class="sr">' + (have ? "vorhanden" : "fehlt") + '</span></span>' :
         '<button class="dabtn" data-a="ing-da" data-id="' + esc(id) + '" data-n="' + ingN + '" aria-pressed="' + have + '" aria-label="' + esc(name) + (have ? ': hast du. Antippen, wenn es fehlt' : ': fehlt. Antippen, wenn du es hast') + '"><span class="dot' + (have ? " have" : "") + '">' + ic("check") + '</span></button>') +
-        '<span class="qty">' + esc(clean2(q + " " + unitText(i.unit, i.qty))) + '</span><span class="main"><span>' + esc(name) + (i.optional ? ' <span class="muted small">(optional)</span>' : '') + '</span>' + kindZutat(kindH, ingN) +
+        '<span class="qty">' + esc(q) + '</span><span class="main"><span>' + esc(name) + (i.optional ? ' <span class="muted small">(optional)</span>' : '') + '</span>' + kindZutat(kindH, ingN) +
         ((K.notizZeigen(i) || i.qtyEstimated || i.ergaenzt || i.andereMenge) ? '<span class="sub">' + esc([orig ? i.note : K.notizZeigen(i), i.qtyEstimated ? "Menge geschätzt (im Rezept nicht angegeben)" : "", i.ergaenzt ? (i.ergaenzt === "Blog" ? "nur im Blog" : "nur in der " + i.ergaenzt) + " – ergänzt" : "", i.andereMenge ? "anders: " + i.andereMenge : ""].filter(Boolean).join(" · ")) + '</span>' : '') + (!orig && i.doppelt && !i.doppelt.gewaehlt ? '<span class="doppelt" role="group" aria-label="Im Original doppelt aufgeführt"><span class="small muted">doppelt im Original:</span><button class="chip" data-a="doppelt-wahl" data-id="' + esc(id) + '" data-n="' + ingN + '" data-q="' + i.doppelt.erste + '">' + esc(sq(i, i.doppelt.erste, f)) + '</button><button class="chip" data-a="doppelt-wahl" data-id="' + esc(id) + '" data-n="' + ingN + '" data-q="' + i.doppelt.summe + '">' + esc(sq(i, i.doppelt.summe, f)) + '</button></span>' : '') + '</span>' +
         (!orig && K.ersatzFuer && K.ersatzFuer(i).length ? '<button class="ibtn tausch" data-a="ersatz" data-id="' + esc(id) + '" data-n="' + ingN + '" aria-label="' + esc(i.name) + ' ersetzen" title="Ersetzen">⇄</button>' : '') + '</div>';
     }).join("");
@@ -282,7 +282,7 @@
     var steps = stepList.map(function (s2, k) {
       if (/^## /.test(s2)) return '<li class="head">' + esc(s2.slice(3)) + '</li>';
       num++;
-      var seen = {}, chips = (sMap[k] || []).map(function (n) { var i = r.ingredients[n]; if (!i || seen[i.name]) return ""; seen[i.name] = 1; return '<span' + (i.weg ? ' class="weg"' : '') + '>' + esc(clean2((i.qty != null ? (i.qtyEstimated ? "≈" : "") + sq(i, i.qty, f) + " " : "") + unitText(i.unit, i.qty) + " " + i.name)) + '</span>'; }).join("");
+      var seen = {}, chips = (sMap[k] || []).map(function (n) { var i = r.ingredients[n]; if (!i || seen[i.name]) return ""; seen[i.name] = 1; return '<span' + (i.weg ? ' class="weg"' : '') + '>' + esc(clean2((i.qty != null && i.qtyEstimated ? "≈" : "") + mengeVon(i, f) + " " + nameVon(i, f))) + '</span>'; }).join("");
       return '<li><span class="n">' + num + '</span><span>' + schrittHtml(orig ? s2 : schrittText(s2)) + '</span>' + (chips ? '<span class="ing-chips">' + chips + '</span>' : '') + '</li>';
     }).join("");
     var labelGroups = {};
@@ -348,7 +348,7 @@
       (r.yieldText ? '<p class="have-line">' + esc(r.yieldText) + '</p>' : '') +
       (m.total ? '<p class="have-line">' + (m.missing ? m.missing + (m.missing === 1 ? " Zutat fehlt" : " Zutaten fehlen") : "Du hast alles zu Hause") + (wegN ? ' · ' + wegN + ' weggelassen' : '') + '</p>' : '') +
       '<div class="group">' + (ings || '<div class="row"><span class="muted">Keine Zutaten erkannt.</span></div>') + '</div>' +
-      (m.missing && fnAn("einkauf") ? '<button class="btn ' + (onList ? "soft" : "accent") + '" data-a="to-list" data-id="' + esc(id) + '">' + ic(onList ? "check" : "bag") + (onList ? "Auf der Einkaufsliste · aktualisieren" : m.missing + " fehlende Zutaten auf die Liste") + '</button>' : '') + '</section>' +
+      (m.missing && fnAn("einkauf") ? '<button class="btn ' + (onList ? "soft" : "accent") + '" data-a="to-list" data-id="' + esc(id) + '">' + ic(onList ? "check" : "bag") + (onList ? "Auf der Einkaufsliste · aktualisieren" : m.missing + (m.missing === 1 ? " fehlende Zutat" : " fehlende Zutaten") + " auf die Liste") + '</button>' : '') + '</section>' +
       (function () { var tage = planDieseWoche().filter(function (t) { return t.ids.indexOf(id) !== -1; }).map(function (t) { return t.name; });
         var heute = e.lastCooked && relDay(e.lastCooked) === "heute";
         return '<div style="display:flex;gap:8px">' + (fnAn("woche") ? '<button class="btn soft" style="flex:1" data-a="plan" data-id="' + esc(id) + '">' + ic("clock") + (tage.length ? 'Geplant: ' + esc(tage.join(", ")) : 'Einplanen') + '</button>' : '') +
@@ -393,20 +393,21 @@
   }
   // Kochmodus: ein Schritt pro Bildschirm, große Schrift, Bildschirm bleibt an
   var wakeLock = null;
-  // Umgerechnete Menge: Stückzahlen (Zwiebeln, Zehen, Dosen …) auf halbe Stück runden, nie unter ½
-  function sq(i, v, f) {
-    var x = v * f;
-    if (f !== 1 && (!i.unit || /^(Stk|Zehe|Dose|Glas|Bund|Pck|Stange|Zweig|Blatt|Scheibe|Becher|Handvoll|Prise)$/.test(i.unit))) x = Math.max(0.5, Math.round(x * 2) / 2);
-    else if (f !== 1) x = K.rundeMenge(x, i.unit);
-    return K.fmtQty(x);
+  // Umgerechnete Menge: Stückzahlen (Zwiebeln, Zehen, Dosen …) auf halbe Stück, Löffel auf Viertel (ab 3 auf halbe), unter 1 kg/l in g/ml
+  function sqZahl(i, v, f) {
+    var x = v * f, u = i.unit || ""; if (f === 1) return x;
+    if (/^(|Stk|Zehe|Dose|Glas|Bund|Pck|Stange|Zweig|Blatt|Scheibe|Becher|Handvoll|Prise)$/.test(u)) return Math.max(0.5, Math.round(x * 2) / 2);
+    if (/^(EL|TL|Tasse)$/.test(u)) return x >= 3 ? Math.round(x * 2) / 2 : Math.max(0.25, Math.round(x * 4) / 4);
+    return K.rundeMenge(x, u);
   }
-  function stepIngredients(r, step, f) {
-    var low = step.toLowerCase();
-    return r.ingredients.filter(function (i) {
-      var w = [i.name, i.nameOriginal || "", i.key].join(" ").toLowerCase().split(/[\s-]+/).filter(function (x) { return x.length > 3; });
-      return w.some(function (x) { return low.indexOf(x.slice(0, Math.max(4, x.length - 2))) !== -1; });
-    }).map(function (i) { return clean2((i.qty != null ? sq(i, i.qty, f) + " " : "") + unitText(i.unit, i.qty) + " " + i.name); });
+  function sq(i, v, f) { return K.fmtQty(sqZahl(i, v, f)); }
+  function mengeVon(i, f) { // „2–3“, „1½ EL“, „150 ml“ – überall gleich: Zutatenliste, Schritte, Kochmodus, Stimme
+    if (i.qty == null) return unitText(i.unit);
+    if (f !== 1 && /^(kg|l)$/.test(i.unit || "") && (i.qtyMax != null ? i.qtyMax : i.qty) * f < 1) return mengeVon({ qty: i.qty * 1000, qtyMax: i.qtyMax != null ? i.qtyMax * 1000 : null, unit: i.unit === "kg" ? "g" : "ml" }, f);
+    var a = sq(i, i.qty, f), b = i.qtyMax != null ? sq(i, i.qtyMax, f) : a;
+    return clean2(a + (b !== a ? "–" + b : "") + " " + unitText(i.unit, sqZahl(i, i.qtyMax != null ? i.qtyMax : i.qty, f)));
   }
+  function nameVon(i, f) { return f !== 1 && i.qty != null && (!i.unit || i.unit === "Stk") ? K.nameZahl(i.name, sqZahl(i, i.qtyMax != null ? i.qtyMax : i.qty, f)) : i.name; } // umgerechnet: „1 Zwiebel“
   // Schritte ohne Zwischenüberschriften; die Überschrift steht über dem Schritt
   // Kochmodus: „Alles bereitlegen“ + alle Schritte; jede Zutat kommt in mindestens einem Schritt vor (K.kochAblauf)
   function cookList(r) {
@@ -422,7 +423,7 @@
     if (c.gezeigt !== k) { c.gezeigt = k; c.seit = Date.now(); } kochMerken();
     var serv = portionenWahl(c.id) || defaultServings(r), f = r.servings ? serv / r.servings : 1;
     var seenC = {}, idx = cl[k].zutaten || (K.stepIngredients(r)[cl[k].k] || []);
-    var ings = idx.map(function (n) { var i = r.ingredients[n]; if (!i || i.weg || seenC[n]) return null; seenC[n] = 1; return clean2((i.qty != null ? (i.qtyEstimated ? "≈ " : "") + sq(i, i.qty, f) + " " : "") + unitText(i.unit, i.qty) + " " + i.name) + ((cl[k].ergaenzt || []).indexOf(n) !== -1 ? " · im Rezept ohne eigenen Schritt" : ""); }).filter(Boolean);
+    var ings = idx.map(function (n) { var i = r.ingredients[n]; if (!i || i.weg || seenC[n]) return null; seenC[n] = 1; return clean2((i.qty != null && i.qtyEstimated ? "≈ " : "") + mengeVon(i, f) + " " + nameVon(i, f)) + ((cl[k].ergaenzt || []).indexOf(n) !== -1 ? " · im Rezept ohne eigenen Schritt" : ""); }).filter(Boolean);
     ebeneMerken();
     $("#layer").innerHTML = '<div class="cook" role="dialog" aria-modal="true" aria-label="Kochmodus"><div class="bar"><button class="iconbtn" data-a="cook-close" aria-label="Kochmodus beenden">' + ic("x") + '</button>' +
       '<span class="stepno">' + (cl[k].bereitlegen ? 'Vorbereitung' : 'Schritt ' + (cl[0].bereitlegen ? k : k + 1) + ' von ' + (cl[0].bereitlegen ? cl.length - 1 : cl.length)) + '</span><span style="width:44px"></span></div>' +

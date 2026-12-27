@@ -18,7 +18,7 @@
     teile.forEach(function (t, i) { var u = new SpeechSynthesisUtterance(t); u.lang = "de-DE"; if (v) u.voice = v; u.rate = stimmeTempo(); if (i === teile.length - 1) { u.onend = fertig; u.onerror = fertig; } SPRECHEN.speak(u); });
     STIMME.notaus = setTimeout(fertig, 4000 + text.length * 130); // manche Browser melden das Ende nicht
   }
-  function kochZutat(r, i, f) { return clean2((i.qty != null ? (i.qtyEstimated ? "etwa " : "") + sq(i, i.qty, f) + " " : "") + unitText(i.unit, i.qty) + " " + i.name); }
+  function kochZutat(r, i, f) { return clean2((i.qty != null && i.qtyEstimated ? "etwa " : "") + mengeVon(i, f) + " " + nameVon(i, f)); }
   function kochJetzt() {
     var c = UI.cook, r = S.recipes[c.id].recipe, cl = cookList(r), x = cl[c.step], f = r.servings ? (portionenWahl(c.id) || defaultServings(r)) / r.servings : 1, da = {};
     var idx = (x.zutaten || K.stepIngredients(r)[x.k] || []).filter(function (n) { if (da[n] || !r.ingredients[n] || r.ingredients[n].weg) return false; return da[n] = 1; });

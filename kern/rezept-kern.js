@@ -5565,6 +5565,9 @@
    * tabelle = daten/naehrwerte.json (optional, für Gramm je EL/Stück und Dichte).
    */
   var LIQUID = /(öl|milch|drink|saft|sauce|soße|essig|sirup|brühe|wasser|sahne|kochcreme|creme|wein|fond|dicksaft|balsamico)/;
+  // Eine Regel für „fehlt“ am Rezept und für die Einkaufsliste: Optionales, Weggelassenes und Selbstgemachtes zählt nicht, gleiche Zutaten sind ein Einkauf
+  function zaehltMit(i) { return !i.optional && !i.teilrezept && !i.weg; }
+  function einkaufsSchluessel(i) { return nwSchluessel(i) === "gehackte tomaten" ? "dosentomaten" : i.key || normName(i.name); } // Dose und frische Tomaten sind zwei Einkäufe (24.12.2026)
   function shoppingList(entries, pantry, tabelle) {
     var table = tabelle && tabelle.zutaten ? tabelle.zutaten : tabelle;
     var map = {}, order = [];
@@ -5572,13 +5575,10 @@
     entries.forEach(function (e) {
       var r = e.recipe, f = (r.servings && e.servings) ? e.servings / r.servings : 1;
       r.ingredients.forEach(function (i) {
-        if (i.weg) return; // im Rezept durchgestrichen: „lasse ich weg“ (Jakob, 25.12.2026)
-        if (i.teilrezept) return; // selbst gemacht aus den Zutaten des Abschnitts
-        var k = i.key || normName(i.name);
-        if (nwSchluessel(i) === "gehackte tomaten") k = "dosentomaten"; // Dose und frische Tomaten sind zwei Einkäufe (24.12.2026)
-        if (!map[k]) { map[k] = { key: k, name: i.name, aisle: i.aisle, recipes: [], parts: [], staple: i.staple, optional: true }; order.push(k); }
+        if (!zaehltMit(i)) return;
+        var k = einkaufsSchluessel(i);
+        if (!map[k]) { map[k] = { key: k, name: i.name, aisle: i.aisle, recipes: [], parts: [], staple: i.staple }; order.push(k); }
         var it = map[k];
-        if (!i.optional) it.optional = false;
         if (it.recipes.indexOf(r.title) === -1) it.recipes.push(r.title);
         it.parts.push({ qty: i.qty != null ? i.qty * f : null, qtyMax: i.qtyMax != null ? i.qtyMax * f : null, unit: i.unit, note: i.note, state: i.state, recipe: r.title });
       });
@@ -5604,22 +5604,25 @@
         var uList = Object.keys(units);
         var mixed = uList.length > 1 || conv.length > 1;
         var liquid = (entry && entry.dichte) || LIQUID.test(k);
-        var pieces = entry && entry.stk && uList.every(function (u) { return u === "Stk" || u === "" || u === "g"; }) && uList.some(function (u) { return u === "Stk" || u === ""; });
-        if (!mixed && conv.length === 1) {
+        var stueck = uList.every(function (u) { return u === "Stk"; }), summe = conv.reduce(function (m, p) { return m + (p.qtyMax != null ? (p.qty + p.qtyMax) / 2 : p.qty); }, 0);
+        var pieces = entry && entry.stk && uList.every(function (u) { return u === "Stk" || u === "g"; }) && uList.indexOf("Stk") !== -1;
+        if (/(^| )knoblauch$/.test(k) && (uList.length > 1 || /^k?g$/.test(uList[0]))) { // Knoblauch kauft und schneidet niemand nach Gramm
+          main = "ca. " + stueckText(Math.max(1, Math.ceil(sumG / gramsOf({ qty: 1, unit: "Zehe" }, entry || {}) - 0.15)), "Knoblauchzehe"); approx = true;
+        } else if (!mixed) {
           var p0 = conv[0];
-          main = clean(fmtQty(p0.qty) + (p0.qtyMax != null ? "–" + fmtQty(p0.qtyMax) : "") + " " + (p0.unit || "") + " " + it.name);
+          main = mengeText(p0.qty, p0.qtyMax, p0.unit, it.name);
+        } else if (stueck) {
+          main = mengeText(summe, null, "", it.name);
         } else if (pieces) {
-          var cnt = Math.max(1, Math.ceil(sumG / entry.stk - 0.15));
-          main = "ca. " + cnt + " " + (cnt > 1 ? pluralDe(it.name) : it.name); approx = true;
+          main = "ca. " + stueckText(Math.max(1, Math.ceil(sumG / entry.stk - 0.15)), it.name); approx = true;
         } else if (liquid && uList.some(function (u) { return /^(ml|l|cl|EL|TL|cup)$/.test(u); })) {
-          var ml = sumG / ((entry && entry.dichte) || 1);
-          main = (uList.length > 1 ? "ca. " : "") + fmtShop(ml, "ml") + " " + it.name; approx = uList.length > 1;
-        } else if (uList.every(function (u) { return u === uList[0]; }) && !/^(g|kg|ml|l)$/.test(uList[0])) {
-          var tq = conv.reduce(function (m, p) { return m + (p.qtyMax != null ? (p.qty + p.qtyMax) / 2 : p.qty); }, 0);
-          main = clean(fmtQty(tq) + " " + uList[0] + " " + it.name);
+          var ml = sumG / ((entry && entry.dichte) || 1); approx = !uList.every(function (u) { return /^(ml|cl|l)$/.test(u); });
+          main = (approx ? "ca. " : "") + fmtShop(ml, "ml") + " " + it.name;
+        } else if (uList.length === 1 && !/^(g|kg|ml|l)$/.test(uList[0])) {
+          main = mengeText(summe, null, uList[0], it.name);
         } else {
-          main = (uList.some(function (u) { return u !== "g" && u !== "kg"; }) ? "ca. " : "") + fmtShop(sumG, "g") + " " + it.name;
           approx = uList.some(function (u) { return u !== "g" && u !== "kg"; });
+          main = (approx ? "ca. " : "") + fmtShop(sumG, "g") + " " + it.name;
         }
       }
       // Teile ohne umrechenbare Menge zusammenfassen
@@ -5630,10 +5633,10 @@
         var u = p.unit || "";
         byUnit[u] = (byUnit[u] || 0) + p.qty;
       });
-      Object.keys(byUnit).forEach(function (u) { restTexts.push(clean(fmtQty(byUnit[u]) + " " + u)); });
+      Object.keys(byUnit).forEach(function (u) { restTexts.push(clean(kaufQty(byUnit[u], u) + " " + einheitText(u, kaufZahl(byUnit[u], u)))); });
       restTexts = uniq(restTexts);
       var quant = restTexts.filter(function (x) { return !/etwas|nach Bedarf/.test(x); }), vague = restTexts.filter(function (x) { return /etwas|nach Bedarf/.test(x); });
-      if (!main && quant.length) main = quant[0] + " " + it.name + (quant.length > 1 || vague.length ? " + " + quant.slice(1).concat(vague.length ? ["etwas"] : []).join(" + ") : "");
+      if (!main && quant.length) main = quant[0] + " " + (byUnit[""] > 0 && Object.keys(byUnit).length === 1 ? nameZahl(it.name, kaufZahl(byUnit[""], "")) : it.name) + (quant.length > 1 || vague.length ? " + " + quant.slice(1).concat(vague.length ? ["etwas"] : []).join(" + ") : "");
       else if (!main) main = it.name + (vague.length ? " (" + vague[0] + ")" : "");
       else if (restTexts.length) main += " + " + restTexts.join(" + ");
       var partsTxt = it.parts.length > 1 ? it.parts.map(function (p) {
@@ -5644,29 +5647,47 @@
       var std = standardVorrat()[vk];
       return {
         key: k, vorratKey: vk, gramm: sumG > 0 && !rest.some(function (p) { return p.qty != null; }) ? Math.round(sumG) : null, name: it.name, aisle: it.aisle, recipes: it.recipes, staple: it.staple,
-        optional: it.optional, have: pv ? !!pv.have : (std ? !!std.have : ALWAYS.indexOf(k) !== -1),
+        have: pv ? !!pv.have : (std ? !!std.have : ALWAYS.indexOf(k) !== -1),
         text: clean(main), parts: partsTxt, partsText: partsTxt.join(" · "), approx: approx, grams: sumG ? Math.round(sumG) : null
       };
     });
     items.sort(function (a, b) { return AISLES.indexOf(a.aisle) - AISLES.indexOf(b.aisle) || a.name.localeCompare(b.name, "de"); });
     return items;
   }
-  // Einfache deutsche Mehrzahl für Stück-Zutaten
-  var PLURAL_DE = { "ei": "Eier", "apfel": "Äpfel", "paprika": "Paprika", "zucchini": "Zucchini", "brokkoli": "Brokkoli", "mais": "Mais", "knoblauch": "Knoblauch", "ingwer": "Ingwer", "kürbis": "Kürbisse", "lauch": "Lauch", "blumenkohl": "Blumenköpfe" };
-  function pluralDe(name) {
-    var l = lower(name);
-    if (PLURAL_DE[l]) return PLURAL_DE[l];
-    if (/(en|ern|eln|s|i)$/.test(l)) return name;
-    if (/(e|el|er)$/.test(l)) return name + "n";
-    if (/o$/.test(l)) return name + "s";
+  // Ein- und Mehrzahl für Stück-Zutaten: [Ende Einzahl, Ende Mehrzahl]; das erste passende Ende zählt, sonst bleibt der Name
+  var ZAHL_ENDEN = [["apfel", "äpfel"], ["knolle", "knollen"], ["zehe", "zehen"], ["nuss", "nüsse"], ["kürbis", "kürbisse"], ["pilz", "pilze"], ["blatt", "blätter"], ["brot", "brote"], ["wurst", "würste"], ["kopf", "köpfe"], ["steak", "steaks"], ["filet", "filets"], ["avocado", "avocados"], ["mango", "mangos"], ["champignon", "champignons"], ["kartoffel", "kartoffeln"], ["zwiebel", "zwiebeln"], ["dattel", "datteln"], ["brezel", "brezeln"], ["semmel", "semmeln"], ["muschel", "muscheln"], ["birne", "birnen"], ["pfirsich", "pfirsiche"], ["granatapfel", "granatäpfel"], ["mandarine", "mandarinen"]];
+  var ZAHL_E = /(tomat|möhr|karott|zitron|limett|banan|gurk|orang|auberg?in|schalott|aprikos|pflaum|feig|oliv|peperoni?|peperon|schot|beer|bohn|erbs|lins|pastinak|rüb|stang|scheib|garnel|nektarin|traub|kirsch|artischock|rosett|tortill?|waffel?|oblat|mandarin|dos|schnitt|knosp)$/;
+  function nameZahl(name, n) {
+    var l = lower(name), mehr = n > 1, x, i;
+    if (/(^|[ -])(ei|eier)$/.test(l)) return name.replace(/(E|e)i(er)?$/, function (_, e) { return e + (mehr ? "ier" : "i"); });
+    var tausch = function (von, zu) { var stamm = name.slice(0, name.length - von.length), gross = name.charAt(stamm.length) !== l.charAt(stamm.length); return stamm + (gross ? zu.charAt(0).toUpperCase() + zu.slice(1) : zu); };
+    for (i = 0; i < ZAHL_ENDEN.length; i++) { x = ZAHL_ENDEN[i]; if (mehr ? l.slice(-x[0].length) === x[0] : l.slice(-x[1].length) === x[1]) return mehr ? tausch(x[0], x[1]) : tausch(x[1], x[0]); }
+    if (mehr && /e$/.test(l) && ZAHL_E.test(l.slice(0, -1))) return name + "n";
+    if (!mehr && /en$/.test(l) && ZAHL_E.test(l.slice(0, -2))) return name.slice(0, -1);
     return name;
   }
-  // Einkaufsfreundlich runden: kleine Mengen auf 5, größere auf 10 nach oben, ab 1000 in kg/l
+  var EINHEIT_MEHRZAHL = { Zehe: "Zehen", Scheibe: "Scheiben", Dose: "Dosen", Prise: "Prisen", Stange: "Stangen", Zweig: "Zweige", Kugel: "Kugeln", Schale: "Schalen", Tasse: "Tassen", Glas: "Gläser", Blatt: "Blätter" };
+  function einheitText(u, n) { return u === "Stk" ? "" : n > 1 && EINHEIT_MEHRZAHL[u] || u || ""; }
+  // Einkaufen heißt aufrunden: Ganzes gibt es nur ganz, Gramm und Liter nie weniger als gebraucht (1e-6 = Rechenrest)
+  function kaufZahl(q, u) {
+    if (/^(|Stk|Zehe|Dose|Glas|Bund|Pck|Becher|Stange|Zweig|Blatt|Scheibe|Kugel|Schale|Würfel|Block|Knolle|Kopf)$/.test(u || "")) return Math.max(1, Math.ceil(q - 1e-6));
+    if (/^(g|ml|cl)$/.test(u)) return q >= 10 ? Math.ceil(q - 1e-6) : Math.ceil(q * 10 - 1e-6) / 10;
+    if (/^(kg|l)$/.test(u) && Math.abs(q * 4 - Math.round(q * 4)) > 1e-6) return Math.ceil(q * 10 - 1e-6) / 10;
+    return q;
+  }
+  function kaufQty(q, u) { var z = kaufZahl(q, u); return /^(kg|l)$/.test(u) && Math.abs(z * 4 - Math.round(z * 4)) > 1e-6 ? String(round(z, 1)).replace(".", ",") : fmtQty(z); }
+  function stueckText(n, name) { return n + " " + nameZahl(name, n); }
+  function mengeText(q, max, u, name) {
+    var a = kaufQty(q, u), b = max != null ? kaufQty(max, u) : a, n = kaufZahl(max != null ? max : q, u), e = einheitText(u, n);
+    return clean(a + (b !== a ? "–" + b : "") + " " + e + " " + (e ? name : nameZahl(name, n)));
+  }
+  // Einkaufsfreundlich runden, immer nach oben: kleine Mengen auf 5, größere auf 10, ab 1000 in kg/l
   function fmtShop(v, unit) {
-    if (v >= 1000) return String(round(v / 1000, 1)).replace(".", ",") + (unit === "g" ? " kg" : " l");
-    if (v >= 100) return Math.ceil(v / 10) * 10 + " " + unit;
-    if (v >= 10) return Math.ceil(v / 5) * 5 + " " + unit;
-    return String(round(v, 1)).replace(".", ",") + " " + unit;
+    var auf = function (x, s) { return Math.ceil(x / s - 1e-6) * s; };
+    if (auf(v, 10) >= 1000) return String(round(auf(v / 1000, 0.1), 1)).replace(".", ",") + (unit === "g" ? " kg" : " l");
+    if (v >= 100) return auf(v, 10) + " " + unit;
+    if (v >= 10) return auf(v, 5) + " " + unit;
+    return String(round(auf(v, 0.1), 1)).replace(".", ",") + " " + unit;
   }
 
   function shoppingText(items) {
@@ -7002,7 +7023,7 @@
     teilenDiagnose: teilenDiagnose, lerneTeilenFehler: lerneTeilenFehler, lerneTitel: lerneTitel, mehrereRezepte: mehrereRezepte, titelSignal: titelSignal, zeitAnalyse: zeitAnalyse, schrittArbeiten: schrittArbeiten, pruefeSchrittLogik: pruefeSchrittLogik,
     modellSetzen: modellSetzen, uebVerdacht: uebVerdacht, uebVarianten: uebVarianten, uebVarianteZurueck: uebVarianteZurueck, uebWaehlen: uebWaehlen, uebPruefen: uebPruefen, uebFremd: uebFremd, uebPlatzhalter: uebPlatzhalter, uebEinsetzen: uebEinsetzen, berechneNaehrwerte: berechneNaehrwerte, weltSetzen: weltSetzen, pruefeNaehrwerte: pruefeNaehrwerte, eigenerNaehrwert: eigenerNaehrwert, kcalAusNaehrstoffen: kcalAusNaehrstoffen, NW_FELDER: NW_FELDER, findNutrientEntry: findNutrientEntry, NUTRIENT_KEYS: NUTRIENT_KEYS,
     teilPaketLesen: teilPaketLesen, teilPaketPruefen: teilPaketPruefen, paketPruefen: paketPruefen, geraeteCheck: geraeteCheck, GERAETE_LISTE: GERAETE.map(function (g) { return g[0]; }), GERAET_KENNUNG: GERAET_KENNUNG, geraeteUmstellen: geraeteUmstellen, normName: normName, fmtQty: fmtQty, rundeMenge: rundeMenge, skalierHinweis: skalierHinweis, schrittTimer: schrittTimer, tassenText: tassenText, enthaeltZutat: enthaeltZutat, guessAisle: guessAisle, geraete: geraete, vorheizHinweis: vorheizHinweis, fmtIngredient: fmtIngredient,
-    shoppingList: shoppingList, shoppingText: shoppingText,
+    shoppingList: shoppingList, zaehltMit: zaehltMit, einkaufsSchluessel: einkaufsSchluessel, nameZahl: nameZahl, EINHEIT_MEHRZAHL: EINHEIT_MEHRZAHL, shoppingText: shoppingText,
     toCookidoo: toCookidoo,
     parseInstagramExport: parseInstagramExport, shortcodeOf: shortcodeOf, extractUrls: extractUrls,
     recipeLikelihood: recipeLikelihood, fixMojibake: fixMojibake, parseInstagramEmbed: parseInstagramEmbed,
