@@ -16,10 +16,11 @@ Die Einkaufsliste zeigt, was sie in welchem Laden kostet, was für und gegen jed
 |---|---|
 | `kern/sparen-kern.js` | Vergleich, Preisspeicher, Prüfer der Wochendatei. Kein Netz, keine Oberfläche, keine Sätze |
 | `kern/angebote-kern.js` | Produktname ↔ Zutat, Packungen, Leser für ALDI Nord |
-| `kern/prospekt-kern.js` | Prospektseite (Wörter mit Lage) → Angebote |
+| `kern/bon-preise-kern.js` | Bon → Preise mit Summe als Gegenprobe. Diesen Weg nehmen, nicht `bonPreise` direkt |
+| `kern/prospekt-kern.js` | Prospektseite (Wörter mit Lage) → Angebote. Noch nicht reif |
 | `tools/sparen-test.js` | Prüfungen samt Zufallslisten gegen stumpfes Durchprobieren |
 | `tools/zuordnung-messen.js` | misst die Zuordnung an getrennten Paaren |
-| `konzept/sparen/` | dieses Dokument und der bedienbare Entwurf (`seite/`) |
+| Artefakt „Sparpotenzial Einkauf“ | bedienbarer Entwurf mit diesem Rechenkern, gehört Jakob |
 
 ## Schnittstelle in Kurzform
 `vergleichen({ liste, preise, laeden:[{id,name,km}], lieblingsladen, hoechstens:1|2|3|"egal", centProKm, mindestJeLaden, karten, marken, heute })`
@@ -32,7 +33,8 @@ Status der Empfehlung: `empfehlung`, `zu-knapp`, `zu-wenig-preise`, `lieblingsla
 - **Nur gleiche Sachen vergleichen.** Sonst wirkt der Laden mit den meisten Lücken am billigsten.
 - **Rat erst ab der Hälfte echter Preise, „fast gleich“ unter 50 Cent.** Gesetzte Werte, nicht gemessen, oben im Kern änderbar.
 - **Streichpreise zählen nicht.** Ersparnis ist der Unterschied zwischen Läden heute.
-- **Schätzungen gelten für alle Läden gleich** und begründen nie einen Rat.
+- **Keine Schätzungen im Rat.** In der Simulation machten sie ihn seltener, nicht besser.
+- **Fehlende Preise zählen als Risiko** (`luecke` 20 %). Sonst gewann manchmal der teurere Laden. Beträge gelten nur für gemeinsame Artikel, das muss danebenstehen.
 - **Eine Datei für ganz Deutschland** statt je Region: Sonst verrät der Abruf den Wohnort.
 - **Keine Logos, keine Prospektbilder.** Name als Text, Prospekt nur verlinken.
 
@@ -43,7 +45,9 @@ Status der Empfehlung: `empfehlung`, `zu-knapp`, `zu-wenig-preise`, `lieblingsla
 | Auslesen rechtlich offen | Urteile und Bedingungen über Suche | nur mit Erlaubnis; Sperren nie umgehen; Anwalt vor einem Geschäft |
 | Projekt ist öffentlich | – | keine echten Händlerpreise in Git oder `docs/` |
 | Offene Preisdaten dünn | Datensatz geladen und ausgezählt: 18.589 Preise in Deutschland, 1.716 in 90 Tagen | nur als Hilfe für Strichcodes |
-| Bon-Leser wirft Beträge weg | `bonLesen` merkt nur `preis = true` | `24-kassenbon.js` muss den Bontext an `bonPreise` geben |
+| Bon-Leser wirft Beträge weg | `bonLesen` merkt nur `preis = true` | `24-kassenbon.js` muss den Bontext an `BonPreiseKern.ausBon` geben |
+| Rat zum Laden kommt selten | Simulation: nur Angebote 0 %, 8 Bons aus zwei Läden 37 % | Angebote zur Liste zeigen, Rat erst mit genug Preisen |
+| Prospektfotos schwer lesbar | 6 ungesehene künstliche Seiten: 27 von 47 Angeboten, 0 falsche Preise am Produkt | erst Bons; vor dem Einbau 10–20 echte Seiten am Handy messen |
 | Händlerseiten hier gesperrt | direkter Abruf, Lesewerkzeug, Suche | Bedingungen je Kette von Hand lesen, bevor etwas automatisch läuft |
 
 ## Werte, die berührt werden
@@ -54,7 +58,7 @@ Status der Empfehlung: `empfehlung`, `zu-knapp`, `zu-wenig-preise`, `lieblingsla
 ## Einbau in die Test-App (nach Freigabe)
 1. `git merge sparpotenzial` in den Stand der Test-App, Tests laufen lassen.
 2. `app/js/21c-sparen.js`: Karte im Einkauf und Ansicht wie im Entwurf. Texte über `esc()`, Erklärungen über `erklaer()`.
-3. `24-kassenbon.js`: Bontext an `bonPreise`, Preise bestätigen lassen, `preiseMerken`.
+3. `24-kassenbon.js`: Bontext an `BonPreiseKern.ausBon`, Preise bestätigen lassen, `preiseMerken`.
 4. Einstellungen, Seite „Einkauf“: an/aus, Lieblingsladen, Zahl der Läden, Weg, „Preise löschen“.
 5. `S.preise` in `28-sicherung.js` und `tools/umzug-test.js`; `SICHERHEIT.md`; `tools/unveroeffentlicht.json`; `textmenge-test`.
 6. Am iPhone mit echten Bons testen, bevor ein Rat angezeigt wird.
