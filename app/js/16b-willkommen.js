@@ -102,7 +102,7 @@
       requestAnimationFrame(bild);
     };
     uhr = setTimeout(pech, 4000); // Netz zu langsam oder das Gerät liefert keine Bilder
-    fetch("video/sanddorn-2.bin").then(function (r) {
+    fetch("video/sanddorn-3.bin").then(function (r) {
       if (!r.ok || !r.body) throw new Error("Film fehlt"); var l = r.body.getReader(), stuecke = [];
       var weiter = function (x) {
         if (aus) { l.cancel().catch(function () {}); return; } if (x.done) { if (!kopf || stelle.length && da < stelle[stelle.length - 1] + kopf.g[kopf.g.length - 1]) throw new Error("Film unvollständig"); return; }

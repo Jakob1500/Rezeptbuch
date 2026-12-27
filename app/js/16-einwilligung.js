@@ -2,9 +2,9 @@
   var EINWILLIGUNG_VERSION = 5; // 5: Zahl der Erwachsenen steht dabei (ging schon vorher mit), 2: geänderte Titel gehen mit, 3: gezählte Nutzung geht mit, 4: gewähltes Aussehen geht mit
   function einwilligungFehlt() { return !S.prefs.testEinwilligung || (S.prefs.testEinwilligung.version || 1) < EINWILLIGUNG_VERSION; }
   function einwilligungText() {
-    return '<p class="small">Kombüse ist noch in der Testphase. Damit Fehler schnell behoben werden, sammelt die App, was beim Erkennen passiert, und schickt es an Jakob.</p>' +
+    return '<p class="small">Kombüse ist noch in der Testphase. Damit Fehler schnell behoben werden, sammelt die App, was beim Erkennen passiert. Du schickst es mit einem Tipp an Jakob.</p>' +
       '<ul class="small">' +
-      '<li><b>Was:</b> Links und öffentliche Beschreibungen der Instagram-Beiträge, die du speicherst; was die App daraus erkannt hat; Probleme beim Teilen; deine Korrekturen, geänderte Titel (mit Link zum Beitrag) und Nährwert-Angaben; wie oft du welche Bereiche und Funktionen antippst (nur die Anzahl, keine Inhalte und keine Uhrzeiten) welches Aussehen du wählst und wie viele Erwachsene zu deinem Haushalt gehören. <b>Nicht:</b> dein Name, Angaben zu Kindern, Kontakte, Fotos, Standort oder dein Instagram-Konto.</li>' +
+      '<li><b>Was:</b> Links und öffentliche Beschreibungen der Instagram-Beiträge, die du speicherst; was die App daraus erkannt hat; Probleme beim Teilen; deine Korrekturen, geänderte Titel (mit Link zum Beitrag) und Nährwert-Angaben; wie oft du welche Bereiche und Funktionen antippst (nur die Anzahl, keine Inhalte und keine Uhrzeiten), welches Aussehen du wählst und wie viele Erwachsene zu deinem Haushalt gehören. <b>Nicht:</b> dein Name, Angaben zu Kindern, Kontakte, Fotos, Standort oder dein Instagram-Konto.</li>' +
       '<li><b>Wie:</b> gesammelt über „An Jakob schicken“ (Einstellungen → Was die App gelernt hat). Die App erinnert dich daran.</li>' +
       '<li><b>Wozu:</b> nur um Erkennung, Design und Bedienung zu verbessern. Jakob wertet die Daten mit dem KI-Assistenten Claude (Anthropic) aus.</li>' +
       '<li><b>Wie lange:</b> höchstens 3 Monate nach Eingang, dann gelöscht. Auf deinem iPhone löscht die App die Texte nach dem Senden.</li>' +

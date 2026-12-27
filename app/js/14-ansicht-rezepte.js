@@ -5,15 +5,15 @@
     return '<div class="banner">' + ic("cloud") + '<div class="main"><b>Sicherung fällig.</b> Seit der letzten Sicherung hat sich etwas geändert.</div><button class="btn accent" data-a="backup">Sichern</button></div>';
   }
   function activeFilters() { return Object.keys(UI.filter).filter(function (g) { return UI.filter[g]; }); }
-  function filteredList(all, eigeneReihenfolge) {
-    var q = UI.q.trim().toLowerCase();
+  function filteredList(all, eigeneReihenfolge, auchNie) { // auchNie: auch Rezepte mit Zutaten, die man nie will
+    var q = UI.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     var list = all.filter(function (e) {
       var r = e.recipe;
-      if (!ohneOk(r, S.prefs.ohne) || !ohneOk(r, UI.ohne)) return false;
+      if (!auchNie && !UI.alleZeigen && !ohneOk(r, S.prefs.ohne) || !ohneOk(r, UI.ohne)) return false;
       for (var g in UI.filter) { if (UI.filter[g] && !(r.labels || []).some(function (l) { return l.gruppe === g && (l.label === UI.filter[g] || (UI.filter[g] === "vegetarisch" && l.label === "vegan")); })) return false; }
-      if (!q) return true;
+      if (!q.length) return true;
       var hay = (titleOf(e) + " " + (r.titleOriginal || "") + " " + r.source.account + " " + r.ingredients.map(function (i) { return i.name + " " + (i.nameOriginal || "") + " " + (i.marke || ""); }).join(" ") + " " + (r.labels || []).map(function (l) { return l.label; }).join(" ")).toLowerCase();
-      return hay.indexOf(q) !== -1;
+      return q.every(function (w) { return hay.indexOf(w) !== -1; });
     });
     var big = 1e9;
     var by = {

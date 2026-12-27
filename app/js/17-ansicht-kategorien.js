@@ -45,19 +45,19 @@
       var L = S.listen[UI.liste], inL = filteredList(all.filter(function (e) { return L.ids.indexOf(e.id) !== -1; }));
       return '<header class="topbar"><button class="iconbtn" data-a="liste-zurueck" aria-label="Zurück">' + ic("back") + '</button></header>' +
         '<section class="hero"><h1>' + esc(L.name) + '</h1><p class="small muted">' + inL.length + (inL.length === 1 ? " Rezept" : " Rezepte") + ' · eigene Liste</p></section>' +
-        (inL.length ? '<div class="group">' + inL.map(recipeRow).join("") + '</div>' : '<div class="group empty">' + ic("grid") + '<p class="muted small">Noch leer. Im Rezept unter „⋯ → Zu Liste hinzufügen“ füllst du sie.</p></div>') +
+        (inL.length ? '<div class="group">' + inL.map(recipeRow).join("") + '</div>' : '<div class="group empty">' + ic("grid") + '<p class="muted small">Noch leer. Im Rezept unter „⋯ → Zu Liste hinzufügen“ füllst du sie.</p></div>') + ausblendHinweis(alle.filter(function (e) { return L.ids.indexOf(e.id) !== -1; })) +
         '<div class="btnrow"><button class="btn ghost" data-a="liste-loeschen" data-k="' + esc(UI.liste) + '">Liste löschen</button></div>';
     }
     if (UI.cat === "__offen") {
       var offen = all.filter(katOffen);
       return '<header class="topbar"><button class="iconbtn" data-a="cat-back" aria-label="Zurück">' + ic("back") + '</button></header>' +
-        '<section class="hero"><h1>Nicht zugeordnet</h1><p class="small muted">' + offen.length + (offen.length === 1 ? " Rezept" : " Rezepte") + ' ohne erkennbare Kategorie. Wähle eine – die App lernt daraus und ordnet ähnliche Rezepte künftig selbst zu.</p></section>' +
+        '<section class="hero"><h1>Nicht zugeordnet</h1>' + (offen.length ? '<p class="small muted">' + offen.length + (offen.length === 1 ? " Rezept" : " Rezepte") + ' ohne erkennbare Kategorie. Wähle eine – die App lernt daraus und ordnet ähnliche Rezepte künftig selbst zu.</p>' : '') + '</section>' +
         (offen.length ? '<div class="group">' + offen.map(function (e) { return '<div class="katzeile">' + recipeRow(e) + '<button class="btn soft small" data-a="kat-waehlen" data-id="' + esc(e.id) + '">Kategorie wählen</button></div>'; }).join("") + '</div>'
           : '<div class="group empty">' + ic("check") + '<p class="muted small">Alles zugeordnet.</p></div>');
     }
     if (UI.cat) {
       var list = filteredList(all.filter(function (e) { return inCat(e, UI.cat); }));
-      var sortSeg = '<div class="seg" role="group" aria-label="Sortierung">' + [["neu", "Neueste"], ["zeit", "Schnellste"], ["vorrat", "Vorrat"], ["az", "A–Z"]].map(function (x) {
+      var sortSeg = '<div class="seg" role="group" aria-label="Sortierung">' + [["neu", "Neueste"], ["zeit", "Schnellste"], ["vorrat", "Vorrat"], ["az", "A–Z"]].filter(function (x) { return x[0] !== "vorrat" || fnAn("vorrat"); }).map(function (x) {
         return '<button data-a="sort" data-v="' + x[0] + '" aria-pressed="' + (UI.sort === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>';
       return '<header class="topbar"><button class="iconbtn" data-a="cat-back" aria-label="Zurück">' + ic("back") + '</button></header>' +
         '<section class="hero"><h1>' + esc(UI.cat) + '</h1><p class="small muted">' + list.length + (list.length === 1 ? " Rezept" : " Rezepte") + '</p></section>' +
@@ -79,7 +79,7 @@
     var counts = katZahlen(all), nd = nichtDiaetName() ? nichtDiaetListe().length : 0;
     return (function () { var ks = Object.keys(S.listen).sort(function (a, b) { return S.listen[a].name.localeCompare(S.listen[b].name, "de"); });
         return ks.length ? '<section class="sec"><div class="sec-head"><h2>Deine Listen</h2></div><div class="group">' + ks.map(function (k) {
-          var n = S.listen[k].ids.filter(function (id) { return S.recipes[id]; }).length;
+          var n = all.filter(function (e) { return S.listen[k].ids.indexOf(e.id) !== -1; }).length;
           return '<button class="row" data-a="liste-zeigen" data-k="' + esc(k) + '">' + ic("grid") + '<span class="main"><span class="title">' + esc(S.listen[k].name) + '</span><span class="sub">' + n + (n === 1 ? " Rezept" : " Rezepte") + '</span></span>' + ic("chev", "chev") + '</button>';
         }).join("") + '</div></section>' : ''; })() +
       (function () { var n = all.filter(katOffen).length; return n ? '<div class="group"><button class="row" data-a="cat" data-c="__offen">' + ic("info") + '<span class="main"><span class="title">Nicht zugeordnet</span><span class="sub">' + n + (n === 1 ? " Rezept" : " Rezepte") + ' – Kategorie wählen, die App lernt mit</span></span>' + ic("chev", "chev") + '</button></div>' : ''; })() +

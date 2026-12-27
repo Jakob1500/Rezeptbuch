@@ -3,7 +3,7 @@
   var SCHNELL_NAME = {}; SCHNELL.forEach(function (x) { SCHNELL_NAME[x[0]] = x[1]; });
   // Rezepte eines Schnellzugriffs, in seiner eigenen Reihenfolge (null = alle, normal sortiert)
   function schnellListe(k, mine) {
-    if (k === "neu") return mine.filter(function (e) { return !e.example && e.addedAt; }).sort(function (a, b) { return b.addedAt - a.addedAt; }).slice(0, 30);
+    if (k === "neu") return mine.filter(function (e) { return !e.example && e.addedAt; }).sort(function (a, b) { return b.addedAt - a.addedAt; });
     if (k === "gekocht") return mine.filter(function (e) { return e.lastCooked; }).sort(function (a, b) { return b.lastCooked - a.lastCooked; });
     if (k === "fav") return mine.filter(function (e) { return e.fav; });
     if (k === "schnell") return mine.filter(function (e) { return e.recipe.timeTotal && e.recipe.timeTotal <= schnellGrenze() && K.completeness(e.recipe).enough && e.nochmal !== false; }).sort(function (a, b) { return a.recipe.timeTotal - b.recipe.timeTotal; });
@@ -29,19 +29,18 @@
   function suchAktiv() { return !!(UI.q.trim() || activeFilters().length || UI.ohne.length || UI.chip); }
   function suchErgebnis(basis) {
     var all = entries();
-    var mine = all.filter(function (e) { return dietOk(e.recipe); });
+    var mine = sichtbare(all), frei = !!(UI.q.trim() || activeFilters().length || UI.ohne.length);
     var eigen = UI.chip === "nichtdiaet" ? nichtDiaetListe() : UI.chip && UI.chip !== "alle" ? schnellListe(UI.chip, mine) : null;
-    var list = filteredList(eigen || (UI.q.trim() || activeFilters().length || UI.ohne.length ? all : (basis || mine)), !!eigen && UI.chip !== "fav");
-    var sortSeg = !eigen && list.length > 1 ? '<div class="seg" role="group" aria-label="Sortierung">' + [["neu", "Neueste"], ["zeit", "Schnellste"], ["vorrat", "Vorrat"], ["az", "A–Z"]].map(function (x) {
+    var list = filteredList(eigen || (frei ? all : (basis || mine)), !!eigen && UI.chip !== "fav");
+    var sortSeg = !eigen && list.length > 1 ? '<div class="seg" role="group" aria-label="Sortierung">' + [["neu", "Neueste"], ["zeit", "Schnellste"], ["vorrat", "Vorrat"], ["az", "A–Z"]].filter(function (x) { return x[0] !== "vorrat" || fnAn("vorrat"); }).map(function (x) {
       return '<button data-a="sort" data-v="' + x[0] + '" aria-pressed="' + (UI.sort === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>' : '';
     var titel = eigen ? (UI.chip === "nichtdiaet" ? nichtDiaetName() : SCHNELL_NAME[UI.chip]) : UI.q.trim() || activeFilters().length || UI.ohne.length ? list.length + " gefunden" : "Alle Rezepte";
-    var hidden = !UI.q.trim() && (S.prefs.diet !== "alles" || S.prefs.ohne.length) ? all.length - mine.length : 0;
+    var weg = UI.chip === "nichtdiaet" ? "" : frei && !eigen ? ausblendHinweis(null, filteredList(all, true, true).length - list.length) : ausblendHinweis(all);
     var ex = all.some(function (e) { return e.example; });
     return '<section class="sec"><div class="sec-head"><h2>' + esc(titel) + '</h2>' + (eigen ? '<span class="small muted">' + list.length + '</span>' : (activeFilters().length || UI.ohne.length ? '<button class="link" data-a="filter-reset">Filter löschen</button>' : '')) + '</div>' + sortSeg +
       (list.length ? '<div class="group">' + list.map(recipeRow).join("") + '</div>' :
-        '<div class="group empty">' + ic("search") + '<p><b>Nichts gefunden.</b></p><p class="muted small">' + (eigen ? "Hier ist noch nichts." : "Andere Suche oder weniger Filter probieren.") + '</p></div>') +
-      (hidden ? '<p class="foot">' + hidden + (hidden === 1 ? ' Rezept ist' : ' Rezepte sind') + ' ausgeblendet (' + esc([S.prefs.diet !== "alles" ? S.prefs.diet : "", S.prefs.ohne.length ? "ohne " + S.prefs.ohne.join(", ") : ""].filter(Boolean).join(" · ")) + '). Ändern kannst du das unter „Ich & Haushalt“.</p>' : '') +
-      '</section>' +
+        '<div class="group empty">' + ic("search") + '<p><b>Nichts gefunden.</b></p><p class="muted small">' + (eigen || !all.length ? "Hier ist noch nichts." : "Andere Suche oder weniger Filter probieren.") + '</p></div>') +
+      weg + '</section>' +
       (ex && !eigen ? '<p class="foot">Die Rezepte mit „Beispiel“ sind Muster zum Ausprobieren. <button class="btn ghost" style="width:auto;display:inline;padding:0;min-height:0" data-a="remove-examples">Beispiele entfernen</button></p>' : '');
   }
   // Geplante Rezepte der Woche als kleine Karten zum Wischen 

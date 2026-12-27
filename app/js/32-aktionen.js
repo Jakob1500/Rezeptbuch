@@ -5,7 +5,7 @@
     var start = null, ziel = null, RAND = 28, WEG = 80;
     function zurueckfedern() { var a = $("#app"), t = a.style.transform; a.style.transform = ""; if (t && !ruhig.matches) lauf(a, { transform: t }, { transform: "translateX(0)" }, 200); }
     function zurueckZiel() {
-      if ($("#layer .cook") || $("#layer .kueche")) return null;
+      if ($("#tipp .sheet")) return "tipp"; if ($("#layer .cook") || $("#layer .kueche")) return null;
       if ($("#layer .sheet")) return "sheet";
       var sel = ['[data-a="back"]', '[data-a="cat-back"]', '[data-a="liste-zurueck"]', '[data-a="suche-zu"]', '[data-a="kp-seite-zu"]'];
       for (var k = 0; k < sel.length; k++) { var b = $("#app " + sel[k]); if (b) return b; }
@@ -19,14 +19,14 @@
     document.addEventListener("touchmove", function (ev) {
       if (!start) return; var t = ev.touches[0], dx = t.clientX - start.x, dy = Math.abs(t.clientY - start.y); tempoDazu(start.l, t.clientX, t.clientY);
       if (dy > 40 && dy > dx) { start = null; zurueckfedern(); return; }
-      if (ziel !== "sheet" && dx > 0) $("#app").style.transform = "translateX(" + Math.min(dx * 0.35, 60) + "px)";
+      if (ziel !== "sheet" && ziel !== "tipp" && dx > 0) $("#app").style.transform = "translateX(" + Math.min(dx * 0.35, 60) + "px)";
     }, { passive: true });
     document.addEventListener("touchend", function (ev) {
       if (!start) return; var t = ev.changedTouches[0], dx = t.clientX - start.x, dy = Math.abs(t.clientY - start.y);
       var z = ziel, v = tempo(start.l, "x"); start = null; ziel = null;
       if (!(dx >= WEG && v > -.1 || dx >= 30 && v > .4) || dy > dx * 0.6) { zurueckfedern(); return; }
       $("#app").style.transform = "";
-      if (z === "sheet") closeSheet(); else if (z && document.contains(z)) z.click();
+      if (z === "tipp") tippZu(); else if (z === "sheet") closeSheet(); else if (z && document.contains(z)) z.click();
     }, { passive: true });
     document.addEventListener("touchcancel", function () { start = null; zurueckfedern(); }, { passive: true });
   })();
@@ -116,7 +116,7 @@
     if (/^stimme-/.test(a)) { stimmeKlick(a, el); return; }
     if (/^(laden-|gang-(reihe|hoch|runter)|oft-)/.test(a)) { ladenKlick(a, el); return; }
     switch (a) {
-      case "tab": UI.tab = el.dataset.t; UI.detail = null; UI.ort = null; UI.vkam = false; UI.neigeMehr = false; UI.kpSeite = ""; 
+      case "tab": UI.detailY = 0; UI.tab = el.dataset.t; UI.detail = null; UI.ort = null; UI.vkam = false; UI.neigeMehr = false; UI.kpSeite = ""; 
         UI.cat = null; UI.liste = null; UI.homeSuche = false; UI.kachelEdit = false; sucheLeer();
         render(); window.scrollTo(0, 0); break;
       case "fab": UI.fab = !UI.fab; renderFab(); break;
@@ -131,8 +131,8 @@
         var we = S.recipes[id];
         if (we && !S.shopping.list.some(function (x) { return x.id === id; })) { listeNeuRechnen(we.recipe); S.shopping.list.push({ id: id, servings: UI.servings[id] || defaultServings(we.recipe) }); save("shopping"); }
         UI.tab = "einkauf"; UI.detail = null; render(); window.scrollTo(0, 0); toast("Fehlende Zutaten stehen auf der Einkaufsliste"); break;
-      case "cat": UI.katY = window.scrollY; UI.cat = el.dataset.c; render(); window.scrollTo(0, 0); break;
-      case "cat-back": UI.cat = null; render(); window.scrollTo(0, UI.katY || 0); break;
+      case "cat": UI.katY = window.scrollY; UI.katX = ($("#app .katreihe") || {}).scrollLeft; UI.cat = el.dataset.c; render(); window.scrollTo(0, 0); break;
+      case "cat-back": UI.cat = null; render(); if ($("#app .katreihe")) $("#app .katreihe").scrollLeft = UI.katX || 0; window.scrollTo(0, UI.katY || 0); break;
       case "ausgeblendet-zeigen": UI.alleZeigen = !UI.alleZeigen; render(); break;
       case "ernaehrung-ja": var ej = S.recipes[el.dataset.id]; if (ej) { ej.ernaehrungBewusst = true; ej.recipe.ernaehrungBewusst = true; save("recipes"); } closeSheet(); render(); toast("In der Kombüse gespeichert"); break;
       case "ernaehrung-nein": var en = el.dataset.id; if (S.recipes[en]) { S.recipes[en].verworfen = Date.now(); save("recipes"); } UI.detail = null; closeSheet(); render(); toast("Nicht gespeichert – 30 Tage unter Einstellungen → „Rezepte holen“"); break;
@@ -163,7 +163,7 @@
       case "woche-vorschlag": wocheSheet(); break;
       case "woche-neu": UI.wocheSeed = (UI.wocheSeed || 0) + 1; wocheSheet(); break;
       case "woche-nehmen": wocheNehmen(); break;
-      case "open": closeSheet(); UI.detail = id; if (S.recipes[id]) { S.recipes[id].viewedAt = Date.now(); save("recipes"); } render(); window.scrollTo(0, 0); break;
+      case "open": closeSheet(); if (!UI.detail) UI.detailY = window.scrollY; UI.detail = id; if (S.recipes[id]) { S.recipes[id].viewedAt = Date.now(); save("recipes"); } render(); window.scrollTo(0, 0); break;
       case "filters": filterSheet(); break;
       case "sort": UI.sort = el.dataset.v; render(); break;
       case "onboard": onboardStart(); break;
@@ -255,7 +255,7 @@
         if (!el.dataset.ok) { el.dataset.ok = "1"; el.textContent = "Wirklich löschen? Die Rezepte bleiben."; break; }
         var llZ = standMerken(["listen"]); delete S.listen[el.dataset.k]; save("listen"); UI.liste = null; render(); toastZurueck("Liste „" + lname + "“ gelöscht", llZ); break;
       case "uncook": S.recipes[id].cooked = 0; S.recipes[id].lastCooked = 0; save("recipes"); kpEntkochen(id); closeSheet(); render(); break;
-      case "back": UI.detail = null; render(); break;
+      case "back": UI.detail = null; render(); window.scrollTo(0, UI.detailY || 0); UI.detailY = 0; break;
       case "settings": settingsSheet(); break;
       case "einstell": einstellSeite(el.dataset.k); break;
       case "profil": profilSheet(); break;
@@ -604,6 +604,7 @@
     if (ev.key === "Escape" && $("#tipp").innerHTML) { tippZu(true); return; }
     if (UI.cook) { if (ev.key === "Escape") endCook(); if (ev.key === "ArrowRight" && UI.cook.step < cookList(S.recipes[UI.cook.id].recipe).length - 1) { UI.cook.step++; renderCook(); } if (ev.key === "ArrowLeft" && UI.cook.step > 0) { UI.cook.step--; renderCook(); } return; }
     if (ev.key === "Escape" && UI.laden) { if ($("#layer .laden")) ladenZu(); else ladenMalen(true); return; }
+    if (ev.key === "Escape" && $("#layer .einf")) return; // die Einführung hat eigene Knöpfe
     if (ev.key === "Escape" && $("#layer").innerHTML) closeSheet(true); // Taste: ohne Bewegung
     else if (ev.key === "Escape" && UI.fab) { UI.fab = false; renderFab(); }
     if (ev.key === "Enter" && ev.target && ev.target.id === "vorrat-q") { ev.preventDefault(); vorratAdd(); }

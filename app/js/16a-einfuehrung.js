@@ -11,8 +11,9 @@
   function einfSeiten() { return EINF_SEITEN.filter(function (k) { return !(k === "einwilligung" && UI.einfNochmal || k === "laeden" && !fnAn("einkauf")); }); }
   function einfWahl(k, ja) { // „Willst du das nutzen?“ – schaltet dieselbe Funktion wie Einstellungen → Funktionen
     var an = fnAn(k); return '<div class="group" role="radiogroup" aria-label="Nutzen?">' + [[1, "Ja, gern", ja], [0, "Nein, brauche ich nicht", "Wird ausgeblendet. Später an unter Einstellungen → Funktionen"]].map(function (w) { var ist = an === !!w[0]; return '<button class="row" role="radio" aria-checked="' + ist + '" data-a="einf-nutzen" data-k="' + k + '" data-v="' + w[0] + '"><span class="main"><span class="title">' + w[1] + '</span><span class="sub">' + w[2] + '</span></span>' + (ist ? ic("check") : '') + '</button>'; }).join("") + '</div>'; }
-  function einfuehrungStart(nochmal) { UI.einfNochmal = !!nochmal; EINF.i = 0; EINF.weg = {}; EINF.hat = {}; EINF.tage = {}; EINF.kuecheDa = false; EINF.schritt = 0; EINF.ohneFilm = false; EINF.timer = EINF.selbst = EINF.alles = EINF.kuerzer = false; EINF.zahl = {}; einfZeigen(true); }
-  function ersterStart() { if (!S.prefs.testEinwilligung && !S.prefs.onboarded && !S.prefs.designGefragt) einfuehrungStart(); else einwilligungSheet(); }
+  function einfuehrungStart(nochmal) { UI.einfNochmal = !!nochmal; EINF.i = 0; EINF.weg = {}; EINF.hat = {}; EINF.tage = {}; EINF.kuecheDa = false; EINF.schritt = 0; EINF.ohneFilm = false; EINF.timer = EINF.selbst = EINF.alles = EINF.kuerzer = false; EINF.zahl = {}; if (!nochmal && S.prefs.einfSeite) EINF.i = Math.max(0, einfSeiten().indexOf(S.prefs.einfSeite)); einfZeigen(true); }
+  function einfOffen() { return !!S.prefs.einfSeite && !S.prefs.onboarded; } // angefangen, App zwischendurch beendet
+  function ersterStart() { if (einfOffen()) { einfuehrungStart(); return; } if (!S.prefs.testEinwilligung && !S.prefs.onboarded && !S.prefs.designGefragt) einfuehrungStart(); else einwilligungSheet(); }
   function einfInhalt(k) { return geraetWort(einfRoh(k)); }
   function einfRoh(k) {
     if (k === "design") return ['Wie soll die App aussehen?', 'Tippe auf ein Bild. Farben und Formen ändern sich sofort.', vorlagenWahl() + einfSelbst()];
@@ -67,7 +68,7 @@
   var EINF_ART = { streichen: ["tap", "Beispiel zum Ausprobieren"], kochen: ["tap", "Beispiel zum Ausprobieren"], design: ["edit", "Deine Wahl"], daten: ["info", "Gut zu wissen"], personen: ["edit", "Frage an dich"], ohne: ["edit", "Frage an dich"], niveau: ["edit", "Frage an dich"], laeden: ["edit", "Frage an dich"], einkauf: ["sparkle", "Funktion zum Ausprobieren"], vorrat: ["sparkle", "Funktion zum Ausprobieren"], woche: ["sparkle", "Funktion zum Ausprobieren"], naehrwerte: ["sparkle", "Funktion zum Ausprobieren"], einwilligung: ["edit", "Bitte bestätigen"], kurzbefehl: ["bolt", "Letzter Schritt"] };
   function einfPunkte() { var l = einfSeiten(); return '<span class="dots" aria-label="Seite ' + (EINF.i + 1) + ' von ' + l.length + '" role="img">' + l.map(function (q, n) { return '<i' + (n <= EINF.i ? ' class="on"' : '') + '></i>'; }).join("") + '</span>'; }
   function einfZeigen(neu) {
-    var l = einfSeiten(), k = l[EINF.i], x, letzte = k === "einwilligung", schluss = k === "kurzbefehl"; clearTimeout(EINF.uhr); if (k === "kueche") { if (neu) kuecheStart("einf"); return; } if (k === "clip" && neu) EINF.clip = 0; x = einfInhalt(k);
+    var l = einfSeiten(), k = l[EINF.i], x, letzte = k === "einwilligung", schluss = k === "kurzbefehl"; clearTimeout(EINF.uhr); if (neu && !UI.einfNochmal && !EINF.kuerzer && S.prefs.einfSeite !== k) { S.prefs.einfSeite = k; save("prefs"); } if (k === "kueche") { if (neu) kuecheStart("einf"); return; } if (k === "clip" && neu) EINF.clip = 0; x = einfInhalt(k);
     var alt = $("#layer .einf"), y = alt && !neu ? alt.querySelector(".einfbody").scrollTop : 0; if (!alt) ebeneMerken();
     var html = '<div class="einfkopf"><span class="einfwo"><span class="small">' + (EINF_TEIL[k] || "Deine Funktionen") + '</span>' + einfPunkte() + '</span>' + (letzte || schluss && !UI.einfNochmal ? '' : '<button class="link" data-a="einf-ende">' + (UI.einfNochmal ? 'Schließen' : 'Alles überspringen') + '</button>') + '</div>' +
       '<div class="einfbody" data-k="' + k + '">' + (EINF_ART[k] ? '<span class="einfart">' + ic(EINF_ART[k][0]) + EINF_ART[k][1] + '</span>' : '') + '<h1>' + x[0] + '</h1>' + (x[1] ? '<p class="muted">' + x[1] + '</p>' : '') + x[2] + '</div>' +
@@ -80,10 +81,10 @@
   function einfZaehlen() { var N = nutzungSpeicher(); if (!N || !EINF.zahl) return; Object.keys(EINF.zahl).forEach(function (k) { N.an["Einführung: " + k] = (N.an["Einführung: " + k] || 0) + EINF.zahl[k]; }); EINF.zahl = null; save("lernen"); }
   function einfZu(kurz) { clearTimeout(EINF.uhr); ebeneWeg(); render(); if (kurz) setTimeout(function () { coachStarten("teilen"); }, 500); }
   // Nach „Einverstanden“: wer alles übersprungen hat, landet in der App, sonst folgt der Kurzbefehl
-  function einfEinverstanden() { if (EINF.kuerzer) { einfZaehlen(); einfZu(); setTimeout(coachZeigen, 300); return; } EINF.zahl["einwilligung angesehen"] = 1; EINF.i++; einfZeigen(true); }
+  function einfEinverstanden() { if (EINF.kuerzer) { delete S.prefs.einfSeite; save("prefs"); einfZaehlen(); einfZu(); setTimeout(coachZeigen, 300); return; } EINF.zahl["einwilligung angesehen"] = 1; EINF.i++; einfZeigen(true); }
   // Wer bis zum Schluss geht, hat sein Profil fertig: Die alten Fragen und die Begrüßungskarten kommen nicht noch einmal
   function einfProfilFertig() {
-    S.prefs.onboarded = true; S.prefs.erstbefragung = ERSTBEFRAGUNG_VERSION; if (!S.prefs.kurzbefehl) S.prefs.kurzbefehl = komplettBereit() ? "komplett" : "einfach"; save("prefs");
+    delete S.prefs.einfSeite; S.prefs.onboarded = true; S.prefs.erstbefragung = ERSTBEFRAGUNG_VERSION; if (!S.prefs.kurzbefehl) S.prefs.kurzbefehl = komplettBereit() ? "komplett" : "einfach"; save("prefs");
     S.meta.wasNeu = WASNEU_VERSION; S.meta.guides.start = S.meta.guides.rezepte = true; save("meta");
   }
   document.addEventListener("input", function (ev) { if (ev.target.id === "einf-name") { S.prefs.name = ev.target.value.trim().slice(0, 30); save("prefs"); } });
@@ -96,8 +97,8 @@
     if (a === "einf-weiter") {
       z[k + " angesehen"] = 1; if (k === "design") { S.prefs.designGefragt = true; save("prefs"); } if (EINF_FRAGEN.indexOf(k) !== -1) { S.prefs.einf = Object.assign({}, S.prefs.einf); S.prefs.einf[k] = true; save("prefs"); }
       EINF.i++; einfZeigen(true);
-    } else if (a === "einf-zurueck") { EINF.kuerzer = false; EINF.i = Math.max(0, EINF.i - 1); einfZeigen(true); }
-    else if (a === "einf-ende") { z["übersprungen ab " + k] = 1; if (UI.einfNochmal) { einfZu(); return; } EINF.kuerzer = true; EINF.i = einfSeiten().indexOf("einwilligung"); einfZeigen(true); }
+    } else if (a === "einf-zurueck") { EINF.i = EINF.kuerzer ? EINF.von : Math.max(0, EINF.i - 1); EINF.kuerzer = false; einfZeigen(true); }
+    else if (a === "einf-ende") { z["übersprungen ab " + k] = 1; if (UI.einfNochmal) { einfZu(); return; } EINF.kuerzer = true; EINF.von = EINF.i; EINF.i = einfSeiten().indexOf("einwilligung"); einfZeigen(true); }
     else if (a === "einf-personen") { S.prefs.persons = +el.dataset.v; V.personen(haushaltPortionen()); UI.servings = {}; save("prefs"); einfZeigen(); }
     else if (a === "einf-diet") { S.prefs.diet = el.dataset.v; save("prefs"); einfZeigen(); }
     else if (a === "einf-ohne") { var w = el.dataset.w, i = S.prefs.ohne.indexOf(w); if (i === -1) S.prefs.ohne.push(w); else S.prefs.ohne.splice(i, 1); save("prefs"); einfZeigen(); }

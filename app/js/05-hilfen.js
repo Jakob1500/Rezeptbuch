@@ -221,9 +221,9 @@
   }
   // Startseite und Kategorien: ausgeblendete Rezepte nie stillschweigend weglassen
   function sichtbare(all) { return UI.alleZeigen ? all : all.filter(function (e) { return dietOk(e.recipe); }); }
-  function ausblendHinweis(all) {
-    var n = all.filter(function (e) { return !dietOk(e.recipe); }).length;
-    if (!n && !UI.alleZeigen) return "";
+  function ausblendHinweis(all, zahl) {
+    var n = zahl != null ? zahl : all.filter(function (e) { return !dietOk(e.recipe); }).length;
+    if (!n && (!UI.alleZeigen || zahl != null)) return "";
     var grund = [S.prefs.diet !== "alles" ? S.prefs.diet : "", S.prefs.ohne.length ? "ohne " + S.prefs.ohne.join(", ") : ""].filter(Boolean).join(" · ");
     return '<p class="foot">' + (UI.alleZeigen ? 'Alle Rezepte werden gezeigt, auch die ' + n + ' ausgeblendeten (' + esc(grund) + '). <button class="btn ghost" style="width:auto;display:inline;padding:0;min-height:0" data-a="ausgeblendet-zeigen">Wieder ausblenden</button>'
       : n + (n === 1 ? ' Rezept ist' : ' Rezepte sind') + ' ausgeblendet (' + esc(grund) + '). <button class="btn ghost" style="width:auto;display:inline;padding:0;min-height:0" data-a="ausgeblendet-zeigen">Trotzdem zeigen</button> · Ändern unter „Ich & Haushalt“.') + '</p>';
