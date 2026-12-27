@@ -7,12 +7,13 @@
 (function (root) {
   "use strict";
   var A = typeof module !== "undefined" && module.exports ? require("./angebote-kern.js") : root.AngeboteKern;
-  var VERSION = "0.1.0", TAG = 86400000;
+  var VERSION = "0.1.1", TAG = 86400000;
   // Gesetzte Werte (nicht gemessen), hier an einer Stelle zum Ändern
   var STANDARD = {
     toleranz: 0.05,        // 510 g Bedarf dürfen aus einer 500-g-Packung kommen
     mindestAbdeckung: 0.5, // unter der Hälfte echter Preise gibt es keine Empfehlung
     kleinCent: 50,         // Unterschiede darunter gelten als „zu knapp“
+    luecke: 0.2,           // was in einem Laden keinen Preis hat, könnte dort um so viel teurer sein als im anderen; „billiger“ heißt es nur, wenn die Ersparnis das trägt
     egalHoechstens: 5,     // „egal“ rechnet bis fünf Läden
     laedenHoechstens: 30, listeHoechstens: 300
   };
@@ -47,13 +48,14 @@
   }
 
   // ------------------------------------------------------------------ Einkaufsliste → Bedarf
+  var BIO = /(^|[^a-zäöüß])bio([^a-zäöüß]|$)/i;
   // Teile eines Stücks: „2 Knoblauchzehen“ sind nicht zwei Knollen
   var TEIL = /zehe|scheibe|prise|blatt|blätter|zweig|stängel|spritzer|handvoll|tasse|becher|msp|messerspitze|schuss|tropfen|\bcm\b|\bel\b|\btl\b/i;
   /** Eine Zeile: { key, menge, einheit, name, marke, vk } oder direkt eine Zeile aus K.shoppingList. Ohne brauchbare Menge: offen (dann eine Packung). */
   function posten(it) {
     if (!it || typeof it !== "object") return null;
     var key = String(it.key || it.name || "").replace(/@.*$/, "").trim().toLowerCase().slice(0, 80); if (!key) return null;
-    var p = { key: key, vk: String(it.vk || it.vorratKey || "").toLowerCase() || null, name: String(it.name || it.key).slice(0, 80), marke: it.marke ? String(it.marke).slice(0, 40) : "", g: null, ml: null, stk: null, teil: false,
+    var p = { key: key, vk: String(it.vk || it.vorratKey || "").toLowerCase() || null, name: String(it.name || it.key).slice(0, 80), bio: BIO.test(String(it.name || "")), marke: it.marke ? String(it.marke).slice(0, 40) : "", g: null, ml: null, stk: null, teil: false,
       dichte: pos(it.dichte) ? it.dichte : /öl$/.test(key) ? 0.92 : 1 };
     if (it.einheit) {
       var m = pos(it.menge) ? it.menge : null, e = String(it.einheit).toLowerCase();
@@ -73,12 +75,12 @@
   function spanne(tage) { if (tage < 0) return null; for (var i = 0; i < ALTER.length; i++) if (tage <= ALTER[i][0]) return ALTER[i][1]; return null; }
   function packungOk(p) {
     if (!p || typeof p !== "object") return null; if (p.lose === true) return { lose: true };
-    var e = ["g", "ml", "stk"].filter(function (k) { return pos(p[k]) && p[k] <= 50000; }); if (e.length !== 1) return null;
+    var e = ["g", "ml", "stk"].filter(function (k) { return pos(p[k]) && p[k] >= (k === "stk" ? 1 : 0.1) && p[k] <= 50000; }); if (e.length !== 1) return null;
     var o = {}; o[e[0]] = p[e[0]]; return o;
   }
   // Dosen: Rezepte rechnen Bohnen, Linsen und Mais abgetropft, auf dem Etikett steht das Füllgewicht (Regel wie im Vorrat-Kern: 400 g → 240 g)
   function abtropf(key, name, p) {
-    if (!p || !p.g || !/(kichererbse|bohne|bohnen|linse|mais)$/.test(key) || /getrocknet/i.test(name || "")) return p;
+    if (!p || !p.g || !/(kichererbse|bohne|bohnen|linse|mais)$/.test(key) || /getrocknet|trocken|tiefgekühlt|(^|\s)tk(\s|$)/i.test(name || "") || /^(rote|gelbe|beluga|berg|teller)\s?linse$|^(grüne|breite|busch|stangen|prinzess)\s?bohnen?$/.test(key)) return p; // rote Linsen und grüne Bohnen sind keine Dose
     return p.g >= 350 && p.g <= 450 ? { g: 240 } : p.g >= 780 && p.g <= 850 ? { g: 480 } : p;
   }
   /**
@@ -121,7 +123,7 @@
     var k = abtropf(p.key, q.name, q.packung), n = 1, rest = null, einheit = null, brauch = null, groesse = null;
     if (tol == null) tol = STANDARD.toleranz;
     if (k && k.lose) {
-      brauch = p.g || p.ml; if (!brauch) return { grund: "menge-offen" };
+      brauch = p.g || p.ml; if (!brauch) return { grund: p.offen ? "menge-offen" : "einheit" }; if (q.vonCent == null) return { grund: "nur-im-mehrkauf" };
       return fertig(function (c) { return Math.max(1, Math.round(c * brauch / 1000)); }, { n: null, lose: true, einheit: "g", rest: 0, grundVon: q.vonCent, grundBis: q.bisCent, je: "kg" });
     }
     if (k) { einheit = k.g ? "g" : k.ml ? "ml" : "stk"; groesse = k[einheit]; }
@@ -131,7 +133,7 @@
       else if (einheit === "ml") brauch = p.ml || (p.g ? p.g / p.dichte : null);
       else brauch = p.stk || (p.teil ? 1 : null);
       if (!brauch) return { grund: "einheit" };
-      n = Math.max(1, Math.ceil(brauch * (1 - tol) / groesse - 1e-9)); rest = Math.max(0, Math.round((n * groesse - brauch) * 10) / 10);
+      n = Math.max(1, Math.ceil(brauch * (1 - (einheit === "stk" ? 0 : tol)) / groesse - 1e-9)); if (n > 500) return { grund: "einheit" }; rest = Math.max(0, Math.round((n * groesse - brauch) * 10) / 10);
     }
     var je = einheit === "stk" ? 1 : 1000;
     return fertig(function (c) { return preisFuer(n, c, q.mehrkauf); }, { n: n, lose: false, einheit: einheit, groesse: groesse, rest: rest, offen: p.offen, je: einheit === "g" ? "kg" : einheit === "ml" ? "l" : einheit ? "Stück" : null,
@@ -188,6 +190,7 @@
       Q.forEach(function (q) {
         if (q.laden !== "*" && !(q.laden in idx)) return; var art = "ja";
         if (q.key) { if (q.key !== p.key && q.key !== p.vk) return; } else { if (!vor(q.such)) return; var t = A.passt(p.key, q); art = t.passt; if (art === "vielleicht" && e.sorteEgal && t.grund === "Angebot ist eine bestimmte Sorte") art = "ja"; if (art === "nein") return; }
+        if (p.bio && !BIO.test(q.name) && q.art !== "schaetzung" && !e.sorteEgal) art = "vielleicht"; // Bio gewünscht, Bio steht nicht dabei
         var ziele = q.laden === "*" ? L.map(function (_, i) { return i; }) : [idx[q.laden]], falscheMarke = marke && (q.name + " " + q.marke).toLowerCase().indexOf(marke) === -1;
         var b = falscheMarke ? { grund: "marke" } : bezahlen(p, q, o.toleranz);
         ziele.forEach(function (i) {
@@ -206,6 +209,9 @@
       if (a.cent !== b.cent) return a.cent < b.cent; if (a.sicher !== b.sicher) return a.sicher; return (a.b.rest || 0) < (b.b.rest || 0);
     }
 
+    // Ladenweg unbekannt: beim Sortieren so weit wie der weiteste bekannte, damit ein fehlender Weg nie ein Vorteil ist
+    var weitester = L.reduce(function (m, l) { return Math.max(m, l.km || 0); }, 0), wegMerk = Object.create(null);
+    function wegZiel(S) { var k = S.join(); if (k in wegMerk) return wegMerk[k]; if (!proKm) return wegMerk[k] = 0; var w = strecke(S, L, e.wege); return wegMerk[k] = Math.round((w.km == null ? S.reduce(function (a, i) { return a + 2 * (L[i].km == null ? weitester : L[i].km); }, 0) : w.km) * proKm); }
     // Eine Auswahl von Läden: jeder Artikel dort, wo er am wenigsten kostet
     function wahl(S) {
       var w = { S: S, zellen: [], fehlt: [], cent: 0, vonCent: 0, bisCent: 0, sicherCent: 0, geschaetztCent: 0, echt: 0, mitPreis: 0, hvon: 0, hbis: 0, ohne: 0, voll: 0, ziel: 0 }, nutzt = {};
@@ -216,20 +222,22 @@
         var da = z.je.filter(Boolean); if (!da.length) { w.ohne++; return; } w.voll++;
         w.hvon += Math.min.apply(null, da.map(function (x) { return x.vonCent; })); w.hbis += Math.max.apply(null, da.map(function (x) { return x.bisCent; }));
       });
-      var s = strecke(S, L, e.wege); w.km = s.km; w.kmGenau = s.genau; w.wegCent = s.km == null ? 0 : Math.round(s.km * proKm); w.ziel += w.wegCent + mindest * (S.length - 1); w.nutzt = nutzt; return w;
+      var s = strecke(S, L, e.wege); w.km = s.km; w.kmGenau = s.genau; w.wegCent = s.km == null ? 0 : Math.round(s.km * proKm); w.ziel += wegZiel(S) + mindest * (S.length - 1); w.nutzt = nutzt; return w;
     }
-    function zielSchnell(S) { var s = 0; for (var i = 0; i < Z.length; i++) { var m = Infinity, je = Z[i].je; for (var j = 0; j < S.length; j++) { var c = je[S[j]]; if (c && c.cent < m) m = c.cent; } s += m === Infinity ? Z[i].ersatz : m; } var w = strecke(S, L, e.wege); return s + (w.km == null ? 0 : Math.round(w.km * proKm)) + mindest * (S.length - 1); }
+    function zielSchnell(S) { var s = 0; for (var i = 0; i < Z.length; i++) { var m = Infinity, je = Z[i].je; for (var j = 0; j < S.length; j++) { var c = je[S[j]]; if (c && c.cent < m) m = c.cent; } s += m === Infinity ? Z[i].ersatz : m; } return s + wegZiel(S) + mindest * (S.length - 1); }
     /** a gegen b, nur über Artikel mit vergleichbarem Preis in beiden. Minus = a ist billiger. extra = was a mindestens zusätzlich bringen muss */
     function gegen(a, b, extra) {
-      var d = { vonCent: 0, bisCent: 0, cent: 0, gemeinsam: 0, echt: 0, nurHier: [], nurDort: [], andereMenge: [] };
+      var d = { vonCent: 0, bisCent: 0, cent: 0, gemeinsam: 0, echt: 0, nurHier: [], nurDort: [], andereMenge: [], bioUngleich: [], lueckeCent: 0 }, dort = 0, hier = 0;
       Z.forEach(function (z, i) {
-        var x = a.zellen[i], y = b.zellen[i]; if (!x && !y) return; if (!y) { d.nurHier.push(z.p.key); return; } if (!x) { d.nurDort.push(z.p.key); return; }
+        var x = a.zellen[i], y = b.zellen[i]; if (!x && !y) return; if (!y) { hier += x.bisCent; d.nurHier.push(z.p.key); return; } if (!x) { dort += y.bisCent; d.nurDort.push(z.p.key); return; }
         if (x.q !== y.q && x.b.offen) { var g = x.b.groesse, f = y.b.groesse; if (!g || !f || x.b.einheit !== y.b.einheit || Math.max(g, f) / Math.min(g, f) > 1.25) { d.andereMenge.push(z.p.key); return; } }
         d.gemeinsam++; if (x.echt && y.echt) d.echt++; if (x === y || x.q === y.q) return; // dieselbe Quelle hebt sich auf
+        if (BIO.test(x.q.name) !== BIO.test(y.q.name)) d.bioUngleich.push(z.p.key);
         d.vonCent += x.vonCent - y.bisCent; d.bisCent += x.bisCent - y.vonCent; d.cent += x.cent - y.cent;
       });
-      var w = a.wegCent - b.wegCent; d.wegCent = w; d.vonCent += w; d.bisCent += w; d.cent += w; var gr = Math.max(1, o.kleinCent, extra || 0);
-      d.urteil = a === b ? "selbst" : !d.gemeinsam || d.echt < o.mindestAbdeckung * Z.length ? "zu-wenig-preise" : d.bisCent <= -gr ? "billiger" : d.vonCent >= Math.max(1, o.kleinCent) ? "teurer" : "zu-knapp";
+      d.lueckeCent = Math.round(dort * o.luecke); hier = Math.round(hier * o.luecke);
+      var fehltWeg = proKm > 0 && (a.km == null || b.km == null), w = fehltWeg ? 0 : a.wegCent - b.wegCent; d.wegCent = w; if (fehltWeg) d.wegUnbekannt = true; d.vonCent += w; d.bisCent += w; d.cent += w; var gr = Math.max(1, o.kleinCent, extra || 0);
+      d.urteil = a === b ? "selbst" : !d.gemeinsam || d.echt < o.mindestAbdeckung * Z.length ? "zu-wenig-preise" : d.bisCent + d.lueckeCent <= -gr ? "billiger" : d.vonCent - hier >= Math.max(1, o.kleinCent) ? "teurer" : "zu-knapp";
       return d;
     }
 
@@ -249,7 +257,8 @@
       if (!Z.length) { r.status = "liste-leer"; return r; }
       var kand = brauchbar.map(function (i) { return einzeln[i]; }).filter(genug).sort(function (a, b) { return a.ziel - b.ziel || (b === lw) - (a === lw); });
       if (!kand.length) { r.status = "zu-wenig-preise"; r.begruendung.push({ code: "abdeckung", artikel: beste[0] ? beste[0].echt : 0, von: Z.length }); return r; }
-      var b1 = kand[0], stand = b1, d;
+      // Ausgangspunkt: der erste Laden, gegen den kein anderer sicher billiger ist (die Auffüllung mit fremden Preisen kann die Reihenfolge verzerren)
+      var b1 = kand.filter(function (a) { return !kand.some(function (b) { return b !== a && gegen(b, a).urteil === "billiger"; }); })[0] || kand[0], stand = b1, d;
       if (lw && lw !== b1 && gegen(b1, lw).urteil === "zu-wenig-preise") { r.status = "lieblingsladen-ohne-preise"; r.begruendung.push({ code: "abdeckung", laden: lieb, artikel: lw.echt, von: Z.length }); return r; }
       var andere = brauchbar.map(function (i) { return einzeln[i]; }).filter(function (w) { return w !== b1; }), klar = [];
       andere.forEach(function (w) { d = gegen(b1, w); if (d.urteil === "billiger") klar.push({ w: w, d: d }); else if (d.urteil === "zu-wenig-preise") r.nichtVergleichbar.push(L[w.S[0]].id); else r.gleichauf.push(L[w.S[0]].id); });
@@ -265,7 +274,7 @@
       }
       var mehrere = stand !== b1; if (mehrere) r.gleichauf = [];
       r.status = r.gleichauf.length ? "zu-knapp" : "empfehlung";
-      if (r.status === "zu-knapp") { r.gleichauf.unshift(L[b1.S[0]].id); r.lieblingsladenReicht = !!lieb && r.gleichauf.indexOf(lieb) !== -1; r.gleichauf.slice(1).forEach(function (id) { d = gegen(b1, einzeln[idx[id]]); r.begruendung.push({ code: "zu-knapp", laden: L[b1.S[0]].id, gegen: id, vonCent: d.vonCent, bisCent: d.bisCent, artikel: d.gemeinsam }); }); return r; }
+      if (r.status === "zu-knapp") { r.gleichauf.unshift(L[b1.S[0]].id); r.lieblingsladenReicht = !!lieb && r.gleichauf.indexOf(lieb) !== -1; r.gleichauf.slice(1).forEach(function (id) { d = gegen(b1, einzeln[idx[id]]); r.begruendung.push({ code: "zu-knapp", laden: L[b1.S[0]].id, gegen: id, vonCent: d.vonCent, bisCent: d.bisCent, artikel: d.gemeinsam, lueckeCent: d.lueckeCent }); }); return r; }
       r.laeden = ids(stand.S); r.korb = aus(stand);
       if (mehrere) { d = gegen(stand, b1); r.begruendung.push({ code: "mehrere-laeden-lohnen", gegen: L[b1.S[0]].id, vonCent: d.vonCent, bisCent: d.bisCent, cent: d.cent, artikel: d.gemeinsam });
         kombis(brauchbar.length, stand.S.length).slice(0, 5000).forEach(function (c) { var s = c.map(function (i) { return brauchbar[i]; }); if (Math.abs(zielSchnell(s) - stand.ziel) < o.kleinCent && ids(s).join() !== r.laeden.join()) r.fastGleich.push(ids(s)); }); r.fastGleich = r.fastGleich.slice(0, 5); }
