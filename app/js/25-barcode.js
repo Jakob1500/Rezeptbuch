@@ -1,7 +1,7 @@
   // ------------------------------------------------------------------ Barcode: Foto wird nur im Speicher gelesen; an Open Food Facts geht allein die Nummer
-  function barcodeSheet() {
-    var live = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
-    sheet('<h2>Barcode scannen</h2>' + (live ? '<div class="barlive" hidden><video id="barvideo" playsinline muted autoplay aria-label="Kamerabild"></video><i aria-hidden="true"><b></b><b></b><b></b><b></b></i></div><p id="barhinweis" role="status">Kamera startet …</p>' : '<p>Fotografiere den Strichcode möglichst gerade und formatfüllend.</p>') + '<label class="btn ' + (live ? 'soft' : 'accent') + '" for="barfoto">' + ic("camera") + 'Strichcode fotografieren</label><input type="file" id="barfoto" accept="image/*" capture="environment" class="sr">' +
+  function barcodeSheet(ohneKamera) {
+    if (!ohneKamera && kameraErst("barcode")) return; var live = !ohneKamera && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    sheet('<h2>Barcode scannen</h2>' + (live ? '<div class="barlive" hidden><video id="barvideo" playsinline muted autoplay aria-label="Kamerabild"></video><i aria-hidden="true"><b></b><b></b><b></b><b></b></i></div><p id="barhinweis" role="status">Kamera startet …</p>' : ohneKamera ? '<p>Tippe die Ziffern ein, die unter dem Strichcode stehen.</p>' : '<p>Fotografiere den Strichcode möglichst gerade und formatfüllend.</p>') + '<label class="btn ' + (live ? 'soft' : 'accent') + '" for="barfoto">' + ic("camera") + 'Strichcode fotografieren</label><input type="file" id="barfoto" accept="image/*" capture="environment" class="sr">' +
       '<div class="addrow" style="margin-top:12px"><input class="input" id="ean" inputmode="numeric" autocomplete="off" placeholder="Oder Ziffern eintippen" aria-label="Ziffern unter dem Strichcode"><button class="btn soft" data-a="barcode-nr">Suchen</button></div>' +
       '<p class="small muted">Verschickt wird nur die Nummer.</p>' + erklaer("Was passiert mit dem Bild?", '<p>Das Kamerabild bleibt in der App und wird sofort verworfen. An Open Food Facts (gemeinnütziger Verein, Daten unter ODbL) geht nur die Nummer.</p>', "Mehr dazu") + '<button class="btn soft" data-a="close-sheet">Abbrechen</button>');
     $("#barfoto").addEventListener("change", function (ev) { var f = ev.target.files && ev.target.files[0]; if (f) { barcodeAus(); barcodeFoto(f); } });
@@ -12,7 +12,7 @@
   function barcodeLive() {
     barcodeAus(); var b = UI.barKamera = {}, v = $("#barvideo"), c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true }), zuletzt = null, seit = 0, teil = 0.6;
     var hinweis = function (t) { var h = $("#barhinweis"); if (h && h.textContent !== t) h.textContent = t; };
-    var ohne = function () { barcodeAus(); if (!v.isConnected) return; v.parentNode.hidden = true; hinweis("Die Kamera ist hier nicht erlaubt. Mach stattdessen ein Foto vom Strichcode."); var l = $('label[for="barfoto"]'); if (l) { l.classList.remove("soft"); l.classList.add("accent"); } };
+    var ohne = function () { barcodeAus(); if (!v.isConnected) return; v.parentNode.hidden = true; hinweis("Die Kamera ist gesperrt. Erlaube sie in den iPhone-Einstellungen unter „Kombüse“ oder „Safari“ → „Kamera“. Oder tippe die Ziffern ein."); var l = $('label[for="barfoto"]'); if (l) { l.classList.remove("soft"); l.classList.add("accent"); } };
     var schauen = function () {
       if (UI.barKamera !== b) return; if (!v.isConnected) { barcodeAus(); return; } if (document.hidden) { ohne(); hinweis("Die Kamera ist aus. Öffne „Barcode“ noch einmal."); return; }
       var code = null, w = v.videoWidth, h = v.videoHeight;

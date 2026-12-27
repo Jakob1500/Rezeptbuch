@@ -62,16 +62,17 @@
 
   // ---- Fragen, laden, sprechen. ziel(text) bekommt das Gehörte
   function sprStart(ziel) {
-    SPR.ziel = ziel; if (!sprGeht()) { tippAuf("Sprechen geht hier nicht", "<p>Dieser Browser kann nicht auf dem Gerät zuhören. Eintippen geht immer.</p>"); return; }
+    SPR.ziel = ziel; SPR.nach = null; if (!sprGeht()) { tippAuf("Sprechen geht hier nicht", "<p>Dieser Browser kann nicht auf dem Gerät zuhören. Eintippen geht immer.</p>"); return; }
     if (!sprBereit()) { sprFrage(); return; } sprHoeren();
   }
   function sprFrage() {
-    tippAuf("Sprechen statt tippen?", '<p>Dafür lädt die App einmal eine Spracherkennung herunter, etwa <b>' + sprGroesse() + ' MB</b>. Am besten im WLAN.</p><p>Deine Stimme bleibt auf diesem Gerät. Nichts geht an Apple, Google oder Jakob.</p><p class="small muted">Das ist eine Probe: Sie verhört sich noch öfter. Du siehst immer erst, was sie verstanden hat.</p><div id="spr-stand" role="status"></div><button class="btn accent" data-a="spr-laden">Herunterladen</button>'); var z = $("#tipp .btn.soft"); if (z) z.textContent = "Nein, ich tippe lieber";
+    if (SPR.nach) tippAuf("Darf die Kombüse zuhören?", '<p>Deine Stimme bleibt auf diesem Gerät. Nichts geht an Apple oder Google.</p><p>Dafür lädt die App einmal <b>' + sprGroesse() + ' MB</b>, am besten im WLAN.</p><p class="small muted">Das Mikrofon ist nur im Kochmodus an.</p><div id="spr-stand" role="status"></div><button class="btn accent" data-a="spr-laden">Laden und zuhören</button>');
+    else tippAuf("Sprechen statt tippen?", '<p>Dafür lädt die App einmal eine Spracherkennung herunter, etwa <b>' + sprGroesse() + ' MB</b>. Am besten im WLAN.</p><p>Deine Stimme bleibt auf diesem Gerät. Nichts geht an Apple, Google oder Jakob.</p><p class="small muted">Das ist eine Probe: Sie verhört sich noch öfter. Du siehst immer erst, was sie verstanden hat.</p><div id="spr-stand" role="status"></div><button class="btn accent" data-a="spr-laden">Herunterladen</button>'); var z = $("#tipp .btn.soft"); if (z) z.textContent = SPR.nach ? "Nein" : "Nein, ich tippe lieber";
   }
   function sprStand(t, anteil) { var s = $("#spr-stand"); if (s) s.innerHTML = (anteil == null ? "" : '<progress max="100" value="' + Math.round(anteil * 100) + '" aria-label="Fortschritt"></progress>') + '<p class="small">' + esc(t) + '</p>'; }
   function sprLaden(el) {
     el.disabled = true; el.textContent = "Lädt …"; var alt = -1, z = $("#tipp .btn.soft"); if (z) z.textContent = "Abbrechen"; sprStand("Startet …", 0);
-    sprHolen(function (a) { if (!$("#spr-stand")) { if (SPR.laedt) SPR.laedt.abort(); return; } var p = Math.round(a * 100); if (p !== alt) { alt = p; sprStand(p + " % von " + sprGroesse() + " MB", a); } }).then(function () { if ($("#spr-stand")) sprHoeren(); }, function (e) {
+    sprHolen(function (a) { if (!$("#spr-stand")) { if (SPR.laedt) SPR.laedt.abort(); return; } var p = Math.round(a * 100); if (p !== alt) { alt = p; sprStand(p + " % von " + sprGroesse() + " MB", a); } }).then(function () { if (!$("#spr-stand")) return; if (SPR.nach) { tippZu(); SPR.nach(); } else sprHoeren(); }, function (e) {
       if (e && e.name === "AbortError") return; sprStand(/quota/i.test(e && e.name) ? "Auf dem Gerät ist nicht genug Platz." : navigator.onLine === false ? "Du bist offline. Versuch es später noch einmal." : "Das Laden hat nicht geklappt. Was schon da ist, bleibt."); el.disabled = false; el.textContent = "Noch einmal";
     });
   }

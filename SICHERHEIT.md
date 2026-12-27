@@ -18,7 +18,19 @@ Gilt für jede neue Funktion. `tools/sicherheit-test.js` greift die App an (prä
 - Zugangsschlüssel des Servers nur in den Einstellungen des Anbieters. Standort EU.
 - Empfangenes wie eine fremde Sicherungsdatei behandeln: `sicherungPruefen()`.
 
-## Kamera (Barcode)
+## Hintergrundprogramme (Bon, Sprache, PDF, Übersetzer)
+- Die Schutzregel der Seite gilt für sie nicht von selbst. Jedes lädt deshalb als Erstes `app/werk-schutz.js`: nur Dateien aus dem eigenen Ordner, nur lesen, kein anderer Weg ins Netz. Neues Hintergrundprogramm = dieselbe erste Zeile und ein Fall in `tools/kamera-test.js`.
+
+## Mikrofon und Stimme
+- Die Spracherkennung des Browsers (`SpeechRecognition`) wird nie benutzt, sie schickt Ton an Apple oder Google. Kompass und Kochmodus nutzen Whisper auf dem Gerät (`18c-sprache.js`, `18d-zuhoeren.js`). Prüfung: `tools/kochen-hoeren-test.js`.
+- Vorlesen nur mit Stimmen, die auf dem Gerät liegen (`localService`).
+- Mikrofon aus, sobald Zuhören aus, der Kochmodus zu oder die App im Hintergrund ist. Ton wird nie gespeichert.
+
+## Einbetten
+- Steckt die App in einer fremden Seite, zeigt sie nur einen Hinweis (`33-start.js`).
+
+## Kamera (Bon, Barcode)
+- Vor der ersten Nutzung erklärt `24d-kamera.js`, was mit dem Bild passiert. Jeder Satz dort muss stimmen; `tools/kamera-test.js` prüft es.
 - Das Bild läuft nur im Fenster und wird im Speicher gelesen: kein Ton, kein Speichern, kein Versand. Nur die erkannte Nummer geht an Open Food Facts.
 - Kamera sofort aus, wenn der Code erkannt, das Fenster zu oder die App im Hintergrund ist. `tools/barcode-live-test.js` prüft das.
 
@@ -50,6 +62,6 @@ Gilt für jede neue Funktion. `tools/sicherheit-test.js` greift die App an (prä
 - Einkaufsliste und Standort nicht mitschicken: Angebote holen, auf dem Gerät vergleichen.
 
 ## Grenzen
-- GitHub Pages erlaubt keine eigenen Server-Kopfzeilen: Schutz gegen Einbetten in fremde Seiten ist so nicht möglich.
+- GitHub Pages erlaubt keine eigenen Server-Kopfzeilen: Schutz gegen Einbetten gibt es deshalb nur im Programm (siehe „Einbetten“).
 - Test-App und echte App liegen auf derselben Adresse. Technisch könnte die eine an den Speicher der anderen; getrennt sind sie nur durch verschiedene Namen.
 - Die Sicherungsdatei ist nicht verschlüsselt.

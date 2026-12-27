@@ -192,6 +192,7 @@
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
+    { id: 15, version: "0.20.99", punkte: ["Kochmodus: Zuhören läuft jetzt nur auf deinem Gerät. Nichts geht an Apple oder Google.", "Bon und Barcode: Vor der ersten Aufnahme sagt dir die App, was mit dem Bild passiert."] },
     { id: 14, version: "0.20.98", punkte: ["Barcode: Die Kamera ist jetzt quer und zeigt einen Rahmen. Etwa 20 cm Abstand genügen, dann wird das Bild schärfer.", "Bon und Barcode: Nach dem Foto oder Scan schließt sich die Kamera. Solange die App arbeitet, wächst ein kleiner Sanddorn."] },
     { id: 13, version: "0.20.97", punkte: ["Preise vergleichen: Prospekte kannst du als PDF einlesen. Die App rechnet nach und zeigt dir, was sie erkannt hat.", "Pizza, Suppe und Co. gelten nicht mehr als Zutat."] },
     // Geldsparen gibt es nur in der Test-App; wer es dort kennt (id 12), sieht hier nichts doppelt

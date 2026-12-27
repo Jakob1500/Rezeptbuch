@@ -57,7 +57,7 @@ fs.cpSync(path.join(root, "app/kueche"), path.join(docs, "kueche"), { recursive:
 fs.cpSync(path.join(root, "app/video"), path.join(docs, "video"), { recursive: true }); // Video der Einführung (26.12.2026)
 fs.cpSync(path.join(root, "app/schriften"), path.join(docs, "schriften"), { recursive: true }); // Schriften der App (OFL)
 fs.cpSync(path.join(root, "app/sprache"), path.join(docs, "sprache"), { recursive: true }); // Spracherkennung (Whisper), geladen erst nach einem Ja
-fs.mkdirSync(path.join(docs, "lesen"), { recursive: true }); fs.copyFileSync(path.join(root, "app/bon-leser.js"), path.join(docs, "lesen/bon-leser.js")); // übrige Dateien in docs/lesen sind fest (Tesseract)
+fs.mkdirSync(path.join(docs, "lesen"), { recursive: true }); fs.copyFileSync(path.join(root, "app/bon-leser.js"), path.join(docs, "lesen/bon-leser.js")); ["lesen", "sprache", "bergamot/worker"].forEach(o => fs.copyFileSync(path.join(root, "app/werk-schutz.js"), path.join(docs, o, "werk-schutz.js"))); // übrige Dateien in docs/lesen sind fest (Tesseract)
 fs.writeFileSync(path.join(docs, "manifest.webmanifest"), JSON.stringify({
   name: "Kombüse – Rezepte aus Instagram", short_name: "Kombüse", lang: "de", start_url: "./", scope: "./", display: "standalone",
   background_color: "#F5F3EE", theme_color: "#F5F3EE",
@@ -67,7 +67,7 @@ fs.writeFileSync(path.join(docs, "manifest.webmanifest"), JSON.stringify({
 const ver = require(path.join(root, "kern/rezept-kern.js")).VERSION + "-" + Date.now().toString(36);
 // Große Daten (Übersetzer, BLS-Suche) in einem eigenen Speicher, der nur wechselt, wenn sich diese Dateien ändern (App-Vergleich C4)
 const datenHash = require("crypto").createHash("sha1");
-["bls-suche.json", "bergamot/registry.json", "zutaten-welt.json", "kuechen-modell.json", "laeden-de.json", "lesen/bon-leser.js"].concat(fs.readdirSync(path.join(docs, "bilder")).map(f => "bilder/" + f), fs.readdirSync(path.join(docs, "kueche")).map(f => "kueche/" + f)).forEach(f => { const pf = path.join(docs, f); if (fs.existsSync(pf)) datenHash.update(fs.readFileSync(pf)); });
+["bls-suche.json", "bergamot/registry.json", "zutaten-welt.json", "kuechen-modell.json", "laeden-de.json", "lesen/bon-leser.js", "lesen/werk-schutz.js"].concat(fs.readdirSync(path.join(docs, "bilder")).map(f => "bilder/" + f), fs.readdirSync(path.join(docs, "kueche")).map(f => "kueche/" + f)).forEach(f => { const pf = path.join(docs, f); if (fs.existsSync(pf)) datenHash.update(fs.readFileSync(pf)); });
 const daten = datenHash.digest("hex").slice(0, 10);
 fs.writeFileSync(path.join(docs, "sw.js"), `// Offline-Speicher der App (nur eigene Dateien, keine fremden Abrufe)
 const CACHE = "rezeptbuch-${ver}";

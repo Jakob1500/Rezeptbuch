@@ -76,14 +76,14 @@ else:
 <p>Nach dem Teilen immer <b>Kombüse TEST</b> öffnen, nicht die normale App.</p></body></html>""")
 seite = seite.replace("__KB__", kb)
 open(os.path.join(ziel, "index.html"), "w", encoding="utf-8").write(seite)
-shutil.copytree(os.path.join(ROOT, "app", "sprache"), os.path.join(ziel, "sprache"), dirs_exist_ok=True)  # Spracherkennung, geladen erst nach einem Ja
+shutil.copytree(os.path.join(ROOT, "app", "sprache"), os.path.join(ziel, "sprache"), dirs_exist_ok=True); shutil.copy(os.path.join(ROOT, "app", "werk-schutz.js"), os.path.join(ziel, "sprache"))  # Spracherkennung, geladen erst nach einem Ja
 # pdf.js (Apache-2.0) für Prospekte: nur in der Test-App, geladen erst beim Auswählen einer PDF. Fest eingefroren, Prüfsumme muss stimmen.
 import hashlib
 _pdf = os.path.join(ROOT, "app", "pdf", "6.5.438")
 for z in open(os.path.join(_pdf, "SHA256")):
     summe, name = z.split()
     if hashlib.sha256(open(os.path.join(_pdf, name), "rb").read()).hexdigest() != summe: sys.exit("pdf.js verändert: " + name)
-shutil.copytree(os.path.join(ROOT, "app", "pdf"), os.path.join(ziel, "pdf"), dirs_exist_ok=True)
+shutil.copytree(os.path.join(ROOT, "app", "pdf"), os.path.join(ziel, "pdf"), dirs_exist_ok=True); shutil.copy(os.path.join(ROOT, "app", "werk-schutz.js"), os.path.join(ziel, "pdf", "6.5.438"))
 reg = open(os.path.join(DOCS, "bergamot", "registry.json"), encoding="utf-8").read()
 open(os.path.join(ziel, "bergamot-registry.json"), "w", encoding="utf-8").write(__import__("re").sub(r'"name": "bergamot/(?!v2/(?:fren|esen)/)', '"name": "../bergamot/', reg))
 # Französisch und Spanisch liegen bis zur Übertragung nur bei der Test-App
@@ -146,7 +146,7 @@ shutil.copytree(os.path.join(DOCS, "video"), os.path.join(ziel, "video"), dirs_e
 shutil.copytree(os.path.join(DOCS, "kueche"), os.path.join(ziel, "kueche"), dirs_exist_ok=True)
 shutil.copyfile(os.path.join(ROOT, "app", "testdaten", "blog-rezepte.json"), os.path.join(ziel, "blog-rezepte.json"))  # nur Nummern der Beiträge, keine Rezepttexte
 shutil.copytree(os.path.join(DOCS, "schriften"), os.path.join(ziel, "schriften"), dirs_exist_ok=True)
-daten = hashlib.sha1(open(os.path.join(ziel, "zutaten-welt.json"), "rb").read() + open(os.path.join(ziel, "kuechen-modell.json"), "rb").read() + open(os.path.join(ziel, "laeden-de.json"), "rb").read() + open(os.path.join(ziel, "lesen", "bon-leser.js"), "rb").read() + b"".join(open(os.path.join(ziel, "bilder", f), "rb").read() for f in sorted(os.listdir(os.path.join(ziel, "bilder")))) + b"".join(open(os.path.join(ziel, "kueche", f), "rb").read() for f in sorted(os.listdir(os.path.join(ziel, "kueche"))))).hexdigest()[:8]
+daten = hashlib.sha1(open(os.path.join(ziel, "zutaten-welt.json"), "rb").read() + open(os.path.join(ziel, "kuechen-modell.json"), "rb").read() + open(os.path.join(ziel, "laeden-de.json"), "rb").read() + open(os.path.join(ziel, "lesen", "bon-leser.js"), "rb").read() + open(os.path.join(ziel, "lesen", "werk-schutz.js"), "rb").read() + b"".join(open(os.path.join(ziel, "bilder", f), "rb").read() for f in sorted(os.listdir(os.path.join(ziel, "bilder")))) + b"".join(open(os.path.join(ziel, "kueche", f), "rb").read() for f in sorted(os.listdir(os.path.join(ziel, "kueche"))))).hexdigest()[:8]
 ver = hashlib.sha1(seite.encode("utf-8")).hexdigest()[:10] + "-" + format(int(time.time()), "x")
 open(os.path.join(ziel, "sw.js"), "w", encoding="utf-8").write("""// Offline-Speicher der TEST-App – löscht nur eigene Speicher, nie die der echten App
 const CACHE = "kombuese-test-%s";

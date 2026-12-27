@@ -53,6 +53,15 @@
   ];
   // \b kennt keine Umlaute („heiß“ hätte dort kein Wortende): eigene Wortgrenze
   var RAND = "(?:(?<![\\wäöüß])(?=[\\wäöüß])|(?<=[\\wäöüß])(?![\\wäöüß]))"; MUSTER.forEach(function (m) { m[1] = new RegExp(m[1].source.replace(/\\b/g, RAND)); });
+  // Alles, was jemand sagen könnte, als Liste für die Spracherkennung auf dem Gerät. Jeder Satz muss von befehl() verstanden werden (tests/stimme.test.js)
+  function saetze(zutaten) {
+    var l = ["weiter", "okay weiter", "nächster schritt", "fertig", "erledigt", "zurück", "einen schritt zurück", "nochmal", "noch einmal", "wie bitte", "lies vor", "wiederholen", "was brauche ich", "welche zutaten", "alle zutaten", "was kommt danach", "was kommt als nächstes", "wie lange", "wie lange noch", "timer starten", "timer stopp", "timer aus", "wie viel grad", "wie heiß", "von vorne", "letzter schritt", "welcher schritt", "langsamer", "schneller", "stopp", "pause", "sei leise", "mikrofon aus", "kochmodus beenden", "hilfe", "was kann ich sagen"];
+    var w = Object.keys(ZAHL).filter(function (x) { return !/^(ein|einen|einer|eins|zwo)$/.test(x); }).concat(Object.keys(ZEHNER).filter(function (x) { return x !== "dreissig"; }), ["fünfundzwanzig", "fünfunddreißig", "fünfundvierzig"]);
+    w.forEach(function (x) { l.push("timer " + x + (x === "eine" ? " minute" : " minuten")); if (zahl(x) > 1 && zahl(x) < 16) l.push("schritt " + x); }); l.push("schritt eins", "timer eine stunde", "timer eine halbe stunde", "timer dreißig sekunden");
+    [3, 5, 8, 10, 12, 15, 20, 25, 30, 40, 45].forEach(function (n) { l.push("timer " + n + " minuten"); }); for (var n = 1; n < 13; n++) l.push("schritt " + n);
+    (zutaten || []).slice(0, 40).forEach(function (z) { var t = String(z || "").toLowerCase().replace(/\(.*?\)|,.*$/g, " ").replace(/[^a-zäöüß\s-]/g, " ").replace(/\s+/g, " ").trim(), k = t.split(" "); if (!t || t.length > 40) return; l.push("wie viel " + t); if (k.length > 1) l.push("wie viel " + k[k.length - 1]); });
+    l = l.concat(["weiter", "zurück", "nochmal", "stopp", "hilfe"].map(function (x) { return "kombüse " + x; })); return l.filter(function (x, i) { return l.indexOf(x) === i; });
+  }
   function befehl(gehoert) {
     var t = String(gehoert || "").toLowerCase().replace(/[!?;:„“"]/g, " ").replace(/[.,](?!\d)/g, " ").replace(/\s+/g, " ").trim(), gerufen = /\bkomb[üu]se\b/.test(t); if (!t) return null;
     if (/^(kombüse )?wie bitte$/.test(t)) return { art: "nochmal" };
@@ -73,7 +82,7 @@
     var s = stamm(wort); if (!s.length) return []; return (zutaten || []).filter(function (i) { var n = stamm(i.name); return s.every(function (w) { return n.some(function (x) { return x === w || w.length > 3 && x.slice(-w.length) === w || x.length > 3 && w.slice(-x.length) === x; }); }); });
   }
   function grad(text) { var m = /(\d{2,3})\s*°\s*C?(?:\s*\(?([OU][a-zäöü\/-]+(?:hitze|luft))?)?/.exec(String(text || "")); return m ? m[1] + " Grad" + (m[2] ? " " + m[2] : "") : ""; }
-  var api = { VERSION: "0.1.0", vorlesen: vorlesen, haeppchen: haeppchen, befehl: befehl, minuten: minuten, zutatFinden: zutatFinden, grad: grad };
+  var api = { VERSION: "0.1.0", vorlesen: vorlesen, haeppchen: haeppchen, befehl: befehl, minuten: minuten, zutatFinden: zutatFinden, grad: grad, saetze: saetze };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.StimmeKern = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

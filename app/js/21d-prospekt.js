@@ -26,7 +26,7 @@
     function sag(t) { var e = $("#sp-lauf"); if (e) e.textContent = t; else if (!$("#sparblatt")) prospektStopp(); } sparSheet("prospektlauf"); lauf.uhr = setTimeout(function () { schief("Das Lesen dauert zu lange"); }, PDF_MAX.ms);
     var basis = new URL(PDF_ORDNER, document.baseURI).href; // erst jetzt wird die Bibliothek geladen
     Promise.all([import(basis + "pdf.js"), f.arrayBuffer()]).then(function (x) {
-      if (!lebt()) return; var J = x[0]; J.GlobalWorkerOptions.workerSrc = basis + "pdf.worker.js"; lauf.lade = J.getDocument({ data: new Uint8Array(x[1]), verbosity: 0, isEvalSupported: false, enableXfa: false, disableFontFace: true, useSystemFonts: false, useWorkerFetch: false, disableAutoFetch: true, disableStream: true, useWasm: false, stopAtErrors: false });
+      if (!lebt()) return; var J = x[0]; J.GlobalWorkerOptions.workerSrc = basis + "werk.js"; lauf.lade = J.getDocument({ data: new Uint8Array(x[1]), verbosity: 0, isEvalSupported: false, enableXfa: false, disableFontFace: true, useSystemFonts: false, useWorkerFetch: false, disableAutoFetch: true, disableStream: true, useWasm: false, stopAtErrors: false });
       return lauf.lade.promise.then(function (d) {
         if (!lebt()) return; var n = Math.min(d.numPages, PDF_MAX.seiten);
         function seite(i) {

@@ -1,18 +1,19 @@
   // ------------------------------------------------------------------ Kochmodus mit Stimme: vorlesen und Sprachbefehle (Jakob, 25.12.2026)
-  // Vorlesen läuft auf dem Gerät. Zuhören nur nach Antippen; die Spracherkennung kommt vom Browser, dabei kann Ton an Apple oder Google gehen.
-  // Jeder Befehl hat auch einen Knopf, weil die Erkennung in installierten Apps auf dem iPhone nicht überall geht. Verstehen: kern/stimme-kern.js
-  var STIMME = { liest: false, hoert: false, frage: false, rec: null, status: "", spricht: 0, fehler: 0, schritt: -1, wache: null };
-  var HOEREN = window.SpeechRecognition || window.webkitSpeechRecognition || null, SPRECHEN = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
+  // Vorlesen und Zuhören laufen auf dem Gerät (28.12.2026). Zuhören nur nach Antippen, siehe 18d-zuhoeren.js; die Spracherkennung des Browsers wird nie benutzt, sie schickt Ton an Apple oder Google.
+  // Jeder Befehl hat auch einen Knopf, weil in einer lauten Küche nicht alles ankommt. Verstehen: kern/stimme-kern.js
+  var STIMME = { liest: false, hoert: false, frage: false, rec: null, status: "", spricht: 0, fehler: 0, schritt: -1 };
+  var SPRECHEN = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
   var STIMME_TEMPO = [0.8, 0.95, 1.1, 1.25];
   function stimmeTempo() { var t = S.prefs.stimmeTempo; return STIMME_TEMPO[t >= 0 && t < 4 ? t : 1]; }
   function stimmeWahl() {
-    var l = (SPRECHEN.getVoices() || []).filter(function (v) { return /^de\b/i.test(v.lang); }), gut = function (v) { return (/premium|enhanced|erweitert|natural/i.test(v.name) ? 4 : 0) + (/^de[-_]DE/i.test(v.lang) ? 2 : 0) + (v.localService ? 1 : 0) + (/anna|petra|markus|viktor|helena|martin/i.test(v.name) ? 1 : 0); };
+    var l = (SPRECHEN.getVoices() || []).filter(function (v) { return /^de\b/i.test(v.lang) && v.localService !== false; }) /* nur Stimmen vom Gerät, sonst ginge der Text ins Netz */, gut = function (v) { return (/premium|enhanced|erweitert|natural/i.test(v.name) ? 4 : 0) + (/^de[-_]DE/i.test(v.lang) ? 2 : 0) + (v.localService ? 1 : 0) + (/anna|petra|markus|viktor|helena|martin/i.test(v.name) ? 1 : 0); };
     return l.sort(function (a, b) { return gut(b) - gut(a); })[0] || null;
   }
   function stimmeStill() { STIMME.spricht++; STIMME.redet = false; clearTimeout(STIMME.notaus); if (SPRECHEN) try { SPRECHEN.cancel(); } catch (e) { /* egal */ } }
   // Während die App spricht, ist das Mikrofon aus – sonst hört sie sich selbst zu
+  function nurFremdeStimmen() { return (SPRECHEN.getVoices() || []).length > 0 && !stimmeWahl(); }
   function sagen(text) {
-    if (!SPRECHEN || !text) { if (text) stimmeStatus(text); return; } stimmeStill(); hoerenPause();
+    if (!SPRECHEN || !text || nurFremdeStimmen()) { if (text) stimmeStatus(text); return; } stimmeStill(); hoerenPause();
     var nr = STIMME.spricht, teile = StimmeKern.haeppchen(StimmeKern.vorlesen(text)), v = stimmeWahl(); STIMME.redet = true;
     var fertig = function () { if (nr !== STIMME.spricht) return; STIMME.redet = false; clearTimeout(STIMME.notaus); if (STIMME.hoert) setTimeout(hoerenStart, 250); };
     teile.forEach(function (t, i) { var u = new SpeechSynthesisUtterance(t); u.lang = "de-DE"; if (v) u.voice = v; u.rate = stimmeTempo(); if (i === teile.length - 1) { u.onend = fertig; u.onerror = fertig; } SPRECHEN.speak(u); });
@@ -59,42 +60,38 @@
       default: stimmeStatus("„" + (b.text || "") + "“ kenne ich nicht. Sag „Hilfe“.");
     }
   }
-  function hoerenPause() { clearTimeout(STIMME.wache); var r = STIMME.rec; STIMME.rec = null; if (r) { r.onresult = r.onend = r.onerror = null; try { r.abort(); } catch (e) { /* egal */ } } }
-  function hoerenAus(text) { STIMME.hoert = false; hoerenPause(); stimmeStatus(text || ""); }
+  function hoerenPause() { var r = STIMME.rec; STIMME.rec = null; if (r) r.abort(); }
+  function hoerenAus(text) { STIMME.hoert = false; hoerenPause(); hoerKlangWeg(); stimmeStatus(text || ""); }
   function hoerenStart() {
-    if (!HOEREN || !STIMME.hoert || !UI.cook || STIMME.redet || STIMME.rec || document.hidden) return;
-    var r = STIMME.rec = new HOEREN(), neu = function (ms) { if (STIMME.rec !== r) return; STIMME.rec = null; clearTimeout(STIMME.wache); if (STIMME.hoert) setTimeout(hoerenStart, ms); };
-    r.lang = "de-DE"; r.continuous = false; r.interimResults = false; r.maxAlternatives = 3;
-    r.onresult = function (ev) {
-      STIMME.fehler = 0; var e = ev.results[ev.results.length - 1], b = null; for (var i = 0; i < e.length && !b; i++) b = StimmeKern.befehl(e[i].transcript);
-      if (b) { stimmeStatus("Verstanden: " + e[0].transcript.trim().slice(0, 60)); stimmeBefehl(b); }
+    if (!STIMME.hoert || !UI.cook || STIMME.redet || STIMME.rec || document.hidden) return;
+    var r = STIMME.rec = new Zuhoerer(StimmeKern.saetze(S.recipes[UI.cook.id].recipe.ingredients.filter(function (i) { return !i.weg; }).map(function (i) { return i.name; })));
+    r.ondenkt = function (ja) { if (STIMME.rec !== r) return; var a = "Einen Moment …"; if (ja) { STIMME.davor = STIMME.status; stimmeStatus(a); } else if (STIMME.status === a) stimmeStatus(""); };
+    r.onbefehl = function (t) { var b = STIMME.rec === r && StimmeKern.befehl(t); if (b) { STIMME.fehler = 0; stimmeStatus("Verstanden: " + t); stimmeBefehl(b); } };
+    r.onfehler = function (n) {
+      if (STIMME.rec !== r) return; if (n === "verboten") { hoerenAus("Das Mikrofon ist nicht erlaubt. Nutze die Knöpfe."); return; }
+      hoerenPause(); if (++STIMME.fehler >= 3) hoerenAus("Zuhören klappt gerade nicht. Nutze die Knöpfe."); else setTimeout(hoerenStart, 800);
     };
-    r.onerror = function (ev) {
-      if (/not-allowed|service-not-allowed/.test(ev.error)) { STIMME.gehtNicht = ev.error === "service-not-allowed"; hoerenAus(STIMME.gehtNicht ? "Zuhören geht hier nicht. Nutze die Knöpfe." : "Das Mikrofon ist nicht erlaubt. Nutze die Knöpfe."); return; }
-      if (ev.error !== "no-speech" && ev.error !== "aborted" && ++STIMME.fehler >= 4) hoerenAus("Zuhören klappt gerade nicht. Nutze die Knöpfe.");
-    };
-    r.onend = function () { neu(300); };
-    STIMME.wache = setTimeout(function () { if (STIMME.rec !== r) return; r.onresult = r.onend = r.onerror = null; try { r.abort(); } catch (e) { /* egal */ } neu(400); }, 20000); // iOS hört manchmal ohne Meldung auf
-    try { r.start(); } catch (e) { STIMME.fehler++; if (STIMME.fehler >= 4) hoerenAus("Zuhören klappt gerade nicht. Nutze die Knöpfe."); else neu(800); }
+    r.start();
   }
+  function hoerenAn() { S.meta.mikroOk = Date.now(); save("meta"); if (!UI.cook) return; STIMME.frage = false; STIMME.hoert = true; STIMME.fehler = 0; hoerKlang(); stimmeStatus(""); hoerenStart(); }
   function stimmeStatus(t) { STIMME.status = t || ""; if (t !== "Das verstehe ich:") STIMME.hilfe = false; stimmeZeigen(); }
   var STIMME_KNOEPFE = [["nochmal", "Nochmal"], ["zutaten", "Was brauche ich?"], ["danach", "Was kommt danach?"], ["timer", "Timer"], ["hilfe", "Was kann ich sagen?"]];
   var STIMME_HILFE = [["Weiter · Zurück · Nochmal", "durch die Schritte"], ["Schritt 3 · Von vorne", "springen"], ["Was brauche ich? · Alle Zutaten", "Zutaten"], ["Wie viel Salz?", "eine Menge"], ["Was kommt danach?", "Vorschau"], ["Timer 10 Minuten · Wie lange noch? · Timer stopp", "Zeit"], ["Wie viel Grad?", "Ofen"], ["Langsamer · Schneller · Stopp", "Vorlesen"], ["Mikrofon aus · Kochmodus beenden", "Schluss"]];
   function stimmeZeigen() {
     var B = $("#stimme"); if (!B) return; var an = STIMME.liest || STIMME.hoert;
-    B.innerHTML = (STIMME.frage ? '<div class="note info"><b>Darf Kombüse zuhören?</b><span>Dein Gerät wandelt Gesprochenes in Text um. Dabei kann der Ton an Apple oder Google gehen. Kombüse speichert nichts davon und hört nur im Kochmodus zu.</span><div class="btnrow"><button class="btn accent" data-a="stimme-ja">Zuhören</button><button class="btn soft" data-a="stimme-nein">Nein</button></div></div>' : '') +
+    B.innerHTML = (STIMME.frage ? '<div class="note info"><b>Darf Kombüse zuhören?</b><span>Deine Stimme bleibt auf diesem Gerät. Das Mikrofon ist nur im Kochmodus an.</span><div class="btnrow"><button class="btn accent" data-a="stimme-ja">Zuhören</button><button class="btn soft" data-a="stimme-nein">Nein</button></div></div>' : '') +
       (STIMME.hilfe ? '<div class="stimmehilfe">' + STIMME_HILFE.map(function (x) { return '<p><b>' + esc(x[0]) + '</b> <span class="muted">' + esc(x[1]) + '</span></p>'; }).join("") + '</div>' : '') +
       (STIMME.status || STIMME.hoert ? '<p class="stimmestatus small" role="status">' + esc(STIMME.status || "Ich höre zu. Sag „Weiter“ oder „Hilfe“.") + '</p>' : '') +
       '<div class="stimmeleiste">' + (SPRECHEN ? '<button class="chip' + (STIMME.liest ? ' on' : '') + '" data-a="stimme-lesen" aria-pressed="' + STIMME.liest + '">' + ic("laut") + 'Vorlesen</button>' : '') +
-      (HOEREN && !STIMME.gehtNicht ? '<button class="chip' + (STIMME.hoert ? ' on' : '') + '" data-a="stimme-hoeren" aria-pressed="' + STIMME.hoert + '">' + ic("mikro") + (STIMME.hoert ? 'Hört zu' : 'Zuhören') + '</button>' : '') +
+      (sprGeht() ? '<button class="chip' + (STIMME.hoert ? ' on' : '') + '" data-a="stimme-hoeren" aria-pressed="' + STIMME.hoert + '">' + ic("mikro") + (STIMME.hoert ? 'Hört zu' : 'Zuhören') + '</button>' : '') +
       (an ? STIMME_KNOEPFE.map(function (k) { return '<button class="chip" data-a="stimme-befehl" data-k="' + k[0] + '">' + k[1] + '</button>'; }).join("") : '') + '</div>';
   }
   function stimmeSchritt() { stimmeZeigen(); if (STIMME.liest && UI.cook && STIMME.schritt !== UI.cook.step) schrittVorlesen(); }
-  function stimmeAlles() { stimmeStill(); STIMME.hoert = STIMME.frage = STIMME.hilfe = false; hoerenPause(); STIMME.status = ""; STIMME.schritt = -1; }
+  function stimmeAlles() { stimmeStill(); STIMME.hoert = STIMME.frage = STIMME.hilfe = false; hoerenPause(); hoerKlangWeg(); if (SPR.werk) sprEnde(); STIMME.status = ""; STIMME.schritt = -1; }
   function stimmeKlick(a, el) {
     if (a === "stimme-lesen") { STIMME.liest = S.prefs.vorlesen = !STIMME.liest; save("prefs"); if (STIMME.liest) schrittVorlesen(); else stimmeStill(); stimmeStatus(""); }
-    else if (a === "stimme-hoeren") { if (STIMME.hoert) hoerenAus(""); else if (!S.meta.mikroOk) { STIMME.frage = !STIMME.frage; stimmeZeigen(); } else { STIMME.hoert = true; STIMME.fehler = 0; stimmeStatus(""); hoerenStart(); } }
-    else if (a === "stimme-ja") { S.meta.mikroOk = Date.now(); save("meta"); STIMME.frage = false; STIMME.hoert = true; STIMME.fehler = 0; stimmeStatus(""); hoerenStart(); }
+    else if (a === "stimme-hoeren") { if (STIMME.hoert) hoerenAus(""); else if (!sprBereit()) { hoerKlang(); SPR.nach = hoerenAn; sprFrage(); } else if (!S.meta.mikroOk) { STIMME.frage = !STIMME.frage; stimmeZeigen(); } else hoerenAn(); }
+    else if (a === "stimme-ja") hoerenAn();
     else if (a === "stimme-nein") { STIMME.frage = false; stimmeZeigen(); }
     else stimmeBefehl({ art: el.dataset.k });
   }

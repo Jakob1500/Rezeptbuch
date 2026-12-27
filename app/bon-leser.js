@@ -1,6 +1,7 @@
 // Texterkennung für Kassenbon und Rezeptfoto – läuft als eigener Hintergrundprozess komplett auf dem Gerät (24.12.2026).
 // Tesseract (Apache-2.0) als WebAssembly aus tesseract.js-core 7.0.0, deutsche Daten aus tessdata_fast. Keine fremden Abrufe.
 "use strict";
+importScripts("werk-schutz.js");
 let api = null, Kern = null;
 const SIMD = (() => { try { return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); } catch (e) { return false; } })();
 async function start() {

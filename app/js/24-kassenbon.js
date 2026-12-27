@@ -1,5 +1,6 @@
   // ------------------------------------------------------------------ Kassenbon: ein Tipp öffnet die Kamera, gelesen wird im Gerät (lesen/bon-leser.js). Kein Foto gespeichert, nichts verschickt.
   function bonSheet(plus) {
+    UI.bonPlusMerk = !!plus; if (kameraErst("bon")) return;
     UI.bonPlus = plus ? UI.bon : null; var alt = $("#bonfoto"); if (alt) alt.remove();
     var i = document.createElement("input"); i.type = "file"; i.id = "bonfoto"; i.accept = "image/*"; i.setAttribute("capture", "environment"); i.className = "sr"; i.setAttribute("aria-label", "Kassenbon fotografieren"); document.body.appendChild(i);
     i.addEventListener("change", function () { var f = i.files && i.files[0]; i.remove(); if (f) bonFoto(f); }); i.click();

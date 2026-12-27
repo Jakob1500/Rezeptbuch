@@ -438,6 +438,8 @@
       case "frage-setzen": V.setzen(S.pantry, el.dataset.k, el.dataset.v, { name: (S.pantry[el.dataset.k] || {}).name, gang: (S.pantry[el.dataset.k] || {}).gang || gangFuer(V.anzeige(el.dataset.k)) }); save("pantry"); UI.frageOk = UI.frageOk || {}; UI.frageOk[el.dataset.k] = el.dataset.v; if (UI.frage && UI.frage.every(function (x) { return UI.frageOk[x]; })) frageZu("Danke – Vorrat ist aktuell"); else render(); break;
       case "frage-zu": frageZu(""); break;
       case "frage-test": UI.frage = null; S.meta.vorratFrage = 1; UI.frageTest = true; closeSheet(); UI.detail = null; UI.ort = null; UI.tab = "vorrat"; render(); break;
+      case "kamera-ok": kameraOk(el.dataset.k); break;
+      case "kamera-ohne": barcodeSheet(true); break;
       case "bon": bonSheet(); break;
       case "bon-mehr": bonSheet(true); break;
       case "bon-text": bonTextSheet(); break;
