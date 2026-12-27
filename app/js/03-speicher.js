@@ -10,11 +10,14 @@
       } catch (e) { res(); }
     });
   }
-  function dbGet(k) {
+  // Klappt das Lesen dreimal nicht, gilt der Bereich als unlesbar: Er wird dann nie überschrieben, sonst löschte der nächste Tipp alles Gespeicherte (27.12.2026)
+  var UNLESBAR = {};
+  function dbGet(k, mal) {
     return new Promise(function (res) {
       if (!DB) return res(MEM[k]);
-      try { var rq = DB.transaction("kv").objectStore("kv").get(k); rq.onsuccess = function () { res(rq.result); }; rq.onerror = function () { res(MEM[k]); }; }
-      catch (e) { res(MEM[k]); }
+      var fehler = function () { if ((mal || 1) < 3) setTimeout(function () { dbGet(k, (mal || 1) + 1).then(res); }, 150); else { UNLESBAR[k] = 1; res(MEM[k]); } };
+      try { var rq = DB.transaction("kv").objectStore("kv").get(k); rq.onsuccess = function () { res(rq.result); }; rq.onerror = fehler; }
+      catch (e) { fehler(); }
     });
   }
   var pending = {}, timer = null;
@@ -30,7 +33,7 @@
     clearTimeout(timer);
     Object.keys(pending).forEach(function (key) {
       MEM[key] = S[key];
-      if (DB) try { var t = DB.transaction("kv", "readwrite"); t.onabort = function () { nichtGespeichert(key); }; t.oncomplete = function () { UI.speicherVoll = false; }; t.objectStore("kv").put(JSON.parse(JSON.stringify(S[key])), key); } catch (e) { /* bleibt im Arbeitsspeicher */ }
+      if (DB && !UNLESBAR[key]) try { var t = DB.transaction("kv", "readwrite"); t.onabort = function () { nichtGespeichert(key); }; t.oncomplete = function () { UI.speicherVoll = false; }; t.objectStore("kv").put(JSON.parse(JSON.stringify(S[key])), key); } catch (e) { /* bleibt im Arbeitsspeicher */ }
     });
     pending = {};
   }
