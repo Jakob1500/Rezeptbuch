@@ -334,7 +334,7 @@
       '<button class="iconbtn" data-a="more" data-id="' + esc(id) + '" aria-label="Mehr">' + ic("more") + '</button></div></header>' +
       '<section class="hero">' + (S.fotos && S.fotos[id] ? '<img class="titelbild" src="' + S.fotos[id] + '" alt="Dein Foto von ' + esc(titleOf(e)) + '">' : beispielBild(e) ? '<img class="titelbild beispiel" src="bilder/' + beispielBild(e) + '.jpg" alt="Beispielbild, mit KI erstellt"><p class="tiny muted kihinweis" style="margin:0 2px">Beispielbild (KI)</p>' : '') + '<div class="tags">' + (r.labels || []).filter(function (l) { return l.gruppe === "Gang"; }).map(function (l) { return '<span class="tag">' + esc(l.label) + '</span>'; }).join("") +
       (r.titleGuessed ? '<span class="badge warn">Titel vorgeschlagen</span>' : '') + (e.example ? '<span class="badge">Beispiel</span>' : '') + (orig ? '<span class="badge">Original</span>' : '') + '</div>' +
-      '<h1>' + esc(orig && r.titleOriginal ? r.titleOriginal : titleOf(e)) + '</h1>' + (meta.length ? '<p class="small muted">' + esc(meta.join(" · ")) + '</p>' : '') + '</section></div>' + pruefBox(id, e) + geraetBox(id, e) + niveauBox(e) +
+      '<h1>' + (orig && r.titleOriginal ? esc(r.titleOriginal) : titelHtml(e)) + '</h1>' + (meta.length ? '<p class="small muted">' + esc(meta.join(" · ")) + '</p>' : '') + '</section></div>' + pruefBox(id, e) + geraetBox(id, e) + niveauBox(e) +
       (function () { var za = zeitAnzeige(e); return '<div class="facts"><button class="fact" style="border:0;font:inherit;color:inherit;background:none" data-a="zeit" data-id="' + esc(id) + '" aria-label="Zeit: ' + (za.min ? za.min + ' Minuten, ' + za.art : 'unbekannt') + '. Antippen, um deine Zeit einzutragen"><b>' + (za.min && /geschätzt/.test(za.art) ? '<span class="tiny">ca. </span>' : '') + fmtMin(za.min) + '</b><span>' + (za.min ? minUnit(za.min) + (r.timeOvernight ? " + über Nacht" : "") + (za.art === "bei dir" ? " bei dir" : "") : (r.timeOvernight ? "über Nacht" : "Zeit unbekannt")) + '</span></button>'; })() +
       (kpZahlen() ? '<div class="fact"><b>' + (n && n.reliable && n.perServing ? n.values.kcal : "–") + '</b><span>kcal pro ' + (n && n.perUnit === "Stück" ? "Stück" : "Portion") + '</span></div>' :
         '<div class="fact"><b' + (String(r.difficulty || "").length > 8 ? ' class="lang"' : '') + '>' + esc(r.difficulty || "–") + '</b><span>Aufwand</span></div>') +
@@ -351,8 +351,8 @@
       ((m.missing || S.shopping.list.some(function (x) { return x.id === id && x.servings !== serv; })) && fnAn("einkauf") ? '<button class="btn ' + (onList ? "soft" : "accent") + '" data-a="to-list" data-id="' + esc(id) + '">' + ic(onList ? "check" : "bag") + (onList ? "Auf der Einkaufsliste · aktualisieren" : m.missing + (m.missing === 1 ? " fehlende Zutat" : " fehlende Zutaten") + " auf die Liste") + '</button>' : '') + '</section>' +
       (function () { var tage = planDieseWoche().filter(function (t) { return t.ids.indexOf(id) !== -1; }).map(function (t) { return t.name; });
         var heute = e.lastCooked && relDay(e.lastCooked) === "heute";
-        return '<div style="display:flex;gap:8px">' + (fnAn("woche") ? '<button class="btn soft" style="flex:1" data-a="plan" data-id="' + esc(id) + '">' + ic("clock") + (tage.length ? 'Geplant: ' + esc(tage.join(", ")) : 'Einplanen') + '</button>' : '') +
-          '<button class="btn soft" style="flex:1" data-a="mark-cooked" data-id="' + esc(id) + '"' + (heute ? ' aria-pressed="true"' : '') + '>' + ic("check") + (heute ? 'Heute gekocht' : 'Gekocht') + '</button></div>'; })() +
+        return '<div class="btnrow">' + (fnAn("woche") ? '<button class="btn soft" data-a="plan" data-id="' + esc(id) + '">' + ic("clock") + (tage.length ? 'Geplant: ' + esc(tage.join(", ")) : 'Einplanen') + '</button>' : '') +
+          '<button class="btn soft"' + (fnAn("woche") ? '' : ' style="grid-column:1/-1"') + ' data-a="mark-cooked" data-id="' + esc(id) + '"' + (heute ? ' aria-pressed="true"' : '') + '>' + ic("check") + (heute ? 'Heute gekocht' : 'Gekocht') + '</button></div>'; })() +
       (function () { var g = K.geraete(r); return g.length && !hideSteps ? '<p class="have-line">Du brauchst: ' + esc(g.join(" · ")) + '</p>' : ''; })() +
       '</div><div class="rteil">' +
       (hideSteps ? '<section class="sec"><div class="sec-head"><h2>Zubereitung</h2></div><div class="note info"><b>Die Zubereitung erscheint hier, sobald sie auf Deutsch übersetzt ist.</b><span>Die App übersetzt sie auf deinem iPhone (Bergamot, Open Source) – privat und nach dem ersten Laden auch offline.</span><button class="btn accent" data-a="translate" data-id="' + esc(id) + '">' + ic("lang") + 'Jetzt übersetzen</button></div></section>' : '') +
@@ -396,7 +396,7 @@
   // Umgerechnete Menge: Stückzahlen (Zwiebeln, Zehen, Dosen …) auf halbe Stück, Löffel auf Viertel (ab 3 auf halbe), unter 1 kg/l in g/ml
   function sqZahl(i, v, f) {
     var x = v * f, u = i.unit || ""; if (f === 1) return x;
-    if (/^(|Stk|Zehe|Dose|Glas|Bund|Pck|Stange|Zweig|Blatt|Scheibe|Becher|Handvoll|Prise)$/.test(u)) return Math.max(0.5, Math.round(x * 2) / 2);
+    if (/^(|Stk|Zehe|Dose|Glas|Bund|Pck|Netz|Flasche|Stange|Zweig|Blatt|Scheibe|Becher|Handvoll|Prise)$/.test(u)) return Math.max(0.5, Math.round(x * 2) / 2);
     if (/^(EL|TL|Tasse)$/.test(u)) return x >= 3 ? Math.round(x * 2) / 2 : Math.max(0.25, Math.round(x * 4) / 4);
     return K.rundeMenge(x, u);
   }
@@ -421,7 +421,7 @@
     (c.besucht = c.besucht || {})[c.step] = 1; (c.aktionen = c.aktionen || []).push(Date.now()); // für die Ausreißer-Prüfung (L)
     var e = S.recipes[c.id], r = e.recipe, cl = cookList(r), k = c.step, last = k === cl.length - 1;
     if (c.gezeigt !== k) { c.gezeigt = k; c.seit = Date.now(); } kochMerken();
-    var serv = portionenWahl(c.id) || defaultServings(r), f = r.servings ? serv / r.servings : 1;
+    var serv = c.serv, f = r.servings ? serv / r.servings : 1;
     var seenC = {}, idx = cl[k].zutaten || (K.stepIngredients(r)[cl[k].k] || []);
     var ings = idx.map(function (n) { var i = r.ingredients[n]; if (!i || i.weg || seenC[n]) return null; seenC[n] = 1; return clean2((i.qty != null && i.qtyEstimated ? "≈ " : "") + mengeVon(i, f) + " " + nameVon(i, f)) + ((cl[k].ergaenzt || []).indexOf(n) !== -1 ? " · im Rezept ohne eigenen Schritt" : ""); }).filter(Boolean);
     ebeneMerken();
@@ -449,7 +449,7 @@
     if (!min) return;
     tonAn();
     UI.timers.push({ id: Date.now(), text: text, end: Date.now() + min * 60000, fertig: false });
-    if (UI.cook) (UI.cook.aktionen = UI.cook.aktionen || []).push(Date.now(), Date.now() + min * 60000); // ein laufender Timer ist keine Pause
+    if (UI.cook) { UI.cook.fest = 1; (UI.cook.aktionen = UI.cook.aktionen || []).push(Date.now(), Date.now() + min * 60000); kochMerken(); } // ein laufender Timer ist keine Pause
     toast("Timer läuft: " + text.split(" · ")[0]);
     timerMerken(); timerZeigen(); timerLaufen();
   }
@@ -458,11 +458,14 @@
   function uhrzeit(t) { return new Date(t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); }
   // Kochmodus und Timer überstehen einen Neustart (iOS beendet Web-Apps im Hintergrund); nach zwölf Stunden zählt der Stand nicht mehr
   var KOCH_MAX = 12 * 36e5;
+  // Nur geöffnet (erster Schritt, kein Timer) verdrängt den Stand eines anderen Rezepts nicht, das schon weiter ist
+  function kochBegonnen(k) { return k.step > 0 || !!k.fest || Object.keys(k.besucht || {}).length > 1; }
   function kochMerken() {
-    var c = UI.cook; if (!c) delete S.meta.kochen;
-    else S.meta.kochen = { id: c.id, step: c.step, start: c.start, at: Date.now(), besucht: Object.assign({}, c.besucht), aktionen: (c.aktionen || []).slice(-200), spur: c.spur || 0 };
+    var c = UI.cook, alt = S.meta.kochen; if (istObjekt(alt) && alt.id !== c.id && S.recipes[alt.id] && Date.now() - alt.at < KOCH_MAX && kochBegonnen(alt) && !kochBegonnen(c)) return;
+    S.meta.kochen = { id: c.id, step: c.step, start: c.start, at: Date.now(), besucht: Object.assign({}, c.besucht), aktionen: (c.aktionen || []).slice(-200), spur: c.spur || 0, serv: c.serv, fest: c.fest || 0 };
     save("meta");
   }
+  function kochPortionen(id) { return UI.cook && UI.cook.id === id && UI.cook.serv || portionenWahl(id) || defaultServings(S.recipes[id].recipe); } // beim Kochen fest, auch über Mitternacht
   function kochLaden() { // beim Start: nur Brauchbares und Frisches behalten
     var k = S.meta.kochen, jetzt = Date.now(), ok = istObjekt(k) && Object.prototype.hasOwnProperty.call(S.recipes, k.id) && !S.recipes[k.id].verworfen && k.step >= 0 && k.start > 0 && k.at <= jetzt && jetzt - k.at < KOCH_MAX;
     if (k && !ok) { delete S.meta.kochen; save("meta"); }
@@ -572,12 +575,12 @@
   }
   function kochWeiter() {
     var k = S.meta.kochen; if (!k || !S.recipes[k.id]) return; tonAn(); UI.detail = k.id; UI.tab = "rezepte";
-    startCook(k.id, { id: k.id, step: Math.max(0, Math.min(k.step, cookList(S.recipes[k.id].recipe).length - 1)), start: k.start, besucht: k.besucht, aktionen: k.aktionen, spur: k.spur }); render(); window.scrollTo(0, 0);
+    startCook(k.id, { id: k.id, step: Math.max(0, Math.min(k.step, cookList(S.recipes[k.id].recipe).length - 1)), start: k.start, besucht: k.besucht, aktionen: k.aktionen, spur: k.spur, fest: k.fest, serv: k.serv > 0 && k.serv <= 100 ? k.serv : 0 }); render(); window.scrollTo(0, 0);
   }
   function startCook(id, stand) {
-    UI.cook = stand || { id: id, step: 0, start: Date.now() }; stimmeAlles(); STIMME.liest = !!S.prefs.vorlesen && !!SPRECHEN; renderCook(); wachAn();
+    UI.cook = stand || { id: id, step: 0, start: Date.now() }; if (!UI.cook.serv) UI.cook.serv = kochPortionen(id); stimmeAlles(); STIMME.liest = !!S.prefs.vorlesen && !!SPRECHEN; renderCook(); wachAn();
   }
-  function endCook() { stimmeAlles(); UI.cook = null; kochMerken(); renderCook(); wachAus(); }
+  function endCook() { var id = (UI.cook || {}).id; stimmeAlles(); UI.cook = null; if ((S.meta.kochen || {}).id === id) { delete S.meta.kochen; save("meta"); } renderCook(); wachAus(); }
   function clean2(s) { return String(s).replace(/\s+/g, " ").trim(); }
   function fmtG(x) { return x == null ? "–" : String(x).replace(".", ","); }
   function nextHint(r, e) {

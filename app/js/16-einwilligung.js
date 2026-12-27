@@ -20,14 +20,14 @@
     return '<div class="banner">' + ic("person") + '<div class="main"><b>Kombüse einrichten.</b> Ein paar kurze Fragen, damit Portionen, Vorschläge und Hinweise zu dir passen.</div><button class="btn accent" data-a="onboard">Los</button></div>';
   }
   function recipeRow(e) {
-    var r = e.recipe, t = titleOf(e);
+    var r = e.recipe;
     var sub = [];
     var diet = (r.diet || [])[0]; if (diet) sub.push(diet);
     // Creator erst im geöffneten Rezept zeigen
     var m = missingOf(r);
     var badge = e.example ? '<span class="badge">Beispiel</span>' : (!K.completeness(r).enough ? '<span class="badge warn">unvollständig</span>' : (m.total >= 3 && m.missing <= 2 ? '<span class="badge ok">' + (m.missing ? m.missing + (m.missing > 1 ? " fehlen" : " fehlt") : "alles da") + '</span>' : ''));
     return '<button class="row' + (bildUrl(e) || S.prefs.ohneFoto === "farbe" ? ' mitfoto' : '') + '" data-a="open" data-id="' + esc(e.id) + '">' + glyph(r, e) +
-      '<span class="main"><span class="title">' + esc(t) + (e.fav ? ' <span class="sr">Favorit</span>' : '') + '</span><span class="sub">' + esc(sub.join(" · ")) + '</span>' + (badge ? '<span>' + badge + '</span>' : '') + '</span>' +
+      '<span class="main"><span class="title">' + titelHtml(e) + (e.fav ? ' <span class="sr">Favorit</span>' : '') + '</span><span class="sub">' + esc(sub.join(" · ")) + '</span>' + (badge ? '<span>' + badge + '</span>' : '') + '</span>' +
       (function () { var zm = zeitAnzeige(e).min; return '<span class="end"><span class="big">' + (zm ? fmtMin(zm) : "–") + '</span><span class="tiny muted">' + (zm ? (zm < 60 ? "Min." : "Std.") : "Zeit") + '</span></span></button>'; })();
   }
   function filterSheet() {

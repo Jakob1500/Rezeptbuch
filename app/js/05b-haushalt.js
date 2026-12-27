@@ -7,7 +7,7 @@
   function haushaltPortionen(wer) { return KI.portionen(S.prefs.persons || 2, kinderListe(), wer || "alle"); }
   // Am Rezept gewählte Portionen: S.meta.portionen[id] = { n, at }. Bleibt über einen Neustart, solange das Rezept auf der Liste steht, geplant oder eingekauft ist, sonst einen Tag
   function portionenWahl(id) { var p = S.meta.portionen, x = p && Object.prototype.hasOwnProperty.call(p, id) && p[id]; return x && x.n || 0; }
-  function portionenSetzen(id, n) { var p = S.meta.portionen = istObjekt(S.meta.portionen) ? S.meta.portionen : {}; if (n) p[id] = { n: n, at: Date.now() }; else delete p[id]; save("meta"); }
+  function portionenSetzen(id, n) { var p = S.meta.portionen = istObjekt(S.meta.portionen) ? S.meta.portionen : {}; if (n) p[id] = { n: n, at: Date.now() }; else delete p[id]; if ((S.meta.kochen || {}).id === id) delete S.meta.kochen.serv; save("meta"); }
   function portionenLeer() { S.meta.portionen = {}; save("meta"); }
   function portionenSichern(p) { // aus Speicher oder Sicherung: nur bekannte Rezepte und sinnvolle Zahlen
     var o = {}; if (istObjekt(p)) Object.keys(p).forEach(function (id) { var x = p[id]; if (Object.prototype.hasOwnProperty.call(S.recipes, id) && istObjekt(x) && typeof x.n === "number" && x.n >= 0.5 && x.n <= 100) o[id] = { n: x.n, at: x.at > 0 && x.at <= Date.now() ? +x.at : Date.now() }; }); return o;

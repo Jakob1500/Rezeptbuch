@@ -8,7 +8,7 @@
   "use strict";
   var TAG = 86400000, RESERVE = 1.3, SCHWUND = 0.10, FRAGE_TAGE = 30;
   var K = null;
-  function mit(kern) { K = kern; return api; }
+  function mit(kern) { K = kern; PACK = api.PACK = kern.PACK; PACK_GANG = kern.PACK_GANG; return api; }
   function low(s) { return String(s || "").toLowerCase(); }
 
   // ------------------------------------------------------------------ Sorten: was zählt als dasselbe?
@@ -44,13 +44,8 @@
     return t.charAt(0).toUpperCase() + t.slice(1);
   }
 
-  // ------------------------------------------------------------------ Packungsgrößen (g bzw. ml) – ✓ = an echten Produkten geprüft, sonst Schätzung
-  var PACK = { "nudel": 500, "reis": 1000, "linse": 500, "rote linse": 500, "haferflocke": 500, "haferflocken": 500, "mehl": 1000, "dinkelmehl": 1000, "vollkornmehl": 1000, "zucker": 1000, "brauner zucker": 500, "puderzucker": 250 /*✓*/, "couscous": 500, "bulgur": 500, "quinoa": 500, "hirse": 500, "polenta": 500, "grieß": 500,
-    "passierte tomate": 500 /*✓*/, "dosentomaten": 400, "tomatenmark": 200, "kichererbse": 240, "kidneybohne": 240, "weiße bohnen": 240, "schwarze bohnen": 240, "mais": 285, "erbse": 450, "tk-erbse": 450, "kokosmilch": 400, "sauerkraut": 500,
-    "kartoffel": 2000 /*✓*/, "zwiebel": 1000 /*✓*/, "möhre": 1000, "knoblauch": 100, "ingwer": 100, "spinat": 500 /*✓*/, "babyspinat": 150, "brokkoli": 500 /*✓*/, "blumenkohl": 800, "paprika": 500, "tomate": 500, "cherrytomate": 250, "gurke": 400, "zucchini": 500, "aubergine": 300, "champignon": 250, "pilz": 250, "lauch": 300, "süßkartoffel": 1000, "feldsalat": 150 /*✓*/, "salat": 300, "kürbis": 1000, "rosenkohl": 750 /*✓*/, "weißkohl": 1000, "rotkohl": 700 /*✓*/, "zitrone": 400, "limette": 250, "apfel": 1000, "banane": 900, "birne": 1000 /*✓*/, "avocado": 500 /*✓*/, "himbeere": 125 /*✓*/, "erdbeere": 500, "heidelbeere": 250, "traube": 500 /*✓*/, "orange": 1500 /*✓*/, "frühlingszwiebel": 120, "rucola": 125,
-    "tofu": 200, "räuchertofu": 200, "seidentofu": 400, "tempeh": 200, "seitan": 200, "veganes hack": 180, "sojaschnetzel": 200, "sojahack": 200, "hafermilch": 1000, "sojamilch": 1000, "mandelmilch": 1000, "pflanzendrink": 1000, "milch": 1000 /*✓*/, "sahne": 200 /*✓*/, "schlagsahne": 200, "kochsahne": 200, "pflanzliche sahne": 200, "pflanzliche kochsahne": 200, "joghurt": 500 /*✓*/, "sojajoghurt": 500, "pflanzlicher joghurt": 500, "griechischer joghurt": 500, "quark": 500, "magerquark": 500, "skyr": 450, "schmand": 200, "crème fraîche": 200, "saure sahne": 200, "butter": 250, "vegane butter": 250, "margarine": 500 /*✓*/, "käse": 200, "gouda": 200, "reibekäse": 200, "parmesan": 200, "mozzarella": 125, "feta": 200, "frischkäse": 200 /*✓*/, "halloumi": 200, "ei": 600,
-    "mandel": 200 /*✓*/, "walnuss": 200 /*✓*/, "haselnuss": 200 /*✓*/, "cashew": 200, "cashewkerne": 200, "erdnuss": 200, "pinienkerne": 50, "sonnenblumenkerne": 250, "kürbiskerne": 200, "sesam": 200, "leinsamen": 250, "chiasamen": 250, "kokosraspel": 200 /*✓*/, "kokosraspeln": 200, "rosine": 250 /*✓*/, "erdnussbutter": 350, "mandelmus": 250, "tahin": 250, "marmelade": 340, "hefeflocke": 150, "speisestärke": 400, "kakaopulver": 125, "zartbitterschokolade": 100, "brot": 500, "semmelbrösel": 400, "hackfleisch": 500, "rinderhackfleisch": 500, "hähnchenbrust": 400, "lachs": 250, "gnocchi": 500, "blätterteig": 275, "kidneybohne getrocknet": 500, "kichererbse getrocknet": 500, "schwarze bohnen getrocknet": 500, "hefe": 42 };
-  var PACK_GANG = { "Obst & Gemüse": 500, "Kühlregal": 200, "Fleisch & Fisch": 400, "Brot & Backwaren": 500, "Trockenware & Konserven": 500, "Tiefkühl": 450, "Getränke": 1000, "Süßes & Snacks": 100 };
+  // ------------------------------------------------------------------ Packungsgrößen: Tabelle im Rezept-Kern (PACK), damit „1 Packung Reis“ am Rezept und im Vorrat gleich viel ist
+  var PACK = {}, PACK_GANG = {};
   function packung(key, gang) { return PACK[key] || PACK_GANG[gang] || 300; }
 
   // ------------------------------------------------------------------ Haltbarkeit in Tagen. Obst/Gemüse: Lagerungs-ABC der Verbraucherzentrale NRW (Obergrenze der Spanne, unangeschnitten);

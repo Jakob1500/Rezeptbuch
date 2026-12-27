@@ -20,7 +20,7 @@
   }
   function kochZutat(r, i, f) { return clean2((i.qty != null && i.qtyEstimated ? "etwa " : "") + mengeVon(i, f) + " " + nameVon(i, f)); }
   function kochJetzt() {
-    var c = UI.cook, r = S.recipes[c.id].recipe, cl = cookList(r), x = cl[c.step], f = r.servings ? (portionenWahl(c.id) || defaultServings(r)) / r.servings : 1, da = {};
+    var c = UI.cook, r = S.recipes[c.id].recipe, cl = cookList(r), x = cl[c.step], f = r.servings ? c.serv / r.servings : 1, da = {};
     var idx = (x.zutaten || K.stepIngredients(r)[x.k] || []).filter(function (n) { if (da[n] || !r.ingredients[n] || r.ingredients[n].weg) return false; return da[n] = 1; });
     return { r: r, cl: cl, x: x, f: f, vor: cl[0].bereitlegen ? 1 : 0, zutaten: idx.map(function (n) { return kochZutat(r, r.ingredients[n], f); }) };
   }
