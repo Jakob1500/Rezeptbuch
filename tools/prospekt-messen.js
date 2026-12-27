@@ -1,5 +1,5 @@
 // Prospekt lesen messen: node tools/prospekt-messen.js <ordner aus prospekt-bilder.js> [layout,…] [-v]   Speichert die Texterkennung daneben (cache.json), damit der Rechenteil schnell neu gemessen werden kann.
-const fs = require("fs"), path = require("path"), O = require("./prospekt-ocr.js"), B = require("../kern/prospekt-bild-kern.js"), P = require("../kern/prospekt-kern.js"), D = path.resolve(process.argv[2]), nur = process.argv[3] && process.argv[3][0] !== "-" ? process.argv[3].split(",") : null, laut = process.argv.includes("-v"), neu = process.argv.includes("-neu");
+const fs = require("fs"), path = require("path"), O = require("./prospekt-ocr.js"), B = require("../kern/prospekt-bild-kern.js"), P = require("../kern/prospekt-kern.js"), D = path.resolve(process.argv[2] || "."), nur = process.argv[3] && process.argv[3][0] !== "-" ? process.argv[3].split(",") : null, laut = process.argv.includes("-v"), neu = process.argv.includes("-neu");
 const HEUTE = "2026-12-27", eben = s => s.toLowerCase().replace(/[^a-zäöüß]/g, ""), cf = path.join(D, "cache.json");
 async function erkennen(b) { // genau der Weg, den die App gehen würde
   const t0 = Date.now(); let g = b.g; const a = await O.neigung(g, b.w, b.h); if (Math.abs(a) > 0.003 && Math.abs(a) < 0.35) g = B.drehen(g, b.w, b.h, -a);

@@ -20,6 +20,7 @@ module.exports = [
   { n: "OCR: Pfand schlecht gelesen, Leergut zurück", ocr: true, t: "PENNY\nEUR\nAPFELSAFT 1L 1,29 A\nPFANO 0,25 A\nLEERGUT -1,50 A\nTOFU NATUR 200G 1,79 B\nSUMME EUR 1,83\n09.12.2026", soll: { apfelsaft: [129, 1000], tofu: [179, 200] }, nie: [25, 150], stimmt: true },
   { n: "Zwei Sorten desselben Artikels", t: "Lidl\nEUR\nJoghurt Natur 500g 0,75 A\nJoghurt Natur 150g 0,39 A\nMilch 1L 1,15 A\nzu zahlen 2,29\n08.12.26", soll: { joghurt: [75, 500], milch: [115, 1000] }, auch: [39], stimmt: true },
   { n: "Tippfehlerfalle: kg-Preis ist nicht der Betrag", ocr: true, t: "REWE\nEUR\nTOMATEN 1,73 B\n0,435 kg x 3,98 EUR/kg\nKARTOFFELN 2,49 B\nHandeingabe E-Bon 0,300 kg\nSUMME EUR 4,22\n07.12.2026", soll: { tomate: [398, "lose"], kartoffel: [249, 300] }, stimmt: true },
+  { n: "OCR: von der Mengenzeile blieb nur der Betrag", ocr: true, t: "ALDI SÜD\nMusterstr. 12\n0,79\nSPAGHETTI 500G 1,58 A\nMOZZARELLA 125G 1,19 A\nSumme 2,77\n05.12.26", soll: { nudel: [158, 500, "u"], mozzarella: [119, 125] }, stimmt: true },
   { n: "Kein Summenfeld: nichts gilt als geprüft", ocr: true, t: "EDEKA\nEUR\nTOFU NATUR 200G 1,99 B\nMILCH 1L 1,19 B\n06.12.2026", soll: { tofu: [199, 200], milch: [119, 1000] }, stimmt: null }
 ];
 module.exports.HEUTE = H;

@@ -1,4 +1,4 @@
-// Kassenbon → Preise: 19 selbst geschriebene Bons im Stil verschiedener Ketten, dazu Einzelfälle. node tests/bon-preise.test.js [-v]
+// Kassenbon → Preise: 20 selbst geschriebene Bons im Stil verschiedener Ketten, dazu Einzelfälle. node tests/bon-preise.test.js [-v]
 const S = require("../kern/sparen-kern.js"), K = require("../kern/rezept-kern.js"), V = require("../kern/vorrat-kern.js").mit(K), B = require("../kern/bon-preise-kern.js"), NW = require("../daten/naehrwerte.json").zutaten, bons = require("../tools/testdaten/bons.js"), laut = process.argv.includes("-v");
 let ok = 0, rot = 0; const check = (n, c, i) => { if (c) ok++; else { rot++; console.log("✗ " + n + (i !== undefined ? "  → " + JSON.stringify(i).slice(0, 700) : "")); } };
 const mass = p => p.lose ? "lose" : p.g || p.ml || p.stk || null;

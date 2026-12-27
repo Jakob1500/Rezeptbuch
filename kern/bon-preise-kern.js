@@ -20,6 +20,7 @@
     m = z.match(/^(\d{1,2})\s*(?:stk\.?|st\.?|stück)?\s*(?:[x×*]|à)\s*([0-9OolI]{1,3}[.,][0-9OolI]{2})\s*(?:€|EUR)?$/i); if (m && +m[1] > 0) return { art: "menge", t: z, n: +m[1], je: betrag(m[2]) };
     // sieht nach Mengenzeile aus, ist aber nicht lesbar: der Artikel daneben hat dann vielleicht einen Zeilenbetrag statt eines Stückpreises
     if (/\/\s?k\S?\b|\bst\S?k\b|^\W*\S{1,2}\s*[x×*]\s|^\W*[\dOolI]\S{2,5}\s*k\S\s/i.test(z) || buchst(z).length < 9 && /\s[x×*]\s/.test(z) && !/[A-Za-zÄÖÜäöüß]{4}/.test(z)) return { art: "kaputt", t: z };
+    if (/^\D{0,3}\d{1,3}\s?[.,]\s?\d{2}\D{0,4}$/.test(z) && buchst(z).length < 3) return { art: "kaputt", t: z }; // nackter Betrag: wahrscheinlich der Rest von „2 x 0,79“
     m = z.match(AM_ENDE); if (m && (c = betrag(m[2])) != null) { m = { name: m[1], rest: m[3] }; }
     else { m = z.match(/^(.*?[A-Za-zÄÖÜäöüß)].*?)\s(\d{3})(\s*[AB]\s?\*?)$/); if (!m || buchst(m[1]).length < 4) return { art: "sonst", t: z }; c = +m[2]; m = { name: m[1], rest: m[3], geraten: true }; } // „089 B“: Komma verloren
     if (NEBEN.test(m.name)) return { art: "neben", t: z, name: m.name, c: c }; if (/storno/i.test(m.name)) return { art: "storno", name: m.name, c: -Math.abs(c) }; if (c < 0 || ABZUG.test(m.name) && !/\d\s*%\s*(fett|vol)/i.test(m.name) && c < 0) return { art: "abzug", name: m.name, c: c };
