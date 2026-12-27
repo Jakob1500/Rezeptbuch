@@ -1,5 +1,5 @@
-// Prospektseiten als PNG (geteiltes Bild) und als schiefes JPEG-Foto erzeugen. node tools/prospekt-bilder.js <zielordner> [blind]
-const { chromium } = require("playwright"), fs = require("fs"), path = require("path"), S = require("./prospekt-seiten.js"), blind = process.argv[3] === "blind", L = blind ? require("./prospekt-seiten-blind.js").L : S.L, ziel = path.resolve(process.argv[2]);
+// Prospektseiten als PNG (geteiltes Bild) und als schiefes JPEG-Foto erzeugen. node tools/prospekt-bilder.js <zielordner> [blind|blind2]
+const { chromium } = require("playwright"), fs = require("fs"), path = require("path"), S = require("./prospekt-seiten.js"), blind = /^blind2?$/.test(process.argv[3] || ""), L = blind ? require("./prospekt-seiten-" + process.argv[3] + ".js").L : S.L, ziel = path.resolve(process.argv[2]);
 (async () => { fs.mkdirSync(ziel, { recursive: true }); const b = await chromium.launch(), liste = []; let n = blind ? 50 : 0;
   for (const k in L) { n++; S.start(1000 + n * 77); const s = L[k](), p = await b.newPage({ viewport: { width: s.b, height: 800 }, deviceScaleFactor: 1.4 }); await p.setContent(s.html); const h = await p.evaluate(() => Math.ceil(document.body.scrollHeight)); await p.setViewportSize({ width: s.b, height: h }); const png = path.join(ziel, k + ".png"); await p.screenshot({ path: png }); await p.close();
     // Foto: auf dem Tisch, leicht gedreht und gekippt, Schatten, unscharf, JPEG
