@@ -115,12 +115,12 @@
     var seed = UI.wocheSeed || 0, schon = {}; planDieseWoche().forEach(function (t) { t.ids.forEach(function (id) { schon[id] = 1; }); });
     // „Anderer Vorschlag“: zuletzt vorgeschlagene Rezepte weglassen
     var weg = seed && UI.wocheLetzte ? UI.wocheLetzte : [];
-    return K.wochenVorschlag(mine.filter(function (e) { return !schon[e.id] && weg.indexOf(e.id) === -1; }), { anzahl: 4, hat: haveKey, punkte: kpAn() ? (function () { var a = kpAuswertung(), z = kpDaten().ziele; return function (e) { return KP.punkte(kpGramm(e.recipe), a, z); }; })() : null });
+    return K.wochenVorschlag(mine.filter(function (e) { return !schon[e.id] && weg.indexOf(e.id) === -1; }), { anzahl: 4, hat: function (k) { return vorratStand(k, null, reserviert(V.schluessel(k))).da; }, punkte: kpAn() ? (function () { var a = kpAuswertung(), z = kpDaten().ziele; return function (e) { return KP.punkte(kpGramm(e.recipe), a, z); }; })() : null });
   }
   function wocheSheet() {
     var v = wocheVorschlag(); UI.wocheAktuell = v.rezepte.map(function (e) { return e.id; });
     var frei = planDieseWoche().filter(function (t) { return !t.ids.length; });
-    sheet('<h2>Woche vorschlagen</h2><p class="small muted">' + (v.rezepte.length ? 'Diese Rezepte teilen sich Zutaten – das macht die Einkaufsliste kürzer und es bleibt weniger übrig.' : 'Dafür braucht die App mindestens zwei vollständige Rezepte.') + '</p>' +
+    sheet('<h2>Woche vorschlagen</h2><p class="small muted">' + (v.rezepte.length ? 'Diese Rezepte teilen sich Zutaten – das macht die Einkaufsliste kürzer und es bleibt weniger übrig.' : 'Dafür braucht die App mindestens zwei eigene Rezepte mit Zutaten und Schritten.') + '</p>' +
       (v.rezepte.length ? '<div class="group">' + v.rezepte.map(function (e, k) {
         var m = missingOf(e.recipe);
         return '<button class="row" data-a="open" data-id="' + esc(e.id) + '"><span class="main"><span class="title">' + esc(titleOf(e)) + '</span><span class="sub">' + esc((frei[k] ? frei[k].name + " · " : "") + (m.total ? (m.missing ? m.missing + " fehlen" : "alles da") : "")) + '</span></span>' + ic("chev", "chev") + '</button>';

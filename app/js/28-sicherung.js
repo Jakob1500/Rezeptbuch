@@ -10,7 +10,7 @@
   }
   function kontoNummer() { var id = String((S.konto && S.konto.id) || "").replace(/[^a-z0-9]/gi, "").toUpperCase(); return id ? "K-" + id.slice(0, 4) + "-" + id.slice(4, 8) : "–"; }
   function backupData() {
-    return JSON.stringify({ app: "rezeptbuch", version: 1, erstellt: new Date().toISOString(), konto: S.konto ? { id: S.konto.id, erstellt: S.konto.erstellt } : null, recipes: S.recipes, pantry: S.pantry, shopping: S.shopping, follow: S.follow, zuord: S.zuord, lernen: S.lernen, prefs: S.prefs, plan: S.plan, listen: S.listen, fotos: S.fotos, kompass: S.kompass, portionen: S.meta.portionen || {} }, null, 0);
+    return JSON.stringify({ app: "rezeptbuch", version: 1, erstellt: new Date().toISOString(), konto: S.konto ? { id: S.konto.id, erstellt: S.konto.erstellt } : null, recipes: S.recipes, pantry: S.pantry, shopping: S.shopping, follow: S.follow, zuord: S.zuord, lernen: S.lernen, prefs: S.prefs, plan: S.plan, listen: S.listen, fotos: S.fotos, kompass: S.kompass, portionen: S.meta.portionen || {}, planOk: S.meta.planOk || {}, esser: S.meta.esser || {}, produkte: S.meta.produkte || {} }, null, 0);
   }
   function doBackup() {
     if (/claude|claudeusercontent/.test(location.hostname)) { toast("Sichern funktioniert in der installierten App, nicht in dieser Vorschau"); return; }
@@ -49,6 +49,15 @@
     if (Array.isArray(p.kacheln)) P.kacheln = texte(p.kacheln, 20);
     save("prefs"); applyTheme();
   }
+  // Neues Gerät: Gekochtes und „Wer isst mit?“ der Woche, zugeordnete Strichcodes, gelernte Abteilungen; nur in der erwarteten Form (27.12.2026)
+  function merkerUebernehmen(j) {
+    var tage = function (o, gut) { var r = {}; if (istObjekt(o)) Object.keys(o).slice(0, 500).forEach(function (k) { if (/^\d{4}-\d{2}-\d{2}\|/.test(k) && Object.prototype.hasOwnProperty.call(S.recipes, k.slice(11)) && gut(o[k])) r[k] = o[k]; }); return r; };
+    S.meta.planOk = tage(j.planOk, function (x) { return x === 1; }); S.meta.esser = tage(j.esser, function (x) { return x === "gross" || x === "kind"; });
+    if (istObjekt(j.produkte)) { S.meta.produkte = S.meta.produkte || {}; Object.keys(j.produkte).slice(0, 2000).forEach(function (c) { var x = j.produkte[c], p = {}; if (!/^\d{6,14}$/.test(c) || !istObjekt(x) || typeof x.key !== "string" || typeof x.name !== "string") return;
+      ["key", "name", "allgemein", "produkt"].forEach(function (f) { if (typeof x[f] === "string") p[f] = x[f].slice(0, 160); }); if (K.AISLES.indexOf(x.gang) !== -1) p.gang = x.gang; p.g = x.g > 0 && x.g < 1e5 ? +x.g : null; if (x.selbst === true) p.selbst = true; S.meta.produkte[c] = p; }); }
+    var g = istObjekt(j.lernen) && j.lernen.gaenge; if (istObjekt(g)) { S.lernen.gaenge = {}; Object.keys(g).slice(0, 2000).forEach(function (k) { if (K.AISLES.indexOf(g[k]) !== -1) S.lernen.gaenge[k.slice(0, 120)] = g[k]; }); save("lernen"); }
+    save("meta");
+  }
   function restore(text) {
     var j; try { j = sicherungPruefen(jsonLesen(text, 300)); } catch (e) { toast("Die Datei ist keine Kombüse-Sicherung"); return; }
     if (!j) { toast("Die Datei ist keine Kombüse-Sicherung"); return; }
@@ -82,6 +91,7 @@
       Object.keys(j.lernen.creator || {}).forEach(function (a) { if (!S.lernen.creator[a] || S.lernen.creator[a].n < j.lernen.creator[a].n) S.lernen.creator[a] = j.lernen.creator[a]; });
       save("lernen");
     }
+    if (frisch) merkerUebernehmen(j);
     if (designUebernehmen(j.prefs)) { save("prefs"); applyTheme(); }
     if (j.prefs && Array.isArray(j.prefs.ohne)) { j.prefs.ohne.forEach(function (w) { if (!S.prefs.ohne.some(function (x) { return x.toLowerCase() === String(w).toLowerCase(); })) S.prefs.ohne.push(String(w)); }); save("prefs"); }
     if (j.shopping && Array.isArray(j.shopping.extra)) { S.shopping.extra = S.shopping.extra || []; j.shopping.extra.forEach(function (x) { if (x && x.t && !S.shopping.extra.some(function (y) { return y.t === x.t; })) S.shopping.extra.push(x); }); save("shopping"); }

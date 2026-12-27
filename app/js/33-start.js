@@ -26,6 +26,7 @@
     neuGelesen = true;
     readHashImport();
     render();
+    if (Object.keys(UNLESBAR).length) sheet('<h2>Gerade nicht lesbar</h2><p>Das Gerät gibt deine gespeicherten Daten im Moment nicht heraus. Sie sind nicht gelöscht. Schließ die App ganz und öffne sie neu.</p><button class="btn accent" data-a="close-sheet">Verstanden</button>');
     if (imSafari() && !S.meta.guides.installieren) coachMerken("installieren");
     else if (einwilligungFehlt() || einfOffen()) setTimeout(function () { if ($("#layer").innerHTML) UI.einwilligungSpaeter = true; else ersterStart(); }, 300); // geteilter Inhalt zuerst, Einwilligung danach
     setTimeout(ladenPruefen, 1000);

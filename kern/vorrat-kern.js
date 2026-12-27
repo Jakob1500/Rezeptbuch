@@ -39,7 +39,8 @@
     if (ANZEIGE[key]) return ANZEIGE[key];
     var basis = key.replace(/ getrocknet$/, ""); if (basis !== key) return anzeige(basis, name) + " (getrocknet)";
     if (name) return name;
-    var t = /e$/.test(key) && !/(käse|sauce|soße|brühe|sahne|butter|creme|paste|hefe|minze|petersilie|margarine)$/.test(key) ? key + "n" : key;
+    var t = /e$/.test(key) && !/(käse|sauce|soße|brühe|sahne|butter|creme|paste|hefe|minze|petersilie|margarine|stärke|melasse|kresse|mayonnaise|vanille|schokolade|marmelade|konfitüre|remoulade|grütze|hirse|rauke|tapenade|bouillabaisse|bolognese|kurkumawurzel)$/.test(key) ? key + "n" : key;
+    t = t.replace(/ ([a-zäöü][^ ()]+)$/, function (x, w) { return /(?:et|elt|ert|ckt|cht|ig|isch)$/.test(w) && !/gericht$|frucht$|hecht$/.test(w) ? x : " " + w.charAt(0).toUpperCase() + w.slice(1); }); // „Italienische Kräuter“
     return t.charAt(0).toUpperCase() + t.slice(1);
   }
 

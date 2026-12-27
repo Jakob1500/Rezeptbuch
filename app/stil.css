@@ -122,8 +122,8 @@ a.btn { text-decoration: none; }
 .btn.ghost { background: none; color: var(--brand-text); min-height: 44px; }
 .checkrow { cursor: pointer; } .checkrow input { width: 22px; height: 22px; accent-color: var(--brand); flex: none; }
 .btn.danger { background: none; color: var(--danger); }
-.btn svg { width: 20px; height: 20px; }
-.btnrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn svg { width: 20px; height: 20px; flex: none; }
+.btnrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(8.2rem, 50% - 6px)), 1fr)); gap: 10px; } /* zwei nebeneinander, bei großer Schrift untereinander statt Umbruch im Wort */
 
 /* Anleitung beim ersten Gebrauch */
 
@@ -133,7 +133,7 @@ a.btn { text-decoration: none; }
 .facts { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface); border-radius: var(--r-group); }
 .fact { padding: 14px 12px; display: grid; gap: 2px; text-align: center; }
 .fact + .fact { border-left: 1px solid var(--line); }
-.fact b { font-size: 1.45rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; line-height: 1.15; }
+.fact b { font-size: min(1.45rem, 6.2vw); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; line-height: 1.15; }
 .fact span { font-size: 0.78rem; color: var(--muted); }
 .stepper { display: inline-flex; align-items: center; gap: 4px; background: var(--surface-2); border-radius: 999px; padding: 3px; }
 .stepper button { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--surface); font-size: 1.2rem; font-weight: 600; display: grid; place-items: center; }
@@ -224,9 +224,9 @@ body.mitfab .app { padding-bottom: calc(var(--tabbar-h) + 92px + env(safe-area-i
 /* Dunkel: Fenster heben sich klar vom Hintergrund ab (Jakob, Rundgang 25.12.2026) */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.sheet, .coach .card) { --bg: #26231F; --surface: #37332E; --surface-2: #48433D; --line: #565048; --muted: #C2BBB0; box-shadow: 0 0 0 1px #5A534A, 0 -12px 40px rgba(0,0,0,.6); } :root:not([data-theme="light"]) .schleier { background: rgba(0,0,0,.66); } }
 :root[data-theme="dark"] :is(.sheet, .coach .card) { --bg: #26231F; --surface: #37332E; --surface-2: #48433D; --line: #565048; --muted: #C2BBB0; box-shadow: 0 0 0 1px #5A534A, 0 -12px 40px rgba(0,0,0,.6); } :root[data-theme="dark"] .schleier { background: rgba(0,0,0,.66); }
-.neuwahl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.neuwahl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(8.6rem, 50% - 6px)), 1fr)); gap: 10px; }
 .neuwahl button { border: 0; border-radius: var(--r-group); background: var(--surface); padding: 18px; min-height: 150px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; text-align: left; overflow-wrap: anywhere; }
-.neuwahl button svg { width: 28px; height: 28px; color: var(--brand-text); } .neuwahl b { display: block; font-size: 1.1rem; font-weight: 650; line-height: 1.2; } .neuwahl b + span { display: block; margin-top: 4px; font-size: .9rem; color: var(--muted); }
+.neuwahl button svg { flex: none; width: 28px; height: 28px; color: var(--brand-text); } .neuwahl b { display: block; font-size: 1.1rem; font-weight: 650; line-height: 1.2; } .neuwahl b + span { display: block; margin-top: 4px; font-size: .9rem; color: var(--muted); }
 .neuwahl .gross { grid-column: 1 / -1; min-height: 168px; background: var(--brand); color: var(--brand-ink); } .neuwahl .gross svg { width: 36px; height: 36px; color: inherit; } .neuwahl .gross b { font-size: 1.4rem; } .neuwahl .gross b + span { color: inherit; font-size: 1rem; }
 .sheet .grab { position: sticky; top: -10px; z-index: 5; touch-action: none; height: 30px; margin: -10px -16px -12px; background: linear-gradient(var(--bg) 70%, transparent); display: grid; place-items: center; } /* bleibt beim Scrollen oben: immer greifbar */
 .sheet .grab::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--muted) 55%, var(--bg)); }
@@ -326,7 +326,7 @@ a { color: var(--accent); }
 .wspalten .ibtn, .wkarten .ibtn { position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; background: rgba(40,34,28,.5); color: #fff; }
 .wkarten { display: grid; gap: 12px; } .wkarten .hk .inhalt { min-height: 210px; padding: 18px 20px; justify-content: flex-end; gap: 0; } .wkarten .hk .title { font-size: 1.3rem; } .wkarten .wtag { color: inherit; } .wkarten .hk.ohnebild .inhalt { min-height: 160px; }
 .wkarten .hk .inhalt { padding-right: 64px; } .wkarten .hk.ohnebild .bildf svg { display: none; }
-.kacheln { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(7.2rem, 50% - 6px)), 1fr)); gap: 10px; }
 .kachel { border: 0; background: var(--surface); border-radius: var(--r-group); padding: 16px; min-height: 120px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; text-align: left; color: var(--ink); }
 .kachel { position: relative; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .kachel.wackel { animation: wackel .28s ease-in-out infinite alternate; }
@@ -359,6 +359,7 @@ a { color: var(--accent); }
 .chip.on svg { width: 14px; height: 14px; }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface-2); border-radius: min(var(--r-klein), 14px); padding: 3px; gap: 3px; }
 .seg button { border: 0; background: none; padding: 1px 4px; border-radius: min(var(--r-klein), 11px); min-height: 36px; font-size: 0.88rem; font-weight: 600; color: var(--muted); }
+.seg[aria-label="Sortierung"] button { font-size: min(0.88rem, 5.2vw); white-space: nowrap; }
 .seg button[aria-pressed="true"] { background: var(--hoch); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
 .iconbtn[aria-pressed="true"] { color: var(--accent); }
 .iconbtn.heart[aria-pressed="true"] svg { fill: currentColor; }
@@ -586,7 +587,7 @@ body.bau .app { padding-bottom: calc(var(--panel) + var(--tabbar-h) + 40px); } b
 .kueche .blatt { position: relative; z-index: 3; margin: -28px auto 0; border-radius: 28px 28px 0 0; background: var(--bg); padding: 24px 20px calc(120px + var(--unten)); display: grid; gap: 14px; min-height: 30vh; } .kueche .blatt > *, .kueche .kvoll > * { max-width: 560px; width: 100%; margin-inline: auto; } .kueche .kvoll { padding: calc(env(safe-area-inset-top, 0px) + 44px) 20px calc(120px + var(--unten)); display: grid; gap: 12px; }
 .kueche h1 { margin: 0; font-family: var(--font-display); font-size: 2rem; font-weight: var(--fw-titel); letter-spacing: var(--ls-titel); line-height: 1.1; } .kueche .blatt p, .kueche .kvoll p { margin: 8px 0 0; }
 .kueche .karte { background: var(--surface); border-radius: var(--r-group); padding: 16px 14px 18px; }
-.kraster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; align-items: start; }
+.kraster { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(4.6rem, 33.3% - 7px), 1fr)); gap: 16px 10px; align-items: start; }
 .kg { display: block; border: 0; background: none; padding: 0; text-align: center; font-size: .875rem; line-height: 1.2; font-weight: 600; width: 100%; color: var(--ink); overflow-wrap: anywhere; hyphens: manual; }
 .kg b { display: grid; place-items: center; position: relative; aspect-ratio: 1; border-radius: var(--r-klein); background: #F1ECE4; overflow: hidden; margin-bottom: 7px; transition: transform .2s; }
 .kg b::before { content: ""; position: absolute; inset: 0; border-radius: var(--r-klein); border: 3px solid transparent; z-index: 1; }
@@ -634,7 +635,7 @@ button, summary { -webkit-user-select: none; user-select: none; -webkit-touch-ca
 .info details[open] > .body { animation: einblenden .2s ease; }
 @keyframes einblenden { from { opacity: 0; } }
 /* Lange Wörter brechen um, statt abgeschnitten zu werden */
-.row .main, .row .main > *, .steptext, .stephead, .sheet h2, .sheet p, .topbar h1, .titelzeile, .kachel .title, .toast, .banner .main, .btn { overflow-wrap: anywhere; }
+.row .main, .row .main > *, .steptext, .stephead, .sheet h2, .sheet p, .topbar h1, .titelzeile, .kachel .title, .toast, .banner .main { overflow-wrap: anywhere; } .btn, .sheet .sec-head h2 { overflow-wrap: break-word; }
 .row .main > *, .sheet > *, .cook .body > *, .banner .main { min-width: 0; }
 .timer .btn, .cook .foot2 .btn { overflow-wrap: normal; } /* große Schrift: „Stopp“ und „Zurück“ bleiben ganz */
 .app p, .app b, .hk .wann, .hk .sub, .sheet b { overflow-wrap: anywhere; } .app .cat b, .cat span { overflow-wrap: break-word; }
