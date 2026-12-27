@@ -99,7 +99,7 @@
       EINF.i++; einfZeigen(true);
     } else if (a === "einf-zurueck") { EINF.i = EINF.kuerzer ? EINF.von : Math.max(0, EINF.i - 1); EINF.kuerzer = false; einfZeigen(true); }
     else if (a === "einf-ende") { z["übersprungen ab " + k] = 1; if (UI.einfNochmal) { einfZu(); return; } EINF.kuerzer = true; EINF.von = EINF.i; EINF.i = einfSeiten().indexOf("einwilligung"); einfZeigen(true); }
-    else if (a === "einf-personen") { S.prefs.persons = +el.dataset.v; V.personen(haushaltPortionen()); UI.servings = {}; save("prefs"); einfZeigen(); }
+    else if (a === "einf-personen") { S.prefs.persons = +el.dataset.v; V.personen(haushaltPortionen()); portionenLeer(); save("prefs"); einfZeigen(); }
     else if (a === "einf-diet") { S.prefs.diet = el.dataset.v; save("prefs"); einfZeigen(); }
     else if (a === "einf-ohne") { var w = el.dataset.w, i = S.prefs.ohne.indexOf(w); if (i === -1) S.prefs.ohne.push(w); else S.prefs.ohne.splice(i, 1); save("prefs"); einfZeigen(); }
     else if (a === "einf-weg") { EINF.weg[el.dataset.n] = !EINF.weg[el.dataset.n]; einfZeigen(); }

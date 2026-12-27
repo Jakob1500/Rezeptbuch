@@ -173,7 +173,7 @@
     return appBasis() + "#" + art + "=" + K.paketKodieren(paket);
   }
   function listePaket() {
-    var offen = shoppingItems().concat(extraItems()).filter(function (i) { return !S.shopping.done[i.key] && !i.have; });
+    var offen = listeItems().filter(function (i) { return !S.shopping.done[i.key] && !i.have; });
     return { offen: offen, paket: { v: 1, typ: "liste", von: S.prefs.name || "", z: offen.map(function (i) { return i.text; }) } };
   }
   function wochePaket() {
@@ -256,7 +256,7 @@
     var r = e.recipe, orig = showOrigAllowed() && !!UI.showOrig[id];
     var stepLang = r.steps.length && !r.stepsTranslated && LANG_NAME[K.detectLang(r)] ? K.detectLang(r) : "";
     var hideSteps = !!stepLang && !showOrigAllowed();
-    var serv = UI.servings[id] || defaultServings(r);
+    var serv = portionenWahl(id) || defaultServings(r);
     var base = r.servings || serv;
     var f = base ? serv / base : 1;
     var c = K.completeness(r);
@@ -265,15 +265,15 @@
     var onList = S.shopping.list.some(function (x) { return x.id === id; });
     var kindH = orig ? [] : kindHinweise(id), lastGroup = "", wegN = r.ingredients.filter(function (i) { return i.weg; }).length;
     var ings = r.ingredients.map(function (i, ingN) {
-      var q = i.qty != null ? (i.qtyEstimated ? "≈ " : "") + sq(i, i.qty, f) + (i.qtyMax != null ? "–" + sq(i, i.qtyMax, f) : "") : "";
-      var name = orig && i.nameOriginal ? i.nameOriginal : i.name;
+      var q = (i.qty != null && i.qtyEstimated ? "≈ " : "") + mengeVon(i, f);
+      var name = orig && i.nameOriginal ? i.nameOriginal : nameVon(i, f);
       var have = haveKey(i, f, r);
       var gh = "";
       if ((i.group || "") !== lastGroup) { lastGroup = i.group || ""; gh = '<div class="row ing-group"><span class="main"><span class="small muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.04em">' + esc(lastGroup ? (orig ? lastGroup : K.gruppeDe(lastGroup)) : "Weitere Zutaten") + '</span></span></div>'; }
       var weg = !orig && i.weg;
       return gh + '<div class="row ing' + (weg ? ' erledigt' : '') + '"' + (orig ? '' : ' role="button" tabindex="0" aria-pressed="' + !!weg + '" aria-label="' + esc(name) + (weg ? ' – lässt du weg. Antippen, um es wieder zu nehmen' : ' – antippen, um es wegzulassen') + '" data-a="abhaken" data-id="' + esc(id) + '" data-n="' + ingN + '"') + '>' + (orig || !fnAn("vorrat") ? '<span class="dot' + (have ? " have" : "") + '"><span class="sr">' + (have ? "vorhanden" : "fehlt") + '</span></span>' :
         '<button class="dabtn" data-a="ing-da" data-id="' + esc(id) + '" data-n="' + ingN + '" aria-pressed="' + have + '" aria-label="' + esc(name) + (have ? ': hast du. Antippen, wenn es fehlt' : ': fehlt. Antippen, wenn du es hast') + '"><span class="dot' + (have ? " have" : "") + '">' + ic("check") + '</span></button>') +
-        '<span class="qty">' + esc(clean2(q + " " + unitText(i.unit, i.qty))) + '</span><span class="main"><span>' + esc(name) + (i.optional ? ' <span class="muted small">(optional)</span>' : '') + '</span>' + kindZutat(kindH, ingN) +
+        '<span class="qty">' + esc(q) + '</span><span class="main"><span>' + esc(name) + (i.optional ? ' <span class="muted small">(optional)</span>' : '') + '</span>' + kindZutat(kindH, ingN) +
         ((K.notizZeigen(i) || i.qtyEstimated || i.ergaenzt || i.andereMenge) ? '<span class="sub">' + esc([orig ? i.note : K.notizZeigen(i), i.qtyEstimated ? "Menge geschätzt (im Rezept nicht angegeben)" : "", i.ergaenzt ? (i.ergaenzt === "Blog" ? "nur im Blog" : "nur in der " + i.ergaenzt) + " – ergänzt" : "", i.andereMenge ? "anders: " + i.andereMenge : ""].filter(Boolean).join(" · ")) + '</span>' : '') + (!orig && i.doppelt && !i.doppelt.gewaehlt ? '<span class="doppelt" role="group" aria-label="Im Original doppelt aufgeführt"><span class="small muted">doppelt im Original:</span><button class="chip" data-a="doppelt-wahl" data-id="' + esc(id) + '" data-n="' + ingN + '" data-q="' + i.doppelt.erste + '">' + esc(sq(i, i.doppelt.erste, f)) + '</button><button class="chip" data-a="doppelt-wahl" data-id="' + esc(id) + '" data-n="' + ingN + '" data-q="' + i.doppelt.summe + '">' + esc(sq(i, i.doppelt.summe, f)) + '</button></span>' : '') + '</span>' +
         (!orig && K.ersatzFuer && K.ersatzFuer(i).length ? '<button class="ibtn tausch" data-a="ersatz" data-id="' + esc(id) + '" data-n="' + ingN + '" aria-label="' + esc(i.name) + ' ersetzen" title="Ersetzen">⇄</button>' : '') + '</div>';
     }).join("");
@@ -282,7 +282,7 @@
     var steps = stepList.map(function (s2, k) {
       if (/^## /.test(s2)) return '<li class="head">' + esc(s2.slice(3)) + '</li>';
       num++;
-      var seen = {}, chips = (sMap[k] || []).map(function (n) { var i = r.ingredients[n]; if (!i || seen[i.name]) return ""; seen[i.name] = 1; return '<span' + (i.weg ? ' class="weg"' : '') + '>' + esc(clean2((i.qty != null ? (i.qtyEstimated ? "≈" : "") + sq(i, i.qty, f) + " " : "") + unitText(i.unit, i.qty) + " " + i.name)) + '</span>'; }).join("");
+      var seen = {}, chips = (sMap[k] || []).map(function (n) { var i = r.ingredients[n]; if (!i || seen[i.name]) return ""; seen[i.name] = 1; return '<span' + (i.weg ? ' class="weg"' : '') + '>' + esc(clean2((i.qty != null && i.qtyEstimated ? "≈" : "") + mengeVon(i, f) + " " + nameVon(i, f))) + '</span>'; }).join("");
       return '<li><span class="n">' + num + '</span><span>' + schrittHtml(orig ? s2 : schrittText(s2)) + '</span>' + (chips ? '<span class="ing-chips">' + chips + '</span>' : '') + '</li>';
     }).join("");
     var labelGroups = {};
@@ -324,7 +324,7 @@
       (!r.source.blogUrl && !(r.elsewhere && /bezahlseite|nachricht|kommentar/.test(r.elsewhere.wo)) ? '<a class="btn soft" href="' + esc(netzSucheUrl(r, e)) + '" target="_blank" rel="noopener">' + ic("search") + 'Rezept im Netz suchen</a>' + erklaer("So geht’s", '<p>Sucht mit Qwant (Frankreich) nach „' + esc(titleOf(e)) + '“' + (r.source.account ? ' von @' + esc(r.source.account) : '') + '. Gefundene Seite in Safari teilen → „' + SC_NAME + '“, dann ordnet die App sie diesem Rezept zu.</p>', "So geht’s") + '' : '') +
       (e.input ? '<button class="btn soft" data-a="add-text" data-id="' + esc(id) + '">' + ic("copy") + 'Fehlenden Text einfügen</button>' : '') + '</div>' : "";
     var unitWord = r.servingsUnit && r.servingsUnit !== "Portionen" && r.servingsUnit !== "Portion" ? r.servingsUnit : (serv <= 1 ? "Portion" : "Portionen");
-    var household = !UI.servings[id] && r.servings && serv !== r.servings && serv === haushaltPortionen(esser(id));
+    var household = !portionenWahl(id) && r.servings && serv !== r.servings && serv === haushaltPortionen(esser(id));
     var meta = [];
     if (r.source.account) meta.push("@" + r.source.account);
     if (e.cooked) meta.push(e.cooked === 1 ? "1-mal gekocht" : e.cooked + "-mal gekocht");
@@ -348,7 +348,7 @@
       (r.yieldText ? '<p class="have-line">' + esc(r.yieldText) + '</p>' : '') +
       (m.total ? '<p class="have-line">' + (m.missing ? m.missing + (m.missing === 1 ? " Zutat fehlt" : " Zutaten fehlen") : "Du hast alles zu Hause") + (wegN ? ' · ' + wegN + ' weggelassen' : '') + '</p>' : '') +
       '<div class="group">' + (ings || '<div class="row"><span class="muted">Keine Zutaten erkannt.</span></div>') + '</div>' +
-      (m.missing && fnAn("einkauf") ? '<button class="btn ' + (onList ? "soft" : "accent") + '" data-a="to-list" data-id="' + esc(id) + '">' + ic(onList ? "check" : "bag") + (onList ? "Auf der Einkaufsliste · aktualisieren" : m.missing + " fehlende Zutaten auf die Liste") + '</button>' : '') + '</section>' +
+      (m.missing && fnAn("einkauf") ? '<button class="btn ' + (onList ? "soft" : "accent") + '" data-a="to-list" data-id="' + esc(id) + '">' + ic(onList ? "check" : "bag") + (onList ? "Auf der Einkaufsliste · aktualisieren" : m.missing + (m.missing === 1 ? " fehlende Zutat" : " fehlende Zutaten") + " auf die Liste") + '</button>' : '') + '</section>' +
       (function () { var tage = planDieseWoche().filter(function (t) { return t.ids.indexOf(id) !== -1; }).map(function (t) { return t.name; });
         var heute = e.lastCooked && relDay(e.lastCooked) === "heute";
         return '<div style="display:flex;gap:8px">' + (fnAn("woche") ? '<button class="btn soft" style="flex:1" data-a="plan" data-id="' + esc(id) + '">' + ic("clock") + (tage.length ? 'Geplant: ' + esc(tage.join(", ")) : 'Einplanen') + '</button>' : '') +
@@ -393,20 +393,21 @@
   }
   // Kochmodus: ein Schritt pro Bildschirm, große Schrift, Bildschirm bleibt an
   var wakeLock = null;
-  // Umgerechnete Menge: Stückzahlen (Zwiebeln, Zehen, Dosen …) auf halbe Stück runden, nie unter ½
-  function sq(i, v, f) {
-    var x = v * f;
-    if (f !== 1 && (!i.unit || /^(Stk|Zehe|Dose|Glas|Bund|Pck|Stange|Zweig|Blatt|Scheibe|Becher|Handvoll|Prise)$/.test(i.unit))) x = Math.max(0.5, Math.round(x * 2) / 2);
-    else if (f !== 1) x = K.rundeMenge(x, i.unit);
-    return K.fmtQty(x);
+  // Umgerechnete Menge: Stückzahlen (Zwiebeln, Zehen, Dosen …) auf halbe Stück, Löffel auf Viertel (ab 3 auf halbe), unter 1 kg/l in g/ml
+  function sqZahl(i, v, f) {
+    var x = v * f, u = i.unit || ""; if (f === 1) return x;
+    if (/^(|Stk|Zehe|Dose|Glas|Bund|Pck|Stange|Zweig|Blatt|Scheibe|Becher|Handvoll|Prise)$/.test(u)) return Math.max(0.5, Math.round(x * 2) / 2);
+    if (/^(EL|TL|Tasse)$/.test(u)) return x >= 3 ? Math.round(x * 2) / 2 : Math.max(0.25, Math.round(x * 4) / 4);
+    return K.rundeMenge(x, u);
   }
-  function stepIngredients(r, step, f) {
-    var low = step.toLowerCase();
-    return r.ingredients.filter(function (i) {
-      var w = [i.name, i.nameOriginal || "", i.key].join(" ").toLowerCase().split(/[\s-]+/).filter(function (x) { return x.length > 3; });
-      return w.some(function (x) { return low.indexOf(x.slice(0, Math.max(4, x.length - 2))) !== -1; });
-    }).map(function (i) { return clean2((i.qty != null ? sq(i, i.qty, f) + " " : "") + unitText(i.unit, i.qty) + " " + i.name); });
+  function sq(i, v, f) { return K.fmtQty(sqZahl(i, v, f)); }
+  function mengeVon(i, f) { // „2–3“, „1½ EL“, „150 ml“ – überall gleich: Zutatenliste, Schritte, Kochmodus, Stimme
+    if (i.qty == null) return unitText(i.unit);
+    if (f !== 1 && /^(kg|l)$/.test(i.unit || "") && (i.qtyMax != null ? i.qtyMax : i.qty) * f < 1) return mengeVon({ qty: i.qty * 1000, qtyMax: i.qtyMax != null ? i.qtyMax * 1000 : null, unit: i.unit === "kg" ? "g" : "ml" }, f);
+    var a = sq(i, i.qty, f), b = i.qtyMax != null ? sq(i, i.qtyMax, f) : a;
+    return clean2(a + (b !== a ? "–" + b : "") + " " + unitText(i.unit, sqZahl(i, i.qtyMax != null ? i.qtyMax : i.qty, f)));
   }
+  function nameVon(i, f) { return f !== 1 && i.qty != null && (!i.unit || i.unit === "Stk") ? K.nameZahl(i.name, sqZahl(i, i.qtyMax != null ? i.qtyMax : i.qty, f)) : i.name; } // umgerechnet: „1 Zwiebel“
   // Schritte ohne Zwischenüberschriften; die Überschrift steht über dem Schritt
   // Kochmodus: „Alles bereitlegen“ + alle Schritte; jede Zutat kommt in mindestens einem Schritt vor (K.kochAblauf)
   function cookList(r) {
@@ -419,9 +420,10 @@
     var c = UI.cook; if (!c) { ebeneWeg(); return; }
     (c.besucht = c.besucht || {})[c.step] = 1; (c.aktionen = c.aktionen || []).push(Date.now()); // für die Ausreißer-Prüfung (L)
     var e = S.recipes[c.id], r = e.recipe, cl = cookList(r), k = c.step, last = k === cl.length - 1;
-    var serv = UI.servings[c.id] || defaultServings(r), f = r.servings ? serv / r.servings : 1;
+    if (c.gezeigt !== k) { c.gezeigt = k; c.seit = Date.now(); } kochMerken();
+    var serv = portionenWahl(c.id) || defaultServings(r), f = r.servings ? serv / r.servings : 1;
     var seenC = {}, idx = cl[k].zutaten || (K.stepIngredients(r)[cl[k].k] || []);
-    var ings = idx.map(function (n) { var i = r.ingredients[n]; if (!i || i.weg || seenC[n]) return null; seenC[n] = 1; return clean2((i.qty != null ? (i.qtyEstimated ? "≈ " : "") + sq(i, i.qty, f) + " " : "") + unitText(i.unit, i.qty) + " " + i.name) + ((cl[k].ergaenzt || []).indexOf(n) !== -1 ? " · im Rezept ohne eigenen Schritt" : ""); }).filter(Boolean);
+    var ings = idx.map(function (n) { var i = r.ingredients[n]; if (!i || i.weg || seenC[n]) return null; seenC[n] = 1; return clean2((i.qty != null && i.qtyEstimated ? "≈ " : "") + mengeVon(i, f) + " " + nameVon(i, f)) + ((cl[k].ergaenzt || []).indexOf(n) !== -1 ? " · im Rezept ohne eigenen Schritt" : ""); }).filter(Boolean);
     ebeneMerken();
     $("#layer").innerHTML = '<div class="cook" role="dialog" aria-modal="true" aria-label="Kochmodus"><div class="bar"><button class="iconbtn" data-a="cook-close" aria-label="Kochmodus beenden">' + ic("x") + '</button>' +
       '<span class="stepno">' + (cl[k].bereitlegen ? 'Vorbereitung' : 'Schritt ' + (cl[0].bereitlegen ? k : k + 1) + ' von ' + (cl[0].bereitlegen ? cl.length - 1 : cl.length)) + '</span><span style="width:44px"></span></div>' +
@@ -430,7 +432,7 @@
       (function () { var vh = K.vorheizHinweis(r); return vh && (vh.schritt === cl[k].k || cl[k].bereitlegen && cl[1] && vh.schritt === cl[1].k) ? '<div class="note info"><b>' + ic("flame") + ' ' + esc(vh.text) + '</b><span>Ein späterer Schritt braucht den Ofen.</span></div>' : ''; })() +
       (cl[k].h ? '<p class="stephead">' + esc(cl[k].h) + '</p>' : '') + '<p class="steptext' + (cl[k].t.length > 220 ? ' viel' : '') + '">' + esc(schrittText(cl[k].t)) + '</p>' + (cl[k].bereitlegen ? '<p class="small muted">Alle Zutaten für ' + portionText(serv) + ' ' + (serv <= 1 ? 'Portion' : 'Portionen') + '. In den nächsten Schritten steht jeweils, was du gerade brauchst.</p>' : '') +
       kindSchritt(c.id, cl, k) +
-      (function () { var tm = K.schrittTimer(cl[k].t); return tm.length ? '<div class="timerrow">' + tm.map(function (t) { return '<button class="btn soft" data-a="timer-start" data-min="' + t.min + '" data-t="' + esc(t.text + " · Schritt " + (k + 1)) + '">' + ic("clock") + t.text + ' starten</button>'; }).join("") + '</div>' : ''; })() +
+      (function () { var tm = K.schrittTimer(cl[k].t); return tm.length ? '<div class="timerrow">' + tm.map(function (t) { return '<button class="btn soft" data-a="timer-start" data-min="' + t.min + '" data-t="' + esc(t.text + " · Schritt " + (cl[0].bereitlegen ? k : k + 1)) + '">' + ic("clock") + t.text + ' starten</button>'; }).join("") + '</div>' : ''; })() +
       (ings.length ? '<div class="group kochzutaten">' + ings.map(function (t) { return '<div class="row"><span class="main"><span>' + esc(t) + '</span></span></div>'; }).join("") + '</div>' : '') +
       (last ? '' : '<p class="danach"><b>Danach</b> ' + esc(schrittText(cl[k + 1].t)) + '</p>') + '</div>' +
       '<div class="stimme" id="stimme"></div><div class="foot2"><button class="btn soft" data-a="cook-prev"' + (k === 0 ? ' disabled style="opacity:.4"' : '') + '>Zurück</button>' +
@@ -440,14 +442,40 @@
   }
   // Timer: laufen weiter, auch wenn der Kochmodus geschlossen wird; am Ende Ton, Vibration (wo möglich) und Hinweis
   var timerTick = null, audio = null;
+  function tonAn() {
+    try { if (!audio) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audio = new AC(); } if (audio && audio.state === "suspended") audio.resume(); } catch (e) { audio = null; }
+  }
   function timerStart(min, text) {
     if (!min) return;
-    try { if (!audio) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audio = new AC(); } if (audio && audio.state === "suspended") audio.resume(); } catch (e) { audio = null; }
+    tonAn();
     UI.timers.push({ id: Date.now(), text: text, end: Date.now() + min * 60000, fertig: false });
     if (UI.cook) (UI.cook.aktionen = UI.cook.aktionen || []).push(Date.now(), Date.now() + min * 60000); // ein laufender Timer ist keine Pause
     toast("Timer läuft: " + text.split(" · ")[0]);
-    timerZeigen();
-    if (!timerTick) timerTick = setInterval(timerZeigen, 1000);
+    timerMerken(); timerZeigen(); timerLaufen();
+  }
+  function timerLaufen() { if (UI.timers.length && !timerTick) timerTick = setInterval(timerZeigen, 1000); }
+  function timerMerken() { S.meta.timer = UI.timers.slice(); save("meta"); }
+  function uhrzeit(t) { return new Date(t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); }
+  // Kochmodus und Timer überstehen einen Neustart (iOS beendet Web-Apps im Hintergrund); nach zwölf Stunden zählt der Stand nicht mehr
+  var KOCH_MAX = 12 * 36e5;
+  function kochMerken() {
+    var c = UI.cook; if (!c) delete S.meta.kochen;
+    else S.meta.kochen = { id: c.id, step: c.step, start: c.start, at: Date.now(), besucht: Object.assign({}, c.besucht), aktionen: (c.aktionen || []).slice(-200), spur: c.spur || 0 };
+    save("meta");
+  }
+  function kochLaden() { // beim Start: nur Brauchbares und Frisches behalten
+    var k = S.meta.kochen, jetzt = Date.now(), ok = istObjekt(k) && Object.prototype.hasOwnProperty.call(S.recipes, k.id) && !S.recipes[k.id].verworfen && k.step >= 0 && k.start > 0 && k.at <= jetzt && jetzt - k.at < KOCH_MAX;
+    if (k && !ok) { delete S.meta.kochen; save("meta"); }
+    var t = Array.isArray(S.meta.timer) ? S.meta.timer : [];
+    UI.timers = t.filter(function (x) { return istObjekt(x) && x.end > jetzt - KOCH_MAX && x.end < jetzt + KOCH_MAX && typeof x.text === "string"; }).map(function (x) { return { id: +x.id || x.end, text: x.text, end: x.end, fertig: x.end <= jetzt }; });
+    if (t.length !== UI.timers.length) timerMerken(); timerLaufen();
+  }
+  function kochBanner() {
+    if (UI.cook) return ""; var k = S.meta.kochen && S.recipes[S.meta.kochen.id] ? S.meta.kochen : null, aus = UI.timers.filter(function (t) { return t.fertig; }), an = UI.timers.filter(function (t) { return !t.fertig; }); if (!k && !aus.length) return "";
+    var tx = aus.map(function (t) { return "Timer " + t.text + " war um " + uhrzeit(t.end) + " fertig."; }).concat(k ? an.map(function (t) { return "Timer " + t.text + " läuft bis " + uhrzeit(t.end) + "."; }) : []).join(" "), zu = '<button class="iconbtn" data-a="koch-weg" aria-label="Hinweis ausblenden">' + ic("x") + '</button></div>';
+    if (!k) return '<div class="banner koch">' + ic("clock") + '<div class="main">' + esc(tx) + '</div>' + zu;
+    var cl = cookList(S.recipes[k.id].recipe), n = Math.min(k.step, cl.length - 1), vor = cl[0] && cl[0].bereitlegen ? 1 : 0;
+    return '<div class="banner koch">' + ic("flame") + '<div class="main"><b>' + esc(titleOf(S.recipes[k.id])) + '</b> ' + (n < vor ? 'Vorbereitung' : 'Schritt ' + (n + 1 - vor) + ' von ' + (cl.length - vor)) + '.' + (tx ? ' ' + esc(tx) : '') + '</div><button class="btn accent" data-a="koch-weiter">Weiterkochen</button>' + zu;
   }
   function piep() {
     try { if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) { /* nicht überall */ }
@@ -463,12 +491,12 @@
   }
   function timerZeigen() {
     var now = Date.now();
-    UI.timers.forEach(function (t) { if (!t.fertig && t.end <= now) { t.fertig = true; piep(); if (!UI.cook) toast("Fertig: " + t.text); else if (STIMME.liest || STIMME.hoert) setTimeout(function () { sagen("Der Timer ist fertig: " + t.text.replace(/ · .*/, "")); }, 1400); } });
+    UI.timers.forEach(function (t) { if (!t.fertig && t.end <= now) { t.fertig = true; timerMerken(); piep(); if (!UI.cook) toast((now - t.end > 6e4 ? "Fertig um " + uhrzeit(t.end) : "Fertig") + ": " + t.text); else if (STIMME.liest || STIMME.hoert) setTimeout(function () { sagen("Der Timer ist fertig: " + t.text.replace(/ · .*/, "")); }, 1400); } });
     if (!UI.timers.length && timerTick) { clearInterval(timerTick); timerTick = null; }
     var box = $("#timers"); if (!box) return;
     box.innerHTML = UI.timers.map(function (t) {
       var rest = Math.max(0, Math.round((t.end - now) / 1000)), mm = Math.floor(rest / 60), ss = rest % 60;
-      return '<div class="timer' + (t.fertig ? " fertig" : "") + '"><span class="main"><b>' + (t.fertig ? "Fertig" : mm + ":" + String(ss).padStart(2, "0")) + '</b><span class="small"> ' + esc(t.text) + '</span></span>' +
+      return '<div class="timer' + (t.fertig ? " fertig" : "") + '"><span class="main"><b>' + (t.fertig ? "Fertig" + (now - t.end > 6e4 ? " um " + uhrzeit(t.end) : "") : mm + ":" + String(ss).padStart(2, "0")) + '</b><span class="small"> ' + esc(t.text) + '</span></span>' +
         '<button class="btn soft" style="width:auto" data-a="timer-stop" data-id="' + t.id + '">' + (t.fertig ? "OK" : "Stopp") + '</button></div>';
     }).join("");
   }
@@ -541,10 +569,14 @@
       '<div class="addrow"><input class="input" id="zeit-q" type="number" inputmode="numeric" min="5" max="360" placeholder="Minuten" value="' + (za.min || "") + '" aria-label="Minuten"><button class="btn accent" style="width:auto" data-a="zeit-ok" data-id="' + esc(id) + '">Merken</button></div>' +
       '<button class="btn soft" data-a="close-sheet">Abbrechen</button>');
   }
-  function startCook(id) {
-    UI.cook = { id: id, step: 0, start: Date.now() }; stimmeAlles(); STIMME.liest = !!S.prefs.vorlesen && !!SPRECHEN; renderCook(); wachAn();
+  function kochWeiter() {
+    var k = S.meta.kochen; if (!k || !S.recipes[k.id]) return; tonAn(); UI.detail = k.id; UI.tab = "rezepte";
+    startCook(k.id, { id: k.id, step: Math.max(0, Math.min(k.step, cookList(S.recipes[k.id].recipe).length - 1)), start: k.start, besucht: k.besucht, aktionen: k.aktionen, spur: k.spur }); render(); window.scrollTo(0, 0);
   }
-  function endCook() { stimmeAlles(); UI.cook = null; renderCook(); wachAus(); }
+  function startCook(id, stand) {
+    UI.cook = stand || { id: id, step: 0, start: Date.now() }; stimmeAlles(); STIMME.liest = !!S.prefs.vorlesen && !!SPRECHEN; renderCook(); wachAn();
+  }
+  function endCook() { stimmeAlles(); UI.cook = null; kochMerken(); renderCook(); wachAus(); }
   function clean2(s) { return String(s).replace(/\s+/g, " ").trim(); }
   function fmtG(x) { return x == null ? "–" : String(x).replace(".", ","); }
   function nextHint(r, e) {

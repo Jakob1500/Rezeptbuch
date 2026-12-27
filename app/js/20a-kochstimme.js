@@ -18,9 +18,9 @@
     teile.forEach(function (t, i) { var u = new SpeechSynthesisUtterance(t); u.lang = "de-DE"; if (v) u.voice = v; u.rate = stimmeTempo(); if (i === teile.length - 1) { u.onend = fertig; u.onerror = fertig; } SPRECHEN.speak(u); });
     STIMME.notaus = setTimeout(fertig, 4000 + text.length * 130); // manche Browser melden das Ende nicht
   }
-  function kochZutat(r, i, f) { return clean2((i.qty != null ? (i.qtyEstimated ? "etwa " : "") + sq(i, i.qty, f) + " " : "") + unitText(i.unit, i.qty) + " " + i.name); }
+  function kochZutat(r, i, f) { return clean2((i.qty != null && i.qtyEstimated ? "etwa " : "") + mengeVon(i, f) + " " + nameVon(i, f)); }
   function kochJetzt() {
-    var c = UI.cook, r = S.recipes[c.id].recipe, cl = cookList(r), x = cl[c.step], f = r.servings ? (UI.servings[c.id] || defaultServings(r)) / r.servings : 1, da = {};
+    var c = UI.cook, r = S.recipes[c.id].recipe, cl = cookList(r), x = cl[c.step], f = r.servings ? (portionenWahl(c.id) || defaultServings(r)) / r.servings : 1, da = {};
     var idx = (x.zutaten || K.stepIngredients(r)[x.k] || []).filter(function (n) { if (da[n] || !r.ingredients[n] || r.ingredients[n].weg) return false; return da[n] = 1; });
     return { r: r, cl: cl, x: x, f: f, vor: cl[0].bereitlegen ? 1 : 0, zutaten: idx.map(function (n) { return kochZutat(r, r.ingredients[n], f); }) };
   }
@@ -49,7 +49,7 @@
       case "temperatur": var g = StimmeKern.grad(j.x.t) || j.cl.map(function (x) { return StimmeKern.grad(x.t); }).filter(Boolean)[0]; sag(g ? g + "." : "Im Rezept steht keine Temperatur."); break;
       case "dauer": var d = K.schrittTimer(j.x.t); sag(d.length ? liste(d.map(function (x) { return x.text; })) + "." : "In diesem Schritt steht keine Zeit."); break;
       case "timer": var m = b.min || (K.schrittTimer(j.x.t)[0] || {}).min; if (!m) { sag("Wie lange? Sag zum Beispiel „Timer 10 Minuten“."); break; } var mt = m < 1 ? Math.round(m * 60) + " Sek." : String(Math.round(m * 10) / 10).replace(".", ",") + " Min."; timerStart(m, mt + " · Schritt " + Math.max(1, n + 1 - j.vor)); sag("Timer läuft, " + mt); break;
-      case "timer-weg": var weg = UI.timers.length; UI.timers = []; timerZeigen(); sag(weg ? "Timer gestoppt." : "Es läuft kein Timer."); break;
+      case "timer-weg": var weg = UI.timers.length; UI.timers = []; timerMerken(); timerZeigen(); sag(weg ? "Timer gestoppt." : "Es läuft kein Timer."); break;
       case "timer-rest": var lauf1 = UI.timers.filter(function (x) { return !x.fertig; }); if (!lauf1.length) { stimmeBefehl({ art: "dauer" }); break; } sag(liste(lauf1.map(function (x) { var s = Math.max(0, Math.round((x.end - Date.now()) / 1000)); return s < 90 ? "noch " + s + " Sekunden" : "noch " + Math.round(s / 60) + " Minuten"; })) + "."); break;
       case "langsamer": case "schneller": var i = S.prefs.stimmeTempo >= 0 ? S.prefs.stimmeTempo : 1; S.prefs.stimmeTempo = Math.max(0, Math.min(3, i + (b.art === "schneller" ? 1 : -1))); save("prefs"); sag(b.art === "schneller" ? "Ich lese schneller." : "Ich lese langsamer."); break;
       case "still": stimmeStill(); if (STIMME.hoert) setTimeout(hoerenStart, 250); stimmeStatus("Ich bin still"); break;

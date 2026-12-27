@@ -348,7 +348,7 @@ a { color: var(--accent); }
 @media (max-width: 699px) { .suchleiste + .sec .kachel:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; align-items: center; gap: 12px; } }
 /* Kategorien als Reihe zum Wischen */
 .katreihe { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)); } .katreihe::-webkit-scrollbar { display: none; }
-.katreihe .cat { flex: none; width: 124px; } .katreihe .cat b { font-size: .95rem; }
+.katreihe .cat { flex: none; width: min-content; min-width: 124px; } .katreihe .cat b { font-size: .95rem; }
 .katreihe.fotos .cat { background: none; padding: 0; min-height: 0; gap: 8px; align-content: start; } .katreihe.fotos .bildf { height: 108px; border-radius: var(--r-group); }
 .katreihe.liste .cat { width: auto; min-height: 48px; padding: 10px 16px; align-content: center; } .katreihe.liste .cat > span { display: flex; gap: 8px; align-items: baseline; }
 .fbtn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 14px; border-radius: var(--r-feld); border: 0; background: var(--surface-2); font-weight: 600; font-size: 0.92rem; }
@@ -635,7 +635,7 @@ button, summary { -webkit-user-select: none; user-select: none; -webkit-touch-ca
 /* Lange Wörter brechen um, statt abgeschnitten zu werden */
 .row .main, .row .main > *, .steptext, .stephead, .sheet h2, .sheet p, .topbar h1, .titelzeile, .kachel .title, .toast, .banner .main, .btn { overflow-wrap: anywhere; }
 .row .main > *, .sheet > *, .cook .body > *, .banner .main { min-width: 0; }
-.app p, .app b, .hk .wann, .hk .sub, .sheet b, .cat span { overflow-wrap: anywhere; }
+.app p, .app b, .hk .wann, .hk .sub, .sheet b { overflow-wrap: anywhere; } .app .cat b, .cat span { overflow-wrap: break-word; }
 .hk, .group.empty { grid-template-columns: minmax(0, 1fr); } .hk .inhalt, .hk .inhalt > * { min-width: 0; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-property: opacity, background-color !important; } .drueckt { opacity: .6; } }
 @media (min-width: 700px) { .topbar h1 { font-size: 2.25rem; } }
@@ -761,4 +761,10 @@ html:has(#layer > :is(.dstart, .kueche, .cook)) :is(#app, .tabbar, #fab) { visib
   .rteil .det-oben .titelbild { width: 100%; margin-inline: 0; height: 320px; border-radius: var(--r-group); }
   .cook .bar, .cook .body, .cook .foot2, .stimme { max-width: 960px; }
   .kpseite:has(> .kpkopf) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; } .kpseite:has(> .kpkopf) > * { grid-column: 2; } .kpseite > .kpkopf { grid-column: 1; grid-row: 1 / span 4; } .kpkopf .kpbild { max-height: 460px; }
+}
+/* Kochmodus, Handy quer: Stimme und Knöpfe in eine Zeile, Schritt kleiner – sonst bleiben nur 200 px für den Text */
+@media (orientation: landscape) and (max-height: 480px) {
+  .cook:not(.laden) { grid-template: auto minmax(0, 1fr) auto / minmax(0, 2fr) minmax(0, 3fr); column-gap: 10px; padding-top: max(4px, env(safe-area-inset-top, 0px)); padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+  .cook:not(.laden) > :is(.bar, .body) { grid-column: 1 / -1; max-width: none; } .cook:not(.laden) > :is(.stimme, .foot2) { margin: 0; padding-block: 0; align-self: end; }
+  .cook .body { gap: 12px; padding-block: 6px 10px; } .cook .steptext, .cook .steptext.viel { font-size: 1.35rem; } .cook .kochzutaten .row { min-height: 44px; font-size: 1.05rem; }
 }

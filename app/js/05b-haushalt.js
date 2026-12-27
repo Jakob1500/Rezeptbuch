@@ -5,6 +5,21 @@
   var KI = KinderKern, KIND_OK = 8 * 864e5, ESSER = [["alle", "Alle"], ["gross", "Ohne Kinder"], ["kind", "Nur Kinder"]];
   function kinderListe() { return S.prefs.kinder || []; }
   function haushaltPortionen(wer) { return KI.portionen(S.prefs.persons || 2, kinderListe(), wer || "alle"); }
+  // Am Rezept gewählte Portionen: S.meta.portionen[id] = { n, at }. Bleibt über einen Neustart, solange das Rezept auf der Liste steht, geplant oder eingekauft ist, sonst einen Tag
+  function portionenWahl(id) { var p = S.meta.portionen, x = p && Object.prototype.hasOwnProperty.call(p, id) && p[id]; return x && x.n || 0; }
+  function portionenSetzen(id, n) { var p = S.meta.portionen = istObjekt(S.meta.portionen) ? S.meta.portionen : {}; if (n) p[id] = { n: n, at: Date.now() }; else delete p[id]; save("meta"); }
+  function portionenLeer() { S.meta.portionen = {}; save("meta"); }
+  function portionenSichern(p) { // aus Speicher oder Sicherung: nur bekannte Rezepte und sinnvolle Zahlen
+    var o = {}; if (istObjekt(p)) Object.keys(p).forEach(function (id) { var x = p[id]; if (Object.prototype.hasOwnProperty.call(S.recipes, id) && istObjekt(x) && typeof x.n === "number" && x.n >= 0.5 && x.n <= 100) o[id] = { n: x.n, at: x.at > 0 && x.at <= Date.now() ? +x.at : Date.now() }; }); return o;
+  }
+  function portionenAufraeumen(sofort) { // sofort = Rezepte, die gerade von der Liste kamen
+    var alt = S.meta.portionen = portionenSichern(S.meta.portionen), ok = S.meta.planOk || {}, heute = tagKey(new Date()), n = 0;
+    Object.keys(alt).forEach(function (id) {
+      if (S.shopping.list.some(function (x) { return x.id === id; }) || (S.meta.mahl || []).some(function (m) { return m.id === id; }) || Object.keys(S.plan).some(function (d) { return d >= heute && S.plan[d].indexOf(id) !== -1 && !ok[d + "|" + id]; })) return;
+      if (sofort ? sofort.indexOf(id) !== -1 : Date.now() - alt[id].at > 864e5) { delete alt[id]; n++; }
+    });
+    if (n) save("meta");
+  }
   function portionText(n) { return String(n).replace(".", ","); }
   function kinderText(n) { return n + (n === 1 ? " Kind" : " Kinder"); }
   function haushaltText(wer) {
@@ -15,7 +30,7 @@
   function esserTag(id, d) { if (d) return d; var t = fnAn("woche") ? planDieseWoche().filter(function (x) { return x.ids.indexOf(id) !== -1 && !(S.meta.planOk || {})[x.key + "|" + id]; })[0] : null; return t ? t.key : tagKey(new Date()); }
   function esser(id, d) { var m = S.meta.esser; return kinderListe().length && m && Object.keys(m).length && m[esserTag(id, d) + "|" + id] || "alle"; }
   function esserVon(r, d) { var m = S.meta.esser; if (!kinderListe().length || !m || !Object.keys(m).length) return "alle"; var id = Object.keys(S.recipes).filter(function (k) { return S.recipes[k].recipe === r; })[0]; return id ? esser(id, d) : "alle"; }
-  function esserSetzen(id, d, w) { var m = S.meta.esser = S.meta.esser || {}, k = esserTag(id, d) + "|" + id; if (w === "alle") delete m[k]; else m[k] = w; delete UI.servings[id]; planTermine.l = null; save("meta"); }
+  function esserSetzen(id, d, w) { var m = S.meta.esser = S.meta.esser || {}, k = esserTag(id, d) + "|" + id; if (w === "alle") delete m[k]; else m[k] = w; portionenSetzen(id); planTermine.l = null; save("meta"); }
   function esserFeld(id, d, wo) { var w = esser(id, d); return '<div class="seg esser" role="group" aria-label="Wer isst mit?">' + ESSER.map(function (x) { return '<button data-a="kind-esser" data-id="' + esc(id) + '" data-d="' + (d || "") + '" data-w="' + x[0] + '" data-wo="' + (wo || "") + '" aria-pressed="' + (w === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>'; }
   function kinderAufraeumen(heute) { ["esser"].forEach(function (f) { Object.keys(S.meta[f] || {}).forEach(function (k) { if (k.slice(0, 10) < heute) { delete S.meta[f][k]; save("meta"); } }); }); }
 
@@ -64,7 +79,7 @@
       (l.length && !kurz ? '<div class="group"><button class="row" data-a="kind-mehr">' + ic("info") + '<span class="main"><span class="title">Hinweise, Vorlieben und Ideen</span></span>' + ic("chev", "chev") + '</button></div>' : '') + '</div>';
   }
   function kinderMalen() { Array.prototype.forEach.call(document.querySelectorAll("#layer .kinder"), function (d) { d.outerHTML = kinderFelder(!!d.dataset.kurz); }); }
-  function kindGeaendert() { S.meta.kindOk = {}; V.personen(haushaltPortionen()); UI.servings = {}; planTermine.l = null; save("prefs"); save("meta"); render(); kinderMalen(); }
+  function kindGeaendert() { S.meta.kindOk = {}; V.personen(haushaltPortionen()); portionenLeer(); planTermine.l = null; save("prefs"); save("meta"); render(); kinderMalen(); }
   function kindMehrSheet() {
     var l = kinderListe(), aus = S.prefs.kindAus || {}, st = l.map(function (k) { return k.s; }), mag = S.prefs.kindMag || [];
     sheet('<h2>Hinweise und Ideen</h2>' +

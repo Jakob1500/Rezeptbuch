@@ -328,6 +328,22 @@
   {
    "name": "Foto: zwei Spalten werden getrennt gelesen",
    "merkmal": "function spalten("
+  },
+  {
+   "name": "Gewählte Portionen, Kochschritt und laufende Timer überstehen einen Neustart; die Startseite bietet „Weiterkochen“ an",
+   "merkmal": "koch-weiter"
+  },
+  {
+   "name": "Einkaufsliste rundet auf, zählt wie das Rezept, nennt Einzahl und Mehrzahl und legt eigene Einträge mit Rezeptzutaten zusammen",
+   "merkmal": "listeRechnen"
+  },
+  {
+   "name": "„Rückgängig“ nach „Gekocht“ stellt alles wieder her",
+   "merkmal": "gekochtEintragen"
+  },
+  {
+   "name": "Sicherung nimmt Abgehaktes, Gänge und Reihenfolge der Einkaufsliste mit",
+   "merkmal": "function listeSichern"
   }
  ]
 }

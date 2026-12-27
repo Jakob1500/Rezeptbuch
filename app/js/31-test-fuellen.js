@@ -61,7 +61,7 @@
     ["orte", "melden", "funktionen"].forEach(function (k) { if (P[k] != null) S.prefs[k] = P[k]; });
     S.meta = { guides: {}, lastBackup: 0, lastChange: jetzt, setupAsked: false, examples: true, kachelNeu: true, vorratFrage: jetzt, kern: K.VERSION };
     ["tipp", "produkte", "gemeldet", "lernSpaeter", "lernPopupTag", "lernMeme", "dornSeit", "dornStufe", "fehlerSnooze", "shortcutOk", "uebGeladen", "uebInfo"].forEach(function (k) { if (M[k] != null) S.meta[k] = M[k]; });
-    UI.filter = {}; UI.ohne = []; UI.servings = {}; UI.detail = null;
+    UI.filter = {}; UI.ohne = []; UI.detail = null;
     var reihe = F.reihe.filter(function (k) { return F.da[k]; }), i = 0;
     (function weiter() {
       for (var bis = Math.min(reihe.length, i + 5); i < bis; i++) {

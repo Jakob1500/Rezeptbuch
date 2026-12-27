@@ -92,7 +92,7 @@
   }
   function kurzBlock(mine) {
     var art = dz("kurz"), z = []; if (art === "aus") return UI.bau ? '<div class="kurzplatz"></div>' : "";
-    if (fnAn("einkauf")) { var n = shoppingItems().concat(extraItems()).filter(function (i) { return !i.have && !S.shopping.done[i.key]; }).length; z.push(["einkauf", "bag", "Einkauf", n ? n + (n === 1 ? " Ding" : " Dinge") : "Liste leer"]); }
+    if (fnAn("einkauf")) { var n = listeItems().filter(function (i) { return !i.have && !S.shopping.done[i.key]; }).length; z.push(["einkauf", "bag", "Einkauf", n ? n + (n === 1 ? " Ding" : " Dinge") : "Liste leer"]); }
     if (fnAn("vorrat")) { var v = mine.filter(function (e) { var m = missingOf(e.recipe); return m.total >= 3 && !m.missing; }).length; z.push(["vorrat", "jar", "Vorrat", v ? "reicht für " + v : "ansehen"]); }
     if (!z.length) return "";
     if (art === "zeilen") return '<div class="group kurzplatz">' + z.map(function (x) { return '<button class="row" data-a="tab" data-t="' + x[0] + '"><span class="main"><span class="title">' + x[2] + '</span></span><span class="muted">' + x[3] + '</span></button>'; }).join("") + '</div>';
@@ -146,7 +146,7 @@
     planAufraeumen();
     // Höchstens ein Hinweis, über der Woche (Übersetzen wird hier nicht angezeigt)
     var geteilt = UI.shareBanner && !UEB.laeuft ? '<div class="banner">' + ic("share") + '<div class="main"><b>Rezept aus Instagram geteilt?</b> Hier einfügen, dann ist es gespeichert.</div><button class="btn accent" data-a="share-paste">Einfügen</button></div>' : "";
-    var banner = [geteilt, onboardBanner(), designBanner(), lernBanner(), kurzbefehlBanner(), backupBanner()].filter(Boolean)[0] || "";
+    var banner = [kochBanner(), geteilt, onboardBanner(), designBanner(), lernBanner(), kurzbefehlBanner(), backupBanner()].filter(Boolean)[0] || "";
     var neu = mine.slice(0, 3);
     var neuBlock = neu.length ? '<section class="sec"><div class="sec-head"><h2>Neu gespeichert</h2><button class="link" data-a="schnell" data-k="alle">Alle Rezepte</button></div><div class="group">' + neu.map(recipeRow).join("") + '</div></section>' : "";
     if (UI.bau) banner = "";

@@ -110,7 +110,7 @@
   function dateDe(ts) { if (!ts) return "noch nie"; var d = new Date(ts); return d.toLocaleDateString("de-DE", { day: "numeric", month: "long" }) + ", " + d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); }
   function mahlMengen(r, portionen) {
     var f = r.servings ? (portionen || defaultServings(r)) / r.servings : 1, g = {};
-    r.ingredients.forEach(function (i) { if (i.optional || i.teilrezept || i.weg) return; var k = V.schluessel(i), m = K.zutatGramm(i, NW); if (m && !V.istDauer(k, i.aisle)) g[k] = (g[k] || 0) + m * f; });
+    r.ingredients.forEach(function (i) { if (!K.zaehltMit(i)) return; var k = V.schluessel(i), m = K.zutatGramm(i, NW); if (m && !V.istDauer(k, i.aisle)) g[k] = (g[k] || 0) + m * f; });
     return g;
   }
   // Wochenplan reserviert Vorrat (Jakob, 24.12.): alle geplanten, noch nicht gekochten Gerichte ab heute, der Reihe nach
@@ -120,16 +120,15 @@
     var geplant = {}; if (fnAn("woche")) Object.keys(S.plan).forEach(function (d) { if (d >= heute) (S.plan[d] || []).forEach(function (id) { if (!ok[d + "|" + id]) geplant[id] = 1; }); });
     if (fnAn("vorrat")) (S.meta.mahl || []).forEach(function (m) { var e = S.recipes[m.id]; if (e && !geplant[m.id]) l.push({ id: m.id, d: "0", m: m, r: e.recipe, g: mahlMengen(e.recipe, m.s) }); });
     if (fnAn("vorrat") && fnAn("woche")) Object.keys(S.plan).sort().forEach(function (d) { if (d < heute) return; (S.plan[d] || []).forEach(function (id) {
-      var e = S.recipes[id]; if (!e || ok[d + "|" + id]) return; l.push({ id: id, d: d, r: e.recipe, g: mahlMengen(e.recipe, UI.servings[id] || defaultServings(e.recipe, d)) });
+      var e = S.recipes[id]; if (!e || ok[d + "|" + id]) return; l.push({ id: id, d: d, r: e.recipe, g: mahlMengen(e.recipe, portionenWahl(id) || defaultServings(e.recipe, d)) });
     }); });
     return planTermine.l = l;
   }
   // Was ist für andere geplante Gerichte vergeben? Ist das Rezept selbst geplant, zählen nur die Gerichte davor.
   function reserviert(k, r) { var sum = 0; planTermine().some(function (t) { if (t.r === r) return true; sum += t.g[k] || 0; return false; }); return sum; }
   function planGekocht(id) { // gekocht: heutiger, sonst nächster Termin gilt als erledigt und reserviert nichts mehr
-    planTermine.l = null; var t = planTermine().filter(function (x) { return x.id === id; })[0], altT = S.meta.tipp, altM = JSON.stringify(S.meta.mahl || []); S.meta.mahl = (S.meta.mahl || []).filter(function (m) { return m.id !== id; }); if (S.recipes[id]) delete S.recipes[id].kochSpur;
-    if (!t) return null; S.meta.tipp = V.tippMerken(altT, true); var k = t.d + "|" + id; if (!t.m) (S.meta.planOk = S.meta.planOk || {})[k] = 1; planTermine.l = null; save("meta");
-    return function () { S.meta.tipp = altT; S.meta.mahl = JSON.parse(altM); if (S.meta.planOk) delete S.meta.planOk[k]; planTermine.l = null; save("meta"); };
+    planTermine.l = null; var t = planTermine().filter(function (x) { return x.id === id; })[0]; S.meta.mahl = (S.meta.mahl || []).filter(function (m) { return m.id !== id; }); if (S.recipes[id]) delete S.recipes[id].kochSpur;
+    if (!t) return false; S.meta.tipp = V.tippMerken(S.meta.tipp, true); var k = t.d + "|" + id; if (!t.m) (S.meta.planOk = S.meta.planOk || {})[k] = 1; planTermine.l = null; save("meta"); return true;
   }
   // Nach „Einkauf abschließen“: Gerichte, deren Zutaten (fast) alle im Wagen waren, sind ohne Wochenplan reserviert
   function mahlEinkauf() {
@@ -146,7 +145,7 @@
   function kochSpur() {
     if (!UI.cook || !fnAn("vorrat")) return; var id = UI.cook.id, e = S.recipes[id]; if (!e || UI.cook.spur || Date.now() - UI.cook.start < 180000 || UI.cook.step < (cookList(e.recipe).length - 1) * 0.6) return;
     UI.cook.spur = 1; e.kochSpur = Date.now(); save("recipes"); if ((S.plan[tagKey(new Date())] || []).indexOf(id) !== -1) return;
-    var m = (S.meta.mahl || []).filter(function (x) { return x.id === id; })[0]; if (!m) (S.meta.mahl = S.meta.mahl || []).push(m = { id: id, s: UI.servings[id] || defaultServings(e.recipe), at: Date.now() }); m.bis = Date.now() + 4 * 36e5; m.koch = 1; save("meta");
+    var m = (S.meta.mahl || []).filter(function (x) { return x.id === id; })[0]; if (!m) (S.meta.mahl = S.meta.mahl || []).push(m = { id: id, s: portionenWahl(id) || defaultServings(e.recipe), at: Date.now() }); m.bis = Date.now() + 4 * 36e5; m.koch = 1; save("meta");
   }
   // Tag vorbei, niemand hat „Gekocht“ getippt: Die App entscheidet nach Spuren und danach, wie oft hier sonst getippt wird
   function mahlVorbei(x) {
@@ -184,12 +183,25 @@
     var std = K.standardVorrat()[k];
     return { da: std ? !!std.have : /^(wasser|eiswürfel|nudelwasser)$/.test(k), wohlLeer: false };
   }
-  function haveKey(x, faktor, r) { return vorratStand(x, typeof x === "object" ? function () { var g = K.zutatGramm(x, NW); return g == null ? null : g * (faktor || 1); } : null, r ? reserviert(V.schluessel(x), r) : 0).da; }
+  // Bedarf aus einem Vorratsfach wie auf der Einkaufsliste: mehrere Zeilen zusammen, „etwas“ zählt nicht mit, Unumrechenbares = unbekannt
+  function bedarfAus(r, f, vk) {
+    var je = {}, sum = 0; r.ingredients.forEach(function (i) {
+      if (!K.zaehltMit(i) || V.schluessel(i) !== vk) return; var k = K.einkaufsSchluessel(i), g = i.qty == null ? 0 : K.zutatGramm(i, NW);
+      if (!(k in je)) je[k] = 0; je[k] = g == null || je[k] == null ? null : je[k] + g * f;
+    });
+    Object.keys(je).forEach(function (k) { sum = sum == null || !je[k] ? null : sum + je[k]; }); return sum;
+  }
+  function zutatDa(i, r, f, res) { // Optionales braucht nur seine eigene Menge
+    var vk = V.schluessel(i); return vorratStand(i, function () { if (K.zaehltMit(i)) return bedarfAus(r, f, vk); var g = K.zutatGramm(i, NW); return g == null ? null : g * f; }, res).da;
+  }
+  function haveKey(i, faktor, r) { return zutatDa(i, r, faktor || 1, reserviert(V.schluessel(i), r)); }
+  function fehltAus(r, da) { // jede Zutat einmal, auch wenn sie zweimal im Rezept steht
+    var ein = {}, need = r.ingredients.filter(function (i) { var k = K.einkaufsSchluessel(i); return K.zaehltMit(i) && !ein[k] && (ein[k] = 1); }), miss = need.filter(function (i) { return !da(i); });
+    return { missing: miss.length, total: need.length, names: miss.map(function (i) { return i.name; }) };
+  }
   // Wie viele Zutaten fehlen dir für ein Rezept? (Grundvorrat und eigener Vorrat zählen als vorhanden, wenn die Menge wohl reicht)
   function missingOf(r, portionen) {
-    var need = r.ingredients.filter(function (i) { return !i.optional && !i.teilrezept && !i.weg; }), f = r.servings ? (portionen || defaultServings(r)) / r.servings : 1;
-    var miss = need.filter(function (i) { return !haveKey(i, f, r); });
-    return { missing: miss.length, total: need.length, names: miss.map(function (i) { return i.name; }) };
+    var f = r.servings ? (portionen || defaultServings(r)) / r.servings : 1; return fehltAus(r, function (i) { return haveKey(i, f, r); });
   }
   // Großes Zutaten-Verzeichnis (24.12.): eigene Datei, wird nach dem Start im Hintergrund geladen; ohne sie läuft alles wie bisher
   function weltLaden() { fetch("zutaten-welt.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { lebensmittelNamen.l = null; if (K.weltSetzen(j, NW) && UI.detail && !$("#layer").innerHTML) render(); }).catch(function () { /* offline beim ersten Mal: nächster Start */ }); }
@@ -199,8 +211,7 @@
   }
   var UNIT_TEXT = { "Stk": "", "Pck": "Pck.", "Msp": "Msp.", "Messlöffel": "Messl." };
   // Mehrzahl bei Stück-Einheiten: „2 Zehen“, „3 Scheiben“, „2 Dosen“ (12.12.2026)
-  var UNIT_PLURAL = { Zehe: "Zehen", Scheibe: "Scheiben", Dose: "Dosen", Prise: "Prisen", Stange: "Stangen", Zweig: "Zweige", Kugel: "Kugeln", Schale: "Schalen", Tasse: "Tassen", Spritzer: "Spritzer", Würfel: "Würfel", Becher: "Becher", Glas: "Gläser", Blatt: "Blätter", Bund: "Bund", Handvoll: "Handvoll" };
-  function unitText(u, q) { if (q != null && q > 1 && UNIT_PLURAL[u]) return UNIT_PLURAL[u]; return Object.prototype.hasOwnProperty.call(UNIT_TEXT, u) ? UNIT_TEXT[u] : (u || ""); }
+  function unitText(u, q) { if (q != null && q > 1 && K.EINHEIT_MEHRZAHL[u]) return K.EINHEIT_MEHRZAHL[u]; return Object.prototype.hasOwnProperty.call(UNIT_TEXT, u) ? UNIT_TEXT[u] : (u || ""); }
   function ohneOk(r, liste) { return !(liste || []).some(function (w) { return K.enthaeltZutat(r, w); }); }
   function dietOk(r) {
     if (!ohneOk(r, S.prefs.ohne)) return false;

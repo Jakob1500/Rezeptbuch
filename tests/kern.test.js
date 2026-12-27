@@ -1155,5 +1155,14 @@ check("Gericht steht vor „in a … sauce“", /peppers in/i.test(hz.titleOrigi
   const a = h(["200 g Seidentofu", "90 g Naturtofu", "1 Gurke"], ["Den Naturtofu knusprig braten.", "Seidentofu im Mixer pürieren.", "Mit Gurke toppen."]), b = h(["200 g Seidentofu", "90 g Tofu", "1 Gurke"], ["Den Tofu knusprig braten.", "Seidentofu im Mixer pürieren.", "Beide Tofu mit Gurke toppen."]), c = h(["2 Zwiebeln", "3 Frühlingszwiebeln", "200 g Reis"], ["Zwiebeln würfeln und anbraten.", "Reis kochen.", "Frühlingszwiebeln und Zwiebeln darüberstreuen."]);
   check("Ähnliche Zutaten nur, wenn sie gemeint sind", a[0] === "Naturtofu" && a[1] === "Seidentofu" && b[0] === "Tofu" && b[1] === "Seidentofu" && /Seidentofu/.test(b[2]) && c[0] === "Zwiebeln" && /Frühlingszwiebeln/.test(c[2]) && /\+Zwiebeln|^Zwiebeln/.test(c[2]), [a, b, c]);
 }
+{ // Einkaufsliste 27.12.2026: aufrunden, Einzahl/Mehrzahl, Knoblauch in Zehen, eine Zählregel
+  const l = (...rez) => K.shoppingList(rez.map(([z, p], n) => ({ recipe: Object.assign({ title: "R" + n, servings: 2 }, { ingredients: z.map(x => K.parseIngredientLine(x)) }), servings: p || 2 })), {}, NW).map(x => x.text), hat = (n, da, soll) => check("Liste: " + n, soll.every(x => da.includes(x)), da);
+  hat("nie weniger als gebraucht", l([["640 g Mehl", "520 ml Milch"]], [["400 g Mehl", "510 ml Milch"]]), ["1,1 kg Mehl", "1,1 l Milch"]);
+  hat("genau aufgehende Mengen bleiben", l([["600 g Mehl", "0,1 kg Reis"]], [["400 g Mehl", "0,2 kg Reis"]]), ["1 kg Mehl", "300 g Reis"]);
+  hat("Knoblauch in Zehen", l([["20 g Knoblauch"]]), ["ca. 5 Knoblauchzehen"]); hat("Knoblauch gemischt", l([["2 Zehen Knoblauch"]], [["1 Knoblauchzehe"]]), ["ca. 3 Knoblauchzehen"]);
+  hat("Ganzes nur ganz", l([["1 Zwiebel", "1 Dose Kichererbsen", "2-3 Möhren"], 3]), ["2 Zwiebeln", "2 Dosen Kichererbsen", "3–5 Möhren"]); hat("Einzahl", l([["2 Tomaten", "2 Eier", "2 Dosen Mais"], 1]), ["1 Tomate", "1 Ei", "1 Dose Mais"]);
+  check("Einzahl und Mehrzahl", [["Rote Zwiebel", "Rote Zwiebeln"], ["Ei", "Eier"], ["Apfel", "Äpfel"], ["Blumenkohl", "Blumenkohl"], ["Schinken", "Schinken"], ["Walnuss", "Walnüsse"], ["Paprika", "Paprika"], ["Knoblauchzehe", "Knoblauchzehen"]].every(([a, b]) => K.nameZahl(a, 2) === b && K.nameZahl(b, 1) === a && K.nameZahl(b, 2) === b && K.nameZahl(a, 1) === a), ["Ei", "Apfel", "Schinken"].map(x => K.nameZahl(x, 2)));
+  check("Optionales zählt nicht, Doppeltes einmal", l([["200 g Mehl", "1 Bund Petersilie (optional)", "2 EL Butter", "20 g Butter"]]).length === 2);
+}
 console.log(`\n${pass} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);
