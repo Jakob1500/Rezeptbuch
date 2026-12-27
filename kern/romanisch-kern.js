@@ -93,7 +93,9 @@
     var rest = " " + klein(text) + " "; RED[lang].forEach(function (x) { if (typeof x[1] === "string" && !/\$[12]/.test(x[1].replace(/for \$1 minutes/g, "")) && x[1].trim().split(" ").length > 1) rest = rest.split(klein(x[1].replace(/for \$1 minutes/g, "for")).trim()).join(" "); });
     return !/[a-z]/.test(rest.replace(/\b(?:et|y|minutes?|minutos?|puis|luego|and)\b/g, " ")) ? text.replace(/(^|\s)(?:et|y)(?=\s)/gi, "$1and").replace(/minutos?/gi, "minutes").replace(/^\s*[a-z]/, function (b) { return b.toUpperCase(); }) : "";
   }
-  var api = { VERSION: "0.1.0", redewendungen: redewendungen, schonEnglisch: schonEnglisch, sprache: sprache, zeile: zeile, vorbereiten: vorbereiten, schluss: schluss };
+  // Einzelnes fremdes Wort in einem deutschen Text („200 g pollo“) → deutscher Name oder ""
+  function deutsch(x) { var n = klein(x).replace(/\s+/g, " ").trim(); for (var l in BUCH) if (Object.prototype.hasOwnProperty.call(BUCH[l], n)) return BUCH[l][n]; return ""; }
+  var api = { VERSION: "0.1.0", deutsch: deutsch, redewendungen: redewendungen, schonEnglisch: schonEnglisch, sprache: sprache, zeile: zeile, vorbereiten: vorbereiten, schluss: schluss };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.RomanischKern = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

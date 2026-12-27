@@ -47,7 +47,7 @@ const TIER = JSON.parse(fs.readFileSync(path.join(__dirname, "import-allergene.j
 if (zeige === null) {
   TIER.forEach(([n, soll, alle]) => {
     const r = K.analyse({ caption: "Testgericht\n\nZutaten:\n1 Karotte\n2 TL Kurkuma\n" + (/^\d/.test(n) ? "" : "100 g ") + n + "\n\nZubereitung:\n1. Alles verrühren.\n2. 20 Minuten backen." }).recipe;
-    const e = r.diet.includes("vegan") ? "vegan" : r.diet.includes("vegetarisch") ? "vegetarisch" : r.diet.includes("pescetarisch") ? "fisch" : "fleisch", a = r.allergens.slice().sort().join();
+    const e = r.diet.includes("vegan") ? "vegan" : r.diet.includes("vegetarisch") ? "vegetarisch" : r.diet.includes("pescetarisch") ? "fisch" : (r.dietUnsicher || []).length && !r.diet.length ? "unsicher" : "fleisch", a = r.allergens.slice().sort().join();
     if (r.ingredients.length === 3 && e === soll && a === alle.join()) tierGut++; else { rot++; console.log(`✗ ${n}: ${e} [${a}] statt ${soll} [${alle}]`); }
   });
   console.log(`Ernährung und Allergene: ${tierGut} von ${TIER.length} Zutaten`);
