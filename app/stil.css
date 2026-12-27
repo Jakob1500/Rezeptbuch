@@ -240,6 +240,7 @@ body.mitfab .app { padding-bottom: calc(var(--tabbar-h) + 92px + env(safe-area-i
 .banner > svg { width: 24px; height: 24px; flex: none; color: var(--accent); }
 .banner .main { flex: 1; min-width: 0; font-size: 0.9rem; }
 .banner .btn { width: auto; min-height: 40px; padding: 8px 14px; font-size: 0.9rem; }
+.banner.koch { flex-wrap: wrap; } .banner.koch .main b { display: block; } .banner.koch > .btn { order: 1; flex: 1 0 100%; }
 .progress { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
 .progress i { display: block; height: 100%; background: var(--accent); }
 .progress.voll i { background: var(--warn); }

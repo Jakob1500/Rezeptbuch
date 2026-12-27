@@ -192,12 +192,13 @@
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
-    { id: 10, version: "0.20.88", punkte: [
+    { id: 10, version: "0.20.89", punkte: [
       "Alles in einem Reiter: „Kombüse“ zeigt Ideen, Woche und Kategorien. Die Lupe öffnet Suche und Kacheln.",
       "Neu: Der Kompass zeigt, was in deinen Gerichten selten vorkommt. Einschalten unter Einstellungen → „Funktionen“.",
       "Neu: Mahlzeiten kannst du sprechen. Die Erkennung läuft nur auf deinem Gerät.",
       "Neu: Kinder im Haushalt. Portionen und Hinweise passen sich dem Alter an.",
       "Neu: Rezepte aus Büchern fotografieren, über das + unten rechts.",
+      "Neu: Schließt du die App beim Kochen, geht es danach beim selben Schritt weiter. Auch Timer bleiben.",
       "Auf dem iPad nutzt die Kombüse jetzt die ganze Breite." ] },
     { id: 9, version: "0.20.55", punkte: [
       "Geh einmal durch die Küche: Unter „Ich & Haushalt“ → „Deine Küche“ tippst du an, was du hast. 54 Geräte stehen zur Wahl, vom Pürierstab bis zum Gusseisentopf.",
