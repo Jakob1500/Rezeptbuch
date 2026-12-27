@@ -65,6 +65,10 @@ const KART = "Kartoffeltopf B\n\nFür 2 Portionen\n\nZutaten\n1 kg Kartoffeln\n2
   const knopf = await p.$('#app [data-a="to-list"]'); if (knopf) await knopf.click(); await w(300); check("Wieder zwei Portionen, alles da: Liste lässt sich nachziehen", !!knopf && !(await text()).length && (await db("shopping")).list[0].servings === 2, await db("shopping"));
   await akt("clear-list"); await neustart(m => { m.mahl = [{ id: B, s: 2, at: Date.now(), bis: Date.now() + 864e5 }]; }); await akt("delete", { id: B, ok: "1" }, 400); await rueck(); check("Löschen rückgängig: reservierte Zutaten auch", ((await db("meta")).mahl || []).length === 1, (await db("meta")).mahl);
 
+  // ---- Zwei Meldungen kurz hintereinander
+  await akt("to-list", { id: A }); await tab("einkauf"); const kz = (await zeilen()).map(x => x.k); await akt("diesmal-weg", { k: kz[0] }, 500); await akt("have", { k: kz[1] }, 600);
+  const lage = await p.evaluate(() => { const a = document.querySelector(".toast.mitknopf").getBoundingClientRect(), b = document.querySelector(".toast:not(.mitknopf)").getBoundingClientRect(); return [b.bottom <= a.top, b.top > 0]; }); check("Zweite Meldung verdeckt „Rückgängig“ nicht", lage.every(Boolean), lage); await akt("clear-list");
+
   // ---- Große Schrift im Kochmodus
   await akt("cook", { id: B }, 500); await akt("timer-start", { min: "5", t: "5 Min. · Schritt 1" }); await p.setViewportSize({ width: 320, height: 568 }); await p.evaluate(() => { document.documentElement.style.fontSize = "150%"; }); await w(200);
   const um = await p.evaluate(() => [...document.querySelectorAll(".timer .btn, .foot2 .btn")].filter(x => { const r = document.createRange(); r.selectNodeContents(x); return !/\s/.test(x.textContent.trim()) && new Set([...r.getClientRects()].map(q => Math.round(q.top))).size > 1; }).map(x => x.textContent)); check("Große Schrift bei 320 px: „Stopp“, „Zurück“, „Weiter“ ganz", !um.length && await p.evaluate(() => document.querySelector(".cook").scrollWidth <= innerWidth), um);

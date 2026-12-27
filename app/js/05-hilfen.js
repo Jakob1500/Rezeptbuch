@@ -93,6 +93,7 @@
     var ersetzt = document.querySelector(".toast:not(.mitknopf)");
     Array.prototype.forEach.call(document.querySelectorAll(".toast:not(.mitknopf)"), function (x) { x.remove(); }); // Meldungen nicht übereinander stapeln
     var t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg;
+    var k = document.querySelector(".toast.mitknopf:not(.oben)"); if (k) t.style.marginBottom = k.offsetHeight + 8 + "px"; // „Rückgängig“ bleibt lesbar und antippbar
     toastDa(t, ersetzt); setTimeout(function () { toastWeg(t); }, 2200);
   }
   function copy(text, okMsg) {
