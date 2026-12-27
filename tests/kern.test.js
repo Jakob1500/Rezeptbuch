@@ -1187,5 +1187,26 @@ check("Gericht steht vor „in a … sauce“", /peppers in/i.test(hz.titleOrigi
 { const T = t => K.analyse({ caption: t + "\nZutaten:\n400 g Möhren\n1 Zwiebel\n50 g Butter\nZubereitung\n1. Alles 15 Minuten kochen." }).recipe.title;
   ["Lasagne 2.0", "Pasta Nr. 5", "5-Minuten-Nudeln", "3 Käse Pizza", "Chili 2023"].forEach(t => check("Titel mit Zahl bleibt: " + t, T(t) === t, T(t)));
   ["Tag 5", "200 g Nudeln", "Für 4 Personen", "30 Minuten", "Rezept 12"].forEach(t => check("Keine Titelzeile: " + t, T(t) !== t, T(t))); }
+{ // Packung, Netz, Flasche, Pfund (27.12.2026)
+  const g = z => K.zutatGramm(K.parseIngredientLine(z), NW);
+  [["1 Packung Reis", 1000], ["1 Packung Gnocchi", 500], ["1 Beutel Reis", 125], ["1 Packung Spaghetti", 500], ["1 Packung Kirschtomaten", 250], ["1 Packung Linsen (250 g)", 250], ["1 Packung Tofu", 200], ["1 Netz Zwiebeln", 1000], ["2 Flaschen Passata", 1050], ["1 Pfund Hackfleisch", 500], ["ein halbes Pfund Butter", 250],
+    ["1 Päckchen Backpulver", 15], ["1 Pck. Vanillezucker", 8], ["1 Packung Vanillezucker", 8], ["1 Päckchen Hefe", 42], ["1 Päckchen Puderzucker", 15], ["1 Päckchen Sahnesteif", 15]].forEach(([z, soll]) => check("Gewicht: " + z, g(z) === soll, g(z)));
+  const n = K.parseIngredientLine("1 Netz Zwiebeln"), f = K.parseIngredientLine("2 Flaschen Passata"), p = K.parseIngredientLine("1 Pfund Hackfleisch");
+  check("Netz, Flasche und Pfund sind Mengen", n.unit === "Netz" && n.key === "zwiebel" && f.unit === "Flasche" && f.qty === 2 && p.unit === "g" && p.name === "Hackfleisch" && !K.notizZeigen(p) && K.parseIngredientLine("3 Flaschentomaten").name === "Flaschentomaten", [n, f, p]);
+  check("Selbst eingetragenes Packungsgewicht geht vor", K.berechneNaehrwerte({ servings: 1, ingredients: [K.parseIngredientLine("1 Packung Reis")], steps: [] }, NW, null, { zuordnungen: { reis: { art: "eigen", stk: 250, n: { kcal: 100 } } } }).values.kcal === 250);
+}
+{ // Prüfrunde 3 (27.12.2026): mögliche Allergene, Tipps, Titel, Zeit
+  const A = (z, s, t) => K.analyse({ caption: (t || "Test") + "\n\nZutaten:\n200 g Reis\n2 Möhren\n1 Zwiebel\n" + z + "\n\nZubereitung:\n" + (s || "1. Alles kochen.") }).recipe, frei = r => r.labels.map(l => l.label).filter(l => /^(glutenfrei|laktosefrei)$/.test(l));
+  ["1 Packung Vanillepudding", "200 g Schokoladenpudding", "4 Frikadellen", "200 g Bratwurst", "200 g Leberkäse", "1 Cordon bleu", "2 EL Remoulade", "200 g Eis", "1 Packung Soßenpulver", "200 g Fleischsalat", "200 g Köttbullar", "200 g Kekse", "1 Backmischung"].forEach(z => { const r = A(z); check("Weder glutenfrei noch laktosefrei behauptet: " + z, !frei(r).length, [frei(r), r.allergens, r.allergensMoeglich]); });
+  check("Vegane Nuggets: nicht glutenfrei", !frei(A("200 g vegane Nuggets")).length); check("Möglich ist nicht sicher: kein festes Allergen", !A("200 g Bratwurst").allergens.length);
+  let r = A("200 g Rinderhackfleisch"); check("Eindeutiges bleibt glutenfrei und laktosefrei", frei(r).length === 2 && !r.allergensMoeglich, frei(r));
+  ["100 g Tigernüsse", "50 g Erdmandeln", "2 EL Erdmandelmehl"].forEach(z => { r = A(z); check("Keine Schalenfrucht: " + z, !r.allergens.includes("Schalenfrüchte") && r.diet.includes("vegan"), r.allergens); }); check("Mandeln bleiben Schalenfrüchte", A("50 g Mandeln").allergens.includes("Schalenfrüchte") && A("50 g Paranüsse").allergens.includes("Schalenfrüchte"));
+  r = A("1 Rehrücken-Schokolade"); check("Rehrücken-Schokolade ist kein Fleisch", !r.diet.includes("mit Fleisch") && !r.diet.includes("vegan") && A("400 g Rehrücken").diet.includes("mit Fleisch"), r.diet);
+  check("Eis ist kein Ei", K.parseIngredientLine("200 g Eis").name === "Eis" && K.parseIngredientLine("2 eieren").name === "Eier", K.parseIngredientLine("200 g Eis"));
+  r = A("300 g Lachs", "", "*Werbung* Ofenlachs mit Senf & Honig"); check("„*Werbung*“ vor dem Titel", r.title === "Ofenlachs mit Senf & Honig", r.title);
+  r = A("200 g Linsen", "1. Linsen 15 Minuten kochen.", "Linsenpfanne\n4 Portionen, 25 Minuten"); check("„4 Portionen, 25 Minuten“", r.servings === 4 && r.timeTotal === 25 && !r.timeEstimated, [r.servings, r.timeTotal]);
+  const S = "1. Zwiebel anbraten.\n2. Linsen 15 Minuten kochen.";
+  [" Tipp: Mit Zitrone abschmecken.", "\nProfi-Tipp: Linsen über Nacht einweichen.", "\nTipp – Linsen über Nacht einweichen.", "\n(Tipp: Linsen über Nacht einweichen.)", "\n\nTipp:\nLinsen über Nacht einweichen.\nReste einfrieren.", "\n\nTipps\n- Du kannst auch rote Linsen nehmen\n- Reste halten 3 Tage"].forEach(t => { r = A("200 g Linsen", S + t); check("Tipp ist kein Schritt: " + t.trim().slice(0, 25), r.steps.length === 2 && r.steps[1] === "Linsen 15 Minuten kochen." && (r.tipps || []).length > 0, [r.steps, r.tipps]); });
+}
 console.log(`\n${pass} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);
