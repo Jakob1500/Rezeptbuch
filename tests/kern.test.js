@@ -1184,5 +1184,8 @@ check("Gericht steht vor „in a … sauce“", /peppers in/i.test(hz.titleOrigi
   check("Rindfleisch steht bei Fleisch & Fisch", ["Rindfleisch", "Tafelspitz", "Kaninchen"].every(n => K.parseIngredientLine("500 g " + n).aisle === "Fleisch & Fisch"));
   r = A("Bruschetta\n\nIngredienti\n4 fette di pane toscano\n3 pomodori maturi\n1 spicchio d'aglio\n\nPreparazione\nTosta il pane.\nCondisci i pomodori."); check("Italienisch: Beiwort hinten stört nicht", Z(r)[0].includes("Brot") && r.allergens.includes("Gluten"), [Z(r), r.allergens]);
 }
+{ const T = t => K.analyse({ caption: t + "\nZutaten:\n400 g Möhren\n1 Zwiebel\n50 g Butter\nZubereitung\n1. Alles 15 Minuten kochen." }).recipe.title;
+  ["Lasagne 2.0", "Pasta Nr. 5", "5-Minuten-Nudeln", "3 Käse Pizza", "Chili 2023"].forEach(t => check("Titel mit Zahl bleibt: " + t, T(t) === t, T(t)));
+  ["Tag 5", "200 g Nudeln", "Für 4 Personen", "30 Minuten", "Rezept 12"].forEach(t => check("Keine Titelzeile: " + t, T(t) !== t, T(t))); }
 console.log(`\n${pass} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);

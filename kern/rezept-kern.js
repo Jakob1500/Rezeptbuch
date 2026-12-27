@@ -1811,6 +1811,9 @@
         if (!(plainLine.split(/\s+/).length <= 2 && nachHinweis && !looksLikeIngredient(nachHinweis) && lines.slice(i + 2, i + 6).some(function (l) { return HEAD_ING.test(clean(stripEmoji(l))); }))) break;
         continue;
       }
+      // Erste Zeile, direkt darunter „Zutaten“: das ist der Name, auch mit Zahl („Lasagne 2.0“, „Pasta Nr. 5“, „3-Käse-Pizza“; 27.12.2026)
+      if (i === 0 && lines[1] && HEAD_ING.test(clean(stripEmoji(lines[1]))) && /\d/.test(plainLine) && plainLine.length <= 45 && plainLine.split(/\s+/).length <= 5 && !/[.!?:,]$|[#@%€/]|\b(?:portion|person|servings?|kcal|protein|eiweiß|rezept(?:e|idee)?n?\s+(?:für|zum))/i.test(plainLine) &&
+        !/^\d+(?:[.,]\d+)?\s*(?:g|kg|ml|cl|l|el|tl|stk|stück|dosen?|tassen?|cups?|tbsp|tsp|oz|min\.?|minuten|std\.?|stunden?)(?:\s|$)/i.test(plainLine) && !/\b(?:tag|day|teil|part|woche|week|folge|rezept|recipe|nr\.?|no\.?)\s*\d+(?!\s*$)|^(?:tag|day|teil|part|woche|week|folge|rezept|recipe|nr\.?|no\.?)\s*\d/i.test(plainLine) && (hasFoodWord(plainLine) || /^[a-zäöüß-]{4,}\s/i.test(plainLine))) { cands.push({ t: plainLine.replace(/\s+(?:rezept|recipe)(?=\s|$)/i, ""), score: 30 }); break; }
       // Serie "FAVORITE SAUCE NR. 5" + nächste Zeile "Amba" = Gerichtsname
       if (/\b(nr|no)\.?\s*\d+/i.test(plainLine) && lines[i + 1]) {
         var nx = clean(stripEmoji(lines[i + 1]));
