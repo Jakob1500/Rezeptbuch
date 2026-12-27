@@ -22,7 +22,7 @@
 (function (root) {
   "use strict";
 
-  var VERSION = "0.9.8";
+  var VERSION = "0.9.9";
   var SCHEMA_VERSION = 1;
 
   // ---------------------------------------------------------------------------
@@ -1158,8 +1158,8 @@
   var TIPPFEHLER = [[/\borgenao\b|\boregeno\b|\borégano\b/gi, "Oregano"], [/\bpriese\b/gi, "Prise"], [/\bmach (geschmack|belieben|bedarf)\b/gi, "nach $1"],
     [/\bnoriblatter\b/gi, "Noriblätter"], [/\bsaitan\b/gi, "Seitan"], [/\bmajo\b/gi, "Mayo"], [/\bedelsüsse\b/gi, "edelsüß"], [/\bzitronen saft\b/gi, "Zitronensaft"], [/\bsweet[ -]chill?i[ -](?:so(?:ß|ss)e|sauce)(?![a-zäöüß])/gi, "Sweet-Chili-Sauce"],
     [/\blimetten saft\b/gi, "Limettensaft"], [/\bpflanzen milch\b/gi, "Pflanzenmilch"], [/\bairfyer\b|\bairfrier\b|\bairfreyer\b/gi, "Airfryer"], [/\bcaeser\b/gi, "Caesar"],
-    [/\bgeschälft/gi, "geschält"], [/\budn\b/g, "und"], [/\bknobluach\b/gi, "Knoblauch"], [/\bzwiebl\b/gi, "Zwiebel"], [/\bteelöfel\b/gi, "Teelöffel"], [/\besslöfel\b/gi, "Esslöffel"], [/\bpaprikapulfer\b/gi, "Paprikapulver"]];
-  function tippfehler(t) { t = String(t || ""); TIPPFEHLER.forEach(function (x) { t = t.replace(x[0], function (m0, a) { var w = x[1].replace("$1", a || ""); return /^[a-zäöü]/.test(m0) && !/^(Oregano|Noriblätter|Seitan|Mayo|Zitronensaft|Limettensaft|Pflanzenmilch|Airfryer|Caesar|Knoblauch|Zwiebel|Teelöffel|Esslöffel|Paprikapulver|Prise)$/.test(w) ? w.toLowerCase() : w; }); }); return t; }
+    [/\bnudlen\b/gi, "Nudeln"], [/\bkirschtomatn\b/gi, "Kirschtomaten"], [/\btomatn\b/gi, "Tomaten"], [/\bkartofeln?\b/gi, "Kartoffeln"], [/\bhänchen/gi, "Hähnchen"], [/\bhünchen/gi, "Hühnchen"], [/\bparmessan\b/gi, "Parmesan"], [/\bmoz+arel+a\b/gi, "Mozzarella"], [/\bjogurth?\b/gi, "Joghurt"], [/\bgeschälft/gi, "geschält"], [/\budn\b/g, "und"], [/\bknobluach\b/gi, "Knoblauch"], [/\bzwiebl\b/gi, "Zwiebel"], [/\bteelöfel\b/gi, "Teelöffel"], [/\besslöfel\b/gi, "Esslöffel"], [/\bpaprikapulfer\b/gi, "Paprikapulver"]];
+  function tippfehler(t) { t = String(t || ""); TIPPFEHLER.forEach(function (x) { t = t.replace(x[0], function (m0, a) { var w = x[1].replace("$1", a || ""); return /^[a-zäöü]/.test(m0) && !/^(Oregano|Noriblätter|Seitan|Mayo|Zitronensaft|Limettensaft|Pflanzenmilch|Airfryer|Caesar|Knoblauch|Zwiebel|Teelöffel|Esslöffel|Paprikapulver|Prise|Nudeln|Kirschtomaten|Tomaten|Kartoffeln|Hähnchen|Hühnchen|Parmesan|Mozzarella|Joghurt)$/.test(w) ? w.toLowerCase() : w; }); }); return t; }
   function parseIngredientLine(line) {
     var raw = clean(stripEmoji(String(line || "")).replace(/[\u200b-\u200f\u2060-\u2064\ufeff]/g, "").replace(BULLET_RE, "").replace(/[„“”"«»]/g, ""));
     if (!raw) return null;
@@ -2037,6 +2037,9 @@
       var qty = new RegExp("(?<!\\b(?:for|in|of|about|to|or|and|für|von|bis|ca\\.?|etwa|à|x|into|à))(?<!\\d(?=\\s[½¼¾⅓⅔]))\\s(?=(?:\\d+\\s[½¼¾⅓⅔]|\\d+(?:[.,]\\d+)?(?:\\s*[-–]\\s*\\d+)?|\\d+\\/\\d+|[½¼¾])\\s?" + units + "?\\s?[A-ZÄÖÜa-zäöü])(?!\\d+(?:\\s*[-–]\\s*\\d+)?\\s?(?:Minuten|minutes|min|Min|°|cm|mm|hours?|Stunden?|Std|days?|Tage?)\\b)", "g");
       var pieces = line.split(qty);
       // nur trennen, wenn es nach einer Zutatenliste aussieht (mind. 3 Mengen)
+      // „Dafür 1 Zwiebel und 2 Knoblauchzehen in 2 EL Öl anschwitzen, 1 Dose Tomaten dazu …“ ist Anleitung, keine Liste
+      var tun = pieces.filter(function (x) { return /(?:^|\s)(?:und|in|mit)$/i.test(x) || new RegExp("(?:^|\\s)[a-zäöüß]*(?:" + KOCH_STAMM + ")(?:en|ern|eln)(?=[\\s,.!]|$)").test(x) || /\s(?:dazu|rein|hinein|drauf|unterheben)(?=[,.\s]|$)/.test(x); }).length;
+      if (langOfText(line) === "de" && tun >= 3 && tun >= pieces.length * 0.5) return line;
       return pieces.length >= 3 ? pieces.join("\n") : line;
     }).join("\n");
     // Bekannte Zutaten ohne Menge trennen: "1 EL Senf Petersilie, fein gehackt Chiliflocken Brot zum Dippen"
@@ -2206,7 +2209,7 @@
     return EN_IMP.test(st) || EN_ACT.test(st) || DE_ACT.test(stl) || STEP_VERBS.test(st) || DE_VERBS.test(st) || DE_INF_END.test(st) || infHaupt;
   }
   // Zeilen ohne Punkt am Ende (27.12.2026): Endet die Zeile auf ein Kochverb („Zwiebeln würfeln“, „…, Feta drauf“) oder beginnt sie mit einem Befehl, ist sie ein ganzer Schritt
-  var KOCH_STAMM = "wässer|glasier|mahl|träuf|dünst|rühr|meng|tauch|leg|gieß|giess|drück|press|schwenk|streu|heb|brat|koch|back|gar|röst|misch|mix|schneid|würfel|hack|reib|teil|geb|füll|form|roll|knet|träufel|würz|schmeck|kühl|hitz|heiz|wend|dreh|deck|lass|stell|schäl|wasch|spül|tupf|zupf|rupf|schicht|streich|quell|zieh|dämpf|toast|brösel|kleiner|schlag|sieb|lösch|lös|tunk|halb|viertel|köchel|schütt|wickel|steck|ordn|füg|nehm|quirl|sprüh|pinsel|lager|kleb|stampf|hobel|richt|schwitz|schmor|brutzel|bräun|tränk|schöpf|klopf|raspel|kern|stein|pell|putz|trockn|tropf|schmelz|stäub|ruh|geh|warm|wärm|entfern|feiner|falt|flecht|fett|mehl|salz|pfeffer|zucker|süß|säuer|stech|spieß|schnippel|bring|hol|schwenk|weich|setz|klapp|kleid|rast|back|genieß|zerr|fried|frost|frier|tau|press|quetsch|schwemm|pack|umhüll|hüll|wälz|panier|binden|bind|kratz|reduzier|lad|servier|wart|steh|stock|schließ|pochier|saft|mörser|fisch|häut|spalt|kneif|seih";
+  var KOCH_STAMM = "wässer|verfeiner|glasier|mahl|träuf|dünst|rühr|meng|tauch|leg|gieß|giess|drück|press|schwenk|streu|heb|brat|koch|back|gar|röst|misch|mix|schneid|würfel|hack|reib|teil|geb|füll|form|roll|knet|träufel|würz|schmeck|kühl|hitz|heiz|wend|dreh|deck|lass|stell|schäl|wasch|spül|tupf|zupf|rupf|schicht|streich|quell|zieh|dämpf|toast|brösel|kleiner|schlag|sieb|lösch|lös|tunk|halb|viertel|köchel|schütt|wickel|steck|ordn|füg|nehm|quirl|sprüh|pinsel|lager|kleb|stampf|hobel|richt|schwitz|schmor|brutzel|bräun|tränk|schöpf|klopf|raspel|kern|stein|pell|putz|trockn|tropf|schmelz|stäub|ruh|geh|warm|wärm|entfern|feiner|falt|flecht|fett|mehl|salz|pfeffer|zucker|süß|säuer|stech|spieß|schnippel|bring|hol|schwenk|weich|setz|klapp|kleid|rast|back|genieß|zerr|fried|frost|frier|tau|press|quetsch|schwemm|pack|umhüll|hüll|wälz|panier|binden|bind|kratz|reduzier|lad|servier|wart|steh|stock|schließ|pochier|saft|mörser|fisch|häut|spalt|kneif|seih";
   var VERB_ENDE = new RegExp("(?:^|[\\s,(-])(?:(?:an|auf|aus|ein|mit|unter|durch|zu|ab|hinein|heraus|dazu|hinzu|über|darüber|drüber|nach|vor|weg|zusammen|um|ver|zer|be|ent|weiter|her|herunter|glatt|klein|fest|los|kalt|warm|weich|fertig|bereit|gar|vorbei|rein|raus)*" +
     "(?:" + KOCH_STAMM + ")(?:en|ern|eln|n)|[a-zäöüß]{2,}ieren)$");
   var SCHRITT_REST = /(?:^|\s)(?:drauf|drüber|darüber|rein|dazu|raus|drunter|fertig|unterheben|beiseite)$/i;
@@ -2417,6 +2420,9 @@
   function zeilenVorputzen(text) {
     return String(text || "").split("\n").map(function (z) {
       var teile = z.split(/\s+[·•|]\s+/); if (teile.length >= 4 && teile.filter(function (x) { return MENGE_TEIL.test(x); }).length >= 3) z = teile.join("\n");
+      else { // „200 g Linsen, 1 Zwiebel, 2 Karotten, 400 g Tomaten“ ohne „Zutaten:“ davor
+        var kom = z.trim().split(/,\s+(?![^()]*\))/); if (kom.length >= 3 && z.length > 60 && !/[.!?:]\s*$/.test(z.trim()) && kom.every(function (x) { return MENGE_TEIL.test(x) && x.length < 45 && !ganzerSchritt(x) && !/[.!?]\s/.test(x); })) z = kom.join("\n");
+      }
       return z.split("\n").map(function (y) { var t = jeTrennen(y) || befehleTrennen(y); return t ? t.join("\n") : y; }).join("\n");
     }).join("\n");
   }
@@ -2581,6 +2587,8 @@
       var istKopf = function (p) { return p === p.toUpperCase() && /[A-ZÄÖÜ]{3}/.test(p) && !/\d/.test(p) && p.split(/\s+/).length <= 5 && !HEAD_ING.test(p) && !HEAD_STEP.test(p); };
       loose.forEach(function (l, i) {
         var p = clean(stripEmoji(l));
+        if (i === 0 && p.length > 60 && (p.match(/(?:^|\s)(?:\d+|[½¼¾])\s*(?:g|ml|EL|TL|Dosen?|[A-ZÄÖÜ][a-zäöüß]+)(?=\s)/g) || []).length >= 2 && langOfText(p) === "de" && ganzerSchritt(p)) { // Titel, Zutaten und erster Schritt in einem Satz
+          var ab0 = p.search(/(?:^|\s)(?:\d+|[½¼¾])\s*(?:g|ml|EL|TL|Dosen?|[A-ZÄÖÜ][a-zäöüß]+)(?=\s)/); if (/^\s*\d+\s+(?:Portion|Person|Dafür|Minute)/.test(p.slice(ab0))) ab0 = Math.max(ab0, p.slice(ab0 + 3).search(/\s\d/) + ab0 + 3); steps.push(p.slice(ab0).trim()); lastIng = false; return; }
         if (i === 0 && r.title && p.indexOf(r.title) !== -1) return;
         // Abschnitt in GROSSBUCHSTABEN ("VEGANER „KASHK“", "SCHALOTTEN-TOPPING", "SUPPE"); der erste ist meist der Gerichtsname
         // Mehrere Rezepte in einem Beitrag: „1) Kräuterquark“, „2) Guacamole“ werden Abschnitte (K4, 11.12.2026)
@@ -2634,7 +2642,7 @@
         var kurz = p.replace(/\s*\([^)]*\)/g, "").length < 45;
         if ((lastIng || kopfNeu && kopf) && kurz && !/[.!]$/.test(p) && !/^(so|und|dann|jetzt)\b/i.test(p) && !isStepLike(p.replace(/\s*\([^)]*\)/g, ""))) { kopfSetzen("ing"); ingredients.push(l); lastIng = true; return; }
         lastIng = false;
-        if (/^\s*(?:\d+\s*[.)]|[-•]\s*\S.{30,})/.test(stripEmoji(l)) || p.length > 50 || (ingredients.length && (isStepLike(p) || (/[a-zäöüß](en|ern|eln)[.!]$/.test(p) && p.split(/\s+/).length >= 3 && !/^(ich|wir|du|ihr|man)\b/i.test(p)) || /[.!]$/.test(p) && p.split(/\s+/).length >= 2 && DE_INF_END.test(p.replace(/[.!]+$/, "")) && !/^(ich|wir|du|ihr|man)\b/i.test(p)))) { kopfSetzen("step"); steps.push(l); }
+        if (/^\s*(?:\d+\s*[.)]|[-•]\s*\S.{30,})/.test(stripEmoji(l)) || p.length > 50 || ((ingredients.length || steps.length && !/[:|]/.test(p)) && (isStepLike(p) || (/[a-zäöüß](en|ern|eln)[.!]$/.test(p) && p.split(/\s+/).length >= 3 && !/^(ich|wir|du|ihr|man)\b/i.test(p)) || /[.!]$/.test(p) && p.split(/\s+/).length >= 2 && DE_INF_END.test(p.replace(/[.!]+$/, "")) && !/^(ich|wir|du|ihr|man)\b/i.test(p)))) { kopfSetzen("step"); steps.push(l); }
       });
     } else {
       // Nummerierte Schritte vor der Zutatenliste ("REZEPT: 1️⃣ … 2️⃣ … ZUTATEN: …"): vorn einreihen, samt Folgezeilen
@@ -2798,6 +2806,7 @@
       var line = m[1].replace(/\s+of\s+/i, " ");
       if (/\b(minuten|minutes|min|grad|degrees|°)\b/i.test(line)) continue;
       if (/^\S+\s*\S*\s+(?:the\s+|der\s+)?(?:filling|mixture|mix|dough|batter|marinade|füllung|mischung|masse|teig|vulling|mengsel|beslag|deeg)\b/i.test(line)) continue; // „1 tbsp of filling“ ist das Selbstgemachte, keine Zutat
+      line = line.replace(new RegExp("\\s+(?:dazu|rein|hinein|drauf|[a-zäöüß]*(?:" + KOCH_STAMM + ")(?:en|ern|eln))(?=\\s|$).*$"), ""); // „1 EL Butter anbraten“ → Butter
       var ing = parseIngredientLine(line);
       if (ing && ing.unit && !seen[ing.key]) { seen[ing.key] = 1; ing.fromSteps = true; out.push(ing); }
     }
