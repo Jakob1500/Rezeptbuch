@@ -1471,8 +1471,8 @@
   // Caption / Freitext
   // ---------------------------------------------------------------------------
 
-  var HEAD_ING = /^(?:\W*)(zutaten|ingredients|du brauchst|ihr braucht|you need|you['’]?ll need|what you['’]?ll need|what you need|was du brauchst|was ihr braucht|was brauchen wir|was wir brauchen|das brauchst du|benötigt|einkaufsliste|für (?:den|die|das) [a-zäöüß]+\s*:?$)/i;
-  var HEAD_STEP = /^(?:\W*)(zubereitung|anleitung|so geht['’`]?s|so gelingt(?:['’`]?s| (?:das|es|der|die|dein|euer)\b[^:]{0,20})|so wird['’`]?s gemacht|instructions|method|directions|steps|how to make|preparation|schritte|vorgehen)(?![a-zäöüß])/i;
+  var HEAD_ING = /^(?:\W*)(zutate?n|zutaen|ingredients|du brauchst|ihr braucht|you need|you['’]?ll need|what you['’]?ll need|what you need|was du brauchst|was ihr braucht|was brauchen wir|was wir brauchen|das brauchst du|benötigt|einkaufsliste|für (?:den|die|das) [a-zäöüß]+\s*:?$)/i;
+  var HEAD_STEP = /^(?:\W*)(zubereitung|zuberei?t(?:ng|nug|ug)|zubreitung|anleitung|(?:und )?so (?:bereitest|bereitet|machst|macht|kochst|kocht|backst|backt|geht|gehst|wird) (?:du|ihr|man|es|das)\b[^:.!]{0,30}(?=:)|so geht['’`]?s|so gelingt(?:['’`]?s| (?:das|es|der|die|dein|euer)\b[^:]{0,20})|so wird['’`]?s gemacht|instructions|method|directions|steps|how to make|preparation|schritte|vorgehen)(?![a-zäöüß])/i;
   // Reine Zeitzeilen ("Zubereitungszeit: 15 Minuten") sind weder Zutat noch Schritt
   var ZEIT_ZEILE = /^\W*(zubereitungszeit|vorbereitungszeit|arbeitszeit|gesamtzeit|kochzeit|backzeit|garzeit|ruhezeit|wartezeit|prep time|cook time|cooking time|total time|bake time|zeit|time|dauer)\s*:?\s*(ca\.?\s*|~\s*)?\d[^a-zäöüß]{0,3}\s*(min|minuten|minutes|mins?|std|stunden?|h|hours?)\b.{0,30}$/i;
   // Zeilen, die weder Zutat noch Schritt sind
@@ -1774,7 +1774,9 @@
     t = clean(t.split(/\s[|–—]\s|[!?](?:\s|$)|\.\s/)[0]).replace(/[:.,!;\-–]+$/, "");
     // REINE GROSSBUCHSTABEN lesbar machen
     if (t.length > 3 && t === t.toUpperCase() && /[A-ZÄÖÜ]{3}/.test(t)) {
-      t = t.toLowerCase().replace(/(^|[\s\-„"(\/+])([a-zäöüß])/g, function (_, a, b) { return a + b.toUpperCase(); });
+      t = t.toLowerCase().replace(/(^|[\s\-„"(\/+])([a-zäöüß])/g, function (_, a, b) { return a + b.toUpperCase(); })
+        .replace(/süss/gi, function (x) { return x.charAt(0) + "üß"; }).replace(/(gr|Gr)össe/g, "$1öße").replace(/(sp|Sp)iess/g, "$1ieß").replace(/(so|So)sse/g, "$1ße").replace(/(h|H)eiss/g, "$1eiß").replace(/(w|W)eiss/g, "$1eiß").replace(/(kl|Kl)össe/g, "$1öße")
+        .replace(/\s(Aus|Dem|Der|Die|Das|Den|Vom|Mit|Und|Im|In|Für|Ohne|Zum|Zur|Von|Auf|Nach|Oder|And|With|The|Of|For)(?=\s)/g, function (x) { return x.toLowerCase(); });
     }
     return t.replace(/^[a-zäöü]/, function (c) { return c.toUpperCase(); });
   }
@@ -2204,7 +2206,7 @@
     return EN_IMP.test(st) || EN_ACT.test(st) || DE_ACT.test(stl) || STEP_VERBS.test(st) || DE_VERBS.test(st) || DE_INF_END.test(st) || infHaupt;
   }
   // Zeilen ohne Punkt am Ende (27.12.2026): Endet die Zeile auf ein Kochverb („Zwiebeln würfeln“, „…, Feta drauf“) oder beginnt sie mit einem Befehl, ist sie ein ganzer Schritt
-  var KOCH_STAMM = "dünst|rühr|meng|tauch|leg|gieß|giess|drück|press|schwenk|streu|heb|brat|koch|back|gar|röst|misch|mix|schneid|würfel|hack|reib|teil|geb|füll|form|roll|knet|träufel|würz|schmeck|kühl|hitz|heiz|wend|dreh|deck|lass|stell|schäl|wasch|spül|tupf|zupf|rupf|schicht|streich|quell|zieh|dämpf|toast|brösel|kleiner|schlag|sieb|lösch|lös|tunk|halb|viertel|köchel|schütt|wickel|steck|ordn|füg|nehm|quirl|sprüh|pinsel|lager|kleb|stampf|hobel|richt|schwitz|schmor|brutzel|bräun|tränk|schöpf|klopf|raspel|kern|stein|pell|putz|trockn|tropf|schmelz|stäub|ruh|geh|warm|wärm|entfern|feiner|falt|flecht|fett|mehl|salz|pfeffer|zucker|süß|säuer|stech|spieß|schnippel|bring|hol|schwenk|weich|setz|klapp|kleid|rast|back|genieß|zerr|fried|frost|frier|tau|press|quetsch|schwemm|pack|umhüll|hüll|wälz|panier|binden|bind|kratz|reduzier|lad|servier|wart|steh|stock|schließ|pochier|saft|mörser|fisch|häut|spalt|kneif|seih";
+  var KOCH_STAMM = "wässer|glasier|mahl|träuf|dünst|rühr|meng|tauch|leg|gieß|giess|drück|press|schwenk|streu|heb|brat|koch|back|gar|röst|misch|mix|schneid|würfel|hack|reib|teil|geb|füll|form|roll|knet|träufel|würz|schmeck|kühl|hitz|heiz|wend|dreh|deck|lass|stell|schäl|wasch|spül|tupf|zupf|rupf|schicht|streich|quell|zieh|dämpf|toast|brösel|kleiner|schlag|sieb|lösch|lös|tunk|halb|viertel|köchel|schütt|wickel|steck|ordn|füg|nehm|quirl|sprüh|pinsel|lager|kleb|stampf|hobel|richt|schwitz|schmor|brutzel|bräun|tränk|schöpf|klopf|raspel|kern|stein|pell|putz|trockn|tropf|schmelz|stäub|ruh|geh|warm|wärm|entfern|feiner|falt|flecht|fett|mehl|salz|pfeffer|zucker|süß|säuer|stech|spieß|schnippel|bring|hol|schwenk|weich|setz|klapp|kleid|rast|back|genieß|zerr|fried|frost|frier|tau|press|quetsch|schwemm|pack|umhüll|hüll|wälz|panier|binden|bind|kratz|reduzier|lad|servier|wart|steh|stock|schließ|pochier|saft|mörser|fisch|häut|spalt|kneif|seih";
   var VERB_ENDE = new RegExp("(?:^|[\\s,(-])(?:(?:an|auf|aus|ein|mit|unter|durch|zu|ab|hinein|heraus|dazu|hinzu|über|darüber|drüber|nach|vor|weg|zusammen|um|ver|zer|be|ent|weiter|her|herunter|glatt|klein|fest|los|kalt|warm|weich|fertig|bereit|gar|vorbei|rein|raus)*" +
     "(?:" + KOCH_STAMM + ")(?:en|ern|eln|n)|[a-zäöüß]{2,}ieren)$");
   var SCHRITT_REST = /(?:^|\s)(?:drauf|drüber|darüber|rein|dazu|raus|drunter|fertig|unterheben|beiseite)$/i;
@@ -2386,6 +2388,7 @@
       }
       if (readQuantityEcht(P[i])) zut++;
     }
+    while (ab > 1 && zut >= 2 && !/^1\s*[.):]/.test(P[ab]) && !readQuantityEcht(P[ab - 1]) && P[ab - 1].split(/\s+/).length >= 4 && !/:$/.test(P[ab - 1]) && P.slice(0, ab - 1).some(readQuantityEcht) && (ganzerSchritt(P[ab - 1]) || isStepLike(P[ab - 1])) && !fremderSatz(P[ab - 1])) ab--; // der erste Schritt soll nicht vor der Überschrift hängen bleiben
     return ab < 0 ? lines : lines.slice(0, ab).concat(["Zubereitung:"], lines.slice(ab));
   }
   // Nährwertblock („Kalorien: 520 / Eiweiß: 30 g / Fett: 18 g“): nur, wenn mindestens zwei verschiedene Angaben da sind und eine davon keine Zutat sein kann
@@ -2397,7 +2400,28 @@
     return nw.length >= 2 && nw.some(function (l) { return NW_SICHER.test(l); }) ? lines.filter(function (l) { return nw.indexOf(l) === -1; }) : lines;
   }
   function readQuantityEcht(x) { var y = x.replace(BULLET_RE, ""), q = /^\d{1,2}\s*[.):]\s+[^\d]/.test(y) ? null : readQuantity(y); return !!(q && !q.fromWord); }
+  // Zeilen, in denen mehrere Zutaten oder Schritte stecken, vorab trennen (27.12.2026)
+  var MENGE_TEIL = /^\W*(?:ca\.?\s*)?(?:\d|[½¼¾⅓⅔⅛])/;
+  function jeTrennen(z) { // „je 1 EL Chiasamen und Leinsamen“, „1 TL je Salz und Pfeffer“ → eine Zeile je Zutat
+    var m = z.match(/^([\s\-–•*▪️✔️]*)(?:je(?:weils)?|each)\s+((?:\d+(?:[.,\/]\d+)?|[½¼¾])\s*(?:g|ml|EL|TL|Prisen?|Msp\.?|Handvoll|Bund|Zweige?|tbsp|tsp|cups?|pinch)?)\s+(.+)$/i) || z.match(/^([\s\-–•*▪️✔️]*)((?:\d+(?:[.,\/]\d+)?|[½¼¾])\s*(?:g|ml|EL|TL|Prisen?|Msp\.?|Handvoll|Bund|Zweige?|tbsp|tsp|cups?|pinch))\s+(?:je(?:weils)?|each)\s+(.+)$/i);
+    if (!m || /[.!:]$/.test(z.trim())) return null;
+    var t = m[3].split(/\s*(?:,|&|\+|\s(?:und|and|sowie)\s)\s*/).filter(Boolean); if (t.length < 2 || t.some(function (x) { return x.split(/\s+/).length > 3 || /\d/.test(x); })) return null;
+    return t.map(function (x) { return m[1] + m[2] + " " + x; });
+  }
+  function befehleTrennen(z) { // „Cook the orzo for 8 minutes Add the peas Drain and return …“: neuer Befehl beginnt groß
+    var t = clean(stripEmoji(z)); if (t.length < 60 || /[.!?;:]/.test(t.slice(0, -1)) || /[äöüß]/i.test(t) || !EN_IMP.test(t)) return null;
+    var teile = t.split(/(?<=[a-z0-9)])\s+(?=[A-Z][a-z]+ )/), out = [];
+    teile.forEach(function (x) { if (out.length && !(EN_IMP.test(x.replace(/^(?:Then|Now|Next|Finally|Meanwhile) /, "")) && /^\S+$/.test((x.match(EN_IMP) || [""])[0]) || EN_ANFANG.test(x))) out[out.length - 1] += " " + x; else out.push(x); });
+    return out.length >= 3 ? out : null;
+  }
+  function zeilenVorputzen(text) {
+    return String(text || "").split("\n").map(function (z) {
+      var teile = z.split(/\s+[·•|]\s+/); if (teile.length >= 4 && teile.filter(function (x) { return MENGE_TEIL.test(x); }).length >= 3) z = teile.join("\n");
+      return z.split("\n").map(function (y) { var t = jeTrennen(y) || befehleTrennen(y); return t ? t.join("\n") : y; }).join("\n");
+    }).join("\n");
+  }
   function parseText(text, origin) {
+    if (origin !== "ocr") text = zeilenVorputzen(text);
     if (origin === "ocr") {
       // Zeilenumbruch im Bild: "Hokkaido" / "Kürbis" -> "Hokkaido Kürbis"
       var ol = String(text || "").split("\n"), oj = [];
@@ -2575,6 +2599,8 @@
             kopf = tippfehler(kd[2]).replace(/\s*\/\s*(?:bzw\.?|oder)\s*/i, " bzw. ").replace(/\s+optional$/i, " (optional)").replace(/^./, function (c) { return c.toUpperCase(); }) + (kd[1] ? " (optional)" : ""); kopfNeu = true; kopfSicher = true; lastIng = false; return;
           }
         }
+        // „For the mint yogurt“, „Für das Dressing“ ohne Doppelpunkt vor einer Mengenzeile
+        if (/^(?:für (?:den|die|das)|for (?:the|your))\s+[^\d:.!,]{3,32}$/i.test(p) && (function () { var q = readQuantity(clean(stripEmoji(loose[i + 1] || "")).replace(BULLET_RE, "")); return q && !q.fromWord; })()) { ingredients.push(GROUP_MARK + groupName(p)); kopf = ""; kopfNeu = false; lastIng = false; return; }
         // „(optional) Karamellisierte Zwiebel“ vor Mengenzeilen = Abschnitt
         var ko = p.match(/^\(optional\)\s+([A-Za-zÄÖÜäöüß][^:\d]{2,38})$/i);
         if (ko && readQuantity(clean(stripEmoji(loose[i + 1] || "")).replace(BULLET_RE, ""))) { kopf = ko[1] + " (optional)"; kopfNeu = true; kopfSicher = true; lastIng = false; return; }
@@ -2775,6 +2801,8 @@
       var ing = parseIngredientLine(line);
       if (ing && ing.unit && !seen[ing.key]) { seen[ing.key] = 1; ing.fromSteps = true; out.push(ing); }
     }
+    var stk = /(?:^|[\s(,])(\d{1,2}|[½¼])\s+((?:(?:rote|kleine|große|mittelgroße|reife|gelbe|grüne)[nrs]?\s+)?[A-ZÄÖÜ][a-zäöüß]{1,24})(?=[\s,.;)]|$)/g; // „4 Eier hineinschlagen“
+    if (langOfText(t) === "de") while ((m = stk.exec(t)) !== null) { var s1 = parseIngredientLine(m[1] + " " + m[2]); if (s1 && s1.qty && !s1.unit && zutatBekannt(s1) && !seen[s1.key] && !/^(portion|person|minute|stunde|grad|scheibe|stück|teil|teller|glas|tag|mal|hälfte)/i.test(m[2])) { seen[s1.key] = 1; s1.fromSteps = true; out.push(s1); } }
     // Zahl + Zutat ohne Einheit ("juice of 1/2 lemon", "2 Zwiebeln")
     var re2 = /(?:juice of|saft von|saft|zest of|abrieb von)\s+(?:\d+(?:\/\d+)?|½|a|an|one|half(?: a)?|einer?|einer halben|1\/2)\s+(?:organic\s+|bio[- ])?(?:lemons?|limes?|oranges?|zitronen?|limetten?|orangen?)/gi;
     while ((m = re2.exec(t)) !== null) {
@@ -2874,6 +2902,7 @@
       return isInstruction(nackt.replace(/^./, function (c) { return c.toUpperCase(); }), langOfText(nackt), true) || EN_ANFANG.test(nackt) || EN_IMP.test(nackt) || STEP_VERBS.test(s) || DE_VERBS.test(s) || DE_INF_END.test(s) || /\b(we're going to|i'm going to|you want to|wir geben|ich gebe|kommt rein|kommen rein|dazu|hinzu)\b/i.test(s);
     }).map(function (s) { return fToC(sprechPutzen(s).replace(/^(so|and|okay|ok|also|und|jetzt(?! (?:[a-zäöüß]+ (?:ihr|du|wir|ich|man)\b|komm|geb|nehm|mach|schneid|brat|rühr|misch)))\s+/i, "").replace(/\b0\.5(?= [a-zäöüA-ZÄÖÜ])/g, "½").replace(/\b([1-9])\.5(?= [a-zäöüA-ZÄÖÜ])/g, "$1½").replace(/^./, function (c) { return c.toUpperCase(); })); });
     r.title = "";
+    if (r.steps.length > 2 && /\b(?:es gibt|gibt es|gibt['’]?s|zeig\w* (?:ich|euch|dir)|mach\w* (?:ich|wir))\b/i.test(r.steps[0]) && !/\b(?:pfanne|topf|ofen|schüssel|öl|wasser)\b/i.test(r.steps[0])) r.steps.shift(); // „Leute, es gibt Pfannkuchen“
     var intro = sentences.filter(function (s) { return /\b(making|make|machen|gibt es|recipe for|rezept für)\b/i.test(s); })[0];
     var gt = gesprochenerTitel(String(text || "").replace(/\s+/g, " ").trim()); if (gt) r.dishTitle = gt;
     else if (intro) { var dpT = dishPhrase(intro); if (dpT) r.dishTitle = dpT; }
