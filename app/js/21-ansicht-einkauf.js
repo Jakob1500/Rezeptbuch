@@ -98,8 +98,10 @@
     var el = $("#extra-q"), t = el ? el.value.replace(/\s+/g, " ").trim().slice(0, 60) : "";
     if (!t) { if (el) el.focus(); return; }
     S.shopping.extra = S.shopping.extra || [];
-    if (!S.shopping.extra.some(function (x) { return x.t.toLowerCase() === t.toLowerCase(); })) S.shopping.extra.push({ t: t, at: Date.now() });
-    save("shopping"); render();
+    var da = S.shopping.extra.filter(function (x) { return x.t.toLowerCase() === t.toLowerCase(); })[0], wagen = da && S.shopping.done["x:" + da.t];
+    if (!da) S.shopping.extra.push({ t: t, at: Date.now() });
+    else if (wagen) { delete S.shopping.done["x:" + da.t]; if (da.gebucht) delete da.gebucht; else { var vk = extraItem(da).vk; if (vk) einkaufVorrat(vk); } } // wie Haken weg: Vorrat wie vorher
+    save("shopping"); render(); if (da) toast("„" + da.t + "“ " + (wagen ? "ist wieder offen" : "steht schon auf der Liste"));
     var n = $("#extra-q"); if (n) try { n.focus({ preventScroll: true }); } catch (e) { /* egal */ }
   }
   function ohneAdd(liste, sel) {

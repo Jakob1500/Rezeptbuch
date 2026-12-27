@@ -26,7 +26,7 @@
   }
   function tile(e, sub) {
     var r = e.recipe;
-    return '<button class="tile" data-a="open" data-id="' + esc(e.id) + '">' + glyph(r, e) + '<span class="title">' + esc(titleOf(e)) + '</span><span class="sub">' + sub + '</span></button>';
+    return '<button class="tile" data-a="open" data-id="' + esc(e.id) + '">' + glyph(r, e) + '<span class="title">' + titelHtml(e) + '</span><span class="sub">' + sub + '</span></button>';
   }
   function tagKey(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function naechsteTage(n) { var out = [], d = new Date(); d.setHours(12, 0, 0, 0); for (var k = 0; k < n; k++) { out.push(new Date(d)); d.setDate(d.getDate() + 1); } return out; }

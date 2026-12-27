@@ -54,7 +54,7 @@
     var mehr = '<div class="group"><button class="row" data-a="woche-vorschlag">' + ic("clock") + '<span class="main"><span class="title">Weitere Gerichte planen</span><span class="sub">Vorschläge mit gemeinsamen Zutaten</span></span>' + ic("chev", "chev") + '</button></div>';
     if (!rest.length) return '<section class="sec woche">' + kopf + mehr + '</section>';
     return '<section class="sec woche">' + kopf + '<div class="' + (art === "spalten" ? "wspalten" : art === "karten" ? "wkarten" : "group") + '">' + rest.map(function (k) {
-      var e = S.recipes[k.id], t = '<span class="wtag">' + esc(k.tag) + '</span><span class="title">' + esc(titleOf(e)) + '</span>', auf = 'data-a="open" data-id="' + esc(k.id) + '"';
+      var e = S.recipes[k.id], t = '<span class="wtag">' + esc(k.tag) + '</span><span class="title">' + titelHtml(e) + '</span>', auf = 'data-a="open" data-id="' + esc(k.id) + '"';
       if (art === "karten") return '<div class="hk' + (bildUrl(e) ? '' : ' ohnebild') + '">' + bildFlaeche(e) + '<button class="auf" ' + auf + ' aria-label="' + esc(titleOf(e)) + '"></button><div class="inhalt"><div>' + t + '<span class="sub">' + esc(gerichtInfo(k)) + '</span></div></div>' + kauf(k) + '</div>';
       return '<div' + (art === "spalten" ? '' : ' class="wz"') + '><button class="wk-main" ' + auf + '>' + bildFlaeche(e) + '<span style="min-width:0">' + t + '<span class="sub">' + esc(gerichtInfo(k)) + '</span></span></button>' + kauf(k) + '</div>';
     }).join("") + '</div>' + mehr + '</section>';
@@ -84,8 +84,8 @@
     var art = dz("heute"), l = heuteKarten(mine); if (!l.length) return "";
     var karte = function (k) {
       var e = S.recipes[k.id], auf = ' data-a="open" data-id="' + esc(k.id) + '"', titel = esc(titleOf(e)), info = esc(gerichtInfo(k)), kauf = k.d && fnAn("einkauf") && wocheStand(k).missing;
-      if (art === "titel" || art === "wischen") return '<button class="hbild"' + auf + ' aria-label="' + titel + '">' + bildFlaeche(e) + '</button><div class="htext"><div><span class="wann">' + esc(k.tag) + '</span><span class="title">' + titel + '</span><span class="sub">' + info + '</span></div>' + (art === "titel" ? '<button class="btn accent"' + auf + '>Kochen</button>' : '') + '</div>';
-      return '<section class="hk' + (art === "voll" ? ' voll' : '') + (bildUrl(e) ? '' : ' ohnebild') + '">' + bildFlaeche(e) + '<button class="auf"' + auf + ' aria-label="' + titel + '"></button><div class="inhalt">' + (art === "voll" ? kopf : '<span class="wann">' + esc(k.tag) + '</span>') + '<div>' + (art === "voll" ? '<span class="wann">' + esc(k.tag) + '</span>' : '') + '<span class="title">' + titel + '</span><span class="sub">' + info + '</span><div class="hakt"><button class="glasbtn"' + auf + '>' + ic("play") + 'Kochen</button>' + (kauf ? '<button class="glasbtn" data-a="woche-einkauf" data-id="' + esc(k.id) + '">' + ic("bag") + 'Einkaufen</button>' : '') + '</div></div></div></section>';
+      if (art === "titel" || art === "wischen") return '<button class="hbild"' + auf + ' aria-label="' + titel + '">' + bildFlaeche(e) + '</button><div class="htext"><div><span class="wann">' + esc(k.tag) + '</span><span class="title">' + titelHtml(e) + '</span><span class="sub">' + info + '</span></div>' + (art === "titel" ? '<button class="btn accent"' + auf + '>Kochen</button>' : '') + '</div>';
+      return '<section class="hk' + (art === "voll" ? ' voll' : '') + (bildUrl(e) ? '' : ' ohnebild') + '">' + bildFlaeche(e) + '<button class="auf"' + auf + ' aria-label="' + titel + '"></button><div class="inhalt">' + (art === "voll" ? kopf : '<span class="wann">' + esc(k.tag) + '</span>') + '<div>' + (art === "voll" ? '<span class="wann">' + esc(k.tag) + '</span>' : '') + '<span class="title">' + titelHtml(e) + '</span><span class="sub">' + info + '</span><div class="hakt"><button class="glasbtn"' + auf + '>' + ic("play") + 'Kochen</button>' + (kauf ? '<button class="glasbtn" data-a="woche-einkauf" data-id="' + esc(k.id) + '">' + ic("bag") + 'Einkaufen</button>' : '') + '</div></div></div></section>';
     };
     if (art === "wischen") return '<section class="wisch" aria-label="Gerichte zum Wischen">' + l.map(function (k) { return '<div>' + karte(k) + '</div>'; }).join("") + '</section>';
     return art === "titel" ? '<section class="sec">' + karte(l[0]) + '</section>' : karte(l[0]);
@@ -104,7 +104,7 @@
     sheet('<h2>Was hast du noch?</h2><p class="small muted">Zutaten mit Komma trennen.</p>' +
       '<div class="addrow"><input class="input" id="reste-q" placeholder="z. B. Zucchini, Feta, Reis" value="' + esc(q) + '" autocomplete="off" enterkeyhint="search" aria-label="Zutaten, die du hast"><button class="btn accent" style="width:auto" data-a="reste-suchen">Suchen</button></div>' +
       (q ? (res.length ? '<div class="group">' + res.map(function (x) {
-        return '<button class="row" data-a="open" data-id="' + esc(x.e.id) + '"><span class="main"><span class="title">' + esc(titleOf(x.e)) + '</span><span class="sub">Mit ' + esc(x.treffer.join(", ")) + (x.fehlt.length ? ' · es fehlt: ' + esc(x.fehlt.slice(0, 4).join(", ")) + (x.fehlt.length > 4 ? " …" : "") : ' · sonst alles da') + '</span></span>' + ic("chev", "chev") + '</button>';
+        return '<button class="row" data-a="open" data-id="' + esc(x.e.id) + '"><span class="main"><span class="title">' + titelHtml(x.e) + '</span><span class="sub">Mit ' + esc(x.treffer.join(", ")) + (x.fehlt.length ? ' · es fehlt: ' + esc(x.fehlt.slice(0, 4).join(", ")) + (x.fehlt.length > 4 ? " …" : "") : ' · sonst alles da') + '</span></span>' + ic("chev", "chev") + '</button>';
       }).join("") + '</div>' : '<p class="muted">Kein Rezept mit diesen Zutaten.</p>') : '') +
       '<button class="btn soft" data-a="close-sheet">Schließen</button>');
     if (!q) setTimeout(function () { var el = $("#reste-q"); if (el) el.focus(); }, 60);
@@ -123,7 +123,7 @@
     sheet('<h2>Woche vorschlagen</h2><p class="small muted">' + (v.rezepte.length ? 'Diese Rezepte teilen sich Zutaten – das macht die Einkaufsliste kürzer und es bleibt weniger übrig.' : 'Dafür braucht die App mindestens zwei eigene Rezepte mit Zutaten und Schritten.') + '</p>' +
       (v.rezepte.length ? '<div class="group">' + v.rezepte.map(function (e, k) {
         var m = missingOf(e.recipe);
-        return '<button class="row" data-a="open" data-id="' + esc(e.id) + '"><span class="main"><span class="title">' + esc(titleOf(e)) + '</span><span class="sub">' + esc((frei[k] ? frei[k].name + " · " : "") + (m.total ? (m.missing ? m.missing + " fehlen" : "alles da") : "")) + '</span></span>' + ic("chev", "chev") + '</button>';
+        return '<button class="row" data-a="open" data-id="' + esc(e.id) + '"><span class="main"><span class="title">' + titelHtml(e) + '</span><span class="sub">' + esc((frei[k] ? frei[k].name + " · " : "") + (m.total ? (m.missing ? m.missing + " fehlen" : "alles da") : "")) + '</span></span>' + ic("chev", "chev") + '</button>';
       }).join("") + '</div>' + (v.geteilt.length ? '<p class="small">Gemeinsam: ' + esc(v.geteilt.slice(0, 8).join(", ")) + '</p>' : '') + kpWoche(v.rezepte) +
       '<div class="btnrow"><button class="btn accent" data-a="woche-nehmen">' + ic("clock") + 'Einplanen</button><button class="btn soft" data-a="woche-neu">Anderer Vorschlag</button></div>' : '') +
       '<button class="btn ghost" data-a="close-sheet">Schließen</button>');

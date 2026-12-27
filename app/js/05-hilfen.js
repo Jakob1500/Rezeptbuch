@@ -150,7 +150,7 @@
   function kochSpur() {
     if (!UI.cook || !fnAn("vorrat")) return; var id = UI.cook.id, e = S.recipes[id]; if (!e || UI.cook.spur || Date.now() - UI.cook.start < 180000 || UI.cook.step < (cookList(e.recipe).length - 1) * 0.6) return;
     UI.cook.spur = 1; e.kochSpur = Date.now(); save("recipes"); if ((S.plan[tagKey(new Date())] || []).indexOf(id) !== -1) return;
-    var m = (S.meta.mahl || []).filter(function (x) { return x.id === id; })[0]; if (!m) (S.meta.mahl = S.meta.mahl || []).push(m = { id: id, s: portionenWahl(id) || defaultServings(e.recipe), at: Date.now() }); m.bis = Date.now() + 4 * 36e5; m.koch = 1; save("meta");
+    var m = (S.meta.mahl || []).filter(function (x) { return x.id === id; })[0]; if (!m) (S.meta.mahl = S.meta.mahl || []).push(m = { id: id, s: kochPortionen(id), at: Date.now() }); m.bis = Date.now() + 4 * 36e5; m.koch = 1; save("meta");
   }
   // Tag vorbei, niemand hat „Gekocht“ getippt: Die App entscheidet nach Spuren und danach, wie oft hier sonst getippt wird
   function mahlVorbei(x) {
@@ -214,6 +214,8 @@
     var h = new Date().getHours(), n = S.prefs.name ? ", " + S.prefs.name : "";
     return (h < 11 ? "Guten Morgen" : h < 17 ? "Hallo" : "Guten Abend") + n;
   }
+  // Titel als HTML: nur sehr lange Wörter („Süßkartoffelkichererbsencurry“) darf der Browser mit Trennstrich teilen
+  function titelHtml(e) { return esc(titleOf(e)).replace(/[a-zäöüß]{17,}/gi, '<span class="lw" lang="de">$&</span>'); }
   var UNIT_TEXT = { "Stk": "", "Pck": "Pck.", "Msp": "Msp.", "Messlöffel": "Messl." };
   // Mehrzahl bei Stück-Einheiten: „2 Zehen“, „3 Scheiben“, „2 Dosen“ (12.12.2026)
   function unitText(u, q) { if (q != null && q > 1 && K.EINHEIT_MEHRZAHL[u]) return K.EINHEIT_MEHRZAHL[u]; return Object.prototype.hasOwnProperty.call(UNIT_TEXT, u) ? UNIT_TEXT[u] : (u || ""); }
@@ -280,7 +282,7 @@
     var v = verworfene();
     sheet('<h2>Nicht gespeichert</h2><p class="small muted">Rezepte, bei denen du „Nicht speichern“ gewählt hast. Sie bleiben 30 Tage hier und werden dann gelöscht.</p>' +
       (v.length ? '<div class="group">' + v.map(function (e) { var tage = Math.max(0, 30 - Math.floor((Date.now() - e.verworfen) / 864e5));
-        return '<div class="row"><span class="main"><span class="title">' + esc(titleOf(e)) + '</span><span class="sub">noch ' + tage + (tage === 1 ? ' Tag' : ' Tage') + '</span></span>' +
+        return '<div class="row"><span class="main"><span class="title">' + titelHtml(e) + '</span><span class="sub">noch ' + tage + (tage === 1 ? ' Tag' : ' Tage') + '</span></span>' +
           '<button class="btn soft" style="width:auto" data-a="verworfen-doch" data-id="' + esc(e.id) + '" data-keep="1">Doch speichern</button>' +
           '<button class="ibtn" data-a="verworfen-weg" data-id="' + esc(e.id) + '" data-keep="1" aria-label="' + esc(titleOf(e)) + ' endgültig löschen">' + ic("x") + '</button></div>'; }).join("") + '</div>'
         : '<p class="muted">Gerade nichts.</p>') + '<div class="btnrow"><button class="btn" data-a="close-sheet">Fertig</button></div>');
