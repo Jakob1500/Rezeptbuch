@@ -332,7 +332,7 @@
         '<li>Allergene erkennt die App noch nicht zuverlässig genug und zeigt sie deshalb nicht an. Bei Allergien bitte immer die Zutaten selbst prüfen.</li></ul>', false,
         '<p><b>Was die Regeln erkennen:</b> Überschriften (Zutaten, Zubereitung …), Mengen mit Einheiten, Zeiten, Portionen, Backformen, zweisprachige Captions und Text ohne Zeilenumbrüche. Mengen in Tassen rechnet die App in Gramm oder ml um.</p>' +
         '<p><b>Portionen ohne Angabe:</b> Backblech 20 Stück, Springform 12, Kastenform 12 Scheiben, Muffinblech 12, Brownie-Form 9, Auflaufform 4 Portionen; Smoothie und Porridge 1 Portion; sonst geschätzt aus der Gesamtmenge.</p>' +
-        '<p><b>Labels:</b> neun Gruppen (Gang, Ernährung, Zeit, Hauptzutat, Praktisch, Nährwert-Fokus, Aufwand, Küche, Saison). „vegan“ heißt: keine tierische Zutat erkannt. „glutenfrei laut Zutaten“ heißt: keine glutenhaltige Zutat erkannt, keine Garantie.</p>' +
+        '<p><b>Labels:</b> neun Gruppen (Gang, Ernährung, Zeit, Hauptzutat, Praktisch, Nährwert-Fokus, Aufwand, Küche, Saison). „vegan“ heißt: keine tierische Zutat erkannt. „glutenfrei laut Zutaten“ heißt: keine glutenhaltige Zutat erkannt, keine Garantie. Ist eine Zutat unklar, steht kein solches Label da.</p>' +
         '<p><b>Übersetzung:</b> Bergamot (Mozilla) übersetzt auf dem iPhone. Übersetzer und Sprachmodell (ca. ' + UEB_MB + ' MB) liegen auf derselben Adresse wie die App und werden einmalig geladen; die Rezepte verlassen das Gerät nicht. Die App setzt die „Sie“-Form in Rezeptsprache um („Die Nudeln kochen“). Bisher: Englisch → Deutsch.</p>') +
       sec("sparkle", "Was die App lernt",
         '<p>Mit jedem Rezept wird die Erkennung auf deinem iPhone etwas besser – ohne KI und ohne dass etwas dein iPhone verlässt.</p>' +

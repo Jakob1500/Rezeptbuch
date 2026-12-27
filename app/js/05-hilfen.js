@@ -218,6 +218,8 @@
   // Mehrzahl bei Stück-Einheiten: „2 Zehen“, „3 Scheiben“, „2 Dosen“ (12.12.2026)
   function unitText(u, q) { if (q != null && q > 1 && K.EINHEIT_MEHRZAHL[u]) return K.EINHEIT_MEHRZAHL[u]; return Object.prototype.hasOwnProperty.call(UNIT_TEXT, u) ? UNIT_TEXT[u] : (u || ""); }
   function ohneOk(r, liste) { return !(liste || []).some(function (w) { return K.enthaeltZutat(r, w); }); }
+  // Nichts Unpassendes erkannt, aber eine Zutat ist unklar („Brühe“): nachfragen statt „passt nicht“ behaupten (27.12.2026)
+  function nurUnsicher(r) { var d = S.prefs.diet, ev = r.dietEvidence || {}; return !!(r.dietUnsicher || []).length && !ev.meat && !(d !== "pescetarisch" && ev.fish) && !(d === "vegan" && (ev.dairy || ev.egg || ev.honey)); }
   function dietOk(r) {
     if (!ohneOk(r, S.prefs.ohne)) return false;
     var d = S.prefs.diet;
@@ -232,6 +234,7 @@
   function ausblendGrund(r) {
     var w = (S.prefs.ohne || []).filter(function (x) { return K.enthaeltZutat(r, x); });
     if (w.length) return "enthält " + w.join(", ") + " (Zutaten, die du nie willst)";
+    if (!dietOk(r) && nurUnsicher(r)) return "unklar, ob " + S.prefs.diet + ": " + r.dietUnsicher.join(", ");
     if (!dietOk(r)) return "nicht " + S.prefs.diet + " (deine Ernährung)";
     return "";
   }
@@ -247,8 +250,8 @@
   // Neues Rezept passt nicht zur Ernährung: nachfragen, ob es trotzdem in die Kombüse soll (Jakob, 06.11.)
   function ernaehrungFragen(id) {
     var e = S.recipes[id]; if (!e || e.example || !nichtDiaetName() || passtZurDiaet(e.recipe)) return false;
-    var ev = e.recipe.dietEvidence || {}, wo = [ev.meat, ev.fish, ev.dairy, ev.egg, ev.honey].filter(Boolean).join(", ");
-    sheet('<h2>' + esc(nichtDiaetName()) + '</h2><p>„' + esc(titleOf(e)) + '“ passt nicht zu deiner Ernährung (' + esc(S.prefs.diet) + ')' + (wo ? ' – erkannt: ' + esc(wo) : '') + '.</p>' +
+    var ev = e.recipe.dietEvidence || {}, wo = [ev.meat, ev.fish, ev.dairy, ev.egg, ev.honey].filter(Boolean).join(", "), offen = nurUnsicher(e.recipe) ? e.recipe.dietUnsicher.join(", ") : "";
+    sheet('<h2>' + esc(nichtDiaetName()) + '</h2><p>„' + esc(titleOf(e)) + '“ ' + (offen ? 'passt vielleicht nicht zu deiner Ernährung (' + esc(S.prefs.diet) + '). Unklar ist: ' + esc(offen) : 'passt nicht zu deiner Ernährung (' + esc(S.prefs.diet) + ')' + (wo ? ' – erkannt: ' + esc(wo) : '')) + '.</p>' +
       '<p class="small muted">Gespeichert erscheint es überall wie die anderen Rezepte und zusätzlich unter „' + esc(nichtDiaetName()) + '“ in der Suche.</p>' +
       '<div class="btnrow"><button class="btn soft" data-a="ernaehrung-nein" data-id="' + id + '">Nicht speichern</button><button class="btn" data-a="ernaehrung-ja" data-id="' + id + '">Trotzdem speichern</button></div>');
     return true;

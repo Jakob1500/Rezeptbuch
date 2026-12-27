@@ -348,6 +348,10 @@
   {
    "name": "„Gekocht“ am selben Tag zurücksetzen legt die abgezogenen Zutaten wieder in den Vorrat",
    "merkmal": "function entkochen"
+  },
+  {
+   "name": "„vegan“ und „glutenfrei“ nur, wenn jede Zutat bekannt ist; Butter oder Ei nur im Schritt zählen mit",
+   "merkmal": "dietUnsicher"
   }
  ]
 }

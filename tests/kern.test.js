@@ -1164,5 +1164,25 @@ check("Gericht steht vor „in a … sauce“", /peppers in/i.test(hz.titleOrigi
   check("Einzahl und Mehrzahl", [["Rote Zwiebel", "Rote Zwiebeln"], ["Ei", "Eier"], ["Apfel", "Äpfel"], ["Blumenkohl", "Blumenkohl"], ["Schinken", "Schinken"], ["Walnuss", "Walnüsse"], ["Paprika", "Paprika"], ["Knoblauchzehe", "Knoblauchzehen"]].every(([a, b]) => K.nameZahl(a, 2) === b && K.nameZahl(b, 1) === a && K.nameZahl(b, 2) === b && K.nameZahl(a, 1) === a), ["Ei", "Apfel", "Schinken"].map(x => K.nameZahl(x, 2)));
   check("Optionales zählt nicht, Doppeltes einmal", l([["200 g Mehl", "1 Bund Petersilie (optional)", "2 EL Butter", "20 g Butter"]]).length === 2);
 }
+{ // Prüfrunde 2 (27.12.2026)
+  const A = c => K.analyse({ caption: c }).recipe, Z = r => r.ingredients.map(i => [i.qty, i.unit, i.name].filter(x => x != null && x !== "").join(" "));
+  let r = A("Spinatnudeln\n\nZutaten:\n300 g Nudeln\n200 g Spinat\n\nZubereitung:\n1. Nudeln kochen.\n2. Spinat in Butter dünsten und unterheben.");
+  check("Butter nur im Schritt: nicht vegan", !r.diet.includes("vegan") && !r.labels.some(l => l.label === "vegan"), r.diet);
+  r = A("Testpfanne\n\nZutaten:\n300 g Reis\n100 g Quorxi\n\nZubereitung:\n1. Reis kochen.\n2. Quorxi anbraten.");
+  check("Unbekannte Zutat: kein vegan, kein glutenfrei, Name gemerkt", !r.diet.length && /Quorxi/i.test((r.dietUnsicher || []).join()) && !r.labels.some(l => /vegan|vegetarisch|glutenfrei|laktosefrei/.test(l.label)), [r.diet, r.dietUnsicher]);
+  r = A("Asiapfanne\n\nZutaten:\n400 g Hähnchen in Sojasauce\n200 g Reis\n\nZubereitung:\n1. Hähnchen anbraten.\n2. Reis kochen."); check("Pflanzenwort macht Fleisch nicht vegan", r.diet.includes("mit Fleisch"), r.diet);
+  r = A("Müsli\n\nZutaten:\n50 g Haferflocken\nje 1 EL Chiasamen und Leinsamen\n1 TL je Zimt, Kardamom und Ingwer\n\nZubereitung:\n1. Alles verrühren.");
+  check("„je … und …“ wird geteilt", r.ingredients.length === 6 && Z(r).includes("1 EL Leinsamen") && Z(r).includes("1 TL Kardamom"), Z(r));
+  r = A("Linsen-Bolognese\n200 g rote Linsen, 1 Zwiebel, 2 Karotten, 400 g passierte Tomaten, 1 EL Tomatenmark, 250 g Spaghetti\nZwiebel und Karotten fein würfeln und anbraten. Tomatenmark, Linsen und Tomaten zugeben, 15 Min köcheln lassen. Mit Spaghetti servieren.");
+  check("Kommaliste ohne Überschrift", r.ingredients.length === 6 && r.steps.length === 3, [Z(r), r.steps]);
+  r = A("Lemon Orzo\n\nIngredients:\n250 g orzo\n100 g peas\n\nInstructions:\nCook the orzo in salted water for 8 minutes Add the peas for the last two minutes Drain and return to the pan Stir in the lemon juice"); check("Englische Befehle ohne Punkte getrennt", r.steps.length === 4, r.steps);
+  r = A("Lemon soup\n\n3 lemons\n1 onion\n750 ml vegetable broth\n\nStep 1: Roast the onion at 220C for 30 minutes.\nStep 2: Add the broth and simmer.\nStep 3: Blend until smooth."); check("„Step 1:“ ohne Überschriften", r.steps.length === 3, r.steps);
+  r = A("Ofenmöhren\n\nZUTATEN\n500 g Möhren\n1 EL Honig\n\nZUBEREITUNG\n1 Ofen auf 200 Grad vorheizen\n2 Möhren putzen und auf ein Blech legen\n3 Alles 25 Minuten backen"); check("Nummern ohne Punkt sind keine Mengen", r.steps[0] === "Ofen auf 200 Grad vorheizen" && r.steps.length === 3, r.steps);
+  r = A("Knusprige Bohnen 🤤 1 Dose weiße Bohnen abgießen und trocken tupfen. Mit 1 EL Olivenöl und 1 TL Salz mischen. Bei 200 Grad 30 Minuten rösten."); check("Rezept in drei Sätzen", r.ingredients.length === 3 && r.steps.length === 3, [Z(r), r.steps]);
+  r = K.analyse({ transcript: "Moin zusammen, wir kochen heute eine Bohnensuppe. Ihr braucht sechshundert Gramm Rindfleisch, drei Zwiebeln und einen Liter Brühe. Das Fleisch anbraten. Mit Brühe ablöschen und eine Stunde köcheln lassen." }).recipe;
+  check("Gesprochen: Rindfleisch bleibt drin, das Gericht ist keine Zutat", Z(r).join() === "600 g Rindfleisch,3 Zwiebeln,1 l Brühe" && r.diet.includes("mit Fleisch"), [Z(r), r.diet]);
+  check("Rindfleisch steht bei Fleisch & Fisch", ["Rindfleisch", "Tafelspitz", "Kaninchen"].every(n => K.parseIngredientLine("500 g " + n).aisle === "Fleisch & Fisch"));
+  r = A("Bruschetta\n\nIngredienti\n4 fette di pane toscano\n3 pomodori maturi\n1 spicchio d'aglio\n\nPreparazione\nTosta il pane.\nCondisci i pomodori."); check("Italienisch: Beiwort hinten stört nicht", Z(r)[0].includes("Brot") && r.allergens.includes("Gluten"), [Z(r), r.allergens]);
+}
 console.log(`\n${pass} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);

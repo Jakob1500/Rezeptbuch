@@ -33,6 +33,9 @@ function pruefen(f, S) {
   if (s.titel && !r.title.includes(s.titel)) m.push("Titel " + r.title);
   const er = r.labels.filter(x => x.gruppe === "Ernährung").map(x => x.label), d = er.includes("vegan") ? "vegan" : er.includes("vegetarisch") ? "vegetarisch" : er.includes("pescetarisch") ? "fisch" : er.includes("mit Fleisch") ? "fleisch" : "";
   if (s.diet && d !== s.diet) m.push("Ernährung " + d + " statt " + s.diet);
+  (s.allergene || []).forEach(a => { if (!r.allergens.includes(a)) m.push("Allergen fehlt: " + a); });
+  if (s.dietNicht && [].concat(s.dietNicht).includes(d)) m.push("Ernährung " + d);
+  if (s.titelNicht && r.title.includes(s.titelNicht)) m.push("Titel " + r.title);
   if (s.fehlt && !K.completeness(r).missing.includes(s.fehlt)) m.push("nicht als unvollständig gemeldet");
   return m;
 }
@@ -47,7 +50,7 @@ const TIER = JSON.parse(fs.readFileSync(path.join(__dirname, "import-allergene.j
 if (zeige === null) {
   TIER.forEach(([n, soll, alle]) => {
     const r = K.analyse({ caption: "Testgericht\n\nZutaten:\n1 Karotte\n2 TL Kurkuma\n" + (/^\d/.test(n) ? "" : "100 g ") + n + "\n\nZubereitung:\n1. Alles verrühren.\n2. 20 Minuten backen." }).recipe;
-    const e = r.diet.includes("vegan") ? "vegan" : r.diet.includes("vegetarisch") ? "vegetarisch" : r.diet.includes("pescetarisch") ? "fisch" : "fleisch", a = r.allergens.slice().sort().join();
+    const e = r.diet.includes("vegan") ? "vegan" : r.diet.includes("vegetarisch") ? "vegetarisch" : r.diet.includes("pescetarisch") ? "fisch" : (r.dietUnsicher || []).length && !r.diet.length ? "unsicher" : "fleisch", a = r.allergens.slice().sort().join();
     if (r.ingredients.length === 3 && e === soll && a === alle.join()) tierGut++; else { rot++; console.log(`✗ ${n}: ${e} [${a}] statt ${soll} [${alle}]`); }
   });
   console.log(`Ernährung und Allergene: ${tierGut} von ${TIER.length} Zutaten`);
