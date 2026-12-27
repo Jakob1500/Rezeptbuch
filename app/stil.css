@@ -411,8 +411,9 @@ a { color: var(--accent); }
 .coach .dots { display: flex; gap: 6px; }
 .coach .dots i { flex: none; width: 8px; height: 8px; border-radius: 4px; background: var(--line); }
 .coach .dots i.on { width: 20px; background: var(--brand); }
-.coach .act { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
-.coach .act .btn { width: auto; }
+.coach .card { grid-template-columns: minmax(0, 1fr); }
+.coach .act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.coach .act .btn { width: auto; } @media (max-width: 359px) { .coach .act .btn { padding-inline: 12px; } .coach .act .btn.accent { min-width: 0; flex: 1; } }
 .coach .act .btn.accent { min-width: 132px; }
 .coach .card { max-height: calc(100dvh - 32px); overflow-y: auto; }
 .coach .card.mitbild { gap: 10px; }
