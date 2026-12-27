@@ -1,9 +1,36 @@
   // ------------------------------------------------------------------ Barcode: Foto wird nur im Speicher gelesen; an Open Food Facts geht allein die Nummer
   function barcodeSheet() {
-    sheet('<h2>Barcode scannen</h2><p>Fotografiere den Strichcode möglichst gerade und formatfüllend.</p><label class="btn accent" for="barfoto">' + ic("camera") + 'Strichcode fotografieren</label><input type="file" id="barfoto" accept="image/*" capture="environment" class="sr">' +
+    var live = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    sheet('<h2>Barcode scannen</h2>' + (live ? '<div class="barlive" hidden><video id="barvideo" playsinline muted autoplay aria-label="Kamerabild"></video><i aria-hidden="true"></i></div><p id="barhinweis" role="status">Kamera startet …</p>' : '<p>Fotografiere den Strichcode möglichst gerade und formatfüllend.</p>') + '<label class="btn ' + (live ? 'soft' : 'accent') + '" for="barfoto">' + ic("camera") + 'Strichcode fotografieren</label><input type="file" id="barfoto" accept="image/*" capture="environment" class="sr">' +
       '<div class="addrow" style="margin-top:12px"><input class="input" id="ean" inputmode="numeric" autocomplete="off" placeholder="Oder Ziffern eintippen" aria-label="Ziffern unter dem Strichcode"><button class="btn soft" data-a="barcode-nr">Suchen</button></div>' +
-      '<p class="small muted">Verschickt wird nur die Nummer.</p>' + erklaer("Was passiert mit dem Foto?", '<p>Das Foto bleibt im Speicher der App und wird sofort verworfen. An Open Food Facts (gemeinnütziger Verein, Daten unter ODbL) geht nur die Nummer.</p>', "Mehr dazu") + '<button class="btn soft" data-a="close-sheet">Abbrechen</button>');
-    $("#barfoto").addEventListener("change", function (ev) { var f = ev.target.files && ev.target.files[0]; if (f) barcodeFoto(f); });
+      '<p class="small muted">Verschickt wird nur die Nummer.</p>' + erklaer("Was passiert mit dem Bild?", '<p>Das Kamerabild bleibt in der App und wird sofort verworfen. An Open Food Facts (gemeinnütziger Verein, Daten unter ODbL) geht nur die Nummer.</p>', "Mehr dazu") + '<button class="btn soft" data-a="close-sheet">Abbrechen</button>');
+    $("#barfoto").addEventListener("change", function (ev) { var f = ev.target.files && ev.target.files[0]; if (f) { barcodeAus(); barcodeFoto(f); } });
+    if (live) barcodeLive();
+  }
+  // Kamera läuft im Fenster mit; sobald die Nummer sicher gelesen ist, geht es von selbst weiter (27.12.2026). Das Bild verlässt die App nie und wird nicht gespeichert.
+  function barcodeAus() { var b = UI.barKamera; UI.barKamera = null; if (!b) return; clearTimeout(b.uhr); if (b.strom) b.strom.getTracks().forEach(function (t) { t.stop(); }); }
+  function barcodeLive() {
+    barcodeAus(); var b = UI.barKamera = {}, v = $("#barvideo"), c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true }), zuletzt = null, seit = 0;
+    var hinweis = function (t) { var h = $("#barhinweis"); if (h && h.textContent !== t) h.textContent = t; };
+    var ohne = function () { barcodeAus(); if (!v.isConnected) return; v.parentNode.hidden = true; hinweis("Die Kamera ist hier nicht erlaubt. Mach stattdessen ein Foto vom Strichcode."); var l = $('label[for="barfoto"]'); if (l) { l.classList.remove("soft"); l.classList.add("accent"); } };
+    var schauen = function () {
+      if (UI.barKamera !== b) return; if (!v.isConnected) { barcodeAus(); return; } if (document.hidden) { ohne(); hinweis("Die Kamera ist aus. Öffne „Barcode“ noch einmal."); return; }
+      var code = null, w = v.videoWidth, h = v.videoHeight;
+      if (w && h && v.readyState >= 2) {
+        if (!seit) { seit = Date.now(); hinweis("Halte den Strichcode in den Rahmen, etwa eine Handbreit entfernt."); }
+        // nur der Bereich im Rahmen, dadurch schnell genug für mehrere Bilder je Sekunde
+        var m = Math.min(w, h * 4 / 3) * 0.92, k = m * 0.5; c.width = Math.min(900, Math.round(m)); c.height = Math.round(c.width * k / m); x.drawImage(v, (w - m) / 2, (h - k) / 2, m, k, 0, 0, c.width, c.height);
+        var d = x.getImageData(0, 0, c.width, c.height).data, g = new Uint8Array(c.width * c.height); for (var i = 0; i < g.length; i++) g[i] = (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8;
+        code = V.barcodeLesen(g, c.width, c.height);
+        if (code && code === zuletzt) { barcodeAus(); c.width = c.height = 1; if (navigator.vibrate) navigator.vibrate(40); v.pause(); v.parentNode.classList.add("ok"); hinweis("Erkannt."); barcodeSuchen(code); return; } // zwei Bilder müssen dieselbe Nummer zeigen
+        if (code) zuletzt = code; if (Date.now() - seit > 12000) hinweis("Noch nichts erkannt: mehr Licht, etwas weiter weg oder die Ziffern eintippen.");
+      }
+      b.uhr = setTimeout(schauen, code ? 20 : 90);
+    };
+    navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 960 } } }).then(function (strom) {
+      if (UI.barKamera !== b || !v.isConnected) { strom.getTracks().forEach(function (t) { t.stop(); }); return; }
+      b.strom = strom; v.srcObject = strom; v.parentNode.hidden = false; var p = v.play(); if (p && p.catch) p.catch(function () { /* egal */ }); schauen();
+    }, ohne);
   }
   function barcodeFoto(f) {
     toast("Strichcode wird gelesen …"); var url = URL.createObjectURL(f), img = new Image();
@@ -21,7 +48,7 @@
     img.src = url;
   }
   function barcodeSuchen(code) {
-    var m = S.meta.produkte = S.meta.produkte || {}; var alt = m[code]; if (alt && (alt.g || alt.selbst || !navigator.onLine)) { barcodeZeigen(code, alt); return; } // ohne Menge gemerkt: noch einmal nachsehen
+    barcodeAus(); var m = S.meta.produkte = S.meta.produkte || {}; var alt = m[code]; if (alt && (alt.g || alt.selbst || !navigator.onLine)) { barcodeZeigen(code, alt); return; } // ohne Menge gemerkt: noch einmal nachsehen
     if (!navigator.onLine) { toast("Für ein neues Produkt braucht die App kurz Internet"); return; }
     toast("Suche Produkt …");
     netzHolen("barcode", "/api/v2/product/" + encodeURIComponent(code) + ".json?fields=product_name,product_name_de,generic_name,generic_name_de,quantity,product_quantity,product_quantity_unit", { warten: 9000, fehlt: {} }).then(function (j) {

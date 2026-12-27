@@ -171,6 +171,11 @@ a.btn { text-decoration: none; }
 .bonok svg { width: 18px; height: 18px; flex: none; color: var(--brand-text); }
 .vrest { color: var(--muted); font-weight: 400; font-size: 0.85rem; white-space: nowrap; margin-left: 6px; }
 .schild .vrest { margin-left: -4px; }
+.barlive { position: relative; overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; background: var(--ink, #000); margin: 4px 0 8px; }
+.barlive[hidden] { display: none; }
+.barlive video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.barlive i { position: absolute; inset: 25% 8%; border: 3px solid #fff; border-radius: 14px; box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.35); }
+.barlive.ok i { border-color: var(--brand); }
 .barmenge { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; margin: 4px 0 8px; }
 .barmenge .field { flex: 1 1 150px; min-width: 0; }
 .barmenge .field:last-child { flex: 0 0 auto; }

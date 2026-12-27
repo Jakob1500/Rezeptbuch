@@ -18,6 +18,10 @@ Gilt für jede neue Funktion. `tools/sicherheit-test.js` greift die App an (prä
 - Zugangsschlüssel des Servers nur in den Einstellungen des Anbieters. Standort EU.
 - Empfangenes wie eine fremde Sicherungsdatei behandeln: `sicherungPruefen()`.
 
+## Kamera (Barcode)
+- Das Bild läuft nur im Fenster und wird im Speicher gelesen: kein Ton, kein Speichern, kein Versand. Nur die erkannte Nummer geht an Open Food Facts.
+- Kamera sofort aus, wenn der Code erkannt, das Fenster zu oder die App im Hintergrund ist. `tools/barcode-live-test.js` prüft das.
+
 ## Meine Läden (Suche in der Nähe)
 - `daten/laeden-de.json` wird als Ganzes geladen, gesucht wird auf dem Gerät. Standort, Postleitzahl und Suchwort nie an einen Kartendienst oder Server geben.
 - Der eigene Standort wird nie gespeichert, auch nicht gerundet. Einzige Ausnahme: „Mein Laden ist nicht dabei“ → „Merken“ legt den Ort des Ladens auf dem Gerät ab, das Fenster sagt es. Kein Datum und keine Uhrzeit zu einem Laden speichern: Es darf keinen Verlauf geben. `einfuehrung-test` prüft das.

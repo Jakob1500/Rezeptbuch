@@ -192,6 +192,9 @@
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
+    { id: 11, version: "0.20.94", punkte: [
+      "Barcode: Die Kamera läuft in der App mit. Sobald der Code erkannt ist, geht es von selbst weiter."
+    ] },
     { id: 10, version: "0.20.93", punkte: [
       "Alles in einem Reiter: „Kombüse“ zeigt Ideen, Woche und Kategorien. Die Lupe öffnet Suche und Kacheln.",
       "Neu: Der Kompass zeigt, was in deinen Gerichten selten vorkommt. Er zeigt auch, ob dabei war, worauf du achtest. Einschalten unter Einstellungen → „Funktionen“.",
