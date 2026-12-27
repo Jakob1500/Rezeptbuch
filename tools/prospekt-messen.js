@@ -2,7 +2,7 @@
 const fs = require("fs"), path = require("path"), O = require("./prospekt-ocr.js"), B = require("../kern/prospekt-bild-kern.js"), P = require("../kern/prospekt-kern.js"), D = path.resolve(process.argv[2]), nur = process.argv[3] && process.argv[3][0] !== "-" ? process.argv[3].split(",") : null, laut = process.argv.includes("-v"), neu = process.argv.includes("-neu");
 const HEUTE = "2026-12-27", eben = s => s.toLowerCase().replace(/[^a-zäöüß]/g, ""), cf = path.join(D, "cache.json");
 async function erkennen(b) { // genau der Weg, den die App gehen würde
-  const t0 = Date.now(); let g = b.g; const a = await O.neigung(g, b.w, b.h); if (Math.abs(a) > 0.003 && Math.abs(a) < 0.35) g = B.drehen(g, b.w, b.h, a);
+  const t0 = Date.now(); let g = b.g; const a = await O.neigung(g, b.w, b.h); if (Math.abs(a) > 0.003 && Math.abs(a) < 0.35) g = B.drehen(g, b.w, b.h, -a);
   const f = B.flach(g, b.w, b.h), durchgaenge = [await O.lesen(g, b.w, b.h, { psm: 11 }), await O.lesen(g, b.w, b.h, { psm: 11, schwelle: 2 }), await O.lesen(f, b.w, b.h, { psm: 11 })], t1 = Date.now(), preise = [];
   for (const p of B.preisfelder(g, b.w, b.h)) { const wort = t => t.split("\n").map(q => q.split("\t")).filter(x => x[0] === "5").map(x => x[11]).join(""), l = async (psm, zeichen) => wort(await O.lesen(p.bild.g, p.bild.w, p.bild.h, { psm, zeichen })); const z = await l(7, "0123456789"); if (z.length !== p.ziffern) { if (z) preise.push({ ...p, bild: undefined, gelesen: [z, ""] }); continue; } preise.push({ ...p, bild: undefined, gelesen: [z, await l(8, "0123456789"), await l(7, "")] }); }
   return { durchgaenge, preise, ms: Date.now() - t0, msPreise: Date.now() - t1 };
