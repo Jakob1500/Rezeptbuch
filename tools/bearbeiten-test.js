@@ -32,6 +32,8 @@ let ok = 0, bad = 0; const check = (n, c, i) => { if (c) { ok++; console.log("�
   e = await bearbeiten(e, () => setze("#edIng", x => x.replace("## Belag", "## Obst"))); check("Gruppe umbenennen", /\|Obst$/.test(zeilen(e.recipe)[4]), zeilen(e.recipe));
   e = await bearbeiten(e, () => setze("#edIng", x => x.replace(/^## .*\n/gm, ""))); check("Gruppen selbst entfernen bleibt möglich", e.recipe.ingredients.length === 7 && e.recipe.ingredients.every(i => !i.group), zeilen(e.recipe));
 
+  e = await teilen("BTERS", KUCHEN.replace("Apfelkuchen", "Omas Apfelkuchen")); await zu(); const bn = e.recipe.ingredients.findIndex(i => /Butter/.test(i.name)); await klick("ersatz-nehmen", { id: e.id, n: String(bn), k: "0" }); await w(); e = await hol("BTERS");
+  check("„Ersatz nehmen“ behält die Gruppen", !/^Butter$/.test(e.recipe.ingredients[bn].name) && e.recipe.ingredients[bn].group === "Teig" && e.recipe.ingredients[4].group === "Belag", zeilen(e.recipe));
   const KURZ = "Zucchini-Pfanne\n\nZutaten:\n2 Zucchini\n200 g Feta\n1 Zwiebel";
   e = await teilen("BTZWEI", KURZ); e = await bearbeiten(e, () => setze("#edIng", x => x.replace("200 g", "150 g")));
   e = await teilen("BTZWEI", KURZ, "\n###TON###\nZuerst die Zucchini in Scheiben schneiden. Dann mit der Zwiebel anbraten. Zum Schluss den Feta darüber bröseln.");

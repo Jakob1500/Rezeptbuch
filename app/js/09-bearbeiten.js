@@ -12,10 +12,11 @@
   // Unveränderte Zeilen behalten ihre Zutat samt Notiz und Herkunft; Bearbeitungen von früher (ohne „##“) bekommen die Gruppe über die Zutat zurück
   function zutatenAusZeilen(zeilen, alt) {
     var frei = alt.slice(), g = "", mit = zeilen.some(function (l) { return /^##/.test(l); }), out = [], nimm = function (f) { for (var k = 0; k < frei.length; k++) if (f(frei[k])) return frei.splice(k, 1)[0]; return null; };
-    zeilen.forEach(function (l) {
+    var platz = !mit && zeilen.length === alt.length && alt.map(function (i) { return i.group || ""; }); // „Ersatz nehmen“ tauscht genau eine Zeile
+    zeilen.forEach(function (l, n) {
       if (/^##/.test(l)) { g = l.replace(/^#+\s*/, "").replace(/:$/, ""); if (g === "Weitere Zutaten") g = ""; return; }
       var x = nimm(function (i) { return ingLine(i) === l && (!mit || (i.group || "") === g); }), neu = x || K.parseIngredientLine(l); if (!neu) return;
-      if (!x) { var v = nimm(function (i) { return i.key === neu.key && (!mit || (i.group || "") === g); }); if (mit ? g : v && v.group) neu.group = mit ? g : v.group; }
+      if (!x) { var v = nimm(function (i) { return i.key === neu.key && (!mit || (i.group || "") === g); }); var gr = mit ? g : v && v.group || platz && platz[n]; if (gr) neu.group = gr; }
       out.push(neu);
     });
     return out;

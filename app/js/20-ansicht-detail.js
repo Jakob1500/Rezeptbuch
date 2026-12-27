@@ -85,11 +85,10 @@
   }
   function ersatzNehmen(id, n, k) {
     var e = S.recipes[id], r = e.recipe, i = r.ingredients[n], x = K.ersatzFuer(i)[k]; if (!x) return;
-    var zeilen = zutatZeilen(r);
+    var zeilen = r.ingredients.map(ingLine);
     var q = i.qty != null && x.faktor ? K.fmtQty(K.rundeMenge ? K.rundeMenge(i.qty * x.faktor, i.unit) : i.qty * x.faktor) + " " + unitText(i.unit, i.qty) + " " : "";
-    var kopf = 0; for (var z = 0, s = -1; z < zeilen.length; z++) { if (/^##/.test(zeilen[z])) kopf++; else if (++s === n) break; }
-    zeilen[n + kopf] = clean2(q + x.name + ", statt " + i.name + (x.faktor === 0 ? " – " + x.hinweis : ""));
-    e.edit = Object.assign({}, e.edit, { ingredients: zeilen, at: Date.now() });
+    zeilen[n] = clean2(q + x.name + ", statt " + i.name + (x.faktor === 0 ? " – " + x.hinweis : ""));
+    e.edit = { ingredients: zeilen, steps: (e.edit && e.edit.steps) || r.steps.slice(), at: Date.now() };
     applyEdit(r, e.edit); e.updatedAt = Date.now(); save("recipes"); closeSheet(); render();
     toast(x.name + " statt " + i.name + " · rückgängig unter „Mehr → Rezept bearbeiten“");
   }
