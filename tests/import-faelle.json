@@ -3385,5 +3385,1545 @@
     "zut": []
    }
   }
+ ],
+ "Runde 2": [
+  {
+   "n": "Mengen am Ende mit Strich",
+   "text": "Zucchini-Puffer mit Dip 🥒\n\nFür 3 Personen\n\nZucchini - 600 g\nEier - 2\nMehl - 80 g\nFeta - 100 g\nSalz - 1 TL\n\nSo geht’s:\nZucchini grob raspeln und mit dem Salz mischen\n10 Minuten stehen lassen und gut ausdrücken\nMit Eiern, Mehl und zerbröseltem Feta verrühren\nIn heißem Öl von beiden Seiten goldbraun braten\n\n#zucchini #schnelleküche",
+   "soll": {
+    "zut": [
+     [
+      "zucchini",
+      600,
+      "g"
+     ],
+     [
+      "ei",
+      2
+     ],
+     [
+      "mehl",
+      80,
+      "g"
+     ],
+     [
+      "feta",
+      100,
+      "g"
+     ],
+     [
+      "salz",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 4,
+    "portionen": 3,
+    "titel": "Zucchini",
+    "diet": "vegetarisch",
+    "allergene": [
+     "Ei",
+     "Gluten",
+     "Milch"
+    ]
+   }
+  },
+  {
+   "n": "Handnotiz knapp",
+   "text": "Omas Linsensuppe\n250g Tellerlinsen\n1 Bd Suppengrün\n3 Kartoffeln\n2 Lorbeerbl.\n1 l Brühe\n4 Wiener\nEssig, Zucker\nLinsen mit Brühe + Lorbeer 40 min kochen\nGemüse klein schneiden, dazu, nochmal 20 min\nWürstchen rein, mit Essig u. Zucker abschmecken",
+   "soll": {
+    "zut": [
+     [
+      "linsen",
+      250,
+      "g"
+     ],
+     [
+      "suppengrün",
+      1,
+      "Bund"
+     ],
+     [
+      "kartoffel",
+      3
+     ],
+     [
+      "lorbeer",
+      2
+     ],
+     [
+      "brühe",
+      [
+       1,
+       1000
+      ]
+     ],
+     [
+      "wiener",
+      4
+     ],
+     [
+      "essig",
+      null
+     ],
+     [
+      "zucker",
+      null
+     ]
+    ],
+    "schritte": 3,
+    "titel": "Linsensuppe",
+    "allergene": [
+     "Sellerie"
+    ]
+   }
+  },
+  {
+   "n": "Werbung mit Code zwischen Zutaten und Schritten",
+   "text": "[Anzeige] Cremige Pilz-Gnocchi in 20 Minuten 🍄✨\n\nZutaten für 2 Portionen:\n▪️ 500 g Gnocchi\n▪️ 250 g Champignons\n▪️ 1 Schalotte\n▪️ 150 ml Sahne\n▪️ 50 g geriebener Parmesan\n▪️ 1 EL Butter\n\nDie Pfanne ist von @pfannenliebe – mit dem Code PILZ15 bekommt ihr 15 % auf alles! 🧡\n\nZubereitung:\n1️⃣ Champignons in Scheiben schneiden, Schalotte würfeln.\n2️⃣ Beides in Butter goldbraun anbraten.\n3️⃣ Sahne angießen und 5 Minuten einköcheln lassen.\n4️⃣ Gnocchi zugeben, Parmesan unterrühren und servieren.\n\nSpeichern nicht vergessen! 📌",
+   "soll": {
+    "zut": [
+     [
+      "gnocchi",
+      500,
+      "g"
+     ],
+     [
+      "champignons",
+      250,
+      "g"
+     ],
+     [
+      "schalotte",
+      1
+     ],
+     [
+      "sahne",
+      150,
+      "ml"
+     ],
+     [
+      "parmesan",
+      50,
+      "g"
+     ],
+     [
+      "butter",
+      1,
+      "EL"
+     ]
+    ],
+    "schritte": 4,
+    "portionen": 2,
+    "titel": "Pilz-Gnocchi",
+    "diet": "vegetarisch",
+    "allergene": [
+     "Gluten",
+     "Milch"
+    ]
+   }
+  },
+  {
+   "n": "Gesprochen Bratkartoffeln",
+   "text": "",
+   "ton": "Hallo ihr Lieben heute zeige ich euch wie richtig gute Bratkartoffeln gelingen. Ihr braucht achthundert Gramm Kartoffeln vom Vortag, zwei Zwiebeln, hundert Gramm Speck und zwei Esslöffel Butterschmalz. Die Kartoffeln in Scheiben schneiden. Butterschmalz in der Pfanne erhitzen und die Kartoffeln darin zehn Minuten braten. Dann Speck und Zwiebeln dazugeben und weitere fünf Minuten braten. Zum Schluss mit Salz und Pfeffer würzen. Lasst mir gerne ein Abo da.",
+   "soll": {
+    "zut": [
+     [
+      "kartoffeln",
+      800,
+      "g"
+     ],
+     [
+      "zwiebel",
+      2
+     ],
+     [
+      "speck",
+      100,
+      "g"
+     ],
+     [
+      "butterschmalz",
+      2,
+      "EL"
+     ]
+    ],
+    "schritte": 4,
+    "schritteMin": 3,
+    "mehr": 3,
+    "titel": "Bratkartoffel",
+    "diet": "fleisch",
+    "allergene": [
+     "Milch"
+    ]
+   }
+  },
+  {
+   "n": "Gesprochen Kartoffelsalat, Titel aus Ton",
+   "text": "",
+   "ton": "Servus, bei uns gibt es heute einen schwäbischen Kartoffelsalat. Ihr nehmt ein Kilo festkochende Kartoffeln, eine Zwiebel, drei Gewürzgurken, zweihundert Milliliter Gemüsebrühe, drei Esslöffel Essig und einen Esslöffel Senf. Kartoffeln kochen, pellen und in dünne Scheiben schneiden. Zwiebel fein würfeln und mit der heißen Brühe übergießen. Essig und Senf einrühren. Alles über die Kartoffeln geben und eine Stunde ziehen lassen.",
+   "soll": {
+    "zut": [
+     [
+      "kartoffeln",
+      1,
+      "kg"
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "gurke",
+      3
+     ],
+     [
+      "brühe",
+      200,
+      "ml"
+     ],
+     [
+      "essig",
+      3,
+      "EL"
+     ],
+     [
+      "senf",
+      1,
+      "EL"
+     ]
+    ],
+    "schritte": 4,
+    "schritteMin": 3,
+    "mehr": 3,
+    "titel": "Kartoffelsalat",
+    "allergene": [
+     "Senf"
+    ]
+   }
+  },
+  {
+   "n": "Bestes Tatar ever",
+   "text": "Bestes Tatar ever 🔥🔥\n\nZutaten\n200 g Rinderfilet\n1 Eigelb\n1 EL Kapern\n2 Cornichons\n1 TL Dijonsenf\n\nFleisch fein hacken.\nKapern und Cornichons klein schneiden.\nAlles mit Senf und Eigelb vermengen.\nMit Salz und Pfeffer abschmecken.",
+   "soll": {
+    "zut": [
+     [
+      "rind",
+      200,
+      "g"
+     ],
+     [
+      "eigelb",
+      1
+     ],
+     [
+      "kapern",
+      1,
+      "EL"
+     ],
+     [
+      "cornichon|gurke",
+      2
+     ],
+     [
+      "senf",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 4,
+    "titel": "Tatar",
+    "titelNicht": "Ever",
+    "diet": "fleisch",
+    "allergene": [
+     "Ei",
+     "Senf"
+    ]
+   }
+  },
+  {
+   "n": "Untergruppen Bowl",
+   "text": "Mango-Tofu-Bowl 🥭\n\nFür 2 Bowls\n\nFür die Bowl\n150 g Jasminreis\n200 g Tofu\n1 Mango\n½ Gurke\n1 Avocado\n\nFür das Dressing\n2 EL Erdnussmus\n2 EL Sojasauce\n1 Limette\n1 TL Ahornsirup\n\nZubereitung\n1. Reis nach Packungsanleitung kochen.\n2. Tofu würfeln und knusprig braten.\n3. Mango, Gurke und Avocado in Scheiben schneiden.\n4. Alle Zutaten für das Dressing glatt rühren.\n5. Alles in Schalen anrichten und mit dem Dressing beträufeln.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      150,
+      "g"
+     ],
+     [
+      "tofu",
+      200,
+      "g"
+     ],
+     [
+      "mango",
+      1
+     ],
+     [
+      "gurke",
+      0.5
+     ],
+     [
+      "avocado",
+      1
+     ],
+     [
+      "erdnuss",
+      2,
+      "EL"
+     ],
+     [
+      "soja",
+      2,
+      "EL"
+     ],
+     [
+      "limette",
+      1
+     ],
+     [
+      "ahornsirup",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 5,
+    "portionen": 2,
+    "titel": "Mango-Tofu-Bowl",
+    "diet": "vegan",
+    "allergene": [
+     "Erdnüsse",
+     "Gluten",
+     "Soja"
+    ]
+   }
+  },
+  {
+   "n": "Tippfehler",
+   "text": "Schneller Nudelsalt mit Pesto\n\nzutatn:\n400 gr Nudlen\n150g Moozarella\n200 g Kirschtomatn\n3 El grünes Pesto\n1 Handvol Rucola\n\nzubereitng:\nnudeln kochen und abschreken\ntomaten halbieren, mozarella würfeln\nalles mit dem pesto vermischen\nrucola drüber und fertig",
+   "soll": {
+    "zut": [
+     [
+      "nudel|nudlen",
+      400,
+      "g"
+     ],
+     [
+      "mo",
+      150,
+      "g"
+     ],
+     [
+      "tomat",
+      200,
+      "g"
+     ],
+     [
+      "pesto",
+      3,
+      "EL"
+     ],
+     [
+      "rucola",
+      1
+     ]
+    ],
+    "schritte": 4,
+    "schritteMin": 4,
+    "dietNicht": [
+     "vegan"
+    ],
+    "allergene": [
+     "Gluten",
+     "Milch",
+     "Schalenfrüchte"
+    ]
+   }
+  },
+  {
+   "n": "Bereiche und Brüche",
+   "text": "Flammkuchen vom Blech\n\n2-3 Personen | 35 Min.\n\n220 g Mehl\n2 ½ EL Olivenöl\n⅛ l Wasser\n200 g Schmand\n1–2 rote Zwiebeln\n100-125 g Speckwürfel\n\nDen Ofen auf 250 Grad vorheizen.\nMehl, Öl, Wasser und 1 Prise Salz verkneten und dünn ausrollen.\nMit Schmand bestreichen, mit Zwiebelringen und Speck belegen.\n12-15 Minuten backen, bis der Rand knusprig ist.",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      220,
+      "g"
+     ],
+     [
+      "öl",
+      2.5,
+      "EL"
+     ],
+     [
+      "wasser",
+      [
+       0.125,
+       125
+      ]
+     ],
+     [
+      "schmand",
+      200,
+      "g"
+     ],
+     [
+      "zwiebel",
+      1,
+      "",
+      2
+     ],
+     [
+      "speck",
+      100,
+      "g",
+      125
+     ]
+    ],
+    "auch": "salz",
+    "schritte": 4,
+    "portionen": [
+     2,
+     3
+    ],
+    "zeit": 35,
+    "titel": "Flammkuchen",
+    "diet": "fleisch",
+    "allergene": [
+     "Gluten",
+     "Milch"
+    ]
+   }
+  },
+  {
+   "n": "Fließtext mit Hashtags",
+   "text": "Heute mal was Schnelles: Shakshuka für 2 🍳 Dafür 1 Zwiebel und 2 Knoblauchzehen in 2 EL Olivenöl anschwitzen, 1 TL Kreuzkümmel und 1 TL Paprikapulver dazu, dann 1 Dose stückige Tomaten rein und 10 Minuten köcheln lassen. 4 Eier hineinschlagen, Deckel drauf und 6 Minuten stocken lassen. Mit Petersilie bestreuen. #shakshuka #frühstück #eier",
+   "soll": {
+    "zut": [
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "knoblauch",
+      2
+     ],
+     [
+      "olivenöl",
+      2,
+      "EL"
+     ],
+     [
+      "kreuzkümmel",
+      1,
+      "TL"
+     ],
+     [
+      "paprika",
+      1,
+      "TL"
+     ],
+     [
+      "tomaten",
+      1,
+      "Dose"
+     ],
+     [
+      "ei",
+      4
+     ]
+    ],
+    "auch": "petersilie",
+    "schritte": 3,
+    "mehr": 2,
+    "portionen": 2,
+    "titel": "Shakshuka",
+    "diet": "vegetarisch",
+    "allergene": [
+     "Ei"
+    ]
+   }
+  },
+  {
+   "n": "Zwei Rezepte: Dip und Brot",
+   "text": "Grillabend-Duo 🔥\n\nKräuterquark\nZutaten:\n500 g Quark\n1 Bund Schnittlauch\n2 EL Mineralwasser\nZubereitung:\nSchnittlauch fein schneiden.\nAlles verrühren und salzen.\n\nKnoblauchbrot\nZutaten:\n1 Baguette\n80 g Butter\n3 Knoblauchzehen\nZubereitung:\nButter mit gepresstem Knoblauch mischen.\nBaguette einschneiden und mit der Butter füllen.\nBei 200 °C 10 Minuten backen.",
+   "soll": {
+    "mehrere": 2,
+    "zut": []
+   }
+  },
+  {
+   "n": "Kein Rezept: Gewinnspiel",
+   "text": "GEWINNSPIEL 🎁 Wir verlosen 3 Küchenmaschinen im Wert von 499 €! Folge uns, markiere 2 Freunde und schreib uns dein Lieblingsrezept in die Kommentare. Teilnahme ab 18, Ende am 30. November. Viel Glück!",
+   "soll": {
+    "keins": 1,
+    "zut": []
+   }
+  },
+  {
+   "n": "Backen mit TL gestr. und Pck.",
+   "text": "Saftiger Möhrenkuchen\nergibt 1 Kastenform\n\n300 g Möhren\n200 g gemahlene Haselnüsse\n180 g Rohrzucker\n4 Eier (Gr. M)\n150 g Dinkelmehl Type 630\n1 Pck. Backpulver\n2 gestr. TL Zimt\n120 ml Rapsöl\n\nFrosting:\n200 g Frischkäse\n60 g Puderzucker\n\n1. Backofen auf 175 °C Ober-/Unterhitze vorheizen.\n2. Möhren schälen und fein reiben.\n3. Eier und Zucker 5 Minuten schaumig schlagen, Öl unterrühren.\n4. Mehl, Haselnüsse, Backpulver und Zimt mischen und unterheben.\n5. Möhren unterheben, in die Form füllen und 55 Minuten backen.\n6. Frischkäse und Puderzucker verrühren und auf dem kalten Kuchen verteilen.",
+   "soll": {
+    "zut": [
+     [
+      "möhre|karotte",
+      300,
+      "g"
+     ],
+     [
+      "haseln",
+      200,
+      "g"
+     ],
+     [
+      "zucker",
+      180,
+      "g"
+     ],
+     [
+      "ei",
+      4
+     ],
+     [
+      "mehl",
+      150,
+      "g"
+     ],
+     [
+      "backpulver",
+      1
+     ],
+     [
+      "zimt",
+      2,
+      "TL"
+     ],
+     [
+      "rapsöl",
+      120,
+      "ml"
+     ],
+     [
+      "frischkäse",
+      200,
+      "g"
+     ],
+     [
+      "puderzucker",
+      60,
+      "g"
+     ]
+    ],
+    "schritte": 6,
+    "titel": "Möhrenkuchen",
+    "diet": "vegetarisch",
+    "allergene": [
+     "Ei",
+     "Gluten",
+     "Milch",
+     "Schalenfrüchte"
+    ]
+   }
+  },
+  {
+   "n": "Vegan mit Ersatzprodukten",
+   "text": "Vegane Lasagne 🌱 (ja, wirklich!)\n\nDu brauchst (4 Portionen):\n• 250 g Lasagneplatten ohne Ei\n• 200 g Sojahack\n• 2 Dosen gehackte Tomaten\n• 1 Zwiebel\n• 500 ml Hafermilch\n• 40 g vegane Margarine\n• 40 g Mehl\n• 100 g veganer Reibekäse\n\nSo wird's gemacht:\n➡️ Sojahack mit Zwiebel anbraten, Tomaten dazu, 15 Minuten köcheln\n➡️ Margarine schmelzen, Mehl einrühren, Hafermilch zugießen und aufkochen\n➡️ Alles schichten, Reibekäse obendrauf\n➡️ 35 Minuten bei 180 °C backen\n\nWerbung wegen Markennennung",
+   "soll": {
+    "zut": [
+     [
+      "lasagne",
+      250,
+      "g"
+     ],
+     [
+      "soja",
+      200,
+      "g"
+     ],
+     [
+      "tomaten",
+      2,
+      "Dose"
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "haf",
+      500,
+      "ml"
+     ],
+     [
+      "margarine",
+      40,
+      "g"
+     ],
+     [
+      "mehl",
+      40,
+      "g"
+     ],
+     [
+      "käse",
+      100,
+      "g"
+     ]
+    ],
+    "schritte": 4,
+    "portionen": 4,
+    "titel": "Lasagne",
+    "diet": "vegan",
+    "allergene": [
+     "Gluten",
+     "Soja"
+    ]
+   }
+  },
+  {
+   "n": "Zutaten in einer Zeile mit Punkten",
+   "text": "Tomatenbutter 🍅 | 125 g weiche Butter · 2 EL Tomatenmark · 1 Knoblauchzehe · 1 TL Oregano · ½ TL Salz | Butter cremig rühren, Rest unterrühren, 1 Stunde kalt stellen. Perfekt zum Grillen!",
+   "soll": {
+    "zut": [
+     [
+      "butter",
+      125,
+      "g"
+     ],
+     [
+      "tomatenmark",
+      2,
+      "EL"
+     ],
+     [
+      "knoblauch",
+      1
+     ],
+     [
+      "oregano",
+      1,
+      "TL"
+     ],
+     [
+      "salz",
+      0.5,
+      "TL"
+     ]
+    ],
+    "schritte": 1,
+    "mehr": 2,
+    "titel": "Tomatenbutter",
+    "diet": "vegetarisch",
+    "allergene": [
+     "Milch"
+    ]
+   }
+  },
+  {
+   "n": "Blogeinleitung lang",
+   "text": "Ofenkürbis mit Ziegenkäse\n\nLetzte Woche war ich mit 3 Freundinnen auf dem Markt und habe 2 riesige Kürbisse mitgenommen. Seitdem gibt es bei uns fast täglich Kürbis, und niemand beschwert sich. Dieses Rezept ist mein Favorit, weil der Ofen die Arbeit macht.\n\nDas brauchst du für 4:\n1 Hokkaido (ca. 1,2 kg)\n200 g Ziegenkäserolle\n50 g Walnusskerne\n2 EL Honig\n3 EL Olivenöl\nfrischer Thymian\n\nSo bereitest du es zu:\nHeize den Ofen auf 200 °C Umluft vor. Schneide den Kürbis in Spalten und mische ihn mit dem Öl. Backe ihn 25 Minuten. Lege den Käse in Scheiben darauf, streue die Walnüsse darüber und backe alles 8 Minuten weiter. Träufle zum Schluss den Honig darüber.\n\nHast du es ausprobiert? Schreib mir einen Kommentar!",
+   "soll": {
+    "zut": [
+     [
+      "kürbis|hokkaido",
+      null
+     ],
+     [
+      "ziegenkäse",
+      200,
+      "g"
+     ],
+     [
+      "waln",
+      50,
+      "g"
+     ],
+     [
+      "honig",
+      2,
+      "EL"
+     ],
+     [
+      "olivenöl",
+      3,
+      "EL"
+     ],
+     [
+      "thymian",
+      null
+     ]
+    ],
+    "schritte": 5,
+    "schritteMin": 4,
+    "mehr": 1,
+    "portionen": 4,
+    "titel": "Ofenkürbis",
+    "diet": "vegetarisch",
+    "allergene": [
+     "Milch",
+     "Schalenfrüchte"
+    ]
+   }
+  },
+  {
+   "n": "Ohne Überschrift, Schritte mit Strich",
+   "text": "Reisnudelsalat mit Garnelen 🍤\n\n- 200 g Reisnudeln\n- 250 g Garnelen (TK)\n- 2 Karotten\n- 1 Bund Koriander\n- 3 EL Fischsauce\n- 2 EL Limettensaft\n- 1 Chili\n\n- Reisnudeln mit kochendem Wasser übergießen und 5 min ziehen lassen\n- Garnelen 3 min scharf anbraten\n- Karotten in feine Streifen schneiden\n- Fischsauce, Limettensaft und Chili verrühren\n- alles mischen und mit Koriander bestreuen",
+   "soll": {
+    "zut": [
+     [
+      "reisnudeln",
+      200,
+      "g"
+     ],
+     [
+      "garnelen",
+      250,
+      "g"
+     ],
+     [
+      "karotte",
+      2
+     ],
+     [
+      "koriander",
+      1,
+      "Bund"
+     ],
+     [
+      "fischsauce|fischsoße",
+      3,
+      "EL"
+     ],
+     [
+      "limette",
+      2,
+      "EL"
+     ],
+     [
+      "chili",
+      1
+     ]
+    ],
+    "schritte": 5,
+    "titel": "Reisnudelsalat",
+    "diet": "fisch",
+    "allergene": [
+     "Fisch",
+     "Krebstiere"
+    ]
+   }
+  },
+  {
+   "n": "Overnight mit je",
+   "text": "Overnight Oats – 3 Sorten? Nein, eine reicht 😅\n\nFür 1 Glas:\n50 g Haferflocken\nje 1 EL Chiasamen und Leinsamen\n150 ml Mandeldrink\n½ Apfel\n1 Msp. Zimt\n\nAlles außer Apfel im Glas verrühren\nÜber Nacht in den Kühlschrank stellen\nMorgens Apfel reiben und darübergeben",
+   "soll": {
+    "zut": [
+     [
+      "haferflocken",
+      50,
+      "g"
+     ],
+     [
+      "chia",
+      1,
+      "EL"
+     ],
+     [
+      "leinsamen",
+      1,
+      "EL"
+     ],
+     [
+      "mandel",
+      150,
+      "ml"
+     ],
+     [
+      "apfel",
+      0.5
+     ],
+     [
+      "zimt",
+      1
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 1,
+    "titel": "Overnight Oats",
+    "diet": "vegan",
+    "allergene": [
+     "Gluten",
+     "Schalenfrüchte"
+    ]
+   }
+  },
+  {
+   "n": "Kochen für viele, kg und l",
+   "text": "Partysuppe für 10 Personen\n\n1,5 kg gemischtes Hackfleisch\n1 kg Lauch\n800 g Schmelzkäse\n2 l Rinderbrühe\n500 g Champignons\n200 ml trockener Weißwein\n\nZubereitung: Hackfleisch krümelig anbraten. Lauch in Ringe schneiden, mit den Pilzen dazugeben und 5 Minuten dünsten. Mit Weißwein ablöschen, Brühe angießen und 20 Minuten köcheln lassen. Schmelzkäse einrühren, bis er geschmolzen ist.",
+   "soll": {
+    "zut": [
+     [
+      "hack",
+      1.5,
+      "kg"
+     ],
+     [
+      "lauch",
+      1,
+      "kg"
+     ],
+     [
+      "schmelzkäse",
+      800,
+      "g"
+     ],
+     [
+      "brühe",
+      2,
+      "l"
+     ],
+     [
+      "champignon",
+      500,
+      "g"
+     ],
+     [
+      "weißwein",
+      200,
+      "ml"
+     ]
+    ],
+    "schritte": 4,
+    "mehr": 1,
+    "portionen": 10,
+    "titel": "Partysuppe",
+    "diet": "fleisch",
+    "allergene": [
+     "Milch",
+     "Sulfite"
+    ]
+   }
+  },
+  {
+   "n": "Aufruf Kommentar, Rezept fehlt",
+   "text": "Dieses Brot backe ich JEDE Woche 🍞 Außen knusprig, innen fluffig und nur 4 Zutaten! Kommentiere „BROT“ und ich schicke dir das Rezept per DM. Folge mir für mehr einfache Backideen.",
+   "soll": {
+    "keins": 1,
+    "zut": []
+   }
+  },
+  {
+   "n": "Gesprochen Pfannkuchen Zahlwörter",
+   "text": "",
+   "ton": "So Leute es gibt Pfannkuchen und zwar ganz klassisch. Dafür brauchen wir zweihundertfünfzig Gramm Mehl, einen halben Liter Milch, drei Eier und eine Prise Salz. Alles in eine Schüssel geben und glatt rühren. Den Teig zwanzig Minuten ruhen lassen. Etwas Butter in der Pfanne zerlassen und eine Kelle Teig hineingeben. Von beiden Seiten goldgelb backen.",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      250,
+      "g"
+     ],
+     [
+      "milch",
+      0.5,
+      "l"
+     ],
+     [
+      "ei",
+      3
+     ],
+     [
+      "salz",
+      1
+     ]
+    ],
+    "schritte": 4,
+    "schritteMin": 3,
+    "mehr": 3,
+    "titel": "Pfannkuchen",
+    "diet": "vegetarisch",
+    "allergene": [
+     "Ei",
+     "Gluten",
+     "Milch"
+    ]
+   }
+  },
+  {
+   "n": "Airfryer Emoji Temperaturen",
+   "text": "KNUSPRIGE SÜSSKARTOFFELPOMMES AUS DEM AIRFRYER 🍠🔥\n\n🍠 700 g Süßkartoffeln\n🌽 2 EL Speisestärke\n🫒 1 EL Öl\n🧂 1 TL Salz\n🌶 1 TL Paprika edelsüß\n\n👉 Süßkartoffeln in Stifte schneiden und 30 Min. wässern\n👉 Gut abtrocknen, mit Stärke, Öl und Paprika mischen\n👉 15 Min. bei 200 Grad im Airfryer garen, zwischendurch schütteln\n👉 Salzen und sofort essen 😍\n\n➕ Folge @knusperkoch für mehr",
+   "soll": {
+    "zut": [
+     [
+      "süßkartoffel",
+      700,
+      "g"
+     ],
+     [
+      "stärke",
+      2,
+      "EL"
+     ],
+     [
+      "öl",
+      1,
+      "EL"
+     ],
+     [
+      "salz",
+      1,
+      "TL"
+     ],
+     [
+      "paprika",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 4,
+    "titel": "Süßkartoffelpommes",
+    "diet": "vegan",
+    "allergene": []
+   }
+  },
+  {
+   "n": "EN ohne Punkte im Block",
+   "text": "Garlic butter shrimp 🍤\n\n1 lb shrimp\n3 tbsp butter\n4 cloves garlic\n1/2 cup white wine\n1 lemon\n\nmelt the butter in a large pan\nadd the garlic and cook for 1 minute\nadd the shrimp and cook 2 minutes per side\npour in the wine and let it simmer\nsqueeze the lemon over the top and serve",
+   "soll": {
+    "zut": [
+     [
+      "garnele|shrimp",
+      [
+       450,
+       454,
+       455,
+       1
+      ]
+     ],
+     [
+      "butter",
+      3,
+      "EL"
+     ],
+     [
+      "knoblauch",
+      4
+     ],
+     [
+      "wein",
+      null
+     ],
+     [
+      "zitrone",
+      1
+     ]
+    ],
+    "schritte": 5,
+    "diet": "fisch",
+    "allergene": [
+     "Krebstiere",
+     "Milch",
+     "Sulfite"
+    ]
+   }
+  },
+  {
+   "n": "EN ohne Punkte in einer Zeile",
+   "text": "Creamy pesto orzo – serves 2\n\n200g orzo\n3 tbsp pesto\n100ml double cream\n80g peas\n40g parmesan\n\nCook the orzo in salted water for 8 minutes Add the peas for the last 2 minutes Drain and return to the pot Stir in the pesto and cream Top with parmesan and serve",
+   "soll": {
+    "zut": [
+     [
+      "orzo|kritharaki|nudel",
+      200,
+      "g"
+     ],
+     [
+      "pesto",
+      3,
+      "EL"
+     ],
+     [
+      "sahne|crème|creme",
+      100,
+      "ml"
+     ],
+     [
+      "erbsen",
+      80,
+      "g"
+     ],
+     [
+      "parmesan",
+      40,
+      "g"
+     ]
+    ],
+    "schritte": 5,
+    "schritteMin": 4,
+    "portionen": 2,
+    "allergene": [
+     "Gluten",
+     "Milch",
+     "Schalenfrüchte"
+    ]
+   }
+  },
+  {
+   "n": "EN Affiliate link",
+   "text": "The BEST Banana Oat Muffins 🍌 #ad\n\nINGREDIENTS (makes 12)\n- 3 ripe bananas\n- 2 cups rolled oats\n- 2 eggs\n- 1/3 cup maple syrup\n- 1 tsp baking soda\n- 1/2 cup chocolate chips\n\nDIRECTIONS\n1. Preheat oven to 350°F and grease a muffin tin.\n2. Blend everything except the chocolate chips.\n3. Fold in the chocolate chips.\n4. Bake for 20 minutes.\n\nUse code OATS20 for 20% off my favorite blender! Link in bio.",
+   "soll": {
+    "zut": [
+     [
+      "banane",
+      3
+     ],
+     [
+      "haferflocken|hafer",
+      null
+     ],
+     [
+      "ei",
+      2
+     ],
+     [
+      "ahornsirup",
+      null
+     ],
+     [
+      "natron",
+      1,
+      "TL"
+     ],
+     [
+      "schoko",
+      null
+     ]
+    ],
+    "schritte": 4,
+    "diet": "vegetarisch",
+    "allergene": [
+     "Ei",
+     "Gluten"
+    ]
+   }
+  },
+  {
+   "n": "EN gesprochen",
+   "text": "",
+   "ton": "Hey guys, today we're making honey garlic salmon. You need two salmon fillets, two tablespoons of soy sauce, one tablespoon of honey, two cloves of garlic and one cup of rice. Cook the rice. Whisk together the soy sauce, honey and garlic. Sear the salmon for four minutes on each side. Then pour the sauce over the salmon and let it bubble for one minute. Serve it over the rice and enjoy.",
+   "soll": {
+    "zut": [
+     [
+      "lachs|salmon",
+      2
+     ],
+     [
+      "soja",
+      2,
+      "EL"
+     ],
+     [
+      "honig",
+      1,
+      "EL"
+     ],
+     [
+      "knoblauch",
+      2
+     ],
+     [
+      "reis",
+      null
+     ]
+    ],
+    "schritte": 4,
+    "schritteMin": 3,
+    "mehr": 3,
+    "allergene": [
+     "Fisch",
+     "Gluten",
+     "Soja"
+    ]
+   }
+  },
+  {
+   "n": "EN Gruppen For the",
+   "text": "Lamb Koftas with Mint Yogurt\n\nPrep: 15 mins | Cook: 10 mins | Serves 4\n\nFor the koftas\n500g lamb mince\n1 onion, grated\n2 tsp ground cumin\n1 tsp ground coriander\n\nFor the mint yogurt\n200g Greek yogurt\n1 small bunch mint, chopped\n1 lemon, juiced\n\nMethod\nMix the lamb, onion and spices together and shape into 8 koftas.\nGrill for 10 minutes, turning often.\nStir the mint and lemon juice into the yogurt.\nServe the koftas with the yogurt.",
+   "soll": {
+    "zut": [
+     [
+      "lamm",
+      500,
+      "g"
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "kreuzkümmel",
+      2,
+      "TL"
+     ],
+     [
+      "koriander",
+      1,
+      "TL"
+     ],
+     [
+      "joghurt",
+      200,
+      "g"
+     ],
+     [
+      "minze",
+      1
+     ],
+     [
+      "zitrone",
+      1
+     ]
+    ],
+    "schritte": 4,
+    "portionen": 4,
+    "zeit": 25,
+    "diet": "fleisch",
+    "allergene": [
+     "Milch"
+    ]
+   }
+  },
+  {
+   "n": "EN kein Rezept",
+   "text": "Spent the weekend in Lisbon eating my body weight in custard tarts 🇵🇹 Top 3 bakeries are in my stories. Which city should I visit next?",
+   "soll": {
+    "keins": 1,
+    "zut": []
+   }
+  },
+  {
+   "n": "EN vegan stew",
+   "text": "Smoky lentil stew (vegan + high protein)\n\n1 tbsp olive oil\n1 onion, diced\n2 carrots, sliced\n1 1/2 cups brown lentils\n1 can crushed tomatoes\n4 cups vegetable stock\n2 tsp smoked paprika\nSalt to taste\n\nHeat the oil and soften the onion and carrots for 8 minutes.\nStir in the paprika, lentils, tomatoes and stock.\nBring to a boil, then simmer for 35 minutes.\nSeason with salt and serve with crusty bread.",
+   "soll": {
+    "zut": [
+     [
+      "olivenöl",
+      1,
+      "EL"
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "karotte|möhre",
+      2
+     ],
+     [
+      "linsen",
+      null
+     ],
+     [
+      "tomaten",
+      1
+     ],
+     [
+      "brühe",
+      null
+     ],
+     [
+      "paprika",
+      2,
+      "TL"
+     ],
+     [
+      "salz",
+      null
+     ]
+    ],
+    "auch": "brot",
+    "schritte": 4,
+    "dietNicht": [
+     "fleisch"
+    ],
+    "allergene": []
+   }
+  },
+  {
+   "n": "EN Mengen hinten",
+   "text": "Viral cottage cheese flatbread\n\nCottage cheese: 1 cup\nEggs: 2\nGarlic powder: 1 tsp\n\nBlend it all until smooth, spread on parchment paper, bake at 375F for 35 min, cool and fill with whatever you love 😋",
+   "soll": {
+    "zut": [
+     [
+      "hüttenkäse|cottage|körniger",
+      null
+     ],
+     [
+      "ei",
+      2
+     ],
+     [
+      "knoblauch",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 1,
+    "mehr": 3,
+    "diet": "vegetarisch",
+    "allergene": [
+     "Ei",
+     "Milch"
+    ]
+   }
+  },
+  {
+   "n": "FR quiche",
+   "text": "Quiche aux poireaux 🥧\n\nPour 6 personnes\n\nIngrédients :\n1 pâte brisée\n3 poireaux\n200 g de lardons\n3 œufs\n20 cl de crème fraîche\n80 g de gruyère râpé\n\nPréparation :\n1. Préchauffez le four à 180 °C.\n2. Émincez les poireaux et faites-les revenir 10 minutes avec les lardons.\n3. Battez les œufs avec la crème.\n4. Versez le tout sur la pâte, parsemez de gruyère.\n5. Enfournez 35 minutes.",
+   "soll": {
+    "zut": [
+     [
+      "teig|pâte",
+      1
+     ],
+     [
+      "lauch|poireau",
+      3
+     ],
+     [
+      "speck|lardon",
+      200,
+      "g"
+     ],
+     [
+      "ei|œuf",
+      3
+     ],
+     [
+      "crème|creme|sahne",
+      null
+     ],
+     [
+      "gruy|käse",
+      80,
+      "g"
+     ]
+    ],
+    "schritte": 5,
+    "portionen": 6,
+    "diet": "fleisch",
+    "allergene": [
+     "Ei",
+     "Gluten",
+     "Milch"
+    ]
+   }
+  },
+  {
+   "n": "FR salade notes",
+   "text": "Salade de lentilles express\n\n- 250 g de lentilles vertes\n- 1 échalote\n- 2 c. à soupe de vinaigre de vin\n- 4 c. à soupe d'huile d'olive\n- 1 c. à café de moutarde\n- 150 g de saumon fumé\n\nFaites cuire les lentilles 25 minutes.\nCiselez l'échalote.\nMélangez la moutarde, le vinaigre et l'huile.\nAjoutez les lentilles tièdes et le saumon coupé en lanières.",
+   "soll": {
+    "zut": [
+     [
+      "linsen|lentille",
+      250,
+      "g"
+     ],
+     [
+      "schalotte|échalote",
+      1
+     ],
+     [
+      "essig|vinaigre",
+      2,
+      "EL"
+     ],
+     [
+      "olivenöl|huile",
+      4,
+      "EL"
+     ],
+     [
+      "senf|moutarde",
+      1,
+      "TL"
+     ],
+     [
+      "lachs|saumon",
+      150,
+      "g"
+     ]
+    ],
+    "schritte": 4,
+    "diet": "fisch",
+    "allergene": [
+     "Fisch",
+     "Senf"
+    ]
+   }
+  },
+  {
+   "n": "FR mousse",
+   "text": "Mousse au chocolat de mamie 🍫 #dessert #faitmaison\n\n6 œufs\n200 g de chocolat noir\n1 pincée de sel\n\nFaites fondre le chocolat au bain-marie. Séparez les blancs des jaunes. Ajoutez les jaunes au chocolat fondu. Montez les blancs en neige avec le sel et incorporez-les délicatement. Réservez 3 heures au frais.",
+   "soll": {
+    "zut": [
+     [
+      "ei|œuf",
+      6
+     ],
+     [
+      "schoko|chocolat",
+      200,
+      "g"
+     ],
+     [
+      "salz|sel",
+      1
+     ]
+    ],
+    "schritte": 5,
+    "schritteMin": 3,
+    "dietNicht": [
+     "vegan",
+     "fleisch"
+    ],
+    "allergene": [
+     "Ei"
+    ]
+   }
+  },
+  {
+   "n": "ES tortilla",
+   "text": "Tortilla de patatas 🥔🍳\n\nPara 4 personas\n\nIngredientes:\n6 huevos\n800 g de patatas\n1 cebolla\n200 ml de aceite de oliva\nsal al gusto\n\nPreparación:\n1. Pela las patatas y córtalas en láminas finas.\n2. Fríe las patatas y la cebolla a fuego medio 20 minutos.\n3. Bate los huevos y mézclalos con las patatas escurridas.\n4. Cuaja la tortilla en la sartén por ambos lados.",
+   "soll": {
+    "zut": [
+     [
+      "ei|huevo",
+      6
+     ],
+     [
+      "kartoffel|patata",
+      800,
+      "g"
+     ],
+     [
+      "zwiebel|cebolla",
+      1
+     ],
+     [
+      "olivenöl|aceite",
+      200,
+      "ml"
+     ],
+     [
+      "salz|sal",
+      null
+     ]
+    ],
+    "schritte": 4,
+    "portionen": 4,
+    "diet": "vegetarisch",
+    "allergene": [
+     "Ei"
+    ]
+   }
+  },
+  {
+   "n": "ES garbanzos",
+   "text": "Garbanzos con chorizo y espinacas\n\n400 g de garbanzos cocidos\n150 g de chorizo\n200 g de espinacas\n2 dientes de ajo\n1 cucharadita de pimentón\n\nSofríe el ajo y el chorizo en una cazuela\nAñade el pimentón y los garbanzos\nIncorpora las espinacas y cocina 5 minutos\nSirve bien caliente\n\nGuarda esta receta y síguenos para más 💛",
+   "soll": {
+    "zut": [
+     [
+      "kichererbse|garbanzo",
+      400,
+      "g"
+     ],
+     [
+      "chorizo",
+      150,
+      "g"
+     ],
+     [
+      "spinat|espinaca",
+      200,
+      "g"
+     ],
+     [
+      "knoblauch|ajo",
+      2
+     ],
+     [
+      "paprika|pimentón",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 4,
+    "diet": "fleisch",
+    "allergene": []
+   }
+  },
+  {
+   "n": "ES ceviche",
+   "text": "Ceviche de merluza\n\nIngredientes (2 personas):\n- 300 g de merluza fresca\n- 5 limas\n- 1 cebolla morada\n- 1 ají\n- cilantro fresco\n\nElaboración:\nCorta el pescado en cubos.\nExprime las limas y cubre el pescado con el zumo.\nDeja marinar 20 minutos en la nevera.\nAñade la cebolla en juliana, el ají y el cilantro.",
+   "soll": {
+    "zut": [
+     [
+      "seehecht|merluza",
+      300,
+      "g"
+     ],
+     [
+      "limette|lima",
+      5
+     ],
+     [
+      "zwiebel|cebolla",
+      1
+     ],
+     [
+      "chili|ají",
+      1
+     ],
+     [
+      "koriander|cilantro",
+      null
+     ]
+    ],
+    "schritte": 4,
+    "portionen": 2,
+    "diet": "fisch",
+    "allergene": [
+     "Fisch"
+    ]
+   }
+  },
+  {
+   "n": "IT amatriciana",
+   "text": "Pasta all'amatriciana 🍝\n\nIngredienti per 4 persone:\n400 g di bucatini\n150 g di guanciale\n400 g di pomodori pelati\n100 g di pecorino romano\n1 peperoncino\n\nProcedimento:\nTaglia il guanciale a listarelle e fallo rosolare in padella.\nAggiungi i pomodori e il peperoncino e cuoci per 15 minuti.\nLessa i bucatini in acqua salata.\nScola la pasta al dente e mantecala con il sugo e il pecorino.",
+   "soll": {
+    "zut": [
+     [
+      "bucatini|nudel",
+      400,
+      "g"
+     ],
+     [
+      "guanciale",
+      150,
+      "g"
+     ],
+     [
+      "tomate|pomodor",
+      400,
+      "g"
+     ],
+     [
+      "pecorino",
+      100,
+      "g"
+     ],
+     [
+      "chili|peperoncin",
+      1
+     ]
+    ],
+    "schritte": 4,
+    "portionen": 4,
+    "diet": "fleisch",
+    "allergene": [
+     "Gluten",
+     "Milch"
+    ]
+   }
+  },
+  {
+   "n": "IT torta",
+   "text": "Torta di mele della nonna 🍎\n\n3 mele\n250 g di farina 00\n150 g di zucchero\n3 uova\n100 ml di latte\n1 bustina di lievito per dolci\nscorza di limone\n\nSbatti le uova con lo zucchero. Unisci il latte e la farina setacciata con il lievito. Aggiungi le mele a fettine e la scorza di limone. Versa in una teglia e inforna a 180° per 45 minuti.\n\nSalva la ricetta e seguimi per altre idee!",
+   "soll": {
+    "zut": [
+     [
+      "apfel|äpfel",
+      3
+     ],
+     [
+      "mehl|farina",
+      250,
+      "g"
+     ],
+     [
+      "zucker|zucchero",
+      150,
+      "g"
+     ],
+     [
+      "ei|uova",
+      3
+     ],
+     [
+      "milch|latte",
+      100,
+      "ml"
+     ],
+     [
+      "backpulver|lievito",
+      1
+     ],
+     [
+      "zitrone|limone",
+      null
+     ]
+    ],
+    "schritte": 4,
+    "diet": "vegetarisch",
+    "allergene": [
+     "Ei",
+     "Gluten",
+     "Milch"
+    ]
+   }
+  },
+  {
+   "n": "IT pesce",
+   "text": "Orata al forno con patate\n\n2 orate\n600 g di patate\n10 pomodorini\n2 cucchiai di olive taggiasche\n4 cucchiai di olio extravergine\nrosmarino q.b.\n\nAffetta le patate sottili e disponile in una teglia\nAdagia le orate pulite sopra le patate\nAggiungi i pomodorini, le olive e il rosmarino\nCondisci con l'olio e inforna a 200 gradi per 30 minuti",
+   "soll": {
+    "zut": [
+     [
+      "dorade|orat",
+      2
+     ],
+     [
+      "kartoffel|patate",
+      600,
+      "g"
+     ],
+     [
+      "tomate|pomodor",
+      10
+     ],
+     [
+      "olive",
+      2,
+      "EL"
+     ],
+     [
+      "öl|olio",
+      4,
+      "EL"
+     ],
+     [
+      "rosmarin",
+      null
+     ]
+    ],
+    "schritte": 4,
+    "diet": "fisch",
+    "allergene": [
+     "Fisch"
+    ]
+   }
+  }
  ]
 }

@@ -33,6 +33,9 @@ function pruefen(f, S) {
   if (s.titel && !r.title.includes(s.titel)) m.push("Titel " + r.title);
   const er = r.labels.filter(x => x.gruppe === "Ernährung").map(x => x.label), d = er.includes("vegan") ? "vegan" : er.includes("vegetarisch") ? "vegetarisch" : er.includes("pescetarisch") ? "fisch" : er.includes("mit Fleisch") ? "fleisch" : "";
   if (s.diet && d !== s.diet) m.push("Ernährung " + d + " statt " + s.diet);
+  (s.allergene || []).forEach(a => { if (!r.allergens.includes(a)) m.push("Allergen fehlt: " + a); });
+  if (s.dietNicht && [].concat(s.dietNicht).includes(d)) m.push("Ernährung " + d);
+  if (s.titelNicht && r.title.includes(s.titelNicht)) m.push("Titel " + r.title);
   if (s.fehlt && !K.completeness(r).missing.includes(s.fehlt)) m.push("nicht als unvollständig gemeldet");
   return m;
 }

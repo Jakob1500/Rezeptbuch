@@ -613,8 +613,8 @@
   var ALLERGEN_MEHR = {
     "Gluten": [re("filo|yufka|strudelblätter|brösel|biskuit|cracker|brezel|laugen|croissant|brioche|" + V + "(?:bagels?|buns?|bier|beer|emmer|einkorn|kamut|ebly|soba|semmeln?|weckerl)" + E + "|grünkern|graupen|cannelloni|ma[ck][ck]?aroni|rigatoni|farfalle|linguine|orecchiette|conchigli|pappardelle|bucatini|fettuccine|tortelloni|penne|waffel|oreo|spekulatius|müsli|granola|hoisin|teriyaki|ponzu|shoyu|kecap|pizzaboden|dürüm|lahmacun|maultasche|malzbier|b[ée]chamel|fischstäbchen|tortenb[oö]den|schupfnudel|knöpfle|gerst|graham|salzstange|couscous|" + V + "(?:farina|farine|harina|barley|rye|semolina|breadcrumbs?|crumpets?|tarteletts?)" + E)],
     "Krebstiere": [KREBSE], "Weichtiere": [WEICHTIERE], "Fisch": [FISCHE], "Ei": TIER_MEHR.egg, "Milch": TIER_MEHR.dairy,
-    "Erdnüsse": [re("erdn[uü]ss|peanut|arachid|cacahu[eèé]te|cacahuate|" + V + "sat(?:é|e|ay)[- ]?(?:sauce|soße|paste)?" + E)], "Soja": [re("tamari|shoyu|teriyaki|hoisin|ponzu|kecap|natto|gochujang|doenjang|ssamjang|" + V + "yuba" + E)],
-    "Schalenfrüchte": [re("(?<!erd|kokos|muskat|butter|erdmandel)n[uü]ss(?!ig)(?:e|en|kerne|mus|mix|öl|likör)?" + E + "|(?:hasel|wal|pekan|para|macadamia|cashew)-?n[uü]ss|pekan|pistaz|marzipan|nougat|nutella|krokant|amarettini|makronen|praline|mandel|" + V + "(?:nuts|pesto|amaretto|frangipane|noix|noisettes?|amandes?|almendras?|avellanas?|nueces|nuez|nocciol[ae]|mandorl[ae]|noci|macarons?|gianduja|dukkah)" + E)],
+    "Erdnüsse": [re("snickers|erdn[uü]ss|peanut|arachid|cacahu[eèé]te|cacahuate|" + V + "sat(?:é|e|ay)[- ]?(?:sauce|soße|paste)?" + E)], "Soja": [re("tamari|shoyu|teriyaki|hoisin|ponzu|kecap|natto|gochujang|doenjang|ssamjang|" + V + "yuba" + E)],
+    "Schalenfrüchte": [re("(?<!erd|kokos|muskat|butter|erdmandel)n[uü]ss(?!ig)(?:e|en|kerne|mus|mix|öl|likör)?" + E + "|(?:hasel|wal|pekan|para|macadamia|cashew)-?n[uü]ss|pekan|pistaz|marzipan|nougat|nutella|krokant|amarettini|makronen|praline|mandel|" + V + "(?:nusseis|nuts|pesto|amaretto|frangipane|noix|noisettes?|amandes?|almendras?|avellanas?|nueces|nuez|nocciol[ae]|mandorl[ae]|noci|macarons?|gianduja|dukkah)" + E)],
     "Sellerie": [re("suppengrün|suppengemüse|mirepoix|soffritto|" + V + "(?:sedano|apio|c[eé]leri|celeriac)" + E)], "Senf": [re("dijon|moutarde|mostaza|senape")], "Sesam": [re("hummus|gomasio|halva|za['’]?atar|dukkah|tahina")],
     "Sulfite": [re("(?<!sch)wein(?!traub|bl[aä]tt|stein|beere|berg|raute)|" + V + "wine" + E + "|prosecco|champagner|sherry|cidre|marsala|madeira|wermut|vermouth|" + V + "(?:vin(?:o|ho)?(?: blanc| rouge| blanco| tinto| bianco| rosso)?|cava|crémant)" + E + "|(?:getrocknete|soft)[- ]?(?:aprikose|pflaume)")]
   };
@@ -2414,7 +2414,7 @@
   function befehleTrennen(z) { // „Cook the orzo for 8 minutes Add the peas Drain and return …“: neuer Befehl beginnt groß
     var t = clean(stripEmoji(z)); if (t.length < 60 || /[.!?;:]/.test(t.slice(0, -1)) || /[äöüß]/i.test(t) || !EN_IMP.test(t)) return null;
     var teile = t.split(/(?<=[a-z0-9)])\s+(?=[A-Z][a-z]+ )/), out = [];
-    teile.forEach(function (x) { if (out.length && !(EN_IMP.test(x.replace(/^(?:Then|Now|Next|Finally|Meanwhile) /, "")) && /^\S+$/.test((x.match(EN_IMP) || [""])[0]) || EN_ANFANG.test(x))) out[out.length - 1] += " " + x; else out.push(x); });
+    teile.forEach(function (x) { if (out.length && !(EN_IMP.test(x.replace(/^(?:Then|Now|Next|Finally|Meanwhile) /, "")) || EN_ANFANG.test(x))) out[out.length - 1] += " " + x; else out.push(x); });
     return out.length >= 3 ? out : null;
   }
   function zeilenVorputzen(text) {
@@ -3116,7 +3116,7 @@
     var tierText = [], allergen = {}, unsicher = [], suess = [], ersatz = false;
     var ingText = r.ingredients.map(function (i) {
       var rom = ROM && ROM.deutsch && !i.nameOriginal && guessAisle(i.name) === "Sonstiges" ? ROM.deutsch(i.name) : ""; // „200 g pollo“ in einem deutschen Text
-      var full = lower([i.name, i.note, i.nameOriginal, i.raw].map(ohneAlternative).join(" ")).replace(NICHT_VEGAN, " "), mitNotiz = lower(i.name + " " + (i.note || "") + (rom ? " " + rom : ""));
+      var full = lower([i.name, i.note, i.nameOriginal, i.raw].map(ohneAlternative).join(" ")).replace(NICHT_VEGAN, " "), mitNotiz = lower(i.name + " " + (i.note || "") + (rom ? " " + rom : "") + (i.marke ? " " + i.marke : "")); // „Milka Haselnuss“ heißt hier „Vollmilchschokolade“, die Nuss zählt trotzdem
       var pflanzlich = /(^|,\s*)(v|vegan|vegane?r?|pflanzlich)(\s*,|$)/i.test(i.note || "") || VEG_ZUSATZ.test(full);
       var gf = /glutenfrei|gluten[- ]?free/i.test(full), t = klingtNurWeg(mitNotiz.replace(/\([^)]*\b(?:zum|zur|für)\b[^)]*\)/g, " "));
       Object.keys(ALLERGENS).forEach(function (a) {

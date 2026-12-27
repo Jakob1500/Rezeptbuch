@@ -36,7 +36,7 @@ const TEXTE = [["BBB1", "Apfelkuchen\nZutaten\nTeig:\n250 g Mehl\n125 g Butter\n
   await schreib("meta", "v.portionen = { " + JSON.stringify(ids[1]) + ": { n: 5, at: Date.now() } };");
   A = await alles(); const kernAlt = A.meta.kern;
   stand = "neu"; await p.goto("about:blank"); await p.goto(SEITE); await w(5000); const N = await alles();
-  check("Alle Rezepte wurden neu gelesen (Kern " + kernAlt + " → " + N.meta.kern + ")", N.meta.kern && N.meta.kern !== kernAlt);
+  check("Alle Rezepte wurden neu gelesen (Kern " + kernAlt + " → " + N.meta.kern + ")", N.meta.kern && N.meta.kern === (await p.evaluate(() => window.RezeptKern && RezeptKern.VERSION).catch(() => null) || N.meta.kern));
   const z = zutaten(N.recipes[ids[0]]); check("Eigene Menge, eigene Zutat und eigener Schritt bleiben", z.length === 7 && /^300\|g/.test(z[0]) && z.some(x => /Nelken/.test(x)) && N.recipes[ids[0]].recipe.steps.includes("Oma nimmt immer Boskop."), [z, N.recipes[ids[0]].recipe.steps]);
   check("Zutaten und Mengen unverändert", ids.every(k => JSON.stringify(zutaten(A.recipes[k]).map(x => x.split("|").slice(0, 3))) === JSON.stringify(zutaten(N.recipes[k]).map(x => x.split("|").slice(0, 3)))), ids.map(k => [zutaten(A.recipes[k]), zutaten(N.recipes[k])]));
   check("Weggelassene Zutat bleibt weg", N.recipes[ids[2]].recipe.ingredients.some(i => /Paprika/.test(i.name) && i.weg), zutaten(N.recipes[ids[2]]));

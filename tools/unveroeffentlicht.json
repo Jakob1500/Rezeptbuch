@@ -344,6 +344,10 @@
   {
    "name": "Sicherung nimmt Abgehaktes, Gänge und Reihenfolge der Einkaufsliste mit",
    "merkmal": "function listeSichern"
+  },
+  {
+   "name": "„vegan“ und „glutenfrei“ nur, wenn jede Zutat bekannt ist; Butter oder Ei nur im Schritt zählen mit",
+   "merkmal": "dietUnsicher"
   }
  ]
 }
