@@ -1,6 +1,7 @@
 /*
  * Kombüse – Preisspeicher (27.12.2026)
  * Merkt Preise je Kette und Zutat. Kein Datum und keine Woche: gespeichert ist nur, vor wie vielen Monaten der Preis dazukam (Jakob: „Ja, aber ohne Woche“).
+ * Angebote aus einem Prospekt (o) brauchen ihren letzten Tag, sonst wären sie später falsch. Er steht im Prospekt, sagt nichts über einen Einkauf und verschwindet mit dem Angebot.
  * { v: 2, m: "2026-12", p: [{ l Kette, k Zutat, n Ware, a Monate alt, c Cent je Packung bzw. je kg, g|ml|stk|lose, r reduziert, u unsicher, q bon|hand|shop|liste }] }
  */
 (function (root) {
@@ -23,8 +24,22 @@
   function pruefen(s, heute) {
     var jetzt = mNr(monat(heute)), m = mNr(s && s.m), plus = m == null ? 0 : Math.max(0, jetzt - m), p = [];
     (s && Array.isArray(s.p) ? s.p : []).slice(0, HOECHSTENS * 2).forEach(function (x) { var y = eintrag(x); if (!y) return; y.a += plus; if (y.a <= ALT) p.push(y); });
-    return { v: 2, m: monat(heute), p: p.slice(0, HOECHSTENS) };
+    return mitO({ v: 2, m: monat(heute), p: p.slice(0, HOECHSTENS) }, s && s.o, heute);
   }
+  // ------------------------------------------------------------------ Angebote: { l, k, n, c, g|ml|stk|lose, ab?, bis, u? }
+  function tagText(h) { var d = h instanceof Date && isFinite(h) ? h : new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function tagOk(t) { var m = /^(20\d{2})-(\d{2})-(\d{2})$/.exec(typeof t === "string" ? t : ""), d = m && new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return !!d && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3]; }
+  function plusTage(t, n) { return new Date(Date.parse(t + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10); }
+  function angebot(x, heute) {
+    var y = eintrag(x), h = tagText(heute), o; if (!y || !tagOk(x.bis) || x.bis < h || x.bis > plusTage(h, 60)) return null;
+    o = { l: y.l, k: y.k, n: y.n, c: y.c }; ["g", "ml", "stk", "lose"].forEach(function (e) { if (y[e]) o[e] = y[e]; }); if (tagOk(x.ab) && x.ab > h && x.ab <= x.bis) o.ab = x.ab; o.bis = x.bis; if (x.u) o.u = 1; return o;
+  }
+  function mitO(s, o, heute) { var da = {}, l = (Array.isArray(o) ? o : []).slice(-2000).map(function (x) { return angebot(x, heute); }).filter(function (x) { var g = x && gleiche(x); return g && !da[g + x.bis] && (da[g + x.bis] = 1); }); if (l.length) s.o = l; return s; }
+  /** Neuer Prospekt: ersetzt dieselbe Ware im selben Laden */
+  function angeboteMerken(s, neu, heute) { var alt = pruefen(s, heute), n = (Array.isArray(neu) ? neu : []).map(function (x) { return angebot(x, heute); }).filter(Boolean), da = {}; n.forEach(function (x) { da[gleiche(x)] = 1; }); return mitO({ v: 2, m: alt.m, p: alt.p }, (alt.o || []).filter(function (x) { return !da[gleiche(x)]; }).concat(n), heute); }
+  /** Fertigware statt Zutat? „Erdbeerjoghurt“ ist kein Joghurt, „Tomatensuppe“ keine Tomate. Steckt das Wort in der Zutat selbst, ist es in Ordnung. */
+  var FERTIG = /pizza|pudding|speiseeis|eiscreme|halva|fruchtgummi|gummib|weingummi|geschnetzelt|dessert|vanille(?!schote|zucker|stange|extrakt|mark)|(erdbeer|himbeer|kirsch|pfirsich|mango|heidelbeer|stracciatella|frucht|schoko)[a-zäöüß-]*\s?-?(joghurt|jogurt|quark|milch|skyr|drink)|(joghurt|jogurt|quark|skyr)[^,]*(erdbeer|himbeer|kirsch|pfirsich|mango|heidelbeer|stracciatella|frucht|schoko)|schokol|praline|riegel|keks|kuchen|torte|snack|chips|kräcker|cracker|müsli|smoothie|knusper|kroketten|dragiert|babybrei|gläschen|sirup|bonbon|tee(beutel)?(?![a-zäöüß])|limonade|likör|suppe|sauce|soße|dressing|salat(?=$|[ ,])|aufstrich|gefüllt|burger|lasagne|auflauf|gericht|fertig|gewürzt|mariniert|paniert|geschmack|spread|cookie|waffel|konfitüre|marmelade|nektar|schorle|obstgetränk|wurstsalat|baguette|nugget|frikadelle|bulette|wrap|sandwich|sushi/gi;
+  function fertigware(name, zutat) { var z = String(zutat || "").toLowerCase(); return (String(name || "").toLowerCase().match(FERTIG) || []).some(function (w) { return z.indexOf(w.trim()) === -1; }); }
   /** Neue Preise dazu. Dieselbe Ware im selben Laden hat immer nur einen Preis: Eigenes schlägt die Liste, sonst gewinnt der neuere. */
   function merken(s, neu, heute) {
     var alt = pruefen(s, heute), da = Object.create(null), je = Object.create(null); neu = (Array.isArray(neu) ? neu : []).map(eintrag).filter(Boolean);
@@ -32,14 +47,14 @@
     neu.forEach(function (x) { var g = gleiche(x), y = da[g]; if (y && (QUELLE[y.q] > QUELLE[x.q] && y.a <= 6 || QUELLE[y.q] === QUELLE[x.q] && y.a < x.a)) return; delete da[g]; da[g] = x; });
     // je Zutat und Laden höchstens acht Waren, die neuesten zuerst
     var l = Object.keys(da).map(function (g, i) { return { x: da[g], i: i }; }).sort(function (a, b) { return QUELLE[b.x.q] - QUELLE[a.x.q] || a.x.a - b.x.a || b.i - a.i; }).map(function (y) { return y.x; }).filter(function (x) { var g = x.l + "|" + x.k; return (je[g] = (je[g] || 0) + 1) <= 8; });
-    return { v: 2, m: alt.m, p: l.slice(0, HOECHSTENS) };
+    return mitO({ v: 2, m: alt.m, p: l.slice(0, HOECHSTENS) }, alt.o, heute);
   }
   /** Alter in Monaten → Tage für die Rechenspanne. Der laufende Monat gilt als frisch. */
   function tage(a) { return a <= 0 ? 0 : a * 30 + 15; }
   /** Speicher → Preisquellen für SparenKern.vergleichen */
   function quellen(s, heute) {
     var h = heute instanceof Date ? heute : new Date(), tag = Date.UTC(h.getFullYear(), h.getMonth(), h.getDate()) / 864e5;
-    return pruefen(s, heute).p.map(function (x) { var p = packung(x); if (p.lose) p.lose = true; return { laden: x.l, key: x.k, name: x.n, art: "eigen", preisCent: x.c, datum: new Date((tag - tage(x.a)) * 864e5).toISOString().slice(0, 10), packung: Object.keys(p).length ? p : null, unsicher: !!x.u }; });
+    var rein = pruefen(s, heute); return (rein.o || []).map(function (x) { var p = packung(x); if (p.lose) p.lose = true; return { laden: x.l, key: x.k, name: x.n, art: "angebot", preisCent: x.c, von: x.ab || null, bis: x.bis, packung: Object.keys(p).length ? p : null, unsicher: !!x.u }; }).concat(rein.p.map(function (x) { var p = packung(x); if (p.lose) p.lose = true; return { laden: x.l, key: x.k, name: x.n, art: "eigen", preisCent: x.c, datum: new Date((tag - tage(x.a)) * 864e5).toISOString().slice(0, 10), packung: Object.keys(p).length ? p : null, unsicher: !!x.u }; }));
   }
   /**
    * Preise aus einem gelesenen Bon (Ergebnis von V.bonLesen mit „liste“ = Zeilen samt Betrag). Rabatte stehen in eigenen Zeilen, gemerkt wird der normale Preis.
@@ -77,6 +92,6 @@
     var von = 0, mit = 0, c = 0; zutaten.forEach(function (it) { if (!pos(it.gramm) || it.gramm < 5) return; von++; var x = anteil(it, je); if (x != null) { mit++; c += x; } });
     return von < 3 || mit < von * 0.8 || !pos(portionen) ? null : { cent: Math.round(c / portionen), mit: mit, von: von };
   }
-  var api = { VERSION: "0.1.0", pruefen: pruefen, merken: merken, quellen: quellen, ausBon: ausBon, listeLesen: listeLesen, guenstiger: guenstiger, nachZutat: nachZutat, anteil: anteil, rezept: rezept, grund: grund, ladenName: ladenName, NAMEN: NAMEN, monat: monat };
+  var api = { VERSION: "0.2.0", pruefen: pruefen, merken: merken, angeboteMerken: angeboteMerken, fertigware: fertigware, quellen: quellen, ausBon: ausBon, listeLesen: listeLesen, guenstiger: guenstiger, nachZutat: nachZutat, anteil: anteil, rezept: rezept, grund: grund, ladenName: ladenName, NAMEN: NAMEN, monat: monat };
   if (knoten) module.exports = api; root.PreiseKern = api;
 })(typeof self !== "undefined" ? self : this);

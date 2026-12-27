@@ -2,7 +2,7 @@
  "hinweis": "Was nur in der Test-App steckt (Zweig kurzbefehl-download, noch nicht in der echten Kombüse). Jede Zeile: Beschreibung für die Leiste „Was ist neu?“ und ein Merkmal im Code, das nur in docs/test/index.html vorkommt. Wird ein Punkt veröffentlicht, Zeile löschen. Prüfung: node tools/unveroeffentlicht-test.js <main-docs>",
  "punkte": [
   {
-   "name": "Einkauf: Preise vergleichen und sparen (in der echten App gesperrt)",
+   "name": "Einkauf: Preise vergleichen, sparen und Prospekte als PDF einlesen (in der echten App gesperrt)",
    "merkmal": "var TESTPROTOKOLL = true;"
   }
  ]

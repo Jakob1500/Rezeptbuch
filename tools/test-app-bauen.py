@@ -77,6 +77,13 @@ else:
 seite = seite.replace("__KB__", kb)
 open(os.path.join(ziel, "index.html"), "w", encoding="utf-8").write(seite)
 shutil.copytree(os.path.join(ROOT, "app", "sprache"), os.path.join(ziel, "sprache"), dirs_exist_ok=True)  # Spracherkennung, geladen erst nach einem Ja
+# pdf.js (Apache-2.0) für Prospekte: nur in der Test-App, geladen erst beim Auswählen einer PDF. Fest eingefroren, Prüfsumme muss stimmen.
+import hashlib
+_pdf = os.path.join(ROOT, "app", "pdf", "6.5.438")
+for z in open(os.path.join(_pdf, "SHA256")):
+    summe, name = z.split()
+    if hashlib.sha256(open(os.path.join(_pdf, name), "rb").read()).hexdigest() != summe: sys.exit("pdf.js verändert: " + name)
+shutil.copytree(os.path.join(ROOT, "app", "pdf"), os.path.join(ziel, "pdf"), dirs_exist_ok=True)
 reg = open(os.path.join(DOCS, "bergamot", "registry.json"), encoding="utf-8").read()
 open(os.path.join(ziel, "bergamot-registry.json"), "w", encoding="utf-8").write(__import__("re").sub(r'"name": "bergamot/(?!v2/(?:fren|esen)/)', '"name": "../bergamot/', reg))
 # Französisch und Spanisch liegen bis zur Übertragung nur bei der Test-App
@@ -160,7 +167,7 @@ self.addEventListener("fetch", e => {
     }).catch(() => caches.match("index.html").then(hit => hit || caches.match("./"))));
     return;
   }
-  const gross = /(bls-suche|zutaten-welt|kuechen-modell|laeden-de)\\.json$/.test(u.pathname) || /\\/(bergamot|lesen|bilder|kueche|schriften)\\/|\\/sprache\\/[^/]+js$/.test(u.pathname);
+  const gross = /(bls-suche|zutaten-welt|kuechen-modell|laeden-de)\\.json$/.test(u.pathname) || /\\/(bergamot|lesen|pdf|bilder|kueche|schriften)\\/|\\/sprache\\/[^/]+js$/.test(u.pathname);
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
     if (res.ok && gross) { const copy = res.clone(); caches.open(DATEN).then(c => c.put(e.request, copy)); }
     return res;

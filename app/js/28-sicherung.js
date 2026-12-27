@@ -80,7 +80,7 @@
     Object.keys(j.fotos || {}).forEach(function (k) { if (!S.fotos[k]) S.fotos[k] = j.fotos[k]; }); // Fotos vom Essen (eigene)
     Object.keys(j.follow || {}).forEach(function (k) { if (!S.follow[k]) S.follow[k] = j.follow[k]; });
     if (frisch) persoenlichesUebernehmen(j.prefs, j.portionen);
-    if (j.preise.p.length) { S.preise = PK.merken(j.preise, PK.pruefen(S.preise).p); save("preise"); }
+    if (j.preise.p.length || j.preise.o) { S.preise = PK.angeboteMerken(PK.merken(j.preise, PK.pruefen(S.preise).p), PK.pruefen(S.preise).o); save("preise"); }
     if (j.kompass.l.length || j.kompass.ziele.length) { var kpD = kpDaten(), kpDa = {}; kpD.l.forEach(function (x) { kpDa[x.t] = 1; }); kpD.l = kpD.l.concat(j.kompass.l.filter(function (x) { return !kpDa[x.t]; })); if (frisch) { kpD.ziele = j.kompass.ziele; kpD.seit = j.kompass.seit; kpD.b12 = j.kompass.b12; } save("kompass"); }
     if (Array.isArray(j.shopping && j.shopping.list)) j.shopping.list.forEach(function (x) { if (istObjekt(x) && S.recipes[x.id] && x.servings > 0 && x.servings <= 100 && !S.shopping.list.some(function (y) { return y.id === x.id; })) { S.shopping.list.push({ id: x.id, servings: +x.servings }); save("shopping"); } });
     if (frisch && istObjekt(j.lernen) && j.lernen.app === "rezeptbuch-lernen") { // neues iPhone: alles Gelernte, nur in der erwarteten Form

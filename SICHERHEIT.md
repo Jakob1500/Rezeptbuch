@@ -40,6 +40,8 @@ Gilt für jede neue Funktion. `tools/sicherheit-test.js` greift die App an (prä
 - Nichts davon geht ins Netz, auch nicht ins Testprotokoll. In die eigene Sicherungsdatei kommt es mit; beim Einlesen prüft `PreiseKern.pruefen` jedes Feld.
 - Preislisten aus Dateien zählen immer als „liste“ und überschreiben keine eigenen Preise. Echte Händlerpreise liegen nie im Repo.
 - Das Wochenbudget wird nur mit der Einkaufsliste verglichen; Ausgaben werden nicht mitgeschrieben.
+- Prospekt als PDF: Die Datei wird im Gerät gelesen und nicht gespeichert. pdf.js 6.5.438 (Apache-2.0) liegt fest in `app/pdf` (Prüfsumme beim Bauen), wird erst beim Auswählen einer PDF geladen und läuft unter der normalen Schutzregel; nur Textauslesen, kein Zeichnen, kein Skript aus der PDF. Kommt nur in die Test-App.
+- Angebote (`S.preise.o`) brauchen ihren letzten Tag, sonst wären sie später falsch. Er stammt aus dem Prospekt, nicht aus einem Einkauf, und wird mit dem Angebot nach Ablauf gelöscht.
 - Shop-Text einfügen gibt es nur in der Test-App (`TESTPROTOKOLL`). Die App ruft keine Händlerseite ab.
 
 ## Sparen (Angebote) – Pflicht vor dem Start

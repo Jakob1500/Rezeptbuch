@@ -192,6 +192,7 @@
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
+    { id: 13, version: "0.20.97", punkte: ["Preise vergleichen: Prospekte kannst du als PDF einlesen. Die App rechnet nach und zeigt dir, was sie erkannt hat.", "Pizza, Suppe und Co. gelten nicht mehr als Zutat."] },
     // Geldsparen gibt es nur in der Test-App; wer es dort kennt (id 12), sieht hier nichts doppelt
     { id: 12, version: "0.20.96", punkte: [
       "Barcode: Die Kamera läuft in der App mit. Sobald der Code erkannt ist, geht es von selbst weiter.",
@@ -262,7 +263,7 @@
       "Ist ein Beitrag gelöscht oder privat, sagt dir die App das, statt ein leeres Rezept anzulegen." ] }
   ];
   function neuigkeitenPruefen() {
-    var neu = NEUIGKEITEN[0]; if (!neu) return;
+    var neu = NEUIGKEITEN.filter(function (x) { return TESTPROTOKOLL || x.id !== 13; })[0]; if (!neu) return; // 13 = nur Geldsparen (Test-App)
     if (!S.prefs.onboarded) { S.meta.neuigkeiten = neu.id; save("meta"); return; } // Neue Nutzer kennen schon alles
     if ((S.meta.neuigkeiten || 0) >= neu.id || einwilligungFehlt()) return;
     (function zeigen() {

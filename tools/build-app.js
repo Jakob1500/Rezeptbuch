@@ -27,7 +27,7 @@ function kernSchlank(src) {
 }
 if (/<\/script/i.test(kern)) throw new Error("Kern enthält </script>");
 const kleinerKern = (datei) => { const t = fs.readFileSync(path.join(root, "kern", datei), "utf8").replace(/^\s*\/\/.*$/gm, "").replace(/^\/\*\*[\s\S]*?\*\//, "").replace(/\n\s*\n/g, "\n"); if (/<\/script/i.test(t)) throw new Error(datei + " enthält </script>"); return t; };
-const bon = kleinerKern("bon-kern.js"), vorrat = kleinerKern("vorrat-kern.js"), stimme = kleinerKern("stimme-kern.js"), romanisch = kleinerKern("romanisch-kern.js"), laeden = kleinerKern("laeden-kern.js"), sparen = ["angebote-kern.js", "sparen-kern.js", "preise-kern.js", "shopseite-kern.js"].map(kleinerKern).join("\n;"), ausgewogen = kleinerKern("ausgewogen-kern.js"), kinder = kleinerKern("kinder-kern.js"), foto = kleinerKern("foto-kern.js"), mahlzeit = kleinerKern("mahlzeit-kern.js");
+const bon = kleinerKern("bon-kern.js"), vorrat = kleinerKern("vorrat-kern.js"), stimme = kleinerKern("stimme-kern.js"), romanisch = kleinerKern("romanisch-kern.js"), laeden = kleinerKern("laeden-kern.js"), sparen = ["angebote-kern.js", "sparen-kern.js", "preise-kern.js", "shopseite-kern.js", "prospekt-kern.js", "prospekt-pdf-kern.js"].map(kleinerKern).join("\n;"), ausgewogen = kleinerKern("ausgewogen-kern.js"), kinder = kleinerKern("kinder-kern.js"), foto = kleinerKern("foto-kern.js"), mahlzeit = kleinerKern("mahlzeit-kern.js");
 const nw = fs.readFileSync(path.join(root, "daten/naehrwerte.json"), "utf8");
 const zentral = fs.readFileSync(path.join(root, "daten/gelernt-zentral.json"), "utf8");
 const body = tpl.replace("/*KERN*/", () => kern).replace("/*BON*/", () => bon).replace("/*VORRAT*/", () => vorrat).replace("/*STIMME*/", () => stimme).replace("/*ROMANISCH*/", () => romanisch).replace("/*LAEDEN*/", () => laeden).replace("/*SPAREN*/", () => sparen).replace("/*AUSGEWOGEN*/", () => ausgewogen).replace("/*KINDER*/", () => kinder).replace("/*FOTO*/", () => foto).replace("/*MAHLZEIT*/", () => mahlzeit).replace("/*NAEHRWERTE*/", () => nw).replace("/*ZENTRAL*/", () => zentral);
@@ -91,7 +91,7 @@ self.addEventListener("fetch", e => {
     }).catch(() => caches.match("index.html").then(hit => hit || caches.match("./"))));
     return;
   }
-  const gross = /(bls-suche|zutaten-welt|kuechen-modell|laeden-de)\\.json$/.test(u.pathname) || /\\/(bergamot|lesen|bilder|kueche|schriften)\\/|\\/sprache\\/[^/]+js$/.test(u.pathname);
+  const gross = /(bls-suche|zutaten-welt|kuechen-modell|laeden-de)\\.json$/.test(u.pathname) || /\\/(bergamot|lesen|pdf|bilder|kueche|schriften)\\/|\\/sprache\\/[^/]+js$/.test(u.pathname);
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
     if (res.ok && gross) { const copy = res.clone(); caches.open(DATEN).then(c => c.put(e.request, copy)); }
     return res;

@@ -5,7 +5,7 @@
   function kettenVon() { var o = []; laedenOft().forEach(function (l) { var id = SK.ladenId(l.kette || l.name); if (id && o.indexOf(id) === -1) o.push(id); }); return o; }
   // Verglichen werden deine Läden und die, aus denen du selbst Preise hast. Sind das weniger als zwei, alle bekannten.
   function sparLaeden() {
-    var p = PK.pruefen(S.preise).p, mein = kettenVon(), da = {}; p.forEach(function (x) { da[x.l] = 1; if (x.q !== "liste" && mein.indexOf(x.l) === -1) mein.push(x.l); });
+    var q = PK.pruefen(S.preise), mein = kettenVon(), da = {}; q.p.concat(q.o || []).forEach(function (x) { da[x.l] = 1; if (x.q !== "liste" && mein.indexOf(x.l) === -1) mein.push(x.l); });
     if (mein.filter(function (l) { return da[l]; }).length < 2) mein = mein.concat(Object.keys(da).filter(function (l) { return mein.indexOf(l) === -1; })); return mein;
   }
   function sparListe() { return listeItems().filter(function (i) { return !i.have && !S.shopping.done[i.key]; }).map(function (i) { return { key: i.vk || i.key.replace(/^x:/, ""), vk: i.vk, name: i.name, text: i.text, gramm: i.gramm || i.kaufG || null }; }); }
@@ -27,9 +27,10 @@
     var b = S.prefs.sparBudget, k = r.empfehlung.korb || r.jeLaden.slice().sort(function (a, c) { return c.abdeckung.echt - a.abdeckung.echt || a.cent - c.cent; })[0]; if (!b || !k || !k.abdeckung.echt) return "";
     return "Liste " + eur(k.cent) + " von " + eur(b) + (k.fehlt.length ? ", " + (k.fehlt.length === 1 ? "1 Preis fehlt" : k.fehlt.length + " Preise fehlen") : "") + (k.cent > b ? ". Über dem Budget" : "");
   }
+  function preisZahl() { var s = S.preise || {}; return (s.p || []).length + (s.o || []).length; }
   // Karte oben im Einkauf
   function sparKarte() {
-    if (!fnAn("sparen")) return ""; var p = S.preise && S.preise.p && S.preise.p.length, t = "Preise vergleichen", s = "Kassenbon einlesen, dann kennt die App deine Preise", x;
+    if (!fnAn("sparen")) return ""; var p = preisZahl(), t = "Preise vergleichen", s = "Kassenbon einlesen, dann kennt die App deine Preise", x;
     if (p) { if (!sparListe().length) return ""; var r = sparRechnen(); x = sparRat(r); t = x.t; s = budgetText(r) || x.s; }
     return '<div class="group sparkarte"><button class="row" data-a="spar-auf">' + ic("bag") + '<span class="main"><span class="title">' + esc(t) + '</span><span class="sub">' + esc(s) + '</span></span>' + (x && x.c ? '<b class="num">' + eur(x.c) + '</b>' : '') + ic("chev", "chev") + '</button></div>';
   }
@@ -54,8 +55,8 @@
   var SPAR_INFO = '<p>Verglichen werden nur Preise, die du kennst: von deinen Bons, von Hand oder aus einer Liste, die du geladen hast. Geschätzt wird nichts. Was fehlt, steht da.</p><p>Preise ändern sich. Darum rechnet die App bei älteren mit einer Spanne und rät nur, wenn der Unterschied sie übersteht.</p><p>Gespeichert sind Kette, Ware, Preis und das Alter in Monaten. Kein Tag, keine Filiale. Nichts davon wird verschickt.</p>';
   var SPAR_SEITEN = {
     start: function () {
-      var leer = !(S.preise && S.preise.p && S.preise.p.length), dazu = '<div class="sec-head"><h2>Preise dazu</h2></div><div class="group">' + (fnAn("bon") ? '<button class="row" data-a="bon">' + ic("camera") + '<span class="main"><span class="title">Kassenbon</span><span class="sub">Bleibt auf dem Gerät</span></span>' + ic("chev", "chev") + '</button>' : '') +
-        sparZeile("neu", null, "Von Hand", "Ein Preis, ein Laden", "", "edit") + (TESTPROTOKOLL ? sparZeile("shop", null, "Shop-Seite", "Text der Seite einfügen", "", "file") : '') + sparZeile("preise", null, "Gemerkte Preise", leer ? "noch keine" : S.preise.p.length + " Preise", "", "sliders") + '</div>';
+      var leer = !preisZahl(), ang = PK.pruefen(S.preise).o || [], dazu = '<div class="sec-head"><h2>Preise dazu</h2></div><div class="group">' + (fnAn("bon") ? '<button class="row" data-a="bon">' + ic("camera") + '<span class="main"><span class="title">Kassenbon</span><span class="sub">Bleibt auf dem Gerät</span></span>' + ic("chev", "chev") + '</button>' : '') +
+        sparZeile("prospekt", null, "Prospekt", "Als PDF einlesen", "", "book") + sparZeile("neu", null, "Von Hand", "Ein Preis, ein Laden", "", "edit") + (TESTPROTOKOLL ? sparZeile("shop", null, "Shop-Seite", "Text der Seite einfügen", "", "file") : '') + sparZeile("preise", null, "Gemerkte Preise", leer ? "noch keine" : S.preise.p.length + (S.preise.p.length === 1 ? " Preis" : " Preise"), "", "sliders") + '</div>';
       if (leer) return sparKopf("Preise vergleichen", "", "", erklaer("So wird verglichen", SPAR_INFO)) + '<p>Lies nach dem Einkauf den Bon ein. Ab dem zweiten Laden zeigt die App, wo deine Liste weniger kostet.</p>' + dazu;
       var r = sparRechnen(), x = sparRat(r), n = S.prefs.sparLaeden || 1, bud = budgetText(r), h = sparKopf("Preise vergleichen", "", "", erklaer("So wird verglichen", SPAR_INFO));
       if (r.artikel) {
@@ -71,7 +72,7 @@
       h += '<div class="sec-head"><h2>Mehr sparen</h2></div><div class="group">' + (sn ? '<div class="row">' + ic("jar") + '<span class="main"><span class="title">Aus dem Vorrat</span><span class="sub">' + (sn === 1 ? "1 Zutat" : sn + " Zutaten") + ' von deiner Liste schon zu Hause</span></span><b class="num">' + eur(Math.round(sp)) + '</b></div>' : '') +
         (bald ? '<button class="row" data-a="bald-rezept">' + ic("clock") + '<span class="main"><span class="title">Bald aufbrauchen</span><span class="sub">Rezept dafür finden</span></span>' + ic("chev", "chev") + '</button>' : '') +
         (rez ? sparZeile("rezepte", null, "Günstige Rezepte", rez === 1 ? "1 Rezept mit bekannten Preisen" : rez + " Rezepte mit bekannten Preisen", "", "book") : '') + sparZeile("budget", null, "Wochenbudget", bud || "Aus", "", "sliders") + '</div>';
-      return h + dazu;
+      return h + (ang.length ? '<div class="group">' + sparZeile("angebote", null, "Angebote", ang.length + " aus Prospekten", "", "clock") + '</div>' : "") + dazu;
     },
     laden: function (id) {
       var r = sparRechnen(), l = r.jeLaden.filter(function (y) { return y.laden === id; })[0]; if (!l) return SPAR_SEITEN.start();
@@ -81,8 +82,8 @@
     },
     liste: function () { var r = sparRechnen(); return sparKopf("Preise je Zutat", "start") + '<div class="group">' + r.zeilen.map(function (z) { var p = z.preise[0]; return sparZeile("zutat", z.key, z.name, p ? PK.ladenName(p.laden) : "noch kein Preis", p ? eur(p.cent) : ""); }).join("") + '</div>'; },
     zutat: function (k) {
-      var l = PK.pruefen(S.preise).p.filter(function (x) { return x.k === k; }).sort(function (a, b) { var x = PK.grund(a), y = PK.grund(b); return (x ? x.c : 1e9) - (y ? y.c : 1e9); }), i = sparListe().filter(function (y) { return y.key === k || y.vk === k; })[0], n = i ? i.name : V.anzeige(k, "");
-      return sparKopf(n, "liste") + (l.length ? '<div class="group">' + l.slice(0, 40).map(function (x) { return '<div class="row"><span class="main"><span class="title">' + esc(PK.ladenName(x.l)) + ' · ' + eur(x.c) + '</span><span class="sub">' + esc([x.n, packText(x), x.lose ? "" : grundText(x), SPAR_HERKUNFT[x.q] + ", " + alterText(x.a) + (x.u ? ", unsicher" : "")].filter(Boolean).join(" · ")) + '</span></span><button class="ibtn" data-a="spar-weg" data-x="' + esc(JSON.stringify([x.l, x.k, x.n, x.c])) + '" aria-label="Preis von ' + esc(PK.ladenName(x.l)) + ' löschen">' + ic("x") + '</button></div>'; }).join("") + '</div>' : '<p class="muted">Noch kein Preis bekannt.</p>') + '<button class="btn soft" data-a="spar-geh" data-s="neu" data-x="' + esc(k) + '">' + ic("plus") + 'Preis eintragen</button>';
+      var rein = PK.pruefen(S.preise), an = (rein.o || []).filter(function (x) { return x.k === k; }), l = rein.p.filter(function (x) { return x.k === k; }).sort(function (a, b) { var x = PK.grund(a), y = PK.grund(b); return (x ? x.c : 1e9) - (y ? y.c : 1e9); }), i = sparListe().filter(function (y) { return y.key === k || y.vk === k; })[0], n = i ? i.name : V.anzeige(k, "");
+      return sparKopf(n, "liste") + (an.length ? '<div class="sec-head"><h2>Angebote</h2></div><div class="group">' + an.map(angebotZeile).join("") + '</div>' : "") + (l.length ? '<div class="group">' + l.slice(0, 40).map(function (x) { return '<div class="row"><span class="main"><span class="title">' + esc(PK.ladenName(x.l)) + ' · ' + eur(x.c) + '</span><span class="sub">' + esc([x.n, packText(x), x.lose ? "" : grundText(x), SPAR_HERKUNFT[x.q] + ", " + alterText(x.a) + (x.u ? ", unsicher" : "")].filter(Boolean).join(" · ")) + '</span></span><button class="ibtn" data-a="spar-weg" data-x="' + esc(JSON.stringify([x.l, x.k, x.n, x.c])) + '" aria-label="Preis von ' + esc(PK.ladenName(x.l)) + ' löschen">' + ic("x") + '</button></div>'; }).join("") + '</div>' : an.length ? '' : '<p class="muted">Noch kein Preis bekannt.</p>') + '<button class="btn soft" data-a="spar-geh" data-s="neu" data-x="' + esc(k) + '">' + ic("plus") + 'Preis eintragen</button>';
     },
     neu: function (k) {
       var i = k && sparListe().filter(function (y) { return y.key === k || y.vk === k; })[0];
@@ -103,7 +104,7 @@
       var p = PK.pruefen(S.preise).p, je = {}, li = S.meta.preisliste, vl = p.filter(function (x) { return x.q === "liste"; }).length; p.forEach(function (x) { je[x.l] = (je[x.l] || 0) + 1; });
       return sparKopf("Gemerkte Preise", "start") + (p.length ? '<div class="group">' + Object.keys(je).sort(function (a, b) { return je[b] - je[a]; }).map(function (l) { return '<div class="row"><span class="main">' + esc(PK.ladenName(l)) + '</span><span class="muted num">' + je[l] + '</span></div>'; }).join("") + '</div>' : '<p class="muted">Noch keine.</p>') +
         (vl && li ? '<p class="small muted">' + esc(li.name + (li.von ? ". " + li.von : "")) + '</p>' : '') + '<label class="btn soft" for="sp-datei">' + ic("file") + 'Preisliste laden</label><input type="file" id="sp-datei" class="sr" accept=".json,application/json">' +
-        (vl ? '<button class="btn soft" data-a="spar-liste-weg">Preisliste entfernen</button>' : '') + (p.length ? '<button class="btn ghost" data-a="spar-alle-weg">Alle Preise löschen</button>' : '');
+        (vl ? '<button class="btn soft" data-a="spar-liste-weg">Preisliste entfernen</button>' : '') + (preisZahl() ? '<button class="btn ghost" data-a="spar-alle-weg">Alle Preise löschen</button>' : '');
     }
   };
   function sparZusatz(r, n) { var z = n === 1 ? r.aufteilung.length > 1 && r.zusatz[0] : null; return z && z.urteil !== "zu-wenig-preise" ? '<span class="small">' + (z.lohnt ? 'Ein zweiter Laden brächte noch etwa ' + eur(z.bringtCent) + '.' : 'Ein zweiter Laden lohnt sich nicht.') + '</span>' : ''; }
@@ -123,6 +124,7 @@
   function sparKlick(a, el) {
     if (!fnAn("sparen")) return;
     var x = el.dataset.x;
+    if (/^spar-(pdf|an)-/.test(a)) { prospektKlick(a, el); return; }
     if (a === "spar-auf") sparSheet("start"); else if (a === "spar-geh") sparSheet(el.dataset.s, x);
     else if (a === "spar-n") { S.prefs.sparLaeden = el.dataset.v === "egal" ? "egal" : +el.dataset.v; save("prefs"); sparSheet("start"); render(); }
     else if (a === "spar-weg") { var w = JSON.parse(x), alt = S.preise; S.preise = Object.assign({}, PK.pruefen(S.preise)); S.preise.p = S.preise.p.filter(function (y) { return !(y.l === w[0] && y.k === w[1] && y.n === w[2] && y.c === w[3]); }); save("preise"); sparSheet("zutat", w[1]); render(); toastZurueck("Preis gelöscht", function () { S.preise = alt; save("preise"); if ($("#sparblatt")) sparSheet("zutat", w[1]); render(); }); }
@@ -133,12 +135,12 @@
     }
     else if (a === "spar-shop-lesen") {
       var t = $("#sp-t").value.slice(0, 400000), l = $("#sp-l").value; if (t.trim().length < 20) { toast("Noch kein Text im Feld"); return; } var da = {};
-      UI.sparShop = window.ShopseiteKern.lesen(t, l === "aldi" ? "ALDI Nord" : PK.ladenName(l)).filter(function (y) { return !y.reduziert && !y.aktion && !y.widerspruch; }).map(function (y) { var k2 = zutatKey(y.name), q = Object.assign({ l: l, k: k2, n: y.name, a: 0, c: y.c, q: "shop" }, y.p || {}); return { p: q, ok: !!y.sicher }; }).filter(function (y) { var g = y.p.n + "|" + y.p.c; return y.p.k && !da[g] && (da[g] = 1); }).slice(0, 300); sparSheet("shopda", UI.sparShop);
+      UI.sparShop = window.ShopseiteKern.lesen(t, l === "aldi" ? "ALDI Nord" : PK.ladenName(l)).filter(function (y) { return !y.reduziert && !y.aktion && !y.widerspruch; }).map(function (y) { var k2 = zutatKey(y.name), q = Object.assign({ l: l, k: k2, n: y.name, a: 0, c: y.c, q: "shop" }, y.p || {}); return { p: q, ok: !!y.sicher }; }).filter(function (y) { return !PK.fertigware(y.p.n, y.p.k + " " + V.anzeige(y.p.k, "")); }).filter(function (y) { var g = y.p.n + "|" + y.p.c; return y.p.k && !da[g] && (da[g] = 1); }).slice(0, 300); sparSheet("shopda", UI.sparShop);
     }
     else if (a === "spar-shop-ok") { var g = (UI.sparShop || []).filter(function (y, i) { var h = $('#sparblatt [data-shop="' + i + '"]'); return h && h.checked; }).map(function (y) { return y.p; }); UI.sparShop = null; if (!g.length) { sparSheet("start"); return; } var zs = preiseDazu(g); sparSheet("start"); render(); toastZurueck(g.length === 1 ? "1 Preis gemerkt" : g.length + " Preise gemerkt", function () { zs(); if ($("#sparblatt")) sparSheet("start"); render(); }); }
     else if (a === "spar-budget-ok") { var b = sparZahl("sp-b"); if (!(b > 0)) { toast("Bitte einen Betrag eintragen, zum Beispiel 60"); return; } S.prefs.sparBudget = Math.round(b * 100); save("prefs"); sparSheet("start"); render(); }
     else if (a === "spar-budget-weg") { delete S.prefs.sparBudget; save("prefs"); sparSheet("start"); render(); }
-    else if (a === "spar-liste-weg" || a === "spar-alle-weg") { var v = S.preise; S.preise = PK.pruefen(a === "spar-alle-weg" ? null : { m: S.preise.m, p: S.preise.p.filter(function (y) { return y.q !== "liste"; }) }); save("preise"); sparSheet("preise"); render(); toastZurueck("Gelöscht", function () { S.preise = v; save("preise"); if ($("#sparblatt")) sparSheet("preise"); render(); }); }
+    else if (a === "spar-liste-weg" || a === "spar-alle-weg") { var v = S.preise; S.preise = PK.pruefen(a === "spar-alle-weg" ? null : { m: S.preise.m, o: S.preise.o, p: S.preise.p.filter(function (y) { return y.q !== "liste"; }) }); save("preise"); sparSheet("preise"); render(); toastZurueck("Gelöscht", function () { S.preise = v; save("preise"); if ($("#sparblatt")) sparSheet("preise"); render(); }); }
   }
   document.addEventListener("change", function (ev) {
     var f = ev.target; if (!f || f.id !== "sp-datei" || !f.files || !f.files[0]) return; if (f.files[0].size > 5e6) { toast("Die Datei ist zu groß"); return; }
