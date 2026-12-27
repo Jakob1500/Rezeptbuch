@@ -656,7 +656,7 @@
     ["Trockenware & Konserven", ["kidneybohne", "dattel", "rosine", "haferflocke", "penne", "buchweizen", "dinkelflocken", "sojaschnetzel", "sojahack", "kokosraspel", "kokosflocken", "pistazie", "tagliatelle", "rigatoni", "farfalle", "capellini", "fusilli", "linguine", "makkaroni", "lasagneplatte", "orecchiette", "nori", "sauerkraut", "olive", "kaper", "ackerbohne", "gerste", "graupen", "limabohne", "hirse", "amaranth", "haferkleie", "weizenkleie", "freekeh", "grünkern", "mungbohne", "sojabohne", "borlottibohne", "wachtelbohne", "schälerbse", "spalterbse", "cornichon", "peperoni", "palmherz", "schokodrops", "walnüsse", "haselnüsse", "erdnüsse", "cashew", "mohn"]],
     ["Gewürze, Öle & Saucen", ["balsamico", "sambal oelek", "kümmel", "lorbeer", "wacholder", "piment", "kardamom", "safran", "sternanis", "majoran", "melasse"]],
     ["Kühlregal", ["cheddar", "eigelb", "eiweiß", "margarine", "pflanzendrink", "haferdrink", "cuisine", "creme fraiche", "maultasche", "ravioli", "tortellini", "ghee", "camembert", "brie", "gorgonzola", "gruyère", "greyerzer", "appenzeller", "edamer", "tilsiter", "kimchi", "paneer", "guacamole", "wachtelei"]],
-    ["Fleisch & Fisch", ["wildfleisch", "entenbrust", "hering", "makrele", "scholle", "zander", "miesmuschel", "jakobsmuschel", "sardelle", "sardine",
+    ["Fleisch & Fisch", ["rindfleisch", "tafelspitz", "roulade", "rouladen", "roastbeef", "kaninchen", "siedfleisch", "ochsenschwanz", "beinscheibe", "wildfleisch", "entenbrust", "hering", "makrele", "scholle", "zander", "miesmuschel", "jakobsmuschel", "sardelle", "sardine",
       "guanciale", "nduja", "mortadella", "merguez", "salsiccia", "cabanossi", "bresaola", "tatar", "suppenfleisch", "gulasch", "geschnetzeltes", "schnitzel", "suppenhuhn", "matjes", "heilbutt", "dorade", "saibling", "wolfsbarsch", "calamari", "tintenfisch"]],
     ["Brot & Backwaren", ["pumpernickel", "laugengebäck", "dürüm"]],
     ["Getränke", ["sherry"]], ["Süßes & Snacks", ["marzipan"]]
@@ -1798,7 +1798,7 @@
     if (g === g.toUpperCase()) g = g.toLowerCase();
     return g.replace(/^./, function (c) { return c.toUpperCase(); });
   }
-  var SUBHEAD_WORD = /^(?:(?:für (?:das|den|die)|for the)\s+)?(dressing|sauce|soße|sosse|marinade|topping|toppings|teig|füllung|glasur|glaze|creme|frosting|crust|filling|dough|beilage|chutney|kräuteröl|streusel|boden|base|garnish|garnitur)$/i;
+  var SUBHEAD_WORD = /^(?:(?:für (?:das|den|die)|for the)\s+)?(dressing|sauce|soße|sosse|marinade|topping|toppings|teig|füllung|glasur|glaze|creme|frosting|crust|filling|dough|beilage|chutney|kräuteröl|streusel|boden|base|garnish|garnitur|(?:dry|wet)(?: ingredients)?|(?:trockene|feuchte|nasse) zutaten)$/i;
   function titleFrom(lines) {
     var cands = [];
     // Niederländischer Text: die erste kurze Zeile ist der Gerichtsname, auch wenn die Wörter (noch) nicht als Lebensmittel bekannt sind
@@ -2233,6 +2233,7 @@
     var out = [], desc = [], ings = [];
     // "5-7min/FRY with the onion/STIR in …" -> einzelne Schritte
     var list = [];
+    if (raw.length >= 3 && raw.every(function (st, n) { return String(st).indexOf((n + 1) + " ") === 0; })) raw = raw.map(function (st) { return String(st).replace(/^\d+\s+/, ""); }); // „1 Ofen vorheizen“, „2 Spargel putzen“ …: Nummern, keine Mengen
     raw.forEach(function (st) {
       st.split(/\s*\/\s*(?=[A-ZÄÖÜ]{3,}\b)/).forEach(function (p) { if (clean(p)) list.push(clean(p)); });
     });
@@ -2426,6 +2427,7 @@
       return z.split("\n").map(function (y) { var t = jeTrennen(y) || befehleTrennen(y); return t ? t.join("\n") : y; }).join("\n");
     }).join("\n");
   }
+  function zutatVorher(zeilen, n) { return zeilen.slice(0, n).filter(function (z) { return MENGE_TEIL.test(clean(stripEmoji(z)).replace(BULLET_RE, "")); }).length >= 2; }
   function parseText(text, origin) {
     if (origin !== "ocr") text = zeilenVorputzen(text);
     if (origin === "ocr") {
@@ -2587,9 +2589,10 @@
       var istKopf = function (p) { return p === p.toUpperCase() && /[A-ZÄÖÜ]{3}/.test(p) && !/\d/.test(p) && p.split(/\s+/).length <= 5 && !HEAD_ING.test(p) && !HEAD_STEP.test(p); };
       loose.forEach(function (l, i) {
         var p = clean(stripEmoji(l));
-        if (i === 0 && p.length > 60 && (p.match(/(?:^|\s)(?:\d+|[½¼¾])\s*(?:g|ml|EL|TL|Dosen?|[A-ZÄÖÜ][a-zäöüß]+)(?=\s)/g) || []).length >= 2 && langOfText(p) === "de" && ganzerSchritt(p)) { // Titel, Zutaten und erster Schritt in einem Satz
+        if (i === 0 && p.length > 60 && (p.match(/(?:^|\s)(?:\d+|[½¼¾])\s*(?:g|ml|EL|TL|Dosen?|[A-ZÄÖÜ][a-zäöüß]+)(?=\s)/g) || []).length >= (/(?:^|\s)\d+\s*(?:g|ml|EL|TL|Dosen?|Gläser|Glas|Bund)\s/.test(p) ? 1 : 2) && langOfText(p) !== "en" && ganzerSchritt(p)) { // Titel, Zutaten und erster Schritt in einem Satz
           var ab0 = p.search(/(?:^|\s)(?:\d+|[½¼¾])\s*(?:g|ml|EL|TL|Dosen?|[A-ZÄÖÜ][a-zäöüß]+)(?=\s)/); if (/^\s*\d+\s+(?:Portion|Person|Dafür|Minute)/.test(p.slice(ab0))) ab0 = Math.max(ab0, p.slice(ab0 + 3).search(/\s\d/) + ab0 + 3); steps.push(p.slice(ab0).trim()); lastIng = false; return; }
         if (i === 0 && r.title && p.indexOf(r.title) !== -1) return;
+        if (/^\W*(?:step|schritt)\s*\d{1,2}\s*[:.)–-]\s*\S/i.test(p) && zutatVorher(loose, i)) { steps.push(p.replace(/^\W*(?:step|schritt)\s*\d{1,2}\s*[:.)–-]\s*/i, "")); lastIng = false; return; } // „Step 1: …“ ohne Überschrift
         // Abschnitt in GROSSBUCHSTABEN ("VEGANER „KASHK“", "SCHALOTTEN-TOPPING", "SUPPE"); der erste ist meist der Gerichtsname
         // Mehrere Rezepte in einem Beitrag: „1) Kräuterquark“, „2) Guacamole“ werden Abschnitte (K4, 11.12.2026)
         var rzNr = p.match(/^(\d)\s*[).]\s*([A-ZÄÖÜa-zäöü][^\d:]{2,40})$/);
@@ -2852,7 +2855,7 @@
     // Gesprochene Mengen vereinheitlichen: "eine halbe Zwiebel", "half a cup", "anderthalb Tassen"
     var t = zahlwoerter(String(text || "").replace(/\s+/g, " ").trim())
       .replace(/\b(?:(?:eine[nrm]?|ein)\s+halbe[nrsm]?|half\s+an?|a\s+half)\b/gi, "0.5")
-      .replace(/\b(?:eineinhalb|anderthalb|one and a half)\b/gi, "1.5");
+      .replace(/\b(?:eineinhalb|anderthalb|one and a half)\b/gi, "1.5").replace(/\b(?:a|one) quarter(?: of a)? (?=cup|teaspoon|pound)/gi, "0.25 ").replace(/\bthree quarters? (?:of a )?(?=cup|teaspoon|pound)/gi, "0.75 ");
     // „fünf Minuten“, „about one minute“ → Ziffern, damit Dauer und Timer stimmen
     t = t.replace(/\b([A-Za-zäöüß]+)(\s+(?:bis|to|oder|or)\s+([A-Za-zäöüß]+))?(?=\s+(?:minuten?|minutes?|mins?|stunden?|hours?|sekunden|seconds?|grad|degrees?)\b)/gi, function (z, a, hinten, b) { var va = NUMBER_WORDS[lower(a)], vb = b ? NUMBER_WORDS[lower(b)] : null; if (b) return va != null && vb != null ? va + "-" + vb : vb != null ? z.replace(b, vb) : z; return va != null ? String(va) : z; });
     // Satzzeichen trennen (nicht nach „ca.“, „bzw.“). Nur Sätze ohne Satzzeichen, also sehr lange, trennen die Bindewörter: „Geben Sie dann die Zwiebeln dazu“ bleibt ganz (26.12.2026)
@@ -2874,7 +2877,7 @@
     });
     while ((m = re.exec(t)) !== null) {
       // "eine schnelle Pasta" in "Heute machen wir eine schnelle Pasta" ist das Gericht, keine Zutat
-      if (/\b(machen wir|we(?:'re| are) making|gibt es|gibt's|rezept für|recipe for|i(?:'m| am) making|today)\s+(?:heute\s+|today\s+)?$/i.test(t.slice(Math.max(0, m.index - 30), m.index))) continue;
+      if (/\b(machen wir|(?:koch|back|mach)(?:en?|e) (?:wir|ich)|(?:wir|ich) (?:koch|back|mach)(?:en?|e)|we(?:'re| are) making|gibt es|gibt's|rezept für|recipe for|i(?:'m| am) making|today)\s+(?:heute\s+|today\s+)?$/i.test(t.slice(Math.max(0, m.index - 30), m.index))) continue;
       // Zahlwort -> Ziffer ("one onion" -> "1 onion", "a handful" -> "1 handful", "drei bis vier" -> "3-4")
       var zw = function (w) { return /^\d/.test(w) ? w : NUMBER_WORDS[lower(w)]; };
       var phrase = m[1].replace(/^([A-Za-zäöü]+|\d+(?:[.,]\d+)?)\s*(?:bis|to|oder|or|-|–)\s*([A-Za-zäöü]+|\d+(?:[.,]\d+)?)\b/i, function (m0, a, b) { var va = zw(a), vb = zw(b); return va != null && vb != null ? va + "-" + vb : m0; })
@@ -2889,7 +2892,7 @@
       var ing = parseIngredientLine(phrase);
       if (!ing || seen[ing.key] || ing.aisle === "Drogerie & Haushalt") continue;
       // nur echte Lebensmittel: übersetzt (englisch) oder einem Supermarkt-Bereich zugeordnet
-      if (!(ing.nameOriginal || (ing.aisle && ing.aisle !== "Sonstiges"))) continue;
+      if (!(ing.nameOriginal || (ing.aisle && ing.aisle !== "Sonstiges") || trifftEins(lower(ing.name), [], TIER_MEHR.meat.concat(TIER_MEHR.fish)))) continue;
       seen[ing.key] = 1; r.ingredients.push(ing);
     }
     // Toppings ohne Menge am Satzende: "Oben drauf kommen Parmesan und Basilikum", "Top it with blueberries", "mit Sesam toppen"

@@ -40,6 +40,8 @@
     GROSS.forEach(function (g) { if (g[0].test(n)) { vor = g[1]; n = n.replace(g[0], ""); } }); if (!B[n]) HINTEN.forEach(function (g) { if (g[0].test(n)) { vor = g[1]; n = n.replace(g[0], ""); } });
     if (B[n]) return { n: B[n], vor: vor, zu: zu };
     var w = n.split(" "); for (var i = w.length - 1; i > 0; i--) { var a = w.slice(0, i).join(" "), rest = w.slice(i).join(" "); if (!B[a]) continue; for (var z = 0; z < ZUSTAND.length; z++) if (ZUSTAND[z][0].test(rest)) return { n: B[a], vor: vor, zu: [rest].concat(zu) }; }
+    // „pane casereccio“, „pomodori ramati“: unbekanntes Beiwort hinten weglassen, nicht die ganze Zutat
+    if (w.length > 1 && B[w.slice(0, -1).join(" ")] && /[oaie]s?$/.test(w[w.length - 1]) && !/^(?:de|di|a|al|à|au|vegan\w*|vegetal\w*|vegetale?s?|sin|sans|senza|veg)$/.test(w[w.length - 1])) return { n: B[w.slice(0, -1).join(" ")], vor: vor, zu: [w[w.length - 1]].concat(zu) };
     return null;
   }
   var ZAHLWORT = { fr: [[/^une? demi[- ]?e?\s+/i, "1/2 "], [/^(?:une?|le jus d'une?)\s+/i, "1 "], [/^deux\s+/i, "2 "], [/^trois\s+/i, "3 "], [/^quatre\s+/i, "4 "], [/^quelques\s+/i, ""]], es: [[/^(?:media|medio)\s+/i, "1/2 "], [/^una?\s+/i, "1 "], [/^dos\s+/i, "2 "], [/^tres\s+/i, "3 "], [/^cuatro\s+/i, "4 "], [/^(?:unos|unas)\s+/i, ""]], it: [[/^mezz[oa]\s+/i, "1/2 "], [/^(?:un['’]\s*|un[oa]?\s+)/i, "1 "], [/^due\s+/i, "2 "], [/^tre\s+/i, "3 "], [/^quattro\s+/i, "4 "], [/^(?:qualche|alcun[ei])\s+/i, ""]] };
