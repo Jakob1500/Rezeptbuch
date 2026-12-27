@@ -7,7 +7,7 @@
  */
 (function (root) {
   "use strict";
-  var VERSION = "0.3.0";
+  var VERSION = "0.3.1";
 
   // ------------------------------------------------------------------ Hilfen
   function lower(s) { return String(s || "").toLowerCase(); }
@@ -145,11 +145,18 @@
   var SORTE_JE = { hefe: ["back"], schokolade: ["zartbitter", "vollmilch", "bitter", "edel"], kakao: ["back"], toast: ["butter", "vollkorn", "weizen", "sandwich"], quark: ["mager", "speise", "sahne"], mais: ["gold", "gemüse", "zucker"], salat: ["eisberg", "kopf", "pflück", "römer", "blatt"], linse: ["teller", "berg", "beluga"], tomate: ["roma", "cocktail", "snack", "honig"], milch: ["voll", "h", "heu", "weide", "alpen", "mager", "land", "frisch", "bio"], butter: ["marken", "süßrahm", "sauerrahm", "weide"], reis: ["basmati", "jasmin", "langkorn", "rundkorn", "natur", "duft", "risotto", "vollkorn"],
     zucker: ["fein", "kristall", "haushalts", "raffinade"], joghurt: ["natur"], spinat: ["blatt", "baby"], paprika: ["spitz", "gemüse"], "möhre": ["wasch"], gurke: ["schlangen", "salat"], kartoffel: ["speise", "früh"], nudel: ["band", "suppen", "vollkorn", "hartweizen"] };
   // … und solche, die etwas anderes daraus machen (Hafer|milch ist keine Milch). Geht vor den erlaubten.
-  var FREMD_JE = { milch: ["hafer", "soja", "mandel", "kokos", "butter", "reis", "dinkel", "cashew", "erbsen", "kondens"], butter: ["erdnuss", "mandel", "kakao", "kräuter", "cashew"], mehl: ["mandel", "kokos", "soja", "kichererbsen", "hafer", "reis"], zwiebel: ["frühlings", "röst", "lauch"],
-    reis: ["milch"], zucker: ["puder", "trauben", "vanille", "kokos"], tofu: ["räucher", "seiden"], sahne: ["hafer", "soja", "kokos"], kartoffel: ["süß"], joghurt: ["soja", "kokos", "hafer"], nudel: ["reis", "glas", "soja"], quark: ["kräuter", "frucht"], "öl": ["duft"], creme: ["hand"] };
+  var FREMD_JE = { bohne: ["kaffee", "espresso"], milch: ["erdbeer", "banane", "vanille", "schoko", "kakao", "hafer", "soja", "mandel", "kokos", "butter", "reis", "dinkel", "cashew", "erbsen", "kondens"], butter: ["erdnuss", "mandel", "kakao", "kräuter", "cashew"], mehl: ["mandel", "kokos", "soja", "kichererbsen", "hafer", "reis"], zwiebel: ["frühlings", "röst", "lauch"],
+    reis: ["milch"], zucker: ["puder", "trauben", "vanille", "kokos"], tofu: ["räucher", "seiden"], sahne: ["hafer", "soja", "kokos"], kartoffel: ["süß"], joghurt: ["soja", "kokos", "hafer", "erdbeer", "himbeer", "kirsch", "vanille", "pfirsich", "banane"], nudel: ["reis", "glas", "soja"], quark: ["kräuter", "frucht", "erdbeer", "himbeer", "kirsch", "vanille", "banane"], brot: ["banane"], "öl": ["duft"], creme: ["hand"] };
   var NUDELFORM = /^(spaghetti|penne|fusilli|rigatoni|farfalle|tagliatelle|linguine|makkaroni|orecchiette|spirelli|conchiglie|bandnudeln|pasta)$/;
   var ASIANUDEL = /^(mie|udon|soba|ramen|glasnudeln|reisnudeln)$/;
   var GERICHT = /^(fertiggericht|gericht|bolognese|carbonara|eintopf|auflauf|pfanne|pizza|baguette|menü|lassi|led)$/;
+  // Verarbeitetes: Wörter mit diesem Ende sind ein eigenes Produkt, auch getrennt geschrieben („Butter-Spritzgebäck“, „Käse Würstchen“)
+  var VERARBEITET = /(suppe|so(ß|ss)e|sauce|dressing|eistee|schorle|limonade|likör|punsch|kekse?|gebäck|kuchen|torte|strudel|stollen|waffeln?|croissants?|hörnchen|schnecken?|baguettes?|brötchen|zwieback|flips|cracker|gums|lasagne|tortellini|ravioli|maultaschen?|tortelloni|gnocchi|klöße|knödel|puffer|gratin|kroketten?|rösti|bällchen|frikadellen?|bratlinge?|burger|patt(y|ies)|nuggets|schnitzel|würstchen|lyoner|leberwurst|spieße?|hawaii|tikka|curry|chili|futter|leckerlis?)$/;
+  var TIERBEDARF = /^(hunde?|katzen?)/, ALS_BROT = /^(brot|käse|toast|kuchen)$/;
+  // Nach der Zutat unbedenklich: Zustand, Herkunft, Packung, häufige Sorten. Jedes andere Wort dahinter („Apfel Crumble“) kann ein eigenes Produkt sein, dann nur Vorschlag
+  var UNBEDENKLICH = new RegExp("^(natur|naturell|classic|klassik|klassisch|original|frisch|frische|bio|fairtrade|regional|deutsch|deutsche|premium|extra|nativ|natives|mild|milde|würzig|kräftig|jung|junger|mittelalt|alt|reif|essreif|kernig|kernige|zart|zarte|fein|feine|grob|grobe|ganz|ganze|halb|hell|helle|dunkel|flüssig|cremig|creamy|ungesüßt|gesalzen|ungesalzen|entölt|schwach|stark|dreifach|zweifach|konzentriert|gewaschen|geschält|geschälte|ungeschält|gehackt|gehackte|gemahlen|gemahlene|geschrotet|gestückelt|stückig|gerieben|gewürfelt|geschnitten|vorgegart|gegart|vorgekocht|essfertig|kernlos|kernlose|entsteint|laktosefrei|laktosefreie|fettarm|fettarme|haltbar|haltbare|barista|gemischt|mix|mischung|bunt|tricolore|trio|type|typ|sorte|sorten|klasse|größe|grad|kaliber|stück|stücke|stücken|scheibe|scheiben|würfel|filet|filets|portion|portionen|kugel|kugeln|hälften|kerne|flocken|schoten|knolle|knollen|stange|stangen|bund|topf|im|am|im|aus|vom|von|der|die|das|und|oder|je|per|ca|ab|no|nr|er|fett|kg|ml|cl|gramm|liter|preis|packung|pack|beutel|netz|schale|dose|dosen|glas|flasche|karton|box|tüte|sack|eimer|xxl|xl|maxi|big|neu|aktion|angebot|sparpack|sparpackung|familienpackung|vorratspackung|großpackung|doppelpack|vorteilspack|multipack|tuben?|tray|lose|freiland|freilandhaltung|bodenhaltung|vollkorn|rigate|braeburn|elstar|gala|jonagold|boskoop|fuji|pink|lady|granny|smith|conference|navel|hass|gold|chiquita|medium|supreme|mager|haut|haltungsform|ernte|spanien|italien|deutschland|niederlande|herkunft|griechisch|griechischer|italienisch|italienischer|gesäuert|gesäuerte|weich|streichzart|traditionell|wraps|hokkaido|di|modena)$");
+  // Zweites Hauptwort nach der Zutat: „Bananen Milch“, „Zucker Mais“, „Honig Nüsse“ sind Milch, Mais, Nüsse
+  var DANACH = /^(milch|reis|mais|nüsse|senf|hähnchen|huhn|schnitten?)$/;
   var PFLANZLICH = /^(vegan|vegane|veganer|veganes|vegetarisch|vegetarische|vegetarisches|pflanzlich|pflanzliche|pflanzliches|plant|alternative|ersatz)$/;
   var TIERISCH = /(fleisch|hack|hähnchen|huhn|pute|rind|schwein|wurst|speck|schinken|salami|lachs|thunfisch|fisch|garnele)|(milch|butter|joghurt|sahne|quark|käse|feta|mozzarella|parmesan|ei)$/;
   var TROCKEN_OK = /(linse|bohne|erbse|pilz|champignon|oregano|basilikum|thymian|rosmarin|kräuter|majoran|petersilie|dill|feige|dattel|aprikose|pflaume|cranberry)$/;
@@ -219,6 +226,14 @@
     var fremd = function (w) { return ANDERES_PRODUKT.indexOf(w) !== -1 || GERICHT.test(w); };
     var anderes = ow.filter(fremd);
     if (anderes.length && !kw.some(fremd)) return { passt: "nein", grund: "anderes Produkt (" + anderes[0] + ")" };
+    var bereit = function (w) { return VERARBEITET.test(w); }, eigen = kw.some(bereit);
+    if (/(^|\s)con carne(\s|$)/.test(name) || ow.some(function (w) { return TIERBEDARF.test(w); })) return { passt: "nein", grund: "anderes Produkt" };
+    var fertig = eigen ? null : haupt.filter(bereit)[0] || ow.filter(function (w) { return /(so(ß|ss)e|sauce)$/.test(w); })[0]; if (fertig) return { passt: "nein", grund: "anderes Produkt (" + fertig + ")" };
+    if (!ganzDa) for (var n = 0; n < haupt.length; n++) {
+      if (!gleich(haupt[n], kopfWort)) continue;
+      if (n && einer(flach(haupt[n - 1]), FREMD_JE[fremdJe]) && kw.indexOf(haupt[n - 1]) === -1) return { passt: "nein", grund: "anderes Produkt (" + haupt[n - 1] + " " + haupt[n] + ")" };
+      if (haupt[n + 1] && DANACH.test(haupt[n + 1]) && !(ALS_BROT.test(kopfWort) && /^schnitte/.test(haupt[n + 1]))) return { passt: "nein", grund: "anderes Produkt (" + haupt[n + 1] + ")" };
+    }
     // Pflanzliche Alternative statt des tierischen Produkts (umgekehrt greift „fehlt: vegan“)
     var pf = function (w) { return PFLANZLICH.test(w); };
     if (TIERISCH.test(kopfWort) && ow.some(pf) && !kw.some(pf)) return { passt: "nein", grund: "pflanzliche Alternative" };
@@ -238,6 +253,11 @@
     if (ks.length && os.length && !ks.some(function (s) { return os.indexOf(s) !== -1; })) return { passt: "nein", grund: "andere Sorte" };
     if (ks.length && !os.length) return { passt: "vielleicht", grund: "Sorte nicht genannt" };
     if (!ks.length && (os.length || (nudel && ow.some(function (w) { return ASIANUDEL.test(w); })))) return { passt: "vielleicht", grund: "Angebot ist eine bestimmte Sorte" };
+    if (!ganzDa && !/^(nudeln?|pasta)$/.test(kt)) for (var u = 0; u < haupt.length; u++) {
+      var nw = haupt[u + 1], kommt = flach(haupt[u]); if (!nw || (!gleich(haupt[u], kopfWort) && kommt.slice(-kopfStamm.length) !== kopfStamm && !gleich(kommt.slice(-kopf.length), kopf))) continue;
+      var mw = woerter(einheitlich(a.marke)); if (UNBEDENKLICH.test(nw) || SORTEN.indexOf(nw) !== -1 || pf(nw) || mw.indexOf(nw) !== -1 || kw.some(function (k) { return gleich(k, nw); })) break;
+      return { passt: "vielleicht", grund: "unbekannter Zusatz: " + nw };
+    }
     return { passt: "ja", grund: art };
   }
 
