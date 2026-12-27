@@ -22,7 +22,7 @@
 (function (root) {
   "use strict";
 
-  var VERSION = "0.9.7";
+  var VERSION = "0.9.8";
   var SCHEMA_VERSION = 1;
 
   // ---------------------------------------------------------------------------
@@ -540,7 +540,7 @@
   // Treffer, die KEINE tierischen Produkte sind
   var NOT_ANIMAL = ["vegan frischkäse", "vegan käse", "vegan joghurt", "vegan butter", "vegan sahne", "vegan quark", "vegan feta", "vegan mozzarella", "vegan parmesan", "hafermilch", "sojamilch", "mandelmilch", "reismilch", "kokosmilch", "pflanzenmilch",
     "cashewmilch", "erbsenmilch", "dinkelmilch", "oat milk", "soy milk", "almond milk", "coconut milk",
-    "erdnussbutter", "mandelbutter", "cashewbutter", "kakaobutter", "nussbutter", "peanut butter",
+    "erdnussbutter", "mandelbutter", "cashewbutter", "kakaobutter", "peanut butter",
     "almond butter", "butternut", "butterbohne", "butterbohnen", "butter beans", "sojajoghurt", "kokosjoghurt",
     "haferjoghurt", "mandeljoghurt", "sojasahne", "hafersahne", "kokossahne", "coconut cream",
     "veganer", "vegane", "veganes", "vegan", "pflanzlich", "cashewkäse", "hefeflocken", "kokosnuss",
@@ -568,9 +568,9 @@
     "Sellerie": ["sellerie", "celery"],
     "Senf": ["senf", "mustard"],
     "Sesam": ["sesam", "tahin", "tahini", "sesame"],
-    "Sulfite": ["wein", "wine", "sekt", "trockenpflaume", "getrocknete aprikose"],
+    "Sulfite": ["sekt", "trockenpflaume", "getrocknete aprikose"],
     "Lupine": ["lupine", "lupin"],
-    "Weichtiere": ["muschel", "tintenfisch", "calamari", "oktopus", "schnecke", "auster", "mussel", "squid", "oyster"]
+    "Weichtiere": ["muschel", "tintenfisch", "calamari", "oktopus", "mussel", "squid"]
   };
   var ALLERGEN_EXCEPTIONS = {
     "Gluten": ["mandelmehl", "kokosmehl", "reismehl", "maismehl", "kichererbsenmehl", "buchweizenmehl",
@@ -578,8 +578,54 @@
       "erdnussmehl", "linsennudel", "kichererbsennudel", "almond flour", "coconut flour", "rice noodle"],
     "Milch": NOT_ANIMAL,
     "Ei": NOT_ANIMAL,
-    "Schalenfrüchte": ["erdnuss", "kokosnuss", "muskatnuss", "mandelmilch"]
+    "Schalenfrüchte": ["erdnuss", "kokosnuss", "muskatnuss"]
   };
+
+  // Ernährung und Allergene je Zutat (27.12.2026). Die Listen oben suchen Teilwörter; hier stehen Formen, die nur mit Wortgrenze oder Ausnahme
+  // eindeutig sind. V = Wortanfang, E = Wortende. Neue Zutat: hier ergänzen und in tests/import-faelle.test.js eine Zeile dazu.
+  var V = "(?:^|[^a-zäöüßéèêç])", E = "(?![a-zäöüßéèêç])";
+  var re = function (t) { return new RegExp(t, "i"); };
+  var FISCHE = re("fisch(?!gewürz)|" + V + "fish" + E + "|lachs(?!schinken)|salmon|tuna" + E + "|" + V + "thun" + E + "|kabeljau|dorsch|skrei|seehecht|" + V + "hechte?n?" + E + "|forelle|saibling|" + V + "(?:karpfen|cod|halibut|haddock|trout|sea ?bass|snapper|herring|mackerel|(?:räucher)?aal|sprotten?|stör)" + E + "|heilbutt|" + V + "schollen?(?:filets?)?" + E + "|seezunge|steinbutt|barsch|dorade|seeteufel|hering|matjes|rollmops|makrele|sardine|sardelle|anchov|anchois|sprotte|tilapia|zander|pangasius|kaviar|caviar|" + V + "(?:lachs|forellen|fisch)?rogen" + E + "|bonito|katsuobushi|(?<!kombu[- ]?|shiitake[- ]?|pilz[- ]?)dashi(?!kombu)|worcester|nam pla|nuoc mam|surimi|tobiko|masago|caesar");
+  var KREBSE = re("garnele|shrimp|prawn|krabbe|hummer(?!us)|languste|scampi|" + V + "(?:fluss|taschen|einsiedler)?krebse?(?:n|fleisch|schwänze)?" + E + "|" + V + "crabs?" + E + "|lobster|crevette|" + V + "gambas?" + E + "|krill|meeresfrücht|seafood");
+  var WEICHTIERE = re("muschel(?!nudel)|" + V + "auster(?!npilz|nseitling)|oyster(?! mushroom)|tintenfisch|kalmar|calamari|oktopus|octopus|pulpo|sepia|squid|mussel|" + V + "clams?" + E + "|vongole|scallop|" + V + "(?:weinberg|meeres)?schnecken?" + E + "|escargot|meeresfrücht|seafood");
+  var TIER_MEHR = {
+    meat: [re("(?<!frucht|kürbis|avocado|mango|kokos|melonen|tomaten|auberginen|zucchini|jackfruit|jackfrucht|bananen|pflanzen|krabben|krebs|muschel|hummer|vegan )fleisch(?!tomate|los|ersatz|alternativ|gewürz)"), re("roast ?beef|ossobuco|kass?eler|rippchen|hochrippe|bavette|tafelspitz|t-bone|tomahawk|picanha|eisbein|schäufele|würst|bulette|k[öo]fte|cevapcici|souvlaki|ke(?:bab|bap)|schweins|guanciale|nduja|mortadella|merguez|salsicci|cabanossi|kabanos|krakauer|landjäger|cervelat|lyoner|debre(?:c|z)iner|bresaola|serrano(?![- ]?chil)|pastrami|soppressata|spianata|sopressata|pepperoni|lardons?|" + V + "(?:coppa|lardo|jerky)" + E),
+      re(V + "(?:rinder|rinds|beef[- ]?|steak )?(?:tatar|beefsteak)" + E + "(?! (?:vom|von|aus) (?:lachs|thun|fisch|avocado|rote|tomate|gemüse))"), re("(?<!butter|pflanzen|kokos)schmalz|" + V + "(?:lard|tallow|suet)" + E + "|(?:rinder|hammel)talg"), re("knochen(?!los)|bone broth|ochsen(?!herz)|" + V + "ochsenschw"),
+      re("braten(?:saft|fond|so(?:ß|ss)e|sauce|jus)|(?:sauer|krusten|roll|schmor|spieß|leber|nacken|sonntags|wild|hack)braten|geschnetzelt|(?<!soja|seitan|tofu|sellerie|kohlrabi|gemüse|zucchini|mandel)[- ]?schnitzel|" + V + "(?:schnitzel|spare ?ribs?|ribeye|rib[- ]eye|sirloin|brisket|kotelett\\w*|haxen?|entrec[oô]te|kutteln|hendl|broiler|poularden?|veal|venison|mutton|goose|rabbit|poultry|meatballs?|sausages?|meat|livers?)" + E),
+      re("(?<!soja|seitan|gemüse|pilz|kartoffel|kürbis|bohnen|linsen)[- ]?gulasch(?!gewürz|suppe)|(?:hähnchen|hühner|gänse|enten|puten|lamm|reh|hasen)?keulen?" + E), re("huhn|hühner(?!ei)|kaninchen|" + V + "hasen(?:keule|rücken|braten|pfeffer|ragout)|fasan|wachtel(?!bohne|ei)|" + V + "enten(?!ei)|" + V + "gänse(?!ei|blüm|finger)|" + V + "reh(?:rücken|keule|ragout|gulasch|braten|nüsschen)|" + V + "wild(?:fond|ragout|gulasch|braten|brühe|salami|schwein)|" + V + "rinds"),
+      re("speck(?!stein|rübe)"), re("leber(?:wurst|käs|knödel|pastete)?" + E), re("hack(?:bäll|braten|masse|steak|epeter|röll)"), re(V + "(?:wiener|frankfurter|knacker|bockwürste?|nürnberger)(?=\\s*(?:$|[,(|]))"), re("(?<!gemüse[- ]?|spinat[- ]?|käse[- ]?|pilz[- ]?|kürbis[- ]?)maultasche"),
+      re("marshmallow|gummibär|götterspeise|aspik|" + V + "sülze" + E), re("(?<!mikrobielles |vegetarisches |pflanzliches |mikrobielle[sm]? )" + V + "(?:kälber|natur)?lab" + E + "(?!kraut)"), re("cordon bleu|foie gras|carne asada|" + V + "(?:gehackte[sm]) (?:halb|vom|gemischt)")],
+    fish: [FISCHE, KREBSE, WEICHTIERE],
+    dairy: [re("rahm(?!en)|" + V + "(?:schlag|sauer|süß)?obers" + E + "|" + V + "topfen" + E + "|" + V + "(?:whey|casein|kasein|brie|comt[eé]|camembert|gorgonzola|roquefort|raclette|edamer|gruy[eè]re|greyerzer|appenzeller|tilsiter|manchego|provolone|taleggio|parmigiano\\w*|labneh|paneer|queso|ayran|lassi|dulce de leche|custard)" + E + "|weiße schokolade|weiße kuvertüre|white chocolate|nutella|nougat|(?:vanille|schoko|schokoladen|erdbeer)-?eis" + E + "|eiscreme|sahnelikör|baileys|toffifee|toffee|karamellbonbon|hollandaise|béarnaise|(?<!rucola[- ]?)pesto|caesar|brioche|croissant|butterkeks|crème double|creme double|tzatziki|zaziki|b[ée]chamel|panna")],
+    egg: [re(V + "eiwei(?:ß|ss)e?" + E + "|" + V + "(?:eischnee|eimasse|eiklar\\w*|eidotter\\w*|dottern?)" + E + "|(?:hühner|wachtel|enten|gänse|voll|flüssig|spiegel|rühr|freiland)-?ei(?:er|ern)?" + E + "|" + V + "eier(?!schwamm|frucht|frücht|tomate|pflaume|becher)|(?<!sauce )aioli|remoulade|hollandaise|béarnaise|carbonara|biskuit|baiser|meringue|eggnog|omelett|spätzle|tortellini|tortelloni|ravioli|maultasche|brioche|caesar|amarettini|makronen")],
+    honey: []
+  };
+  // Wörter, die nur so klingen: vor der Suche entfernt
+  var KLINGT_NUR = [
+    re("[a-zäöüß-]*(?:hähnchen|hühnchen|huhn|steak|gyros|döner|hackfleisch|fleisch|fisch|lachs|schaschlik|bratwurst|wurst|braten|gulasch|chicken|burger|grill|brot|lebkuchen|spekulatius|bolognese|carbonara|pasta|pizza)[- ]?(?:gewürz(?:mischung|salz)?|pfeffer|seasoning|kräuter)" + E),
+    re("hirschhornsalz|fleischtomaten?|ochsenherz\\w*|austernpilz\\w*|austernseitling\\w*|oyster mushrooms?|butterpilze?n?|butter(?:salat|kohl|rüben?|bohnen?|nuss\\w*|nüsse|nut)|butter beans?|sahnesteif|milchreis|milchsäure\\w*|cream of tartar|honig(?:melonen?|tomaten?)|eisberg\\w*|eiswürfel|eierschwamm\\w*|eierfr[uü]cht\\w*|eiertomaten?|eierpflaumen?|muschelnudeln?|leberfleck|entenmuschel|bergkraut|käsepappel|seidentofu|zimtschnecken?|hefeschnecken?|nussschnecken?|puddingschnecken?"),
+    re("(?:hafer|soja|mandel|reis|kokos|cashew|erbsen|dinkel|haselnuss|erdnuss|hanf|macadamia|lupinen|mohn|pistazien|walnuss|pflanzen|kakao|shea|apfel|nuss(?=-?(?:milch|drink|joghurt))|kichererbsen)-?(?:milch|sahne|joghurt|jogurt|butter|quark|käse|creme|cream|cuisine|schmand|skyr|rahm)")
+  ];
+  var ohne = function (t) { return t.replace(/(?:^|\s|\()(?:ohne|without|kein[e]?|no)\s+[a-zäöüß]+/g, " "); };
+  function klingtNurWeg(t) { t = ohne(t); KLINGT_NUR.forEach(function (x) { t = t.replace(new RegExp(x.source, "gi"), " "); }); return t.replace(/lachs(?=schinken)|(?:lamm|schweine|schweins|kalbs|reh|rinder)lachse?n?|(?:leber|fleisch)käse?/g, "schinken").replace(/tintenfisch/g, "calamari"); }
+  // „Hähnchen (oder Tofu)“, „Sahne, alternativ Hafersahne“: Es zählt, was zuerst steht
+  function ohneAlternative(t) { return String(t || "").replace(/(?:^|[\s(,;\/])(?:oder|or|alternativ\w*|wahlweise|ersatzweise|bzw\.?|statt|instead|(?:auch|gerne?|geht)\s+(?:auch\s+)?vegan\w*|vegan\w*\s+(?:möglich|option\w*|geht))(?![a-zäöüß]).*$/i, " "); }
+  var ALLERGEN_MEHR = {
+    "Gluten": [re("filo|yufka|strudelblätter|brösel|biskuit|cracker|brezel|laugen|croissant|brioche|" + V + "(?:bagels?|buns?|bier|beer|emmer|einkorn|kamut|ebly|soba|semmeln?|weckerl)" + E + "|grünkern|graupen|cannelloni|ma[ck][ck]?aroni|rigatoni|farfalle|linguine|orecchiette|conchigli|pappardelle|bucatini|fettuccine|tortelloni|penne|waffel|oreo|spekulatius|müsli|granola|hoisin|teriyaki|ponzu|shoyu|kecap|pizzaboden|dürüm|lahmacun|maultasche|malzbier")],
+    "Krebstiere": [KREBSE], "Weichtiere": [WEICHTIERE], "Fisch": [FISCHE], "Ei": TIER_MEHR.egg, "Milch": TIER_MEHR.dairy,
+    "Erdnüsse": [re("erdn[uü]ss|peanut|" + V + "sat(?:é|e|ay)[- ]?(?:sauce|soße|paste)?" + E)], "Soja": [re("tamari|shoyu|teriyaki|hoisin|ponzu|kecap|natto|" + V + "yuba" + E)],
+    "Schalenfrüchte": [re("(?<!erd|kokos|muskat|butter|erdmandel)n[uü]ss(?!ig)(?:e|en|kerne|mus|mix|öl|likör)?" + E + "|(?:hasel|wal|pekan|para|macadamia|cashew)-?n[uü]ss|pekan|pistaz|marzipan|nougat|nutella|krokant|amarettini|makronen|praline|mandel|" + V + "(?:nuts|pesto)" + E)],
+    "Sellerie": [re("suppengrün|suppengemüse")], "Senf": [re("dijon")], "Sesam": [re("hummus|gomasio|halva|za['’]?atar|dukkah|tahina")],
+    "Sulfite": [re("(?<!sch)wein(?!traub|bl[aä]tt|stein|beere|berg|raute)|" + V + "wine" + E + "|prosecco|champagner|sherry|cidre|(?:getrocknete|soft)[- ]?(?:aprikose|pflaume)")]
+  };
+  var ALLERGEN_NICHT = {
+    "Gluten": re("(?:mandel|kokos|reis|mais|kichererbsen|buchweizen|kartoffel|süßkartoffel|tapioka|johannisbrotkern|guarkern|erdnuss|soja|linsen|lupinen|hirse|teff|quinoa|kastanien|maronen|haselnuss|nuss|leinsamen|amaranth|bananen|traubenkern|maniok)-?(?:mehl|stärke)|(?:reis|glas|linsen|kichererbsen|zucchini|shirataki|konjak|mais|kelp|bohnen|erbsen|soja|edamame|süßkartoffel|gemüse)[- ]?(?:band)?(?:nudeln?|spaghetti|pasta|penne|fusilli)|mehlig[- ]?\\w*|buchweizen\\w*|schmalz|mais[- ]?tortillas?|corn tortillas?|tortilla-?chips|(?:almond|coconut|rice|corn) flour|rice noodles?|teigschaber|dough scraper|reiswaffeln?|maiswaffeln?|reiscracker|ingwerbier|brotklee")
+  };
+  function trifftEins(text, terms, mehr) {
+    var h = anyTerm(text, terms || []); if (h) return h;
+    for (var i = 0; mehr && i < mehr.length; i++) { var m = mehr[i].exec(text); if (m) { var w = text.slice(0, m.index + m[0].length).match(/[a-zäöüßéè' -]*$/)[0].trim().split(" ").pop(), nach = text.slice(m.index + m[0].length).match(/^[a-zäöüßéè]*/)[0]; return w + nach; } }
+    return null;
+  }
 
   // Abteilungen im Supermarkt
   var AISLE_DICT = [
@@ -610,7 +656,8 @@
     ["Trockenware & Konserven", ["kidneybohne", "dattel", "rosine", "haferflocke", "penne", "buchweizen", "dinkelflocken", "sojaschnetzel", "sojahack", "kokosraspel", "kokosflocken", "pistazie", "tagliatelle", "rigatoni", "farfalle", "capellini", "fusilli", "linguine", "makkaroni", "lasagneplatte", "orecchiette", "nori", "sauerkraut", "olive", "kaper", "ackerbohne", "gerste", "graupen", "limabohne", "hirse", "amaranth", "haferkleie", "weizenkleie", "freekeh", "grünkern", "mungbohne", "sojabohne", "borlottibohne", "wachtelbohne", "schälerbse", "spalterbse", "cornichon", "peperoni", "palmherz", "schokodrops", "walnüsse", "haselnüsse", "erdnüsse", "cashew", "mohn"]],
     ["Gewürze, Öle & Saucen", ["balsamico", "sambal oelek", "kümmel", "lorbeer", "wacholder", "piment", "kardamom", "safran", "sternanis", "majoran", "melasse"]],
     ["Kühlregal", ["cheddar", "eigelb", "eiweiß", "margarine", "pflanzendrink", "haferdrink", "cuisine", "creme fraiche", "maultasche", "ravioli", "tortellini", "ghee", "camembert", "brie", "gorgonzola", "gruyère", "greyerzer", "appenzeller", "edamer", "tilsiter", "kimchi", "paneer", "guacamole", "wachtelei"]],
-    ["Fleisch & Fisch", ["wildfleisch", "entenbrust", "hering", "makrele", "scholle", "zander", "miesmuschel", "jakobsmuschel", "sardelle", "sardine"]],
+    ["Fleisch & Fisch", ["wildfleisch", "entenbrust", "hering", "makrele", "scholle", "zander", "miesmuschel", "jakobsmuschel", "sardelle", "sardine",
+      "guanciale", "nduja", "mortadella", "merguez", "salsiccia", "cabanossi", "bresaola", "tatar", "suppenfleisch", "gulasch", "geschnetzeltes", "schnitzel", "suppenhuhn", "matjes", "heilbutt", "dorade", "saibling", "wolfsbarsch", "calamari", "tintenfisch"]],
     ["Brot & Backwaren", ["pumpernickel", "laugengebäck", "dürüm"]],
     ["Getränke", ["sherry"]], ["Süßes & Snacks", ["marzipan"]]
   ];
@@ -700,12 +747,6 @@
   function anyTerm(haystack, terms) {
     for (var i = 0; i < terms.length; i++) if (containsTerm(haystack, terms[i])) return terms[i];
     return null;
-  }
-  // Treffer, aber nicht, wenn eine Ausnahme im selben Text steht
-  function matchWithExceptions(text, terms, exceptions) {
-    var t = lower(text);
-    if (exceptions) for (var i = 0; i < exceptions.length; i++) t = t.split(exceptions[i]).join(" ");
-    return anyTerm(t, terms);
   }
 
   function round(n, d) { var f = Math.pow(10, d || 0); return Math.round(n * f) / f; }
@@ -1291,10 +1332,11 @@
       res.note = res.note ? res.note + "; " + orig : orig;
     }
     if (!res.name || res.name.length < 2) return null;
-    if (/^(fett|fat|kohlenhydrate|kh|carbs?|kalorien|kcal|calories|ballaststoffe|fibre|fiber|zucker gesamt|das rezept|rezept|toppings?|optional|deko|garnitur|makros?|nährwerte|step by step|zum servieren|to serve)$/i.test(res.name)) return null;
-    if (/^(protein|eiweiß|eiweiss)$/i.test(res.name) && res.unit === "g") return null;
+    var eiklar = OHNE_NAEHRWERTE && /^(?:Eiwei(?:ß|ss)|Fett)$/i.test(res.name); // „90 g Eiweiß“ in einem Text ohne Nährwerte ist Eiklar
+    if (!(eiklar || /^fett$/i.test(res.name) && /^[ET]L$/.test(res.unit)) && /^(fett|fat|kohlenhydrate|kh|carbs?|kalorien|kcal|calories|ballaststoffe|fibre|fiber|zucker gesamt|das rezept|rezept|toppings?|optional|deko|garnitur|makros?|nährwerte|step by step|zum servieren|to serve)$/i.test(res.name)) return null;
+    if (!eiklar && /^(protein|eiweiß|eiweiss)$/i.test(res.name) && res.unit === "g") return null;
     if (/^(portionen?|personen|servings?|stück pro)\b/i.test(res.name)) return null; // "2 Portionen und pro Portion 527 Kalorien"
-    if (res.unit === "g" && /^((plant-based|pflanzliche[sn]?|vegane[sn]?)\s+)?(protein|eiweiß|eiweiss|fibre|fiber|ballaststoffe|carbs|kohlenhydrate|fett|fat|zucker gesamt)\b/i.test(res.nameOriginal || res.name)) return null;
+    if (!eiklar && res.unit === "g" && /^((plant-based|pflanzliche[sn]?|vegane[sn]?)\s+)?(protein|eiweiß|eiweiss|fibre|fiber|ballaststoffe|carbs|kohlenhydrate|fett|fat|zucker gesamt)\b/i.test(res.nameOriginal || res.name)) return null;
     if (res.name.length > 25 && /\b(minuten|minutes|köcheln|lassen|anbraten|bis|until|stir|cook for|bake for)\b/i.test(res.name)) return null;
     if (!res.unit && /^(minuten|minute|min|stunden?|std|sekunden|minutes?|hours?|grad|°)\b/i.test(res.name)) return null;
     if (/^(ein |eine |1 )?leere[srn]? \S*(glas|dose|flasche|schale|form)\b/i.test(res.name)) return null; // „ein leeres Olivenglas“ ist ein Hilfsmittel
@@ -2288,6 +2330,13 @@
     }
     return ab < 0 ? lines : lines.slice(0, ab).concat(["Zubereitung:"], lines.slice(ab));
   }
+  // Nährwertblock („Kalorien: 520 / Eiweiß: 30 g / Fett: 18 g“): nur, wenn mindestens zwei verschiedene Angaben da sind und eine davon keine Zutat sein kann
+  var OHNE_NAEHRWERTE = false, NW_WORT = "(?:kalorien|kcal|energie|brennwert|kj|calories|eiwei(?:ß|ss)|proteine?|kohlenhydrate|kh|carbs|carbohydrates|(?:davon )?zucker|fett|gesättigte fettsäuren|fat|ballaststoffe|fib(?:er|re)|sugars?)";
+  var NW_NUR = new RegExp("^\\W*(?:" + NW_WORT + "\\s*[:=–-]?\\s*(?:ca\\.?\\s*)?\\d+(?:[.,]\\d+)?\\s*(?:g|kcal|kj|gramm)?|(?:ca\\.?\\s*)?\\d+(?:[.,]\\d+)?\\s*(?:g|gramm)?\\s*" + NW_WORT + ")\\W*$", "i"), NW_SICHER = /kalorien|kcal|brennwert|calories|protein|kohlenhydrate|carb|\bkh\b|ballaststoffe|\bfib(?:er|re)\b|fettsäuren/i;
+  function naehrwertZeilenWeg(lines) {
+    var nw = lines.filter(function (l) { return NW_NUR.test(clean(stripEmoji(l))); });
+    return nw.length >= 2 && nw.some(function (l) { return NW_SICHER.test(l); }) ? lines.filter(function (l) { return nw.indexOf(l) === -1; }) : lines;
+  }
   function readQuantityEcht(x) { var y = x.replace(BULLET_RE, ""), q = /^\d{1,2}\s*[.):]\s+[^\d]/.test(y) ? null : readQuantity(y); return !!(q && !q.fromWord); }
   function parseText(text, origin) {
     if (origin === "ocr") {
@@ -2317,6 +2366,8 @@
     var rawLines = splitLines(text).map(function (l) {
       return /^[^#@\s]/.test(l) ? l.replace(/(\s+[#@][^\s#@]+)+\s*$/, "") : l;
     }).filter(function (l) { return l && !isHashtagLine(l); });
+    rawLines = naehrwertZeilenWeg(rawLines);
+    OHNE_NAEHRWERTE = !/nährwert|makros|macros/i.test(text) && !NW_SICHER.test(text);
     var r = emptyRecipe();
     var src = origin || "caption";
     // Zeilen direkt nach einer Leerzeile (beenden einen Zutaten-Abschnitt ohne Überschrift, Testkorpus 11.12.2026)
@@ -2625,6 +2676,7 @@
     r.yieldInfo = findServingsInfo(text);
     if (r.yieldInfo && r.yieldInfo.stueck && r.servings === r.yieldInfo.n) r.servingsUnit = "Stück";
     markProvenance(r, src);
+    OHNE_NAEHRWERTE = false;
     return r;
   }
 
@@ -2906,25 +2958,36 @@
     if (/vegan\w*\s+(möglich|option|variante|version|alternative)|(can be|easily|make it)\s+(made\s+)?vegan|auch vegan|für eine vegane|vegan zubereiten|veganisier/.test(t)) return false;
     return /(^|[^a-zäöüß])(#?vegan(e[rsn]?)?|#?plantbased|plant[- ]based|pflanzlich|100\s*%\s*pflanzlich|rein pflanzlich)([^a-zäöüß]|$)|#\w*vegan\w*/.test(t);
   }
+  var TIER_ALLERGEN = { "Milch": 1, "Ei": 1, "Fisch": 1, "Krebstiere": 1, "Weichtiere": 1 };
   function classify(r) {
-    var tierText = [];
+    var tierText = [], allergen = {};
     var ingText = r.ingredients.map(function (i) {
-      var full = lower(i.name + " " + (i.note || "") + " " + (i.nameOriginal || "") + " " + (i.raw || ""));
-      if (/(^|,\s*)(v|vegan|vegane?r?|pflanzlich)(\s*,|$)/i.test(i.note || "") || VEG_ZUSATZ.test(full)) return "vegan " + lower(i.name);
-      tierText.push(lower(i.name + " " + (i.note || "")));
-      return lower(i.name + " " + (i.note || ""));
+      var full = lower([i.name, i.note, i.nameOriginal, i.raw].map(ohneAlternative).join(" ")), mitNotiz = lower(i.name + " " + (i.note || ""));
+      var pflanzlich = /(^|,\s*)(v|vegan|vegane?r?|pflanzlich)(\s*,|$)/i.test(i.note || "") || VEG_ZUSATZ.test(full);
+      var gf = /glutenfrei|gluten[- ]?free/i.test(full), t = klingtNurWeg(mitNotiz.replace(/\([^)]*\b(?:zum|zur|für)\b[^)]*\)/g, " "));
+      Object.keys(ALLERGENS).forEach(function (a) {
+        if (allergen[a] || pflanzlich && TIER_ALLERGEN[a] || a === "Gluten" && gf) return;
+        var x = TIER_ALLERGEN[a] ? t : ohne(mitNotiz); if (ALLERGEN_NICHT[a]) x = x.replace(new RegExp(ALLERGEN_NICHT[a].source, "gi"), " ");
+        if (ALLERGEN_EXCEPTIONS[a]) ALLERGEN_EXCEPTIONS[a].forEach(function (y) { x = x.split(y).join(" "); });
+        if (trifftEins(x, ALLERGENS[a], ALLERGEN_MEHR[a])) allergen[a] = 1;
+      });
+      if (/bone broth|knochenbrühe/.test(full) && !pflanzlich) tierText.push("knochenbrühe");
+      if (!pflanzlich && /vegetarisch|vegetarian/.test(full)) { tierText.push("honig"); return "vegetarisch"; } // fleischlos, aber vielleicht mit Ei oder Milch
+      if (pflanzlich) return "vegan " + lower(i.name);
+      tierText.push(klingtNurWeg(lower(i.name + " " + ohneAlternative(i.note || ""))));
+      return mitNotiz;
     }).join(" | ");
-    var tierZutaten = tierText.join(" | ");
+    var tierZutaten = tierText.join(" | "); NOT_ANIMAL.forEach(function (x) { tierZutaten = tierZutaten.split(x).join(" "); });
     var allText = lower(r.title + " | " + ingText + " | " + r.steps.join(" | ") + " | " + (r.description || "") + " | " + (r.keywords || "") + " | " + (r.blogCategory || ""));
 
     // Ernährungsstil
     var diet = [];
     if (r.ingredients.length >= 2) {
-      var meat = matchWithExceptions(tierZutaten, DICT.meat, NOT_ANIMAL);
-      var fish = matchWithExceptions(tierZutaten, DICT.fish, NOT_ANIMAL);
-      var dairy = matchWithExceptions(tierZutaten, DICT.dairy, NOT_ANIMAL);
-      var egg = matchWithExceptions(tierZutaten, DICT.egg, NOT_ANIMAL);
-      var honey = matchWithExceptions(tierZutaten, DICT.honey, NOT_ANIMAL);
+      var meat = trifftEins(tierZutaten, DICT.meat, TIER_MEHR.meat);
+      var fish = trifftEins(tierZutaten, DICT.fish, TIER_MEHR.fish);
+      var dairy = trifftEins(tierZutaten, DICT.dairy, TIER_MEHR.dairy);
+      var egg = trifftEins(tierZutaten, DICT.egg, TIER_MEHR.egg);
+      var honey = trifftEins(tierZutaten, DICT.honey, TIER_MEHR.honey);
       // Sagt der Creator „vegan“ (Titel, Text, Hashtag, Kontoname), gelten Milch-, Ei- und Honig-Wörter als vegane Alternativen
       var angabe = veganAngabeImText([r.title, r.titleOriginal, r.description, r.keywords, (r.creatorClaims || []).indexOf("vegan") !== -1 ? "vegan" : ""].join(" | "));
       var kontoVegan = /vegan|plantbased|pflanzlich/i.test((r.source && r.source.account) || "");
@@ -2939,10 +3002,7 @@
     r.diet = diet;
 
     // Allergene
-    var allergens = [];
-    Object.keys(ALLERGENS).forEach(function (a) {
-      if (matchWithExceptions(ingText, ALLERGENS[a], ALLERGEN_EXCEPTIONS[a])) allergens.push(a);
-    });
+    var allergens = Object.keys(ALLERGENS).filter(function (a) { return allergen[a]; });
     if (/glutenfrei|gluten.?free/.test(allText)) allergens = allergens.filter(function (a) { return a !== "Gluten"; });
     r.allergens = allergens;
 

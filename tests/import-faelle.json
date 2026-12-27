@@ -1,0 +1,2035 @@
+{
+ "Prüfrunde": [
+  {
+   "n": "Zwischenüberschriften Teig/Soße",
+   "text": "Zwetschgenknödel mit Vanillesoße\n\nFür 4 Portionen\n\nTeig:\n500 g Magerquark\n150 g Mehl\n1 Ei\n1 Prise Salz\n\nVanillesoße:\n300 ml Milch\n1 EL Speisestärke\n2 EL Zucker\n\nAußerdem:\n8 Zwetschgen\n\nZubereitung:\nQuark, Mehl, Ei und Salz zu einem Teig verkneten und 30 Minuten ruhen lassen.\nZwetschgen entsteinen, mit Teig umhüllen und in Salzwasser 12 Minuten ziehen lassen.\nMilch, Stärke und Zucker unter Rühren aufkochen.\nKnödel mit der Soße servieren.\n\nFolge mir für mehr 💚 Speichern nicht vergessen!\n#rezept #lecker",
+   "soll": {
+    "zut": [
+     [
+      "quark",
+      500,
+      "g"
+     ],
+     [
+      "mehl",
+      150,
+      "g"
+     ],
+     [
+      "ei",
+      1
+     ],
+     [
+      "salz",
+      1,
+      "Prise"
+     ],
+     [
+      "milch",
+      300,
+      "ml"
+     ],
+     [
+      "stärke",
+      1,
+      "EL"
+     ],
+     [
+      "zucker",
+      2,
+      "EL"
+     ],
+     [
+      "zwetschge",
+      8
+     ]
+    ],
+    "schritte": 4,
+    "portionen": 4,
+    "titel": "Zwetschgenknödel",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Spannen 1-2 EL, 3–4, 2 bis 3",
+   "text": "Ofenkarotten mit Tahin 🥕\n\nZutaten (2-3 Personen):\n800 g Karotten\n1-2 EL Ahornsirup\n3–4 EL Tahin\n2 bis 3 Knoblauchzehen\nca. 100 ml Wasser\n½ Bund Petersilie\n\nZubereitung:\n1. Backofen auf 200 °C Umluft vorheizen.\n2. Karotten längs halbieren, mit Ahornsirup bestreichen und 25-30 Minuten rösten.\n3. Tahin mit Wasser und gepresstem Knoblauch glatt rühren.\n4. Karotten mit Soße und Petersilie anrichten.",
+   "soll": {
+    "zut": [
+     [
+      "karotte",
+      800,
+      "g"
+     ],
+     [
+      "ahornsirup",
+      1,
+      "EL",
+      2
+     ],
+     [
+      "tahin",
+      3,
+      "EL",
+      4
+     ],
+     [
+      "knoblauch",
+      2,
+      null,
+      3
+     ],
+     [
+      "wasser",
+      100,
+      "ml"
+     ],
+     [
+      "petersilie",
+      0.5,
+      "Bund"
+     ]
+    ],
+    "schritte": 4,
+    "portionen": [
+     2,
+     3
+    ],
+    "titel": "Ofenkarotten",
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Zutaten ohne Mengen",
+   "text": "Schneller Couscous-Salat\n\nDu brauchst:\nCouscous\nGurke\nTomaten\nFeta\nMinze\nZitronensaft\nOlivenöl\nSalz & Pfeffer\n\nSo gehts:\nCouscous mit kochendem Wasser übergießen und 5 Minuten quellen lassen.\nGurke und Tomaten klein würfeln.\nAlles mischen, Feta darüber bröseln und mit Zitronensaft, Öl, Salz und Pfeffer abschmecken.",
+   "soll": {
+    "zut": [
+     [
+      "couscous",
+      null
+     ],
+     [
+      "gurke",
+      null
+     ],
+     [
+      "tomate",
+      null
+     ],
+     [
+      "feta",
+      null
+     ],
+     [
+      "minze",
+      null
+     ],
+     [
+      "zitronensaft",
+      null
+     ],
+     [
+      "olivenöl",
+      null
+     ],
+     [
+      "salz",
+      null
+     ],
+     [
+      "pfeffer",
+      null
+     ]
+    ],
+    "schritte": 3,
+    "titel": "Couscous-Salat",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Brüche Unicode und ASCII",
+   "text": "Buttermilch-Pancakes\n\nZutaten für 2 Personen\n¾ Tasse Buttermilch\n1/2 TL Natron\n1 1/2 Tassen Mehl\n2½ EL Zucker\n¼ TL Salz\n1 Ei\n⅓ Tasse Blaubeeren\n\nZubereitung\n1) Trockene Zutaten mischen.\n2) Buttermilch und Ei verquirlen, zu den trockenen Zutaten geben und kurz verrühren.\n3) Blaubeeren unterheben.\n4) Portionsweise in einer Pfanne je Seite 2 Minuten backen.",
+   "soll": {
+    "zut": [
+     [
+      "buttermilch",
+      0.75
+     ],
+     [
+      "natron",
+      0.5,
+      "TL"
+     ],
+     [
+      "mehl",
+      1.5
+     ],
+     [
+      "zucker",
+      2.5,
+      "EL"
+     ],
+     [
+      "salz",
+      0.25,
+      "TL"
+     ],
+     [
+      "ei",
+      1
+     ],
+     [
+      "blaubeere",
+      0.333
+     ]
+    ],
+    "schritte": 4,
+    "portionen": 2,
+    "titel": "Pancakes",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Schritte ohne Nummern als Absätze",
+   "text": "Spinat-Ricotta-Lasagne\n\nZutaten (6 Portionen)\n600 g Blattspinat\n500 g Ricotta\n12 Lasagneplatten\n700 ml Tomatensoße\n150 g Mozzarella\n1 Zwiebel\n\nZwiebel fein hacken und in etwas Öl glasig dünsten. Spinat zugeben und zusammenfallen lassen.\n\nRicotta unterrühren und kräftig würzen.\n\nTomatensoße, Lasagneplatten und Spinatmasse abwechselnd in eine Form schichten, mit Mozzarella belegen.\n\nBei 180 °C 40 Minuten backen, danach 10 Minuten ruhen lassen.",
+   "soll": {
+    "zut": [
+     [
+      "spinat",
+      600,
+      "g"
+     ],
+     [
+      "ricotta",
+      500,
+      "g"
+     ],
+     [
+      "lasagneplatte",
+      12
+     ],
+     [
+      "tomatensoße",
+      700,
+      "ml"
+     ],
+     [
+      "mozzarella",
+      150,
+      "g"
+     ],
+     [
+      "zwiebel",
+      1
+     ]
+    ],
+    "schritte": 4,
+    "mehr": 2,
+    "portionen": 6,
+    "titel": "Lasagne",
+    "diet": "vegetarisch",
+    "auch": "öl"
+   }
+  },
+  {
+   "n": "Werbung mitten im Text",
+   "text": "Erdnuss-Nudeln in 15 Minuten 🥜\n\nWerbung wegen Markennennung | unbezahlt\n\nZutaten für 2:\n200 g Udon-Nudeln\n3 EL Erdnussmus\n2 EL Sojasauce\n1 EL Reisessig\n1 Limette\n\nMit dem Code NUSS15 bekommst du 15 % auf das Erdnussmus im Shop!\n\nZubereitung:\nNudeln nach Packung garen.\nErdnussmus, Sojasauce, Reisessig und Limettensaft verrühren.\nNudeln in der Soße schwenken.\n\nWelche Nudeln magst du am liebsten? Schreib es in die Kommentare!\nWerbung Ende",
+   "soll": {
+    "zut": [
+     [
+      "udon",
+      200,
+      "g"
+     ],
+     [
+      "erdnussmus",
+      3,
+      "EL"
+     ],
+     [
+      "sojasauce",
+      2,
+      "EL"
+     ],
+     [
+      "reisessig",
+      1,
+      "EL"
+     ],
+     [
+      "limette",
+      1
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 2,
+    "zeit": 15,
+    "titel": "Erdnuss-Nudeln",
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Zwei Rezepte in einem Beitrag",
+   "text": "Zwei Dips für die Party 🎉\n\n1. Rote-Bete-Hummus\nZutaten:\n400 g Kichererbsen\n1 Rote Bete\n2 EL Tahin\nZubereitung:\nAlles im Mixer fein pürieren.\nMit Salz abschmecken.\n\n2. Avocado-Dip\nZutaten:\n2 Avocados\n1 Limette\n100 g Joghurt\nZubereitung:\nAvocados zerdrücken.\nMit Limettensaft und Joghurt verrühren.",
+   "soll": {
+    "mehrere": 2
+   }
+  },
+  {
+   "n": "Kein Rezept: Alltagsbeitrag",
+   "text": "Montagmorgen und der Kaffee ist schon kalt ☕️😅\nWer kennt es? Drei Kinder, zwei Brotdosen und ein Hund, der raus muss.\nHabt einen schönen Start in die Woche!\n#mamaalltag #montag",
+   "soll": {
+    "keins": true
+   }
+  },
+  {
+   "n": "Kein Rezept: Produkttest",
+   "text": "Ich habe 5 Hafermilch-Sorten getestet!\n1. Sorte A: sehr süß, 1,99 €\n2. Sorte B: schäumt super\n3. Sorte C: leider wässrig\nMein Favorit ist Sorte B. Welche trinkt ihr?\n#hafermilch #test",
+   "soll": {
+    "keins": true
+   }
+  },
+  {
+   "n": "Abgeschnittener Text",
+   "text": "Kartoffel-Lauch-Suppe\n\nZutaten für 4 Portionen:\n1 kg Kartoffeln\n2 Stangen Lauch\n1 l Gemüsebrühe\n200 ml Sahne\n\nZubereitung:\n1. Kartoffeln schälen und würfeln, Lauch in Ringe schneiden.\n2. Beides in der Brühe 20 Minuten weich kochen.\n3. Sahne zugeben, alles pür… mehr",
+   "soll": {
+    "zut": [
+     [
+      "kartoffel",
+      1,
+      "kg"
+     ],
+     [
+      "lauch",
+      2
+     ],
+     [
+      "gemüsebrühe",
+      1,
+      "l"
+     ],
+     [
+      "sahne",
+      200,
+      "ml"
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 4,
+    "titel": "Kartoffel-Lauch-Suppe",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Nur gesprochen, Zahlwörter",
+   "text": "Das macht ihr nie wieder anders 🤯\n#reel #foodtok",
+   "ton": "Hey Leute, heute machen wir knusprige Blumenkohl-Wings. Ihr braucht einen Blumenkohl, hundertzwanzig Gramm Mehl, hundertfünfzig Milliliter Pflanzendrink, einen Teelöffel Paprikapulver und drei Esslöffel Sriracha. Den Blumenkohl in Röschen teilen. Mehl, Pflanzendrink und Paprikapulver zu einem Teig verrühren. Die Röschen durch den Teig ziehen und bei zweihundert Grad fünfundzwanzig Minuten backen. Dann mit Sriracha bestreichen und nochmal zehn Minuten backen. Lasst mir ein Like da, wenn ihr mehr wollt.",
+   "soll": {
+    "zut": [
+     [
+      "blumenkohl",
+      1
+     ],
+     [
+      "mehl",
+      120,
+      "g"
+     ],
+     [
+      "pflanzendrink",
+      150,
+      "ml"
+     ],
+     [
+      "paprikapulver",
+      1,
+      "TL"
+     ],
+     [
+      "sriracha",
+      3,
+      "EL"
+     ]
+    ],
+    "schritte": 4,
+    "mehr": 1,
+    "titel": "Blumenkohl",
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Gesprochen ohne Satzzeichen",
+   "text": "Omas Milchreis im Topf\n\n1 Liter Milch\n250 g Milchreis\n2 EL Zucker\n1 Prise Salz\n\nWie es geht, seht ihr im Video!",
+   "ton": "so ihr lieben zuerst die milch mit dem zucker und dem salz aufkochen dann den milchreis einrühren und bei kleiner hitze dreißig minuten quellen lassen dabei immer wieder umrühren zum schluss mit zimt bestreuen und servieren",
+   "soll": {
+    "zut": [
+     [
+      "milch",
+      1,
+      "l"
+     ],
+     [
+      "milchreis",
+      250,
+      "g"
+     ],
+     [
+      "zucker",
+      2,
+      "EL"
+     ],
+     [
+      "salz",
+      1,
+      "Prise"
+     ]
+    ],
+    "schritte": 3,
+    "mehr": 2,
+    "titel": "Milchreis",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Englisch mit cups und oz",
+   "text": "One-Pot Chickpea Curry 🍛\n\nServes 4 | 30 minutes\n\nIngredients\n2 tbsp coconut oil\n1 yellow onion, diced\n3 garlic cloves, minced\n1 tbsp fresh ginger, grated\n2 tbsp curry powder\n2 (15 oz) cans chickpeas, drained\n1 (13.5 oz) can coconut milk\n2 cups baby spinach\nSalt to taste\n\nDirections\nHeat the oil in a large pot and cook the onion for 5 minutes.\nAdd garlic, ginger and curry powder and stir for 1 minute.\nPour in chickpeas and coconut milk and simmer for 15 minutes.\nStir in the spinach until wilted.\n\nSave this for your next meal prep!",
+   "en": true,
+   "soll": {
+    "zut": [
+     [
+      "kokosöl",
+      2,
+      "EL"
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "knoblauch",
+      3
+     ],
+     [
+      "ingwer",
+      1,
+      "EL"
+     ],
+     [
+      "curry",
+      2,
+      "EL"
+     ],
+     [
+      "kichererbse",
+      2
+     ],
+     [
+      "kokosmilch",
+      1
+     ],
+     [
+      "spinat",
+      2
+     ],
+     [
+      "salz",
+      null
+     ]
+    ],
+    "schritte": 4,
+    "portionen": 4,
+    "zeit": 30,
+    "titel": "Curry",
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Englisch, Text mit Hashtags mittendrin",
+   "text": "High Protein Overnight Oats (makes 1)\n\n½ cup rolled oats\n1 scoop vanilla protein powder\n1 tbsp chia seeds\n¾ cup almond milk\n¼ cup Greek yogurt\n\n#mealprep #highprotein\n\nMix everything in a jar.\nRefrigerate overnight.\nTop with berries and enjoy!",
+   "en": true,
+   "soll": {
+    "zut": [
+     [
+      "haferflocken",
+      0.5
+     ],
+     [
+      "protein",
+      1
+     ],
+     [
+      "chia",
+      1,
+      "EL"
+     ],
+     [
+      "mandel",
+      0.75
+     ],
+     [
+      "joghurt",
+      0.25
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 1,
+    "titel": "Overnight Oats",
+    "diet": "vegetarisch",
+    "auch": "beere"
+   }
+  },
+  {
+   "n": "Französisch Zwischenüberschriften",
+   "text": "Tarte aux pommes facile 🍎\n\nPour 6 personnes\n\nPâte :\n200 g de farine\n100 g de beurre\n1 pincée de sel\n5 cl d'eau\n\nGarniture :\n4 pommes\n2 œufs\n20 cl de crème fraîche\n80 g de sucre\n\nPréparation :\nMélangez la farine, le beurre et le sel, puis ajoutez l'eau.\nÉtalez la pâte dans un moule.\nCoupez les pommes en tranches et disposez-les sur la pâte.\nFouettez les œufs, la crème et le sucre et versez sur les pommes.\nEnfournez 35 minutes à 180 °C.\n\nAbonnez-vous pour plus de recettes !",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      200,
+      "g"
+     ],
+     [
+      "butter",
+      100,
+      "g"
+     ],
+     [
+      "salz",
+      1,
+      "Prise"
+     ],
+     [
+      "wasser",
+      [
+       5,
+       50
+      ]
+     ],
+     [
+      "apfel|äpfel",
+      4
+     ],
+     [
+      "ei",
+      2
+     ],
+     [
+      "crème fraîche|sahne|creme",
+      [
+       20,
+       200
+      ]
+     ],
+     [
+      "zucker",
+      80,
+      "g"
+     ]
+    ],
+    "schritte": 5,
+    "portionen": 6,
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Spanisch mit cucharadas",
+   "text": "Gazpacho andaluz 🍅\n\nIngredientes (4 personas)\n1 kg de tomates maduros\n1 pepino\n1 pimiento verde\n1 diente de ajo\n3 cucharadas de aceite de oliva\n1 cucharada de vinagre\nSal\n\nElaboración\nLava y trocea las verduras.\nTritura todo con el aceite, el vinagre y la sal.\nCuela y deja enfriar 2 horas en la nevera.\n\n¡Guárdalo para el verano!",
+   "soll": {
+    "zut": [
+     [
+      "tomate",
+      1,
+      "kg"
+     ],
+     [
+      "gurke",
+      1
+     ],
+     [
+      "paprika",
+      1
+     ],
+     [
+      "knoblauch",
+      1
+     ],
+     [
+      "olivenöl",
+      3,
+      "EL"
+     ],
+     [
+      "essig",
+      1,
+      "EL"
+     ],
+     [
+      "salz",
+      null
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 4,
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Italienisch",
+   "text": "Pasta al pesto di pistacchi\n\nIngredienti per 2 persone:\n180 g di spaghetti\n80 g di pistacchi\n40 g di parmigiano\n1 spicchio d'aglio\n60 ml di olio d'oliva\n\nPreparazione:\nCuoci gli spaghetti in acqua salata.\nFrulla i pistacchi con parmigiano, aglio e olio.\nCondisci la pasta con il pesto e servi.",
+   "soll": {
+    "zut": [
+     [
+      "spaghetti",
+      180,
+      "g"
+     ],
+     [
+      "pistazie",
+      80,
+      "g"
+     ],
+     [
+      "parmesan",
+      40,
+      "g"
+     ],
+     [
+      "knoblauch",
+      1
+     ],
+     [
+      "olivenöl",
+      60,
+      "ml"
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 2
+   }
+  },
+  {
+   "n": "Zutaten kommagetrennt in einer Zeile",
+   "text": "Schnelle Tomatensuppe 🍅\nZutaten: 800 g Tomaten, 1 Zwiebel, 2 Knoblauchzehen, 500 ml Gemüsebrühe, 100 ml Sahne, 2 EL Olivenöl\nZubereitung: Zwiebel und Knoblauch in Öl anschwitzen. Tomaten und Brühe zugeben und 15 Minuten köcheln. Pürieren und mit Sahne verfeinern.",
+   "soll": {
+    "zut": [
+     [
+      "tomate",
+      800,
+      "g"
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "knoblauch",
+      2
+     ],
+     [
+      "gemüsebrühe",
+      500,
+      "ml"
+     ],
+     [
+      "sahne",
+      100,
+      "ml"
+     ],
+     [
+      "olivenöl",
+      2,
+      "EL"
+     ]
+    ],
+    "schritte": 3,
+    "titel": "Tomatensuppe",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Klammern, Alternativen, z. B.",
+   "text": "Veganes Chili sin Carne 🌶\n\nZutaten für 4 Personen:\n200 g Sojagranulat (alternativ 300 g Räuchertofu)\n2 Dosen Kidneybohnen (à 400 g)\n1 Dose Mais\n800 g stückige Tomaten (Dose)\n1 rote Paprika, gewürfelt\n2 TL Kreuzkümmel (gemahlen)\nPflanzliche Milch nach Bedarf (z. B. Hafer)\n\nZubereitung:\n1. Sojagranulat in heißer Brühe 10 Minuten einweichen und ausdrücken.\n2. Granulat scharf anbraten, Paprika und Kreuzkümmel mitrösten.\n3. Tomaten, Bohnen und Mais dazugeben und 30 Minuten köcheln lassen.",
+   "soll": {
+    "zut": [
+     [
+      "soja",
+      200,
+      "g"
+     ],
+     [
+      "kidneybohne",
+      2
+     ],
+     [
+      "mais",
+      1
+     ],
+     [
+      "tomate",
+      800,
+      "g"
+     ],
+     [
+      "paprika",
+      1
+     ],
+     [
+      "kreuzkümmel",
+      2,
+      "TL"
+     ],
+     [
+      "milch|drink",
+      null
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 4,
+    "titel": "Chili",
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Kein Fleisch-Fehler: vegan mit Leberwurst-Ersatz und Fischsoße-Alternative",
+   "text": "Veganer Fleischsalat\n\nZutaten:\n200 g vegane Fleischwurst\n3 Gewürzgurken\n4 EL vegane Mayonnaise\n1 TL Senf\n\nZubereitung:\nFleischwurst und Gurken in feine Streifen schneiden.\nMit Mayonnaise und Senf vermengen.\nEine Stunde im Kühlschrank ziehen lassen.",
+   "soll": {
+    "zut": [
+     [
+      "fleischwurst",
+      200,
+      "g"
+     ],
+     [
+      "gewürzgurke",
+      3
+     ],
+     [
+      "mayonnaise",
+      4,
+      "EL"
+     ],
+     [
+      "senf",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 3,
+    "titel": "Fleischsalat",
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Fleischgericht",
+   "text": "Hähnchen-Zitronen-Pfanne\n\nZutaten für 3 Portionen:\n500 g Hähnchenbrust\n1 Bio-Zitrone\n200 g grüne Bohnen\n2 EL Butter\n150 ml Hühnerbrühe\n\nZubereitung:\n1. Hähnchen in Streifen schneiden und in Butter goldbraun braten.\n2. Bohnen 5 Minuten blanchieren.\n3. Brühe und Zitronensaft zum Fleisch geben, einkochen lassen und die Bohnen untermischen.",
+   "soll": {
+    "zut": [
+     [
+      "hähnchenbrust",
+      500,
+      "g"
+     ],
+     [
+      "zitrone",
+      1
+     ],
+     [
+      "bohne",
+      200,
+      "g"
+     ],
+     [
+      "butter",
+      2,
+      "EL"
+     ],
+     [
+      "brühe",
+      150,
+      "ml"
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 3,
+    "titel": "Hähnchen",
+    "diet": "fleisch"
+   }
+  },
+  {
+   "n": "Fischgericht mit Kräutern",
+   "text": "Lachs aus dem Ofen mit Dillkartoffeln\n\nFür 2 Personen:\n2 Lachsfilets (je 150 g)\n500 g kleine Kartoffeln\n1 Bund Dill\n3 EL Crème fraîche\nSalz, Pfeffer\n\n1. Kartoffeln in Salzwasser 20 Min. garen.\n2. Lachs salzen, pfeffern und bei 160 Grad 15 Min. im Ofen garen.\n3. Dill hacken, mit Crème fraîche verrühren und zu den Kartoffeln geben.",
+   "soll": {
+    "zut": [
+     [
+      "lachs",
+      2
+     ],
+     [
+      "kartoffel",
+      500,
+      "g"
+     ],
+     [
+      "dill",
+      1,
+      "Bund"
+     ],
+     [
+      "crème fraîche|creme",
+      3,
+      "EL"
+     ],
+     [
+      "salz",
+      null
+     ],
+     [
+      "pfeffer",
+      null
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 2,
+    "titel": "Lachs",
+    "diet": "fisch"
+   }
+  },
+  {
+   "n": "Emojis als Aufzählung und Schrittziffern",
+   "text": "✨ Bananen-Eis mit Erdnussbutter ✨\n\n🛒 Das brauchst du:\n🍌 3 gefrorene Bananen\n🥜 2 EL Erdnussbutter\n🥛 50 ml Hafermilch\n🍫 20 g Zartbitterschokolade\n\n👩‍🍳 So wird's gemacht:\n1️⃣ Bananen kurz antauen lassen.\n2️⃣ Mit Erdnussbutter und Hafermilch cremig mixen.\n3️⃣ Schokolade hacken und unterheben.\n4️⃣ Sofort genießen!\n\n💬 Kommentiere EIS und ich schicke dir mein E-Book",
+   "soll": {
+    "zut": [
+     [
+      "banane",
+      3
+     ],
+     [
+      "erdnuss",
+      2,
+      "EL"
+     ],
+     [
+      "hafer",
+      50,
+      "ml"
+     ],
+     [
+      "schokolade",
+      20,
+      "g"
+     ]
+    ],
+    "schritte": 4,
+    "schritteMin": 3,
+    "titel": "Bananen"
+   }
+  },
+  {
+   "n": "Backzeiten und Zeitangaben",
+   "text": "Dinkelbrot ohne Kneten 🍞\n\nArbeitszeit: 10 Minuten\nGehzeit: 2 Stunden\nBackzeit: 45 Minuten\n\nZutaten für 1 Brot:\n500 g Dinkelmehl Type 630\n350 ml lauwarmes Wasser\n½ Würfel Hefe\n10 g Salz\n\nZubereitung:\n1. Hefe im Wasser auflösen.\n2. Mehl und Salz unterrühren und abgedeckt 2 Stunden gehen lassen.\n3. Teig in eine Kastenform geben und bei 220 °C Ober-/Unterhitze 45 Minuten backen.",
+   "soll": {
+    "zut": [
+     [
+      "dinkelmehl",
+      500,
+      "g"
+     ],
+     [
+      "wasser",
+      350,
+      "ml"
+     ],
+     [
+      "hefe",
+      0.5
+     ],
+     [
+      "salz",
+      10,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "zeit": 175,
+    "titel": "Dinkelbrot",
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Blog JSON-LD mit HTML-Entities",
+   "text": "Mein liebster Gemüsestrudel – Rezept auf dem Blog: https://blog.example.com/gemuesestrudel/",
+   "blog": {
+    "url": "https://blog.example.com/gemuesestrudel/",
+    "titel": "Gemüsestrudel &#8211; knusprig &amp; schnell",
+    "ld": true,
+    "zeit": "PT55M",
+    "zut": [
+     "1 Pck. Strudelteig",
+     "300 g Brokkoli",
+     "200 g Frischk&auml;se",
+     "80&nbsp;g geriebener K&auml;se",
+     "1 Prise Muskat"
+    ],
+    "schr": [
+     "Brokkoli in kleine R&ouml;schen teilen und 4&nbsp;Minuten blanchieren.",
+     "Frischk&auml;se, K&auml;se und Muskat verr&uuml;hren, Brokkoli unterheben.",
+     "F&uuml;llung auf dem Teig verteilen und einrollen.",
+     "Bei 190&deg;C 30 Minuten goldbraun backen."
+    ]
+   },
+   "soll": {
+    "zut": [
+     [
+      "strudelteig",
+      1
+     ],
+     [
+      "brokkoli",
+      300,
+      "g"
+     ],
+     [
+      "frischkäse",
+      200,
+      "g"
+     ],
+     [
+      "käse",
+      80,
+      "g"
+     ],
+     [
+      "muskat",
+      1,
+      "Prise"
+     ]
+    ],
+    "schritte": 4,
+    "portionen": 4,
+    "zeit": 55,
+    "titel": "Gemüsestrudel",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Blog ohne JSON-LD, Mengen mit Punkt und Komma",
+   "text": "Rezept auf dem Blog 👉 https://suppen.example.com/kuerbis/",
+   "blog": {
+    "url": "https://suppen.example.com/kuerbis/",
+    "titel": "Kürbis-Kokos-Suppe",
+    "zut": [
+     "1,2 kg Hokkaido-Kürbis",
+     "400 ml Kokosmilch",
+     "20 g Ingwer",
+     "0,75 l Gemüsebrühe"
+    ],
+    "schr": [
+     "Kürbis entkernen und in Stücke schneiden.",
+     "Mit Ingwer und Gemüsebrühe 20 Minuten kochen.",
+     "Kokosmilch zugeben und fein pürieren."
+    ]
+   },
+   "soll": {
+    "zut": [
+     [
+      "kürbis",
+      1.2,
+      "kg"
+     ],
+     [
+      "kokosmilch",
+      400,
+      "ml"
+     ],
+     [
+      "ingwer",
+      20,
+      "g"
+     ],
+     [
+      "gemüsebrühe",
+      0.75,
+      "l"
+     ]
+    ],
+    "schritte": 3,
+    "titel": "Kürbis",
+    "portionen": 4,
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Sehr langer Text vor dem Rezept",
+   "text": "Zucchini-Kuchen wie bei Tante Inge\n\nEs war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. Es war einmal ein langer Sommertag, an dem wir mit den Nachbarn im Garten saßen und über das Leben sprachen. \n\nZutaten:\n300 g Zucchini\n250 g Mehl\n3 Eier\n150 ml Rapsöl\n200 g Zucker\n1 Pck. Backpulver\n\nZubereitung:\n1. Zucchini fein raspeln.\n2. Eier, Zucker und Öl schaumig schlagen.\n3. Mehl und Backpulver unterrühren, Zucchini unterheben.\n4. Bei 175 °C 50 Minuten backen.",
+   "soll": {
+    "zut": [
+     [
+      "zucchini",
+      300,
+      "g"
+     ],
+     [
+      "mehl",
+      250,
+      "g"
+     ],
+     [
+      "ei",
+      3
+     ],
+     [
+      "rapsöl",
+      150,
+      "ml"
+     ],
+     [
+      "zucker",
+      200,
+      "g"
+     ],
+     [
+      "backpulver",
+      1
+     ]
+    ],
+    "schritte": 4,
+    "titel": "Zucchini",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Skript und HTML im Text",
+   "text": "Bohnensalat <script>window.__pwn=1</script>\n\nZutaten für 2 Portionen:\n1 Dose weiße Bohnen <img src=x onerror=\"window.__pwn=2\">\n1 rote Zwiebel\n3 EL Olivenöl\n\nZubereitung:\n1. Bohnen abspülen und abtropfen lassen.\n2. Zwiebel in feine Ringe schneiden <svg onload=window.__pwn=3>\n3. Alles mit Olivenöl vermengen.",
+   "soll": {
+    "zut": [
+     [
+      "bohne",
+      1
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "olivenöl",
+      3,
+      "EL"
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 2,
+    "titel": "Bohnensalat",
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Prozent, &, =, + im Text",
+   "text": "Müsli-Riegel & Nuss-Mix = perfekt\n\nZutaten (12 Stück):\n200 g Haferflocken\n100 g Nüsse + Kerne\n80 g Honig\n50 g Schokolade (70 % Kakao)\n1 EL Kokosöl\n\nZubereitung:\n1. Honig & Kokosöl erwärmen.\n2. Haferflocken und Nüsse + Kerne unterrühren.\n3. In eine Form drücken und 15 Minuten bei 170 °C backen.\n4. Mit geschmolzener Schokolade beträufeln.",
+   "weg": "hash",
+   "soll": {
+    "zut": [
+     [
+      "haferflocken",
+      200,
+      "g"
+     ],
+     [
+      "nüsse|nuss",
+      100,
+      "g"
+     ],
+     [
+      "honig",
+      80,
+      "g"
+     ],
+     [
+      "schokolade",
+      50,
+      "g"
+     ],
+     [
+      "kokosöl",
+      1,
+      "EL"
+     ]
+    ],
+    "schritte": 4,
+    "portionen": 12,
+    "titel": "Riegel",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Kleingeschrieben ohne Überschriften",
+   "text": "griechischer bauernsalat\n\n3 tomaten\n1 gurke\n1 rote zwiebel\n150g feta\n10 oliven\n2el olivenöl\noregano\n\ngemüse grob schneiden\nzwiebel in ringe schneiden\nalles in eine schüssel geben, feta drauf\nmit öl und oregano würzen",
+   "soll": {
+    "zut": [
+     [
+      "tomate",
+      3
+     ],
+     [
+      "gurke",
+      1
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "feta",
+      150,
+      "g"
+     ],
+     [
+      "olive",
+      10
+     ],
+     [
+      "olivenöl",
+      2,
+      "EL"
+     ],
+     [
+      "oregano",
+      null
+     ]
+    ],
+    "schritte": 4,
+    "titel": "Bauernsalat",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Schritte in einem Fließtext",
+   "text": "Mango-Lassi 🥭\nZutaten für 2 Gläser:\n1 reife Mango\n250 g Naturjoghurt\n100 ml kaltes Wasser\n1 TL Honig\n1 Prise Kardamom\nMango schälen und in Stücke schneiden. Mit Joghurt, Wasser, Honig und Kardamom in den Mixer geben und eine Minute fein mixen. In Gläser füllen und kalt servieren.",
+   "soll": {
+    "zut": [
+     [
+      "mango",
+      1
+     ],
+     [
+      "joghurt",
+      250,
+      "g"
+     ],
+     [
+      "wasser",
+      100,
+      "ml"
+     ],
+     [
+      "honig",
+      1,
+      "TL"
+     ],
+     [
+      "kardamom",
+      1,
+      "Prise"
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 2,
+    "titel": "Lassi",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Menge hinter der Zutat",
+   "text": "Selbstgemachte Gnocchi\n\nZutaten (4 Pers.):\nKartoffeln mehlig – 1 kg\nMehl – 250 g\nEigelb – 2\nSalz – 1 TL\nMuskat – 1 Prise\n\nZubereitung:\n1. Kartoffeln kochen, pellen und durch die Presse drücken.\n2. Mit Mehl, Eigelb, Salz und Muskat rasch verkneten.\n3. Rollen formen, Stücke abschneiden und 3 Minuten in Salzwasser garen.",
+   "soll": {
+    "zut": [
+     [
+      "kartoffel",
+      1,
+      "kg"
+     ],
+     [
+      "mehl",
+      250,
+      "g"
+     ],
+     [
+      "eigelb",
+      2
+     ],
+     [
+      "salz",
+      1,
+      "TL"
+     ],
+     [
+      "muskat",
+      1,
+      "Prise"
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 4,
+    "titel": "Gnocchi",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Doppelpunkt-Mengen",
+   "text": "Rührei deluxe\n\nZutaten:\nEier: 4\nButter: 1 EL\nSchnittlauch: 1/2 Bund\nSahne: 50 ml\n\nAnleitung:\n1. Eier mit Sahne verquirlen.\n2. Butter in der Pfanne schmelzen.\n3. Eimasse stocken lassen und mit Schnittlauch bestreuen.",
+   "soll": {
+    "zut": [
+     [
+      "ei",
+      4
+     ],
+     [
+      "butter",
+      1,
+      "EL"
+     ],
+     [
+      "schnittlauch",
+      0.5,
+      "Bund"
+     ],
+     [
+      "sahne",
+      50,
+      "ml"
+     ]
+    ],
+    "schritte": 3,
+    "titel": "Rührei",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Nährwerte und Portionsangabe im Text",
+   "text": "Protein-Bowl mit Tofu 💪\n\n📊 pro Portion: 520 kcal | 38 g Protein | 45 g Kohlenhydrate | 18 g Fett\n\nZutaten für 2 Portionen:\n400 g Tofu\n150 g Quinoa\n200 g Edamame\n1 Avocado\n2 EL Sesamöl\n\nZubereitung:\n1. Quinoa nach Packungsangabe garen.\n2. Tofu würfeln und in Sesamöl knusprig braten.\n3. Edamame 5 Minuten kochen.\n4. Alles in Schalen anrichten und Avocado dazugeben.",
+   "soll": {
+    "zut": [
+     [
+      "tofu",
+      400,
+      "g"
+     ],
+     [
+      "quinoa",
+      150,
+      "g"
+     ],
+     [
+      "edamame",
+      200,
+      "g"
+     ],
+     [
+      "avocado",
+      1
+     ],
+     [
+      "sesamöl",
+      2,
+      "EL"
+     ]
+    ],
+    "schritte": 4,
+    "portionen": 2,
+    "titel": "Bowl",
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Zahl in Schritten nicht als Zutat",
+   "text": "Brokkoli-Cremesuppe\n\nZutaten:\n2 Köpfe Brokkoli\n1 Zwiebel\n800 ml Gemüsebrühe\n100 g Schmelzkäse\n\nZubereitung:\n1. Zwiebel würfeln und 3 Minuten andünsten.\n2. 2/3 des Brokkolis mit der Brühe 12 Minuten kochen.\n3. Schmelzkäse zugeben und pürieren.\n4. Den Rest vom Brokkoli 5 Minuten rösten und als Topping verwenden.",
+   "soll": {
+    "zut": [
+     [
+      "brokkoli",
+      2
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "gemüsebrühe",
+      800,
+      "ml"
+     ],
+     [
+      "schmelzkäse",
+      100,
+      "g"
+     ]
+    ],
+    "schritte": 4,
+    "titel": "Brokkoli",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Tipps und Variante am Ende",
+   "text": "Haselnuss-Kekse (ca. 30 Stück)\n\nZutaten:\n200 g gemahlene Haselnüsse\n100 g Puderzucker\n2 Eiweiß\n1 TL Zimt\n\nZubereitung:\n1. Eiweiß steif schlagen.\n2. Puderzucker, Haselnüsse und Zimt unterheben.\n3. Kleine Kugeln formen und bei 150 °C 18 Minuten backen.\n\nTipp: Die Kekse halten sich in einer Blechdose bis zu 3 Wochen.\nVariante: Statt Haselnüssen gehen auch Mandeln.",
+   "soll": {
+    "zut": [
+     [
+      "haselnuss|haselnüsse",
+      200,
+      "g"
+     ],
+     [
+      "puderzucker",
+      100,
+      "g"
+     ],
+     [
+      "eiweiß",
+      2
+     ],
+     [
+      "zimt",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 30,
+    "titel": "Kekse",
+    "diet": "vegetarisch",
+    "auch": null
+   }
+  },
+  {
+   "n": "Zutatenliste nach der Zubereitung",
+   "text": "Blitz-Pizza aus der Pfanne 🍕\n\nZubereitung:\n1. Mehl, Joghurt und Backpulver verkneten.\n2. Teig ausrollen und in der Pfanne 3 Minuten je Seite backen.\n3. Mit Tomatensoße und Käse belegen und Deckel drauf, bis der Käse schmilzt.\n\nZutaten:\n150 g Mehl\n150 g Joghurt\n1 TL Backpulver\n4 EL Tomatensoße\n100 g geriebener Käse",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      150,
+      "g"
+     ],
+     [
+      "joghurt",
+      150,
+      "g"
+     ],
+     [
+      "backpulver",
+      1,
+      "TL"
+     ],
+     [
+      "tomatensoße",
+      4,
+      "EL"
+     ],
+     [
+      "käse",
+      100,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "titel": "Pizza",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Zweisprachig DE/EN",
+   "text": "Rote-Bete-Risotto / Beetroot Risotto\n\n🇩🇪 Zutaten für 2 Personen:\n160 g Risottoreis\n2 Knollen Rote Bete\n600 ml Gemüsebrühe\n40 g Parmesan\n\nZubereitung:\n1. Reis glasig anschwitzen.\n2. Nach und nach Brühe zugeben und 18 Minuten rühren.\n3. Rote Bete pürieren und mit Parmesan unterheben.\n\n🇬🇧 Ingredients for 2:\n160 g risotto rice\n2 beetroots\n600 ml vegetable stock\n40 g parmesan\n\nMethod:\n1. Toast the rice.\n2. Gradually add stock and stir for 18 minutes.\n3. Blend the beetroot and fold in with the parmesan.",
+   "soll": {
+    "zut": [
+     [
+      "risotto",
+      160,
+      "g"
+     ],
+     [
+      "rote bete",
+      2
+     ],
+     [
+      "gemüsebrühe",
+      600,
+      "ml"
+     ],
+     [
+      "parmesan",
+      40,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 2,
+    "titel": "Risotto"
+   }
+  },
+  {
+   "n": "Einheiten: Bund, Zehe, Dose, Msp., Handvoll, Scheibe, Becher",
+   "text": "Linsen-Shakshuka\n\nZutaten für 3 Portionen\n1 Dose Linsen\n1 Dose gehackte Tomaten\n3 Zehen Knoblauch\n1 Msp. Cayennepfeffer\n1 Handvoll Koriander\n4 Eier\n1 Becher Schmand\n4 Scheiben Brot\n\nZubereitung\n1. Knoblauch anbraten, Tomaten, Linsen und Cayennepfeffer zugeben und 10 Minuten köcheln.\n2. Vier Mulden formen, Eier hineinschlagen und 6 Minuten stocken lassen.\n3. Mit Koriander, Schmand und Brot servieren.",
+   "soll": {
+    "zut": [
+     [
+      "linse",
+      1,
+      "Dose"
+     ],
+     [
+      "tomate",
+      1,
+      "Dose"
+     ],
+     [
+      "knoblauch",
+      3
+     ],
+     [
+      "cayenne",
+      1,
+      "Msp"
+     ],
+     [
+      "koriander",
+      1,
+      "Handvoll"
+     ],
+     [
+      "ei",
+      4
+     ],
+     [
+      "schmand",
+      1,
+      "Becher"
+     ],
+     [
+      "brot",
+      4,
+      "Scheiben"
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 3,
+    "titel": "Shakshuka",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Gramm ausgeschrieben, Esslöffel",
+   "text": "Apfel-Zimt-Porridge\n\nZutaten für eine Portion:\n50 Gramm Haferflocken\n200 Milliliter Milch\n1 Esslöffel Leinsamen\n1 Teelöffel Zimt\n1 kleiner Apfel\neine Prise Salz\n\nZubereitung:\nHaferflocken mit Milch und Salz aufkochen und 5 Minuten quellen lassen.\nApfel reiben und mit Zimt unterrühren.\nMit Leinsamen bestreuen.",
+   "soll": {
+    "zut": [
+     [
+      "haferflocken",
+      50,
+      "g"
+     ],
+     [
+      "milch",
+      200,
+      "ml"
+     ],
+     [
+      "leinsamen",
+      1,
+      "EL"
+     ],
+     [
+      "zimt",
+      1,
+      "TL"
+     ],
+     [
+      "apfel",
+      1
+     ],
+     [
+      "salz",
+      1,
+      "Prise"
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 1,
+    "titel": "Porridge",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Punkte als Trenner, Bindestrich-Liste",
+   "text": "Ofen-Feta mit Kirschtomaten\n.\n.\nZutaten:\n- 200 g Feta\n- 400 g Kirschtomaten\n- 1 rote Zwiebel\n- 2 EL Olivenöl\n- etwas Thymian\n- Salz und Pfeffer nach Geschmack\n.\n.\nZubereitung:\n- Ofen auf 200 Grad vorheizen\n- Tomaten und Zwiebel in eine Form geben, Feta in die Mitte setzen\n- Mit Öl, Thymian, Salz und Pfeffer würzen\n- 25 Minuten backen\n.\n.\n#fetapasta #ofengericht",
+   "soll": {
+    "zut": [
+     [
+      "feta",
+      200,
+      "g"
+     ],
+     [
+      "kirschtomate",
+      400,
+      "g"
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "olivenöl",
+      2,
+      "EL"
+     ],
+     [
+      "thymian",
+      null
+     ],
+     [
+      "salz",
+      null
+     ],
+     [
+      "pfeffer",
+      null
+     ]
+    ],
+    "schritte": 4,
+    "titel": "Feta",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Bezug auf Teil-Rezept, Mengen doppelt (Teig und Belag)",
+   "text": "Zwiebelkuchen vom Blech\n\nFür den Teig:\n400 g Mehl\n1 Würfel Hefe\n200 ml Milch\n50 g Butter\n\nFür den Belag:\n1 kg Zwiebeln\n50 g Butter\n3 Eier\n200 g saure Sahne\n1 TL Kümmel\n\nSo geht's:\n1. Aus Mehl, Hefe, lauwarmer Milch und Butter einen Teig kneten und 45 Minuten gehen lassen.\n2. Zwiebeln in Ringe schneiden und in der Butter weich dünsten.\n3. Eier, saure Sahne und Kümmel verrühren und mit den Zwiebeln mischen.\n4. Teig auf ein Blech geben, Belag verteilen und bei 200 °C 35 Minuten backen.",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      400,
+      "g"
+     ],
+     [
+      "hefe",
+      1
+     ],
+     [
+      "milch",
+      200,
+      "ml"
+     ],
+     [
+      "butter",
+      50,
+      "g"
+     ],
+     [
+      "zwiebel",
+      1,
+      "kg"
+     ],
+     [
+      "butter",
+      50,
+      "g"
+     ],
+     [
+      "ei",
+      3
+     ],
+     [
+      "saure sahne",
+      200,
+      "g"
+     ],
+     [
+      "kümmel",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 4,
+    "titel": "Zwiebelkuchen",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Ton ergänzt, Verweis Kochbuch",
+   "text": "Cremige Polenta mit Pilzen\n\n150 g Polenta\n600 ml Milch\n400 g Champignons\n2 EL Butter\n\nMehr davon in meinem Kochbuch 📖",
+   "ton": "Für die Polenta kocht ihr erst mal die Milch auf. Dann rührt ihr den Polentagrieß ein und lasst alles zehn Minuten quellen. In der Zwischenzeit bratet ihr die Champignons in Butter goldbraun an. Und dann alles auf einem Teller anrichten. Mein Kochbuch gibt es übrigens ab Freitag überall.",
+   "soll": {
+    "zut": [
+     [
+      "polenta",
+      150,
+      "g"
+     ],
+     [
+      "milch",
+      600,
+      "ml"
+     ],
+     [
+      "champignon",
+      400,
+      "g"
+     ],
+     [
+      "butter",
+      2,
+      "EL"
+     ]
+    ],
+    "schritte": 4,
+    "titel": "Polenta",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Komma-Dezimal und Tausenderpunkt",
+   "text": "Hefezopf für die ganze Familie\n\nZutaten:\n1.000 g Mehl\n0,5 l Milch\n1,5 Würfel Hefe\n120 g Zucker\n150 g weiche Butter\n2 Eier\n\nZubereitung:\n1. Milch erwärmen und Hefe darin auflösen.\n2. Mit den übrigen Zutaten 10 Minuten verkneten und 1 Stunde gehen lassen.\n3. Drei Stränge flechten und bei 180 °C 35 Minuten backen.",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      1000,
+      "g"
+     ],
+     [
+      "milch",
+      0.5,
+      "l"
+     ],
+     [
+      "hefe",
+      1.5
+     ],
+     [
+      "zucker",
+      120,
+      "g"
+     ],
+     [
+      "butter",
+      150,
+      "g"
+     ],
+     [
+      "ei",
+      2
+     ]
+    ],
+    "schritte": 3,
+    "titel": "Hefezopf",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Schritte mit „Schritt 1:“",
+   "text": "Kichererbsen-Patties\n\nZutaten für 6 Stück:\n1 Dose Kichererbsen (400 g)\n60 g Paniermehl\n1 Ei\n1 TL Kurkuma\n\nSchritt 1: Kichererbsen abgießen und zerdrücken.\nSchritt 2: Paniermehl, Ei und Kurkuma unterkneten.\nSchritt 3: Sechs Patties formen und in Öl 4 Minuten je Seite braten.",
+   "soll": {
+    "zut": [
+     [
+      "kichererbse",
+      1,
+      "Dose"
+     ],
+     [
+      "paniermehl",
+      60,
+      "g"
+     ],
+     [
+      "ei",
+      1
+     ],
+     [
+      "kurkuma",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 6,
+    "titel": "Patties",
+    "diet": "vegetarisch",
+    "auch": "öl"
+   }
+  },
+  {
+   "n": "Englischer Titel, deutscher Text",
+   "text": "Creamy Garlic Mushrooms 🍄‍🟫\n\nZutaten für 2 Portionen:\n500 g Champignons\n4 Knoblauchzehen\n200 ml Kochsahne\n1 EL Butter\n1 Handvoll Petersilie\n\nZubereitung:\n1. Champignons in Butter braun braten.\n2. Knoblauch kurz mitbraten.\n3. Sahne zugeben, 5 Minuten einkochen und mit Petersilie bestreuen.",
+   "soll": {
+    "zut": [
+     [
+      "champignon",
+      500,
+      "g"
+     ],
+     [
+      "knoblauch",
+      4
+     ],
+     [
+      "sahne",
+      200,
+      "ml"
+     ],
+     [
+      "butter",
+      1,
+      "EL"
+     ],
+     [
+      "petersilie",
+      1,
+      "Handvoll"
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 2,
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Lange Zubereitung mit Teilüberschriften",
+   "text": "Gefüllte Paprika mit Reis\n\nZutaten:\n4 Paprika\n200 g Reis\n1 Zwiebel\n150 g Mais\n100 g Gouda\n400 g passierte Tomaten\n\nFüllung:\n1. Reis kochen.\n2. Zwiebel anbraten und mit Reis und Mais mischen.\nSoße:\n3. Passierte Tomaten würzen und in eine Auflaufform gießen.\nFertigstellen:\n4. Paprika füllen, in die Form setzen und mit Gouda bestreuen.\n5. 35 Minuten bei 190 °C backen.",
+   "soll": {
+    "zut": [
+     [
+      "paprika",
+      4
+     ],
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "mais",
+      150,
+      "g"
+     ],
+     [
+      "gouda",
+      100,
+      "g"
+     ],
+     [
+      "tomate",
+      400,
+      "g"
+     ]
+    ],
+    "schritte": 5,
+    "titel": "Paprika",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Schritte ohne Punkt und ohne Überschrift",
+   "text": "Asiatische Reispfanne\n\n200 g Reis\n1 Paprika\n200 g Tofu\n3 EL Sojasauce\n\nReis kochen\nTofu würfeln und knusprig braten\nPaprika klein schneiden und dazugeben\nReis und Sojasauce untermischen",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "paprika",
+      1
+     ],
+     [
+      "tofu",
+      200,
+      "g"
+     ],
+     [
+      "sojasauce",
+      3,
+      "EL"
+     ]
+    ],
+    "schritte": 4,
+    "titel": "Reispfanne",
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Nummeriert, Schritte beginnen mit Zeitangabe, ohne Punkt",
+   "text": "Körnerbrot\n\nZutaten:\n500 g Weizenmehl\n1 Würfel Hefe\n2 TL Salz\n350 ml Wasser\n100 g Sonnenblumenkerne\n\nZubereitung:\n1. Alles zu einem Teig verkneten\n2. 1 Stunde gehen lassen\n3. Teig in eine Kastenform geben\n4. 45 Minuten bei 220 Grad backen\n5. 10 Minuten auskühlen lassen",
+   "soll": {
+    "zut": [
+     [
+      "weizenmehl",
+      500,
+      "g"
+     ],
+     [
+      "hefe",
+      1,
+      "Würfel"
+     ],
+     [
+      "salz",
+      2,
+      "TL"
+     ],
+     [
+      "wasser",
+      350,
+      "ml"
+     ],
+     [
+      "sonnenblumenkerne",
+      100,
+      "g"
+     ]
+    ],
+    "schritte": 5,
+    "titel": "brot",
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Alles kleingeschrieben mit Überschriften",
+   "text": "gurkensalat mit schmand\n\nzutaten:\n2 gurken\n150 g schmand\n1 el essig\n1 bund dill\n\nzubereitung:\ngurken in dünne scheiben hobeln\ndill hacken\nschmand mit essig verrühren\nalles vermengen und 10 minuten ziehen lassen",
+   "soll": {
+    "zut": [
+     [
+      "gurke",
+      2
+     ],
+     [
+      "schmand",
+      150,
+      "g"
+     ],
+     [
+      "essig",
+      1,
+      "EL"
+     ],
+     [
+      "dill",
+      1,
+      "Bund"
+     ]
+    ],
+    "schritte": 4,
+    "titel": "Gurkensalat",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Kurzer erster Schritt ohne Punkt",
+   "text": "Nudeln mit Pesto\n\nZutaten für 2 Personen:\n250 g Nudeln\n100 g Pesto\n50 g Pinienkerne\n\nZubereitung:\nNudeln kochen\nPinienkerne in einer Pfanne ohne Fett rösten\nNudeln abgießen und mit Pesto mischen\nMit Pinienkernen bestreuen",
+   "soll": {
+    "zut": [
+     [
+      "nudel",
+      250,
+      "g"
+     ],
+     [
+      "pesto",
+      100,
+      "g"
+     ],
+     [
+      "pinienkerne",
+      50,
+      "g"
+     ]
+    ],
+    "schritte": 4,
+    "portionen": 2,
+    "titel": "Pesto"
+   }
+  },
+  {
+   "n": "Baiser mit Eiweiß",
+   "text": "Himbeer-Baiser\n\nZutaten für 20 Stück:\n4 Eiweiß\n200 g Zucker\n1 TL Zitronensaft\n100 g Himbeeren\n\nZubereitung:\n1. Eiweiß steif schlagen.\n2. Zucker und Zitronensaft einrieseln lassen und weiterschlagen.\n3. Himbeeren unterheben und bei 100 °C 90 Minuten trocknen.",
+   "soll": {
+    "zut": [
+     [
+      "eiweiß",
+      4
+     ],
+     [
+      "zucker",
+      200,
+      "g"
+     ],
+     [
+      "zitronensaft",
+      1,
+      "TL"
+     ],
+     [
+      "himbeere",
+      100,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 20,
+    "titel": "Baiser",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Fleischsorten mit Eigennamen",
+   "text": "Pasta alla Gricia\n\nZutaten für 2 Portionen:\n200 g Rigatoni\n120 g Guanciale\n1 TL schwarzer Pfeffer\n\nZubereitung:\n1. Guanciale in Streifen schneiden und auslassen.\n2. Rigatoni bissfest garen.\n3. Beides mit Pfeffer und Nudelwasser schwenken.",
+   "soll": {
+    "zut": [
+     [
+      "rigatoni",
+      200,
+      "g"
+     ],
+     [
+      "guanciale",
+      120,
+      "g"
+     ],
+     [
+      "pfeffer",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 2,
+    "titel": "Gricia",
+    "diet": "fleisch"
+   }
+  },
+  {
+   "n": "Gelatine",
+   "text": "Orangengelee\n\nZutaten für 4 Portionen:\n500 ml Orangensaft\n6 Blatt Gelatine\n2 EL Zucker\n\nZubereitung:\n1. Gelatine 5 Minuten in kaltem Wasser einweichen.\n2. Saft und Zucker erwärmen, Gelatine darin auflösen.\n3. In Gläser füllen und 4 Stunden kühlen.",
+   "soll": {
+    "zut": [
+     [
+      "orangensaft",
+      500,
+      "ml"
+     ],
+     [
+      "gelatine",
+      6,
+      "Blatt"
+     ],
+     [
+      "zucker",
+      2,
+      "EL"
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 4,
+    "titel": "gelee",
+    "diet": "fleisch"
+   }
+  },
+  {
+   "n": "Portion Pers. und Rabattcode mit Prozentzahl",
+   "text": "Kürbis-Quiche\n\nCode: OFEN20 für 20 % Rabatt\n\nZutaten:\n250 g Mehl\n125 g Butter\n400 g Kürbis\n3 Eier\n200 ml Sahne\n\nZubereitung:\n1. Mehl und Butter verkneten und in die Form drücken.\n2. Kürbis würfeln und darauf verteilen.\n3. Eier mit Sahne verquirlen, darüber gießen und bei 180 °C 40 Minuten backen.",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      250,
+      "g"
+     ],
+     [
+      "butter",
+      125,
+      "g"
+     ],
+     [
+      "kürbis",
+      400,
+      "g"
+     ],
+     [
+      "ei",
+      3
+     ],
+     [
+      "sahne",
+      200,
+      "ml"
+     ]
+    ],
+    "schritte": 3,
+    "portionenNicht": 20,
+    "titel": "Quiche",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Gesprochen: Ansprache „bratet ihr“",
+   "text": "Gnocchi-Pfanne\n\n500 g Gnocchi\n200 g Cocktailtomaten\n150 g Spinat\n2 EL Olivenöl",
+   "ton": "Zuerst bratet ihr die Gnocchi im Olivenöl goldbraun an. Dann halbiert ihr die Cocktailtomaten. Die Tomaten gebt ihr mit in die Pfanne. Zum Schluss hebt ihr den Spinat unter.",
+   "soll": {
+    "zut": [
+     [
+      "gnocchi",
+      500,
+      "g"
+     ],
+     [
+      "cocktailtomate",
+      200,
+      "g"
+     ],
+     [
+      "spinat",
+      150,
+      "g"
+     ],
+     [
+      "olivenöl",
+      2,
+      "EL"
+     ]
+    ],
+    "schritte": 4,
+    "titel": "Gnocchi"
+   }
+  },
+  {
+   "n": "Zeitangaben Std. und Backen 1 h",
+   "text": "Rotkohl-Auflauf\n\nVorbereitung 20 Min | Backen 1 h\n\nZutaten für 4 Personen:\n800 g Rotkohl\n500 g Kartoffeln\n200 ml Hafersahne\n\nZubereitung:\n1. Rotkohl und Kartoffeln fein hobeln.\n2. In eine Form schichten und mit Hafersahne übergießen.\n3. Bei 180 °C backen.",
+   "soll": {
+    "zut": [
+     [
+      "rotkohl",
+      800,
+      "g"
+     ],
+     [
+      "kartoffel",
+      500,
+      "g"
+     ],
+     [
+      "hafer",
+      200,
+      "ml"
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 4,
+    "zeit": 80,
+    "titel": "Auflauf",
+    "diet": "vegan"
+   }
+  }
+ ]
+}
