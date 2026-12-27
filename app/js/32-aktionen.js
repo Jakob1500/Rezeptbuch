@@ -204,7 +204,7 @@
         break;
       case "add-text-save":
         var at = (($("#addtext") || {}).value || "").trim(), ae = S.recipes[id];
-        if (at && ae && ae.input) { ae.input.commentText = (ae.input.commentText ? ae.input.commentText + "\n\n" : "") + at; reanalyse(ae); save("recipes"); toast("Rezept ergänzt"); }
+        if (at && ae && ae.input) toast(ergaenzen(ae, { commentText: (ae.input.commentText ? ae.input.commentText + "\n\n" : "") + at }, "Rezept ergänzt"));
         closeSheet(); render(); break;
       case "cook-next": UI.cook.step++; renderCook(); kochSpur(); break;
       case "vermutet-ja": vermutetWeg(id, "ja"); render(); toast("Danke"); break;
@@ -289,7 +289,7 @@
         var oeffne = function () { try { var a2 = document.createElement("a"); a2.href = ku; a2.target = "_blank"; a2.rel = "noopener"; document.body.appendChild(a2); a2.click(); a2.remove(); } catch (x) { location.href = ku; } };
         if (kw) { try { navigator.clipboard.writeText(kw).then(function () { toast("„" + kw + "“ kopiert – in Instagram als Kommentar einfügen"); setTimeout(oeffne, 600); }, oeffne); } catch (x) { oeffne(); } } else oeffne();
         break;
-      case "blog-zu": var bz = S.recipes[id]; if (bz && UI.blogPending) { blogAnhaengen(bz, UI.blogPending); UI.blogPending = null; closeSheet(); UI.tab = "rezepte"; UI.detail = id; render(); toast(K.completeness(bz.recipe).enough ? "Rezept vom Blog ergänzt" : "Blog angehängt – Rezept noch unvollständig"); if (!K.completeness(bz.recipe).enough) merkeFehler("blog-unvollstaendig", null, { link: bz.recipe.source.url, notiz: "Blog: " + String(bz.recipe.source.blogUrl || "").slice(0, 120) }); } break;
+      case "blog-zu": var bz = S.recipes[id]; if (bz && UI.blogPending) { var mB = blogAnhaengen(bz, UI.blogPending); UI.blogPending = null; closeSheet(); UI.tab = "rezepte"; UI.detail = id; render(); toast(mB !== "Rezept vom Blog ergänzt" || K.completeness(bz.recipe).enough ? mB : "Blog angehängt – Rezept noch unvollständig"); if (!K.completeness(bz.recipe).enough) merkeFehler("blog-unvollstaendig", null, { link: bz.recipe.source.url, notiz: "Blog: " + String(bz.recipe.source.blogUrl || "").slice(0, 120) }); } break;
       case "blog-neu":
         var bp2 = UI.blogPending; UI.blogPending = null; closeSheet();
         var bIn = bp2.isHtml ? { caption: "", blogHtml: bp2.text, blogUrl: bp2.url, url: bp2.url } : { caption: "", commentText: bp2.text, blogUrl: bp2.url, url: bp2.url };
@@ -567,6 +567,7 @@
           break;
         }
         var emb2 = /Gefällt|Liked by|class="Caption"/.test(txt2) ? K.parseInstagramEmbed(txt2) : null;
+        var mr2 = K.mehrereRezepte(emb2 ? emb2.caption : txt2); if (mr2 && mr2.teile.length >= 2) { UI.pasteText = ""; mehrereSheet({ caption: emb2 ? emb2.caption : txt2, account: emb2 ? emb2.account : "", url: "" }, mr2); break; }
         startDraft({ caption: emb2 ? emb2.caption : txt2, account: emb2 ? emb2.account : "", url: "" }); render(); break;
       case "drop-draft": UI.draft = null; UI.pasteText = ""; render(); break;
       case "save-draft":

@@ -7,13 +7,35 @@
   var K_TIPP = /^(tipps?|hinweis|variante|info|extra-?tipp|unser tipp)\b[:.!]?/i, PORT = /(\d{1,2})( ?[-–] ?\d{1,2})? ?(große |kleine )?(personen|person|pers\.?|portionen|portion|stücken?|stück|gläser|muffins|kekse|servings)/i, ZEIT = /(zeit|dauer)\b.*\d|\b\d+ ?(min|std|h\b|stunden)/i;
   var mitte = function (l) { var s = l.slice().sort(function (a, b) { return a - b; }); return s.length ? s[s.length >> 1] : 0; };
 
+  // Zutaten links, Zubereitung rechts: Der Erkenner liest solche Seiten manchmal quer über beide Spalten.
+  // Haben mehrere Zeilen an derselben Stelle eine breite Lücke, ist dort die Spaltengrenze: erst links lesen, dann rechts.
+  function spalten(l) {
+    var h = mitte([].concat.apply([], l.map(function (z) { return z.w.map(function (a) { return a.h; }); }))) || 1, luecken = [], ende = function (a) { return a.x + a.w; };
+    l.forEach(function (z) { z.w.sort(function (a, b) { return a.x - b.x; }); z.y = mitte(z.w.map(function (a) { return a.y; })); for (var i = 1; i < z.w.length; i++) { var von = ende(z.w[i - 1]), bis = z.w[i].x; if (bis - von > h * 1.1) luecken.push({ z: z, von: von, bis: bis }); } });
+    var beste = null; luecken.forEach(function (g) { var x = g.bis - h * 0.3, da = luecken.filter(function (q) { return q.von < x && q.bis > x; }); if (!beste || da.length > beste.da.length) beste = { x: x, da: da }; });
+    if (!beste || beste.da.length < 2) return l;
+    // die rechte Spalte beginnt überall an derselben Kante, sonst ist es nur eine Tabelle mit Mengen
+    var kante = mitte(beste.da.map(function (q) { return q.bis; })), wort = function (w) { return w.filter(function (a) { return /[A-Za-zÄÖÜäöüß]{3}/.test(a.t); }).length; };
+    var da = beste.da.filter(function (q) { return Math.abs(q.bis - kante) < h * 1.6; }), rechts = da.reduce(function (s, q) { return s + wort(q.z.w.filter(function (a) { return a.x >= q.bis; })); }, 0), links = da.reduce(function (s, q) { return s + wort(q.z.w.filter(function (a) { return a.x < q.bis; })); }, 0);
+    if (da.length < 2 || rechts < da.length * 1.5 || links < da.length * 0.7) return l;
+    var x = kante - h * 0.4, oben = Math.min.apply(null, da.map(function (q) { return q.z.y; })), vor = [], L = [], R = [], nach = [], quer = false;
+    l.slice().sort(function (a, b) { return a.y - b.y; }).forEach(function (z) {
+      var a = z.w.filter(function (w) { return w.x + w.w / 2 < x; }), b = z.w.filter(function (w) { return w.x + w.w / 2 >= x; }), geteilt = da.some(function (q) { return q.z === z; });
+      if (z.y < oben - h * 0.5) { vor.push(z); return; }
+      if (!geteilt && a.length && b.length && b[0].x - ende(a[a.length - 1]) < h * 0.9) quer = true;
+      if (quer) { nach.push(z); return; }
+      if (a.length) L.push({ b: z.b + "l", y: z.y, w: a }); if (b.length) R.push({ b: z.b + "r", y: z.y, w: b });
+    });
+    var reihe = function (t) { return t.sort(function (a, b) { return Math.abs(a.y - b.y) > h * 0.5 ? a.y - b.y : a.w[0].x - b.w[0].x; }); };
+    return l.filter(function (z) { return vor.indexOf(z) !== -1; }).concat(reihe(L), reihe(R), l.filter(function (z) { return nach.indexOf(z) !== -1; }));
+  }
   // TSV → Zeilen in Lesereihenfolge. Quer fotografierte Seiten liest Tesseract richtig, nur Breite und Höhe sind dann vertauscht
   function zeilen(tsv) {
     var w = String(tsv || "").split("\n").map(function (z) { return z.split("\t"); }).filter(function (f) { return f.length > 11 && f[0] === "5" && f[11].trim(); }).map(function (f) { return { b: +f[2], z: f[2] + "." + f[3] + "." + f[4], x: +f[6], y: +f[7], w: +f[8], h: +f[9], c: +f[10], t: f[11].trim() }; });
     var lang = w.filter(function (a) { return a.t.length >= 5 && a.c > 60; }), quer = lang.length > 5 && lang.filter(function (a) { return a.h > a.w * 1.3; }).length > lang.length / 2;
     if (quer) { var n = lang.length >> 1, vorn = mitte(lang.slice(0, n).map(function (a) { return a.x; })), hinten = mitte(lang.slice(n).map(function (a) { return a.x; })); w = w.map(function (a) { return vorn >= hinten ? Object.assign({}, a, { x: a.y, y: 1e4 - a.x - a.w, w: a.h, h: a.w }) : Object.assign({}, a, { x: 1e4 - a.y - a.h, y: a.x, w: a.h, h: a.w }); }); }
     var m = {}, l = []; w.forEach(function (a) { if (!m[a.z]) { m[a.z] = { b: a.b, w: [] }; l.push(m[a.z]); } m[a.z].w.push(a); });
-    return l.map(function (z) {
+    return spalten(l).map(function (z) {
       var ganz = menge(z.w.map(function (a) { return a.t; }).join(" ")).t, istZutat = MENGE.test(ganz) && /[A-Za-zÄÖÜäöüß]{4}/.test(ganz); // eine Zutat nie still verlieren, auch wenn der Erkenner unsicher ist
       var g = istZutat ? z.w : z.w.filter(function (a) { return a.c >= 30 || /^[\d½¼¾%\/.,-]+$/.test(a.t); }); if (!g.length) return null;
       return { b: z.b, zutat: istZutat, t: g.map(function (a) { return a.t; }).join(" ").replace(/\s+/g, " ").trim(), x: Math.min.apply(null, g.map(function (a) { return a.x; })), r: Math.max.apply(null, g.map(function (a) { return a.x + a.w; })), y: mitte(g.map(function (a) { return a.y; })), h: mitte(g.filter(function (a) { return a.t.length > 1; }).map(function (a) { return a.h; })) || g[0].h, c: g.reduce(function (s, a) { return s + a.c * a.t.length; }, 0) / g.reduce(function (s, a) { return s + a.t.length; }, 0) };
@@ -39,7 +61,8 @@
       var l = zeilen(tsv), koerper = mitte(l.filter(function (z) { return z.t.length > 12; }).map(function (z) { return z.h; })) || 1;
       // Kopf- und Fußzeilen mit Seitenzahl
       var unten = Math.max.apply(null, l.map(function (z) { return z.y; }).concat(0)), oben = Math.min.apply(null, l.map(function (z) { return z.y; }).concat(1e9));
-      l = l.filter(function (z) { return !((z.y > unten - koerper * 2 || z.y < oben + koerper * 2) && z.t.length < 45 && (/^\d{1,3}$/.test(z.t) || z.h < koerper * 0.95 && (/^\d{1,3} \D+$|^\D+ \d{1,3}$/.test(z.t)))); });
+      var inListe = function (z) { return hatMenge(z.t) && l.some(function (q) { return q !== z && Math.abs(q.x - z.x) < koerper && Math.abs(q.y - z.y) < koerper * 3.5 && hatMenge(q.t); }); }; // „2 Eier“ als letzte Zutat unten auf der Seite ist keine Seitenzahl
+      l = l.filter(function (z) { return inListe(z) || !((z.y > unten - koerper * 2 || z.y < oben + koerper * 2) && z.t.length < 45 && (/^\d{1,3}$/.test(z.t) || z.h < koerper * 0.95 && (/^\d{1,3} \D+$|^\D+ \d{1,3}$/.test(z.t)))); });
       l.forEach(function (z) { z.s = n; z.rel = z.h / koerper; }); alle = alle.concat(l);
     });
     if (!alle.length) return out;

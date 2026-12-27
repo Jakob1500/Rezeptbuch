@@ -90,10 +90,10 @@
       var owner = entries().filter(function (e) { var r0 = e.recipe; return (r0.links || []).concat([r0.source.blogUrl, r0.elsewhere && r0.elsewhere.url]).some(function (l) { return l && norm(l) === norm(url); }); })[0];
       var isHtml = /<(html|body|div|script)[\s>]/i.test(text);
       if (owner && owner.input) {
-        if (isHtml) { owner.input.blogHtml = text; owner.input.blogUrl = url; } else { owner.input.commentText = text; owner.input.blogUrl = url; } // blogUrl auch bei Text: Kern nimmt dann nur die Rezeptkarte (14.12.2026)
-        reanalyse(owner); owner.recipe.source.blogUrl = url; save("recipes");
+        var mO = ergaenzen(owner, isHtml ? { blogHtml: text, blogUrl: url } : { commentText: text, blogUrl: url }, "Rezept vom Blog ergänzt"); // blogUrl auch bei Text: Kern nimmt dann nur die Rezeptkarte (14.12.2026)
+        owner.recipe.source.blogUrl = url; save("recipes");
         UI.tab = "rezepte"; UI.detail = owner.id;
-        setTimeout(function () { toast("Rezept vom Blog ergänzt"); }, 300);
+        setTimeout(function () { toast(mO); }, 300);
         return true;
       }
       // Link noch keinem Rezept zugeordnet („Link in Bio“): fragen, zu welchem unvollständigen Rezept der Blog gehört
@@ -116,9 +116,9 @@
     if (url && !text && (p.o || p.s)) {
       var known = entries().filter(function (e) { return e.input && e.input.url && e.input.url.split("?")[0] === url.split("?")[0]; })[0];
       if (known) {
-        if (p.o) known.input.ocrText = p.o; if (p.s) known.input.transcript = p.s;
-        reanalyse(known); save("recipes"); UI.tab = "rezepte"; UI.detail = known.id;
-        setTimeout(function () { toast("Rezept mit Text aus dem Video ergänzt"); }, 300);
+        var nK = {}; if (p.o) nK.ocrText = p.o; if (p.s) nK.transcript = p.s;
+        var mK = ergaenzen(known, nK, "Rezept mit Text aus dem Video ergänzt"); UI.tab = "rezepte"; UI.detail = known.id;
+        setTimeout(function () { toast(mK); }, 300);
         return true;
       }
     }
@@ -155,12 +155,13 @@
     var same = url ? entries().filter(function (e) { return e.input && e.input.url && e.input.url.split("?")[0].replace(/\/$/, "") === url.split("?")[0].replace(/\/$/, ""); })[0] : null;
     // nochmal geteilt, jetzt mit Ton oder Blog: das gespeicherte Rezept damit ergänzen
     if (same && same.input && ((input.transcript && !same.input.transcript) || (input.blogHtml && !same.input.blogHtml) || (input.commentText && !same.input.commentText))) {
-      if (input.transcript && !same.input.transcript) same.input.transcript = input.transcript;
-      if (input.blogHtml && !same.input.blogHtml) { same.input.blogHtml = input.blogHtml; same.input.blogUrl = input.blogUrl; }
-      if (input.commentText && !same.input.commentText) { same.input.commentText = input.commentText; same.input.blogUrl = same.input.blogUrl || input.blogUrl; }
-      reanalyse(same); if (input.blogUrl) same.recipe.source.blogUrl = input.blogUrl; save("recipes");
+      var nS = {};
+      if (input.transcript && !same.input.transcript) nS.transcript = input.transcript;
+      if (input.blogHtml && !same.input.blogHtml) { nS.blogHtml = input.blogHtml; nS.blogUrl = input.blogUrl; }
+      if (input.commentText && !same.input.commentText) { nS.commentText = input.commentText; nS.blogUrl = nS.blogUrl || same.input.blogUrl || input.blogUrl; }
+      var mS = ergaenzen(same, nS, "Rezept ergänzt"); if (input.blogUrl) same.recipe.source.blogUrl = input.blogUrl; save("recipes");
       UI.tab = "rezepte"; UI.detail = same.id;
-      setTimeout(function () { toast("Rezept ergänzt"); }, 300);
+      setTimeout(function () { toast(mS); }, 300);
       return true;
     }
     if (same) { UI.tab = "rezepte"; UI.detail = same.id; setTimeout(function () { toast("Schon in der Kombüse"); }, 300); var accS = (same.recipe.source && same.recipe.source.account) || account; if (accS) setTimeout(function () { folgenPruefen(accS); }, 1800); return true; }
@@ -218,9 +219,9 @@
       '<button class="btn soft" data-a="blog-neu">Als neues Rezept speichern</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>');
   }
   function blogAnhaengen(e, bp) {
-    if (bp.isHtml) { e.input.blogHtml = bp.text; e.input.blogUrl = bp.url; } else { e.input.commentText = (e.input.commentText ? e.input.commentText + "\n\n" : "") + bp.text; e.input.blogUrl = bp.url; }
     e.recipe.links = (e.recipe.links || []).concat([bp.url]);
-    reanalyse(e); e.recipe.source.blogUrl = bp.url; save("recipes");
+    var m = ergaenzen(e, bp.isHtml ? { blogHtml: bp.text, blogUrl: bp.url } : { commentText: (e.input.commentText ? e.input.commentText + "\n\n" : "") + bp.text, blogUrl: bp.url }, "Rezept vom Blog ergänzt");
+    e.recipe.source.blogUrl = bp.url; save("recipes"); return m;
   }
   function startDraft(input) {
     var res = A(input);

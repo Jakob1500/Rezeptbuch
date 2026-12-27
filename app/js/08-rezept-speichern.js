@@ -4,7 +4,9 @@
     var r = res.recipe;
     K.berechneNaehrwerte(r, NW, null, { zuordnungen: Z() });
     if (!extra.example && !extra.still && S.lernen && K.merkeNaehrwertAbweichung && K.merkeNaehrwertAbweichung(S.lernen, r)) save("lernen");
-    var id = extra.id || K.recipeId(r); // extra.id: gleicher Titel, anderes Rezept (fotografiert)
+    var id = extra.id || K.recipeId(r), stamm = id, n = 1; // extra.id: gleicher Titel, anderes Rezept (fotografiert)
+    // Ohne Link zählt der Titel: zweimal „Tomatensuppe“ mit anderem Inhalt sind zwei Rezepte
+    if (!extra.id && !extra.example && /^t:/.test(id)) { while (S.recipes[id] && !gleichesRezept(S.recipes[id], r)) id = stamm + "-" + ++n; }
     if (S.recipes[id] && S.recipes[id].verworfen) { delete S.recipes[id].verworfen; S.recipes[id].addedAt = Date.now(); save("recipes"); return { id: id, dupe: false }; } // aus „Nicht gespeichert“ zurück
     if (S.recipes[id]) return { id: id, dupe: true };
     S.recipes[id] = { id: id, recipe: r, input: extra.input || null, addedAt: Date.now(), updatedAt: Date.now(), example: !!extra.example, typ: extra.typ || null };
@@ -12,6 +14,37 @@
     save("recipes");
     if (!extra.example && !extra.still && extra.input && !extra.input.paket && S.lernen) lerneNeu(S.recipes[id]);
     return { id: id, dupe: false };
+  }
+  function gleichesRezept(e, r) {
+    var kurz = function (x) { return JSON.stringify([x.ingredients.map(function (i) { return [i.key, i.qty, i.unit || ""].join("|"); }).sort(), x.steps.join(" ").toLowerCase().replace(/[^a-zäöüß0-9]/g, "")]); }, k = kurz(r);
+    if (kurz(e.recipe) === k) return true;
+    try { return !!(e.input && (e.edit || e.recipe.stepsTranslated || e.recipe.ingredientsTranslated || e.schritteZusammen || e.doppelt) && kurz(A(e.input).recipe) === k); } catch (x) { return false; }
+  }
+  // Neuer Text zu einem gespeicherten Rezept. Was du geändert hast, bleibt; Neues kommt dazu. Gibt zurück, was wirklich passiert ist.
+  function ergaenzen(e, neu, gut) {
+    var norm = function (x) { return String(x).toLowerCase().replace(/[^a-zäöüß0-9]/g, ""); }, bild = function () { return JSON.stringify([zutatZeilen(e.recipe), e.recipe.steps, e.recipe.servings, e.recipe.timeTotal]); }, davor = bild(), ed = e.edit, offen = [];
+    var vor = ed ? A(e.input).recipe : null; Object.assign(e.input, neu); var nach = ed ? A(e.input).recipe : null;
+    if (ed) {
+      if (ed.steps) {
+        var da = {}, alt = {}; ed.steps.forEach(function (s) { da[norm(s)] = 1; }); vor.steps.forEach(function (s) { alt[norm(s)] = 1; });
+        var mehr = nach.steps.filter(function (s) { return !alt[norm(s)] && !da[norm(s)]; }), blieb = nach.steps.filter(function (s) { return alt[norm(s)]; }).length === vor.steps.length;
+        if (JSON.stringify(ed.steps) === JSON.stringify(vor.steps)) delete ed.steps; // früher wurde auch Unverändertes gemerkt
+        else if (mehr.length && blieb && vor.steps.length) ed.steps = ed.steps.concat(mehr);
+        else if (mehr.length) offen.push("Zubereitung");
+      }
+      if (ed.ingredients) {
+        var zeilen = ed.ingredients.slice(), kennt = {}; vor.ingredients.concat(zutatenAusZeilen(zeilen, vor.ingredients)).forEach(function (i) { kennt[i.key] = 1; });
+        nach.ingredients.forEach(function (i) {
+          if (kennt[i.key]) return; var g = "", platz = -1, ziel = i.group || "";
+          zeilen.forEach(function (l, k) { if (/^##/.test(l)) { g = l.replace(/^#+\s*/, ""); if (g === "Weitere Zutaten") g = ""; } if (g === ziel) platz = k; });
+          if (platz >= 0) zeilen.splice(platz + 1, 0, ingLine(i)); else zeilen.push("## " + (ziel || "Weitere Zutaten"), ingLine(i));
+        });
+        if (JSON.stringify(ed.ingredients) === JSON.stringify(vor.ingredients.map(ingLine))) delete ed.ingredients; else ed.ingredients = zeilen;
+      }
+      if (!ed.steps && !ed.ingredients) delete e.edit;
+    }
+    reanalyse(e); save("recipes");
+    return offen.length ? "Deine " + offen[0] + " bleibt, die neue wurde nicht übernommen" : bild() === davor ? "Nichts Neues gefunden" : gut;
   }
   // Nach jedem neuen Rezept lernen; neue Creator-Floskeln gleich bei dessen anderen Rezepten anwenden
   function lerneNeu(e) {

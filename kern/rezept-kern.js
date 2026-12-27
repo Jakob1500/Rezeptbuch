@@ -22,7 +22,7 @@
 (function (root) {
   "use strict";
 
-  var VERSION = "0.9.7";
+  var VERSION = "0.9.8";
   var SCHEMA_VERSION = 1;
 
   // ---------------------------------------------------------------------------
@@ -540,7 +540,7 @@
   // Treffer, die KEINE tierischen Produkte sind
   var NOT_ANIMAL = ["vegan frischkäse", "vegan käse", "vegan joghurt", "vegan butter", "vegan sahne", "vegan quark", "vegan feta", "vegan mozzarella", "vegan parmesan", "hafermilch", "sojamilch", "mandelmilch", "reismilch", "kokosmilch", "pflanzenmilch",
     "cashewmilch", "erbsenmilch", "dinkelmilch", "oat milk", "soy milk", "almond milk", "coconut milk",
-    "erdnussbutter", "mandelbutter", "cashewbutter", "kakaobutter", "nussbutter", "peanut butter",
+    "erdnussbutter", "mandelbutter", "cashewbutter", "kakaobutter", "peanut butter",
     "almond butter", "butternut", "butterbohne", "butterbohnen", "butter beans", "sojajoghurt", "kokosjoghurt",
     "haferjoghurt", "mandeljoghurt", "sojasahne", "hafersahne", "kokossahne", "coconut cream",
     "veganer", "vegane", "veganes", "vegan", "pflanzlich", "cashewkäse", "hefeflocken", "kokosnuss",
@@ -568,9 +568,9 @@
     "Sellerie": ["sellerie", "celery"],
     "Senf": ["senf", "mustard"],
     "Sesam": ["sesam", "tahin", "tahini", "sesame"],
-    "Sulfite": ["wein", "wine", "sekt", "trockenpflaume", "getrocknete aprikose"],
+    "Sulfite": ["sekt", "trockenpflaume", "getrocknete aprikose"],
     "Lupine": ["lupine", "lupin"],
-    "Weichtiere": ["muschel", "tintenfisch", "calamari", "oktopus", "schnecke", "auster", "mussel", "squid", "oyster"]
+    "Weichtiere": ["muschel", "tintenfisch", "calamari", "oktopus", "mussel", "squid"]
   };
   var ALLERGEN_EXCEPTIONS = {
     "Gluten": ["mandelmehl", "kokosmehl", "reismehl", "maismehl", "kichererbsenmehl", "buchweizenmehl",
@@ -578,8 +578,54 @@
       "erdnussmehl", "linsennudel", "kichererbsennudel", "almond flour", "coconut flour", "rice noodle"],
     "Milch": NOT_ANIMAL,
     "Ei": NOT_ANIMAL,
-    "Schalenfrüchte": ["erdnuss", "kokosnuss", "muskatnuss", "mandelmilch"]
+    "Schalenfrüchte": ["erdnuss", "kokosnuss", "muskatnuss"]
   };
+
+  // Ernährung und Allergene je Zutat (27.12.2026). Die Listen oben suchen Teilwörter; hier stehen Formen, die nur mit Wortgrenze oder Ausnahme
+  // eindeutig sind. V = Wortanfang, E = Wortende. Neue Zutat: hier ergänzen und in tests/import-faelle.test.js eine Zeile dazu.
+  var V = "(?:^|[^a-zäöüßéèêç])", E = "(?![a-zäöüßéèêç])";
+  var re = function (t) { return new RegExp(t, "i"); };
+  var FISCHE = re("fisch(?!gewürz)|" + V + "fish" + E + "|lachs(?!schinken)|salmon|tuna" + E + "|" + V + "thun" + E + "|kabeljau|dorsch|skrei|seehecht|" + V + "hechte?n?" + E + "|forelle|saibling|" + V + "(?:karpfen|cod|halibut|haddock|trout|sea ?bass|snapper|herring|mackerel|(?:räucher)?aal|sprotten?|stör)" + E + "|heilbutt|" + V + "schollen?(?:filets?)?" + E + "|seezunge|steinbutt|barsch|dorade|seeteufel|hering|matjes|rollmops|makrele|sardine|sardelle|anchov|anchois|sprotte|tilapia|zander|pangasius|kaviar|caviar|" + V + "(?:lachs|forellen|fisch)?rogen" + E + "|bonito|katsuobushi|(?<!kombu[- ]?|shiitake[- ]?|pilz[- ]?)dashi(?!kombu)|worcester|nam pla|nuoc mam|surimi|tobiko|masago|caesar");
+  var KREBSE = re("garnele|shrimp|prawn|krabbe|hummer(?!us)|languste|scampi|" + V + "(?:fluss|taschen|einsiedler)?krebse?(?:n|fleisch|schwänze)?" + E + "|" + V + "crabs?" + E + "|lobster|crevette|" + V + "gambas?" + E + "|krill|meeresfrücht|seafood");
+  var WEICHTIERE = re("muschel(?!nudel)|" + V + "auster(?!npilz|nseitling)|oyster(?! mushroom)|tintenfisch|kalmar|calamari|oktopus|octopus|pulpo|sepia|squid|mussel|" + V + "clams?" + E + "|vongole|scallop|" + V + "(?:weinberg|meeres)?schnecken?" + E + "|escargot|meeresfrücht|seafood");
+  var TIER_MEHR = {
+    meat: [re("(?<!frucht|kürbis|avocado|mango|kokos|melonen|tomaten|auberginen|zucchini|jackfruit|jackfrucht|bananen|pflanzen|krabben|krebs|muschel|hummer|vegan )fleisch(?!tomate|los|ersatz|alternativ|gewürz)"), re("roast ?beef|ossobuco|kass?eler|rippchen|hochrippe|bavette|tafelspitz|t-bone|tomahawk|picanha|eisbein|schäufele|würst|bulette|k[öo]fte|cevapcici|souvlaki|ke(?:bab|bap)|schweins|guanciale|nduja|mortadella|merguez|salsicci|cabanossi|kabanos|krakauer|landjäger|cervelat|lyoner|debre(?:c|z)iner|bresaola|serrano(?![- ]?chil)|pastrami|soppressata|spianata|sopressata|pepperoni|lardons?|" + V + "(?:coppa|lardo|jerky)" + E),
+      re(V + "(?:rinder|rinds|beef[- ]?|steak )?(?:tatar|beefsteak)" + E + "(?! (?:vom|von|aus) (?:lachs|thun|fisch|avocado|rote|tomate|gemüse))"), re("(?<!butter|pflanzen|kokos)schmalz|" + V + "(?:lard|tallow|suet)" + E + "|(?:rinder|hammel)talg"), re("knochen(?!los)|bone broth|ochsen(?!herz)|" + V + "ochsenschw"),
+      re("braten(?:saft|fond|so(?:ß|ss)e|sauce|jus)|(?:sauer|krusten|roll|schmor|spieß|leber|nacken|sonntags|wild|hack)braten|geschnetzelt|(?<!soja|seitan|tofu|sellerie|kohlrabi|gemüse|zucchini|mandel)[- ]?schnitzel|" + V + "(?:schnitzel|spare ?ribs?|ribeye|rib[- ]eye|sirloin|brisket|kotelett\\w*|haxen?|entrec[oô]te|kutteln|hendl|broiler|poularden?|veal|venison|mutton|goose|rabbit|poultry|meatballs?|sausages?|meat|livers?)" + E),
+      re("(?<!soja|seitan|gemüse|pilz|kartoffel|kürbis|bohnen|linsen)[- ]?gulasch(?!gewürz|suppe)|(?:hähnchen|hühner|gänse|enten|puten|lamm|reh|hasen)?keulen?" + E), re("huhn|hühner(?!ei)|kaninchen|" + V + "hasen(?:keule|rücken|braten|pfeffer|ragout)|fasan|wachtel(?!bohne|ei)|" + V + "enten(?!ei)|" + V + "gänse(?!ei|blüm|finger)|" + V + "reh(?:rücken|keule|ragout|gulasch|braten|nüsschen)|" + V + "wild(?:fond|ragout|gulasch|braten|brühe|salami|schwein)|" + V + "rinds"),
+      re("speck(?!stein|rübe)"), re("leber(?:wurst|käs|knödel|pastete)?" + E), re("hack(?:bäll|braten|masse|steak|epeter|röll)"), re(V + "(?:wiener|frankfurter|knacker|bockwürste?|nürnberger)(?=\\s*(?:$|[,(|]))"), re("(?<!gemüse[- ]?|spinat[- ]?|käse[- ]?|pilz[- ]?|kürbis[- ]?)maultasche"),
+      re("marshmallow|gummibär|götterspeise|aspik|" + V + "sülze" + E), re("(?<!mikrobielles |vegetarisches |pflanzliches |mikrobielle[sm]? )" + V + "(?:kälber|natur)?lab" + E + "(?!kraut)"), re("cordon bleu|foie gras|carne asada|" + V + "(?:gehackte[sm]) (?:halb|vom|gemischt)")],
+    fish: [FISCHE, KREBSE, WEICHTIERE],
+    dairy: [re("rahm(?!en)|" + V + "(?:schlag|sauer|süß)?obers" + E + "|" + V + "topfen" + E + "|" + V + "(?:whey|casein|kasein|brie|comt[eé]|camembert|gorgonzola|roquefort|raclette|edamer|gruy[eè]re|greyerzer|appenzeller|tilsiter|manchego|provolone|taleggio|parmigiano\\w*|labneh|paneer|queso|ayran|lassi|dulce de leche|custard)" + E + "|weiße schokolade|weiße kuvertüre|white chocolate|nutella|nougat|(?:vanille|schoko|schokoladen|erdbeer)-?eis" + E + "|eiscreme|sahnelikör|baileys|toffifee|toffee|karamellbonbon|hollandaise|béarnaise|(?<!rucola[- ]?)pesto|caesar|brioche|croissant|butterkeks|crème double|creme double|tzatziki|zaziki|b[ée]chamel|panna")],
+    egg: [re(V + "eiwei(?:ß|ss)e?" + E + "|" + V + "(?:eischnee|eimasse|eiklar\\w*|eidotter\\w*|dottern?)" + E + "|(?:hühner|wachtel|enten|gänse|voll|flüssig|spiegel|rühr|freiland)-?ei(?:er|ern)?" + E + "|" + V + "eier(?!schwamm|frucht|frücht|tomate|pflaume|becher)|(?<!sauce )aioli|remoulade|hollandaise|béarnaise|carbonara|biskuit|baiser|meringue|eggnog|omelett|spätzle|tortellini|tortelloni|ravioli|maultasche|brioche|caesar|amarettini|makronen")],
+    honey: []
+  };
+  // Wörter, die nur so klingen: vor der Suche entfernt
+  var KLINGT_NUR = [
+    re("[a-zäöüß-]*(?:hähnchen|hühnchen|huhn|steak|gyros|döner|hackfleisch|fleisch|fisch|lachs|schaschlik|bratwurst|wurst|braten|gulasch|chicken|burger|grill|brot|lebkuchen|spekulatius|bolognese|carbonara|pasta|pizza)[- ]?(?:gewürz(?:mischung|salz)?|pfeffer|seasoning|kräuter)" + E),
+    re("hirschhornsalz|fleischtomaten?|ochsenherz\\w*|austernpilz\\w*|austernseitling\\w*|oyster mushrooms?|butterpilze?n?|butter(?:salat|kohl|rüben?|bohnen?|nuss\\w*|nüsse|nut)|butter beans?|sahnesteif|milchreis|milchsäure\\w*|cream of tartar|honig(?:melonen?|tomaten?)|eisberg\\w*|eiswürfel|eierschwamm\\w*|eierfr[uü]cht\\w*|eiertomaten?|eierpflaumen?|muschelnudeln?|leberfleck|entenmuschel|bergkraut|käsepappel|seidentofu|zimtschnecken?|hefeschnecken?|nussschnecken?|puddingschnecken?"),
+    re("(?:hafer|soja|mandel|reis|kokos|cashew|erbsen|dinkel|haselnuss|erdnuss|hanf|macadamia|lupinen|mohn|pistazien|walnuss|pflanzen|kakao|shea|apfel|nuss(?=-?(?:milch|drink|joghurt))|kichererbsen)-?(?:milch|sahne|joghurt|jogurt|butter|quark|käse|creme|cream|cuisine|schmand|skyr|rahm)")
+  ];
+  var ohne = function (t) { return t.replace(/(?:^|\s|\()(?:ohne|without|kein[e]?|no)\s+[a-zäöüß]+/g, " "); };
+  function klingtNurWeg(t) { t = ohne(t); KLINGT_NUR.forEach(function (x) { t = t.replace(new RegExp(x.source, "gi"), " "); }); return t.replace(/lachs(?=schinken)|(?:lamm|schweine|schweins|kalbs|reh|rinder)lachse?n?|(?:leber|fleisch)käse?/g, "schinken").replace(/tintenfisch/g, "calamari"); }
+  // „Hähnchen (oder Tofu)“, „Sahne, alternativ Hafersahne“: Es zählt, was zuerst steht
+  function ohneAlternative(t) { return String(t || "").replace(/(?:^|[\s(,;\/])(?:oder|or|alternativ\w*|wahlweise|ersatzweise|bzw\.?|statt|instead|(?:auch|gerne?|geht)\s+(?:auch\s+)?vegan\w*|vegan\w*\s+(?:möglich|option\w*|geht))(?![a-zäöüß]).*$/i, " "); }
+  var ALLERGEN_MEHR = {
+    "Gluten": [re("filo|yufka|strudelblätter|brösel|biskuit|cracker|brezel|laugen|croissant|brioche|" + V + "(?:bagels?|buns?|bier|beer|emmer|einkorn|kamut|ebly|soba|semmeln?|weckerl)" + E + "|grünkern|graupen|cannelloni|ma[ck][ck]?aroni|rigatoni|farfalle|linguine|orecchiette|conchigli|pappardelle|bucatini|fettuccine|tortelloni|penne|waffel|oreo|spekulatius|müsli|granola|hoisin|teriyaki|ponzu|shoyu|kecap|pizzaboden|dürüm|lahmacun|maultasche|malzbier")],
+    "Krebstiere": [KREBSE], "Weichtiere": [WEICHTIERE], "Fisch": [FISCHE], "Ei": TIER_MEHR.egg, "Milch": TIER_MEHR.dairy,
+    "Erdnüsse": [re("erdn[uü]ss|peanut|" + V + "sat(?:é|e|ay)[- ]?(?:sauce|soße|paste)?" + E)], "Soja": [re("tamari|shoyu|teriyaki|hoisin|ponzu|kecap|natto|" + V + "yuba" + E)],
+    "Schalenfrüchte": [re("(?<!erd|kokos|muskat|butter|erdmandel)n[uü]ss(?!ig)(?:e|en|kerne|mus|mix|öl|likör)?" + E + "|(?:hasel|wal|pekan|para|macadamia|cashew)-?n[uü]ss|pekan|pistaz|marzipan|nougat|nutella|krokant|amarettini|makronen|praline|mandel|" + V + "(?:nuts|pesto)" + E)],
+    "Sellerie": [re("suppengrün|suppengemüse")], "Senf": [re("dijon")], "Sesam": [re("hummus|gomasio|halva|za['’]?atar|dukkah|tahina")],
+    "Sulfite": [re("(?<!sch)wein(?!traub|bl[aä]tt|stein|beere|berg|raute)|" + V + "wine" + E + "|prosecco|champagner|sherry|cidre|(?:getrocknete|soft)[- ]?(?:aprikose|pflaume)")]
+  };
+  var ALLERGEN_NICHT = {
+    "Gluten": re("(?:mandel|kokos|reis|mais|kichererbsen|buchweizen|kartoffel|süßkartoffel|tapioka|johannisbrotkern|guarkern|erdnuss|soja|linsen|lupinen|hirse|teff|quinoa|kastanien|maronen|haselnuss|nuss|leinsamen|amaranth|bananen|traubenkern|maniok)-?(?:mehl|stärke)|(?:reis|glas|linsen|kichererbsen|zucchini|shirataki|konjak|mais|kelp|bohnen|erbsen|soja|edamame|süßkartoffel|gemüse)[- ]?(?:band)?(?:nudeln?|spaghetti|pasta|penne|fusilli)|mehlig[- ]?\\w*|buchweizen\\w*|schmalz|mais[- ]?tortillas?|corn tortillas?|tortilla-?chips|(?:almond|coconut|rice|corn) flour|rice noodles?|teigschaber|dough scraper|reiswaffeln?|maiswaffeln?|reiscracker|ingwerbier|brotklee")
+  };
+  function trifftEins(text, terms, mehr) {
+    var h = anyTerm(text, terms || []); if (h) return h;
+    for (var i = 0; mehr && i < mehr.length; i++) { var m = mehr[i].exec(text); if (m) { var w = text.slice(0, m.index + m[0].length).match(/[a-zäöüßéè' -]*$/)[0].trim().split(" ").pop(), nach = text.slice(m.index + m[0].length).match(/^[a-zäöüßéè]*/)[0]; return w + nach; } }
+    return null;
+  }
 
   // Abteilungen im Supermarkt
   var AISLE_DICT = [
@@ -610,7 +656,8 @@
     ["Trockenware & Konserven", ["kidneybohne", "dattel", "rosine", "haferflocke", "penne", "buchweizen", "dinkelflocken", "sojaschnetzel", "sojahack", "kokosraspel", "kokosflocken", "pistazie", "tagliatelle", "rigatoni", "farfalle", "capellini", "fusilli", "linguine", "makkaroni", "lasagneplatte", "orecchiette", "nori", "sauerkraut", "olive", "kaper", "ackerbohne", "gerste", "graupen", "limabohne", "hirse", "amaranth", "haferkleie", "weizenkleie", "freekeh", "grünkern", "mungbohne", "sojabohne", "borlottibohne", "wachtelbohne", "schälerbse", "spalterbse", "cornichon", "peperoni", "palmherz", "schokodrops", "walnüsse", "haselnüsse", "erdnüsse", "cashew", "mohn"]],
     ["Gewürze, Öle & Saucen", ["balsamico", "sambal oelek", "kümmel", "lorbeer", "wacholder", "piment", "kardamom", "safran", "sternanis", "majoran", "melasse"]],
     ["Kühlregal", ["cheddar", "eigelb", "eiweiß", "margarine", "pflanzendrink", "haferdrink", "cuisine", "creme fraiche", "maultasche", "ravioli", "tortellini", "ghee", "camembert", "brie", "gorgonzola", "gruyère", "greyerzer", "appenzeller", "edamer", "tilsiter", "kimchi", "paneer", "guacamole", "wachtelei"]],
-    ["Fleisch & Fisch", ["wildfleisch", "entenbrust", "hering", "makrele", "scholle", "zander", "miesmuschel", "jakobsmuschel", "sardelle", "sardine"]],
+    ["Fleisch & Fisch", ["wildfleisch", "entenbrust", "hering", "makrele", "scholle", "zander", "miesmuschel", "jakobsmuschel", "sardelle", "sardine",
+      "guanciale", "nduja", "mortadella", "merguez", "salsiccia", "cabanossi", "bresaola", "tatar", "suppenfleisch", "gulasch", "geschnetzeltes", "schnitzel", "suppenhuhn", "matjes", "heilbutt", "dorade", "saibling", "wolfsbarsch", "calamari", "tintenfisch"]],
     ["Brot & Backwaren", ["pumpernickel", "laugengebäck", "dürüm"]],
     ["Getränke", ["sherry"]], ["Süßes & Snacks", ["marzipan"]]
   ];
@@ -701,12 +748,6 @@
     for (var i = 0; i < terms.length; i++) if (containsTerm(haystack, terms[i])) return terms[i];
     return null;
   }
-  // Treffer, aber nicht, wenn eine Ausnahme im selben Text steht
-  function matchWithExceptions(text, terms, exceptions) {
-    var t = lower(text);
-    if (exceptions) for (var i = 0; i < exceptions.length; i++) t = t.split(exceptions[i]).join(" ");
-    return anyTerm(t, terms);
-  }
 
   function round(n, d) { var f = Math.pow(10, d || 0); return Math.round(n * f) / f; }
 
@@ -738,6 +779,27 @@
     }
     return null;
   }
+  // „hundertfünfzig“, „zweieinhalb“, „fünfundzwanzig“, „two hundred and fifty“ → Zahl
+  var ZW_EINER = { ein: 1, eins: 1, eine: 1, zwei: 2, zwo: 2, drei: 3, vier: 4, fünf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, elf: 11, zwölf: 12, dreizehn: 13, vierzehn: 14, fünfzehn: 15, sechzehn: 16, siebzehn: 17, achtzehn: 18, neunzehn: 19 };
+  var ZW_ZEHNER = { zwanzig: 20, dreißig: 30, dreissig: 30, vierzig: 40, fünfzig: 50, sechzig: 60, siebzig: 70, achtzig: 80, neunzig: 90 };
+  function zahlwort(w) {
+    w = lower(w).replace(/fuenf/g, "fünf").replace(/zwoelf/g, "zwölf"); var m, a, b;
+    if ((m = w.match(/^(.+?)einhalb$/))) { a = ZW_EINER[m[1]]; return a ? a + 0.5 : null; }
+    if ((m = w.match(/^(.*?)tausend(?:und)?(.*)$/))) { a = m[1] ? zahlwort(m[1]) : 1; b = m[2] ? zahlwort(m[2]) : 0; return a && b != null ? a * 1000 + b : null; }
+    if ((m = w.match(/^(.*?)hundert(?:und)?(.*)$/))) { a = m[1] ? ZW_EINER[m[1]] : 1; b = m[2] ? zahlwort(m[2]) : 0; return a && a < 20 && b != null && b < 100 ? a * 100 + b : null; }
+    if (ZW_EINER[w]) return ZW_EINER[w]; if (ZW_ZEHNER[w]) return ZW_ZEHNER[w];
+    return (m = w.match(/^(.+?)und(.+)$/)) && ZW_EINER[m[1]] < 10 && ZW_ZEHNER[m[2]] ? ZW_ZEHNER[m[2]] + ZW_EINER[m[1]] : null;
+  }
+  var EN_EINER = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" "), EN_ZEHNER = "twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+  var EN_ZAHL = new RegExp("\\b(?:(?:(" + EN_EINER.join("|") + "|a)[ -])?(hundred)(?:(?: and)? (?=(?:" + EN_EINER.concat(EN_ZEHNER).join("|") + ")\\b))?)?(?:(" + EN_ZEHNER.join("|") + ")(?:[ -](" + EN_EINER.slice(0, 9).join("|") + "))?|(" + EN_EINER.slice(9).join("|") + "|" + EN_EINER.slice(0, 9).join("|") + "))?\\b", "gi");
+  function zahlwoerter(text) { // nur Zahlen über zwölf; die kleinen kennt NUMBER_WORDS
+    return String(text || "").replace(/[A-Za-zäöüßÄÖÜ]{7,}/g, function (w) { if (!/zehn$|zig$|ßig$|ssig$|hundert|tausend|einhalb$/i.test(w) || /^(?:zehn|eineinhalb)$/i.test(w)) return w; var v = zahlwort(w); return v == null ? w : String(v); })
+      .replace(EN_ZAHL, function (z, h, hundert, zig, eins, solo) {
+        if (!z || !hundert && !zig && EN_EINER.indexOf(lower(solo || "")) < 12) return z; var i = function (l, x) { return l.indexOf(lower(x || "")) + 1; };
+        return String((hundert ? (i(EN_EINER, h) || 1) * 100 : 0) + (zig ? (i(EN_ZEHNER, zig) + 1) * 10 + i(EN_EINER, eins) : i(EN_EINER, solo)));
+      });
+  }
+  var ZW_VOR = /(^|[\s(])([A-Za-zäöüß]+(?:(?: hundred)?(?: and)?[ -][a-z]+){0,3})(?=\s+(?:g|gr|gramm|grams?|kg|kilo\w*|ml|milliliter|millilitres?|milliliters?|liter|litres?|el|tl|esslöffel|teelöffel|minuten?|min|minutes?|stunden?|hours?|grad|degrees?|°|prozent|percent|stück|portionen|personen|people|servings)(?![a-zäöüß]))/gi;
   function withRange(value, rest, fromWord) {
     var m = rest.match(/^\s*(?:-|–|—|bis|to)\s*(\d+(?:[.,]\d+)?)/i);
     var max = null;
@@ -1101,7 +1163,7 @@
     var raw = clean(stripEmoji(String(line || "")).replace(/[\u200b-\u200f\u2060-\u2064\ufeff]/g, "").replace(BULLET_RE, "").replace(/[„“”"«»]/g, ""));
     if (!raw) return null;
     raw = raw.replace(/\b(handful|pinch|bunch|clove|sprig)[’'](s)\b/gi, function (m0, w) { return w.toLowerCase() + "s"; }); // „Handful’s of Spinach“ (V5, Lern-Export 1)
-    raw = zeilenGlatt(raw); if (/^(?:für|ergibt|reicht für|for|makes)\s+(?:ca\.?\s*)?\d{1,3}(?:\s*[-–]\s*\d{1,3})?\s+[A-Za-zÄÖÜäöüß-]+(?:\s+[A-Za-zÄÖÜäöüß-]+)?\s*:?$/i.test(raw) || /^\d+\s+(?:portion|person|serving)\w*\s*=/i.test(raw)) return null; // „Für 12 Muffins“, „1 Portion = 1 Blech“ sind keine Zutat
+    raw = zeilenGlatt(raw.replace(ZW_VOR, function (z, a, w) { return a + zahlwoerter(w); }).replace(/^(\d+\s*)(?:Eßl|Essl)\.?\s/i, "$1EL ").replace(/^(\d+\s*)Bd\.?\s/i, "$1Bund ").replace(/^ein(?:e[nr]?)? halbe[rns]? (?=Bund|Dose|Pck|Päckchen|Glas|Becher|Tasse|Liter|TL|EL|Teelöffel|Esslöffel)/i, "0,5 ")); if (/^(?:für|ergibt|reicht für|for|makes)\s+(?:ca\.?\s*)?\d{1,3}(?:\s*[-–]\s*\d{1,3})?\s+[A-Za-zÄÖÜäöüß-]+(?:\s+[A-Za-zÄÖÜäöüß-]+)?\s*:?$/i.test(raw) || /^\d+\s+(?:portion|person|serving)\w*\s*=/i.test(raw)) return null; // „Für 12 Muffins“, „1 Portion = 1 Blech“ sind keine Zutat
     raw = raw.replace(/^(\d+\s+)price\s+(?=(?:sea |black |white )?(?:salt|pepper|sugar|nutmeg|cinnamon|cayenne)\b)/i, "$1pinch ").replace(/\bunflavou?red\s+/gi, "").replace(/\b(pea|soy|rice|hemp|whey) (or|and\/or|\/) (pea|soy|rice|hemp|whey) protein\b/gi, "$1 protein $2 $3 protein"); // „1 Price Salt“ (falsch übersetzte „Prise“ auf Blogs), „pea or soy protein“
     raw = tippfehler(raw).replace(/(^|\s)m\.?\s?-\s?(?=gro(?:ß|ss))/gi, "$1mittel").replace(/(^|\s)(?:mittelgr|m\.\s?gr)\.\s+/gi, "$1mittelgroße "); // „2 m.-große Zwiebel(n)“
     if (/^(?:fein\s+|grob\s+|klein\s+)?(gehackt|gewürfelt|geschnitten|gerieben|geschält|püriert|zerdrückt|gepresst|halbiert|geviertelt)\.?$/i.test(raw)) return null; // „…, gehackt“ allein ist keine Zutat (K1)
@@ -1119,7 +1181,10 @@
     var ggf = raw.match(/^(?:ggf\.?|gegebenenfalls|evtl\.?|eventuell)\s+/i); if (ggf) { res.optional = true; raw = raw.slice(ggf[0].length); }
     var bissl = raw.match(/^(?:ein(?:en)?\s+)?(bisschen|bissl|spritzer|schuss)\s+/i); if (bissl) { note.push(/spritzer/i.test(bissl[1]) ? "ein Spritzer" : /schuss/i.test(bissl[1]) ? "ein Schuss" : "etwas"); raw = raw.slice(bissl[0].length); }
     var hinten = raw.match(/^([A-Za-zÄÖÜäöüß][^\d()]{1,30}?)\s+(?:ca\.?\s*|etwa\s+)?(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?\s*(?:g|kg|ml|l|EL|TL|Tassen?|cups?|Prisen?|Stk\.?))\.?$/i);
-    if (hinten && !/\b(je|pro|für|for)\s*$/i.test(hinten[1])) raw = hinten[2] + " " + hinten[1];
+    if (hinten && !/\b(je|pro|für|for)\s*$/i.test(hinten[1])) raw = hinten[2] + " " + hinten[1].replace(/\s*(?:[:=|–—…-]|\.{2,})\s*$/, "");
+    // „Schnittlauch: 1/2 Bund“, „Öl – 1½ EL“, „Mehl … 200 g“: Name, Trennzeichen, Menge und höchstens eine Einheit
+    var trenn = raw.match(/^([A-Za-zÄÖÜäöüß][^\d½¼¾⅓⅔:=|…]{1,40}?)\s*(?::|=|\||…|\.{2,}|\s[-–—]\s)\s*(?:ca\.?\s*|etwa\s+)?((?:\d|[½¼¾⅓⅔]).*?)\.?$/), trennQ = trenn && !/portion|person|serving|zeit|dauer|time|kcal|kalorien|teil|schritt|step|tag\b/i.test(trenn[1]) && readQuantity(trenn[2]);
+    if (trennQ) { var trennU = trennQ.rest.trim() ? readUnit(trennQ.rest) : null; if (!trennQ.rest.trim() || trennU && !trennU.rest.trim()) raw = trenn[2] + " " + trenn[1]; }
     raw = raw.replace(/^saft\s+(?:einer\s+)?halbe[nr]?\s+(zitrone|limette|orange)\b/i, "Saft von ½ $1");
     if (ggf || bissl) res.raw = raw;
     if (/\b(optional|nach belieben|nach geschmack|to taste)\b/i.test(raw)) res.optional = /optional/i.test(raw);
@@ -1291,10 +1356,11 @@
       res.note = res.note ? res.note + "; " + orig : orig;
     }
     if (!res.name || res.name.length < 2) return null;
-    if (/^(fett|fat|kohlenhydrate|kh|carbs?|kalorien|kcal|calories|ballaststoffe|fibre|fiber|zucker gesamt|das rezept|rezept|toppings?|optional|deko|garnitur|makros?|nährwerte|step by step|zum servieren|to serve)$/i.test(res.name)) return null;
-    if (/^(protein|eiweiß|eiweiss)$/i.test(res.name) && res.unit === "g") return null;
+    var eiklar = OHNE_NAEHRWERTE && /^(?:Eiwei(?:ß|ss)|Fett)$/i.test(res.name); // „90 g Eiweiß“ in einem Text ohne Nährwerte ist Eiklar
+    if (!(eiklar || /^fett$/i.test(res.name) && /^[ET]L$/.test(res.unit)) && /^(fett|fat|kohlenhydrate|kh|carbs?|kalorien|kcal|calories|ballaststoffe|fibre|fiber|zucker gesamt|das rezept|rezept|toppings?|optional|deko|garnitur|makros?|nährwerte|step by step|zum servieren|to serve)$/i.test(res.name)) return null;
+    if (!eiklar && /^(protein|eiweiß|eiweiss)$/i.test(res.name) && res.unit === "g") return null;
     if (/^(portionen?|personen|servings?|stück pro)\b/i.test(res.name)) return null; // "2 Portionen und pro Portion 527 Kalorien"
-    if (res.unit === "g" && /^((plant-based|pflanzliche[sn]?|vegane[sn]?)\s+)?(protein|eiweiß|eiweiss|fibre|fiber|ballaststoffe|carbs|kohlenhydrate|fett|fat|zucker gesamt)\b/i.test(res.nameOriginal || res.name)) return null;
+    if (!eiklar && res.unit === "g" && /^((plant-based|pflanzliche[sn]?|vegane[sn]?)\s+)?(protein|eiweiß|eiweiss|fibre|fiber|ballaststoffe|carbs|kohlenhydrate|fett|fat|zucker gesamt)\b/i.test(res.nameOriginal || res.name)) return null;
     if (res.name.length > 25 && /\b(minuten|minutes|köcheln|lassen|anbraten|bis|until|stir|cook for|bake for)\b/i.test(res.name)) return null;
     if (!res.unit && /^(minuten|minute|min|stunden?|std|sekunden|minutes?|hours?|grad|°)\b/i.test(res.name)) return null;
     if (/^(ein |eine |1 )?leere[srn]? \S*(glas|dose|flasche|schale|form)\b/i.test(res.name)) return null; // „ein leeres Olivenglas“ ist ein Hilfsmittel
@@ -1441,9 +1507,9 @@
   // Portionen bzw. Stückzahl aus dem Text: {n, stueck}
   function findServingsInfo(text) {
     var t = String(text);
-    var m = t.match(new RegExp("(?:für|for|serves|makes|ergibt|reicht für|portionen?:|servings?:|yield:?|yields)\\s*(?:ca\\.?\\s*|about\\s*|approx\\.?\\s*)?(\\d{1,2})(?:\\s*[-–]\\s*\\d{1,2})?\\s*(portionen|personen|pers\\.?|servings|people|portion|" + PIECE_WORDS + "|bowls?)?\\b(?!\\s*(?:[-–]\\s*\\d|[.,]\\d|min|minuten|minutes|mins|grad|°|g\\b|ml\\b|hours?|stunden?|std|h\\b|tage?|days?|weeks?|wochen|sek|sec|tbsp|tsp|cups?|el\\b|tl\\b|cm|mm|x\\b))", "i"));
+    var m = t.match(new RegExp("(?:für|for|serves|makes|ergibt|reicht für|portionen?:|servings?:|yield:?|yields)\\s*(?:ca\\.?\\s*|about\\s*|approx\\.?\\s*)?(\\d{1,2})(?:\\s*[-–]\\s*\\d{1,2})?\\s*(portionen|personen|pers\\.?|servings|people|portion|" + PIECE_WORDS + "|bowls?)?\\b(?![ \\t]*(?:[-–]\\s*\\d|[.,]\\d|%|€|euro|prozent|percent|min|minuten|minutes|mins|grad|°|g\\b|ml\\b|hours?|stunden?|std|h\\b|tage?|days?|weeks?|wochen|sek|sec|tbsp|tsp|cups?|el\\b|tl\\b|cm|mm|x\\b))", "i"));
     if (m) return { n: +m[1], stueck: !!m[2] && new RegExp("^(" + PIECE_WORDS + ")$", "i").test(m[2]) };
-    m = t.match(/(\d{1,2})\s*(portionen|personen|servings|portion)\b/i);
+    m = t.match(/(\d{1,2})\s*(portionen|personen|servings|portion|pers)\b/i);
     if (m) return { n: +m[1], stueck: false };
     m = t.match(new RegExp("\\((\\d{1,2})\\s*(" + PIECE_WORDS + ")\\)", "i")) || t.match(new RegExp("\\b(\\d{1,2})\\s+(?:kleine |große |small |large |mini )?(" + PIECE_WORDS + ")\\b(?!\\s*(?:aus|of|from))", "i"));
     return m && +m[1] >= 2 ? { n: +m[1], stueck: true } : null;
@@ -1485,12 +1551,13 @@
   function findTimes(text) {
     var res = { total: null, prep: null, cook: null, explicit: false };
     // Dauer muss mit einer Zahl beginnen (sonst passt der leere String)
-    var dur = "((?=\\d)(?:\\d+(?:[.,]\\d+)?\\s*(?:std\\.?|stunden?|h|hrs?|hours?)\\b\\s*(?:und|and|,)?\\s*)?(?:\\d+\\s*(?:min\\.?|minuten|mins?|minutes?)(?![a-zäöü]))?|\\d+(?:[.,]\\d+)?\\s*(?:std\\.?|stunden?|h|hours?)\\b)";
+    var dur = "((?=\\d)(?:\\d+(?:[.,]\\d+)?\\s*(?:std\\.?|stunden?|h|hrs?|hours?)(?![a-zäöü])\\s*(?:und|and|,)?\\s*)?(?:\\d+\\s*(?:min\\.?|minuten|mins?|minutes?)(?![a-zäöü]))?|\\d+(?:[.,]\\d+)?\\s*(?:std\\.?|stunden?|h|hours?)(?![a-zäöü]))";
     var lead = "(?:^|[|•·,;\\/]\\s*)[^a-zäöüß0-9]{0,4}";
     var tail = "\\s*:?\\s*(?:ca\\.?\\s*|~\\s*|etwa\\s*)?" + dur;
     var reTotal = new RegExp(lead + "(?:gesamtzeit|gesamt|total time|total|insgesamt|dauer|zeit|time|ready in|fertig in)" + tail, "i");
     var rePrep = new RegExp(lead + "(?:zubereitungszeit|zubereitung|vorbereitungszeit|vorbereitung|arbeitszeit|aktive zeit|active time|prep time|prep)" + tail, "i");
     var reCook = new RegExp(lead + "(?:kochzeit|backzeit|garzeit|cook time|cooking time|bake time|baking time|cook)" + tail, "i");
+    var reCookKurz = new RegExp(lead + "(?:backen|kochen|garen|bake)" + tail + "\\s*(?=$|[|•·,;\\/])", "i"), reRuhe = new RegExp(lead + "(?:(?:geh|ruhe|kühl|zieh|warte|einweich|quell|marinier)zeit|(?:rest|resting|chill|chilling|rise|rising|marinating) time)" + tail, "i"), ruhe = null;
     var reKopf = new RegExp("(?:^|[^a-zäöüß])(?:fertig in|ready in|in nur|in only|in just|in unter|in under|in)\\s*(?:ca\\.?\\s*)?" + dur, "i");
     var reBinde = /(?:^|[^\d])(\d{1,3})\s*-?\s*(?:min(?:ute[ns]?|uten)?)\s*-\s*[a-zäöü]/i; // "15-Minuten-Pasta"
     var lines = String(text).split(/\n/).map(function (l) { return l.trim(); }).filter(Boolean);
@@ -1500,16 +1567,18 @@
       if (res.total == null) res.total = hit(reTotal, l);
       if (res.prep == null) res.prep = hit(rePrep, l);
       if (res.cook == null) res.cook = hit(reCook, l);
+      if (res.cook == null && res.prep != null && !/^\d+[.)]/.test(l)) res.cook = hit(reCookKurz, l);
+      if (ruhe == null) ruhe = hit(reRuhe, l);
       if (res.total == null && /⏱|⏰|🕐|⌚/.test(l)) {
         var m = l.match(/(?:⏱|⏰|🕐|⌚)️?\s*:?\s*(\d+(?:\s*(?:min|minuten|std|h)\.?))/i);
         if (m) res.total = parseDuration(m[1]);
       }
       if (n < 3 && res.total == null) {
         res.total = hit(reKopf, l);
-        if (res.total == null) { var b = l.match(reBinde); if (b) res.total = +b[1]; }
+        if (res.total == null) { var b = l.match(reBinde) || l.match(/^\W*(\d{1,3})-(?:min(?:ute[ns]?|uten)?)\.?\s+[A-ZÄÖÜ]/i); if (b) res.total = +b[1]; }
       }
     });
-    if (!res.total && res.prep && res.cook) res.total = res.prep + res.cook;
+    if (!res.total && res.prep && (res.cook || ruhe)) res.total = res.prep + (res.cook || 0) + (ruhe || 0);
     res.explicit = !!res.total;
     return res;
   }
@@ -1998,7 +2067,9 @@
   // Eine Stelle für alle Wege (Beschreibung, Blog, Bildtext, gesprochen). Erst Schutz für echte Kochschritte, dann die Störsätze.
   var MEDIUM = "(?:reels?|videos?|clips?|story|stories|posts?|beitrag|beiträge|rezepte?|recipes?|newsletter|e-?books?|kochbuch|kochbücher|cook-?books?|kanal|channel|profil|profile|link|guide|pdf|podcast|blog|seite|account|insta(?:gram)?|tik-?tok|youtube|pinterest|facebook|whatsapp)";
   var TEIG_WORT = /(?:teig|masse|hack|dough|batter|mixture|meat|package|packet|packaging|instructions? on|packung|deeg|beslag)/i;
+  var RABATT = /\b(?:rabatt|gutschein|promo|discount|coupon)[\wäöü-]*|\b(?:mit|dem|meinem|mein|use|the|my|with)?\s*code\b(?=.*[A-ZÄÖÜ]{2,}\d*|\s*:)|\b\d{1,2}\s*(?:%|prozent|percent)\s*(?:off\b|rabatt|auf\s+(?:alles|das|die|den|dein|euren|deine)|sparen|günstiger)/i;
   var FREMD_SATZ = [
+    RABATT,
     // Aufforderungen rund um den Beitrag
     new RegExp("\\b(?:speicher\\w*|merk\\w*|sicher\\w*|hol\\w*|lad\\w*|schnapp\\w*|bestell\\w*|kauf\\w*|schau\\w*|guck\\w*|teil(?:e|t)?|abonnier\\w*|klick\\w*|tipp\\w*|schick\\w*|schreib\\w*|pinn\\w*|repost\\w*)\\s+(?:[\\wäöüß]+\\s+){0,6}?[\\wäöüß-]*" + MEDIUM + "\\b(?!-)", "i"),
     new RegExp("^(?:and |so |then |now )?(?:save|share|grab|get|buy|order|download|check out|watch|like|click|tap|see|visit|subscribe|bookmark|pin|repost|send|find|head|swipe)\\s+(?:[\\w']+\\s+){0,6}?" + MEDIUM + "\\b", "i"),
@@ -2070,7 +2141,7 @@
   function ohneKochbezug(st, r) {
     var t = clean(stripEmoji(st)); if (!t || /^## /.test(t)) return false;
     if (/^optional\b/i.test(t)) return false;
-    var lang = langOfText(t), tut = ICH_KOCHT.test(t) || isInstruction(t, lang === "?" ? "" : lang, false) || EN_ANFANG.test(t) || EN_IMP.test(t) || DE_INF_END.test(t), ding = kochDing(t, r);
+    var lang = langOfText(t), tut = ICH_KOCHT.test(t) || isInstruction(t, lang === "?" ? "" : lang, false) || EN_ANFANG.test(t) || EN_IMP.test(t) || DE_INF_END.test(t) || SPRECH_PERSON.test(t), ding = kochDing(t, r);
     if (/\?\s*$/.test(t)) return true;
     if (LOB.test(t) && !(tut && ding && !/\b(?:fertig|ready|done)\b/i.test(t))) return true;
     if (PERSON.test(t) && !(tut && ding)) return true;
@@ -2129,6 +2200,27 @@
     if (lang === "de") return DE_ACT.test(stl) || STEP_VERBS.test(st) || DE_VERBS.test(st) || DE_INF_END.test(st) || infHaupt;
     return EN_IMP.test(st) || EN_ACT.test(st) || DE_ACT.test(stl) || STEP_VERBS.test(st) || DE_VERBS.test(st) || DE_INF_END.test(st) || infHaupt;
   }
+  // Zeilen ohne Punkt am Ende (27.12.2026): Endet die Zeile auf ein Kochverb („Zwiebeln würfeln“, „…, Feta drauf“) oder beginnt sie mit einem Befehl, ist sie ein ganzer Schritt
+  var KOCH_STAMM = "dünst|rühr|meng|tauch|leg|gieß|giess|drück|press|schwenk|streu|heb|brat|koch|back|gar|röst|misch|mix|schneid|würfel|hack|reib|teil|geb|füll|form|roll|knet|träufel|würz|schmeck|kühl|hitz|heiz|wend|dreh|deck|lass|stell|schäl|wasch|spül|tupf|zupf|rupf|schicht|streich|quell|zieh|dämpf|toast|brösel|kleiner|schlag|sieb|lösch|lös|tunk|halb|viertel|köchel|schütt|wickel|steck|ordn|füg|nehm|quirl|sprüh|pinsel|lager|kleb|stampf|hobel|richt|schwitz|schmor|brutzel|bräun|tränk|schöpf|klopf|raspel|kern|stein|pell|putz|trockn|tropf|schmelz|stäub|ruh|geh|warm|wärm|entfern|feiner|falt|flecht|fett|mehl|salz|pfeffer|zucker|süß|säuer|stech|spieß|schnippel|bring|hol|schwenk|weich|setz|klapp|kleid|rast|back|genieß|zerr|fried|frost|frier|tau|press|quetsch|schwemm|pack|umhüll|hüll|wälz|panier|binden|bind|kratz|reduzier|lad|servier|wart|steh|stock|schließ|pochier|saft|mörser|fisch|häut|spalt|kneif|seih";
+  var VERB_ENDE = new RegExp("(?:^|[\\s,(-])(?:(?:an|auf|aus|ein|mit|unter|durch|zu|ab|hinein|heraus|dazu|hinzu|über|darüber|drüber|nach|vor|weg|zusammen|um|ver|zer|be|ent|weiter|her|herunter|glatt|klein|fest|los|kalt|warm|weich|fertig|bereit|gar|vorbei|rein|raus)*" +
+    "(?:" + KOCH_STAMM + ")(?:en|ern|eln|n)|[a-zäöüß]{2,}ieren)$");
+  var SCHRITT_REST = /(?:^|\s)(?:drauf|drüber|darüber|rein|dazu|raus|drunter|fertig|unterheben|beiseite)$/i;
+  var OFFEN_ENDE = /(?:\b(?:und|oder|mit|von|zu|auf|bei|bis|in|im|am|aus|für|nach|über|unter|ohne|den|die|das|dem|der|einer?|einem|einen|ca\.?|etwa|and|or|with|to|at|of|the|then|a|an|into|for|until|about|even|on|over)|[,&+–-])$/i;
+  var EN_BEFEHL = /\s(?:the|a|an|in|on|until|with|over|into|and|to|for|at|together|well|everything|all|\d+)(?=\s|$)/i;
+  function zeileNackt(x) { return clean(stripEmoji(String(x || "")).replace(BULLET_RE, "").replace(/^(?:schritt\s*|step\s*)?\d{1,2}\s*[.):]\s*/i, "").replace(/\s*\([^)]*\)/g, "")).replace(/[.!…]+$/, ""); }
+  function ganzerSchritt(x) {
+    var y = zeileNackt(x); if (y.split(/\s+/).length < 2 || OFFEN_ENDE.test(y)) return false;
+    if (/\b(?:zum|zur)\s+\S+$/i.test(y) && y.split(/\s+/).length < 5) return false; // „Öl zum braten“
+    if (VERB_ENDE.test(y) || SCHRITT_REST.test(y)) return true;
+    var teil = y.split(/[,;]\s|\s(?:bis|sodass|damit|und dann)\s/)[0]; if (teil !== y && teil.split(/\s+/).length >= 2 && VERB_ENDE.test(teil)) return true;
+    return befehlEn(y);
+  }
+  function befehlEn(y) { return !/[äöüß]/i.test(y) && !/^\S+(?:\s+\S+)?\s+of\b/i.test(y) && (EN_ANFANG.test(y) || EN_IMP.test(y.split(/,\s/)[0]) && y.split(/\s+/).length >= 3 && EN_BEFEHL.test(y)); }
+  // Stehen die Schritte zeilenweise da? Dann ist jede Zeile einer; sonst sind es umgebrochene Absätze
+  function zeilenweise(list) {
+    var l = list.filter(function (x) { return !/^#|:\s*$/.test(x); }); if (l.length < 2) return false;
+    return l.filter(function (x) { return !/[.!?]\s*$/.test(x) && ganzerSchritt(x); }).length >= Math.max(2, l.length * 0.6);
+  }
   function cleanSteps(raw, trusted) {
     var out = [], desc = [], ings = [];
     // "5-7min/FRY with the onion/STIR in …" -> einzelne Schritte
@@ -2138,9 +2230,10 @@
     });
     // Bruchstücke vorab zusammenführen ("Mit Olivenöl beträufeln und mit" + "Salz und Pfeffer würzen.")
     var joined = [];
+    var ZW = zeilenweise(list), eigen = function (prev, c) { return !OFFEN_ENDE.test(prev) && !/^(?:und|oder|sodass|damit|bis|and|or|until)\b/.test(c) && (ZW || ganzerSchritt(prev) && ganzerSchritt(c)); };
     list.forEach(function (st) {
       var prev = joined[joined.length - 1], c = clean(stripEmoji(st));
-      if (prev && !/:\s*$/.test(prev) && !/^#/.test(c) && (/\b(und|oder|mit|von|zu|auf|bei|bis|in|and|or|with|to|at|of|the|den|die|das|dem|einer|einem|eine|ein)$/i.test(prev) || (/^[a-zäöü]/.test(c) && !/[.!?:)]$/.test(prev)))) joined[joined.length - 1] = prev + " " + c;
+      if (prev && !/:\s*$/.test(prev) && !/^#/.test(c) && !eigen(prev, c) && (/\b(und|oder|mit|von|zu|auf|bei|bis|in|and|or|with|to|at|of|the|den|die|das|dem|einer|einem|eine|ein)$/i.test(prev) || /^[A-ZÄÖÜ]/.test(c) && /\s(?:(?:in|mit|auf|aus|zu)\s+[a-zäöü]+e[nrsm]?|etwas|wenig)$/.test(prev) && !ganzerSchritt(prev) || (/^[a-zäöü]/.test(c) && !/[.!?:)]$/.test(prev)))) joined[joined.length - 1] = prev + " " + c;
       else joined.push(c);
     });
     list = joined;
@@ -2171,14 +2264,14 @@
       }
       // Zutatenzeile mitten in den Schritten
       var q = readQuantity(t);
-      if (q && !q.fromWord && t.length < 90 && (readUnit(q.rest) || /^\s*(x\s|[A-Za-zÄÖÜäöü])/.test(q.rest)) && !EN_IMP.test(q.rest.replace(/^[^A-Za-z]+/, "")) && !DE_VERBS.test(t) && !/[.!]$/.test(t) && !/\b(min|mins|minuten|minutes|°|grad|sek|sec)\b/i.test(t)) { ings.push(t); return; }
+      if (q && !q.fromWord && t.length < 90 && (readUnit(q.rest) || /^\s*(x\s|[A-Za-zÄÖÜäöü])/.test(q.rest)) && !(/^\s*(?:std|stunden?|hours?|tage?)\b/i.test(q.rest) || ganzerSchritt(t)) && !EN_IMP.test(q.rest.replace(/^[^A-Za-z]+/, "")) && !DE_VERBS.test(t) && !/[.!]$/.test(t) && !/\b(min|mins|minuten|minutes|°|grad|sek|sec)\b/i.test(t)) { ings.push(t); return; }
       if (/^optional\s*:/i.test(t) && (isStepLike(t.replace(/^[^:]+:\s*/, "")) || DE_INF_END.test(t.replace(/\s*\([^)]*\)/g, "").replace(/[.!]+$/, "")) || t.length > 50)) t = "Optional: " + t.replace(/^[^:]+:\s*/, "");
       else if (/^(gewürze|spices|toppings?|optional)\s*:/i.test(t) && t.length < 120) { ings.push.apply(ings, t.replace(/^[^:]+:\s*/, "").split(/\s*,\s*/)); return; }
       if (/^(a\s+)?(drizzle|splash|pinch|handful|squeeze|dash|sprinkle|knob|glug|lots|plenty|dollop) of\b/i.test(t) && !/[.!]$/.test(t) && t.length < 140) { ings.push.apply(ings, t.split(/\s*,\s*/)); return; } // "Drizzle of balsamic, lots of black pepper"
       if (caps) t = capsToSentence(t);
       t = capsToSentence(t.replace(/\b([A-ZÄÖÜ]{3,})\b/, function (w) { return w; }));
       var lang = langOfText(t);
-      var instr = isInstruction(t, lang, !trusted);
+      var instr = isInstruction(t, lang, !trusted) || ZW && ganzerSchritt(t) && !NARRATIVE.test(t);
       if (!instr && (EN_ANFANG.test(t) || trusted && /[.!]$/.test(t) && EN_SATZFORM.test(t)) && !NARRATIVE.test(t)) instr = true;
       // kurze Anweisung („Blend until smooth.“, „Alles mixen.“, „Backen.“) – Prüfstand: kurze Schritte (09.11.)
       if (!instr && /[.!]$/.test(t) && t.split(/\s+/).length <= 6 && (EN_IMP.test(t) || DE_VERBS.test(t))) instr = true;
@@ -2197,14 +2290,14 @@
     var merged = [];
     out.forEach(function (st) {
       var prev = merged[merged.length - 1];
-      if (prev && !/^## /.test(prev) && !/^## /.test(st) && (/\b(to|or|and|with|at|about|even|auf|bei|mit|und|oder|von|zu|ca\.?|etwa)$/i.test(prev) || (/^[a-zäöü\d(]/.test(st) && !/[.!?:)]$/.test(prev)))) {
+      if (prev && !/^## /.test(prev) && !/^## /.test(st) && !eigen(prev, st) && (/\b(to|or|and|with|at|about|even|auf|bei|mit|und|oder|von|zu|ca\.?|etwa)$/i.test(prev) || (/^[a-zäöü\d(]/.test(st) && !/[.!?:)]$/.test(prev)))) {
         merged[merged.length - 1] = prev + " " + st;
       } else merged.push(st);
     });
     // Kurze Zwischentitel ohne Satzzeichen ("Suppe mixen", "Anrichten") vor einem längeren Schritt -> Überschrift
     merged = merged.map(function (st, i) {
       var nx = merged[i + 1];
-      if (!/^## /.test(st) && nx && !/^## /.test(nx) && st.split(/\s+/).length <= 3 && !/[.!?,:;)]$/.test(st) && !/\d/.test(st) && nx.length > st.length * 2 && nx.length > 30) return "## " + st;
+      if (!ZW && !/^## /.test(st) && nx && !/^## /.test(nx) && st.split(/\s+/).length <= 3 && !/[.!?,:;)]$/.test(st) && !/\d/.test(st) && nx.length > st.length * 2 && nx.length > 30) return "## " + st;
       return st;
     });
     // Überschriften ohne folgenden Schritt entfernen
@@ -2275,7 +2368,7 @@
     var P = lines.map(function (l) { return clean(stripEmoji(l)); });
     if (P.some(function (x) { return HEAD_STEP.test(x) || /^\W*(?:step|schritt|stap)\s*\d/i.test(x) || /(?:zubereitung|anleitung)\s*:?$/i.test(x); })) return lines;
     var tut = function (x) { var y = x.replace(/^\d{1,2}\s*[.):]\s*/, ""); return !fremderSatz(y) && y.split(/\s+/).length >= 2 && !/\b(?:ich|wir|I|we|my)\b/.test(y) && !readQuantityEcht(y) && (EN_IMP.test(y) || EN_ANFANG.test(y) || NL_IMP.test(y) || isStepLike(y) || DE_INF_END.test(y.replace(/\s*\([^)]*\)/g, "")) || DE_INF_END.test(y.split(/[,;]\s/)[0]) || /^(?:mit|in|alles|über nacht|morgens)\b.*(?:en|ern|eln)[.!]?$/i.test(y)); };
-    var zut = 0, ab = -1;
+    var zut = 0, ab = -1, knapp = function (x) { return !readQuantityEcht(x.replace(/^\d+(?:[-–]\d+)?\s*(?:min|std|stunden?|minuten|hours?|minutes?)\b.*/i, "")) && !fremderSatz(x) && ganzerSchritt(x); };
     for (var i = 0; i < P.length && ab < 0; i++) {
       if (zut >= 2 && /^1\s*[.):]\s*[^\d\s]/.test(P[i])) {
         var num = [P[i]]; for (var k = i + 1; k < P.length && num.length < 12; k++) if (new RegExp("^" + (num.length + 1) + "\\s*[.):]\\s*\\D").test(P[k])) num.push(P[k]);
@@ -2284,9 +2377,21 @@
         var folge = P.slice(i, i + 6).filter(function (x) { return /[.!]$/.test(x) && !fremderSatz(x); });
         if (folge.length >= 3 && folge.filter(tut).length >= folge.length * 0.6) ab = i;
       }
+      if (ab < 0 && zut >= 2 && knapp(P[i])) { // „Reis kochen / Tofu würfeln …“ ohne Punkt und ohne Überschrift
+        var kurzF = P.slice(i, i + 6).filter(function (x) { return x && !fremderSatz(x); });
+        if (kurzF.length >= 2 && kurzF.filter(knapp).length >= Math.max(2, kurzF.length * 0.6)) ab = i;
+      }
       if (readQuantityEcht(P[i])) zut++;
     }
     return ab < 0 ? lines : lines.slice(0, ab).concat(["Zubereitung:"], lines.slice(ab));
+  }
+  // Nährwertblock („Kalorien: 520 / Eiweiß: 30 g / Fett: 18 g“): nur, wenn mindestens zwei verschiedene Angaben da sind und eine davon keine Zutat sein kann
+  var OHNE_NAEHRWERTE = false, NW_WORT = "(?:kalorien|kcal|energie|brennwert|kj|calories|eiwei(?:ß|ss)|proteine?|kohlenhydrate|kh|carbs|carbohydrates|(?:davon )?zucker|fett|gesättigte fettsäuren|fat|ballaststoffe|fib(?:er|re)|sugars?)";
+  var NW_NUR = new RegExp("^\\W*(?:" + NW_WORT + "\\s*[:=–-]?\\s*(?:ca\\.?\\s*)?\\d+(?:[.,]\\d+)?\\s*(?:g|kcal|kj|gramm)?|(?:ca\\.?\\s*)?\\d+(?:[.,]\\d+)?\\s*(?:g|gramm)?\\s*" + NW_WORT + ")\\W*$", "i"), NW_SICHER = /kalorien|kcal|brennwert|calories|protein|kohlenhydrate|carb|\bkh\b|ballaststoffe|\bfib(?:er|re)\b|fettsäuren/i;
+  var ABGESCHNITTEN = /\s*(?:…|\.\.\.)\s*(?:mehr|more|(?:mehr|more) anzeigen|weiterlesen|see more|read more)\s*$/i;
+  function naehrwertZeilenWeg(lines) {
+    var nw = lines.filter(function (l) { return NW_NUR.test(clean(stripEmoji(l))); });
+    return nw.length >= 2 && nw.some(function (l) { return NW_SICHER.test(l); }) ? lines.filter(function (l) { return nw.indexOf(l) === -1; }) : lines;
   }
   function readQuantityEcht(x) { var y = x.replace(BULLET_RE, ""), q = /^\d{1,2}\s*[.):]\s+[^\d]/.test(y) ? null : readQuantity(y); return !!(q && !q.fromWord); }
   function parseText(text, origin) {
@@ -2314,15 +2419,20 @@
       return teile.map(function (x) { return menge.trim() + " " + x.trim(); }).join("\n");
     });
     // "Salmon Sushi Bowl #sushibowl #sushi …": Text vor den Hashtags behalten
+    text = String(text || "").replace(ZW_VOR, function (z, a, w) { return a + zahlwoerter(w); });
     var rawLines = splitLines(text).map(function (l) {
       return /^[^#@\s]/.test(l) ? l.replace(/(\s+[#@][^\s#@]+)+\s*$/, "") : l;
     }).filter(function (l) { return l && !isHashtagLine(l); });
+    rawLines = naehrwertZeilenWeg(rawLines);
+    var ende = rawLines.length - 1; // „… alles pür… mehr“: Instagram hat den Text abgeschnitten
+    if (ende >= 0 && ABGESCHNITTEN.test(rawLines[ende])) { rawLines[ende] = rawLines[ende].replace(ABGESCHNITTEN, "").replace(/\s+\S*$/, ""); if (!rawLines[ende].trim()) rawLines.pop(); }
+    OHNE_NAEHRWERTE = !/nährwert|makros|macros/i.test(text) && !NW_SICHER.test(text);
     var r = emptyRecipe();
     var src = origin || "caption";
     // Zeilen direkt nach einer Leerzeile (beenden einen Zutaten-Abschnitt ohne Überschrift, Testkorpus 11.12.2026)
     var nachLeer = {}; (function () { var leer = false; String(text || "").split(/\n/).forEach(function (z) { var c = clean(stripEmoji(z)); if (!c) { leer = true; return; } if (leer) nachLeer[c] = 1; leer = false; }); })();
 
-    r.title = titleFrom(rawLines);
+    r.title = titleFrom(rawLines.filter(function (l) { return !RABATT.test(l); }));
     // Kein Titel in Zeile 1 (Werbung davor): erste Zeile in GROSSBUCHSTABEN mit Gerichtswort, sonst „This Vegan Persian Fesenjan is in …“ (Testkorpus 11.12.2026)
     var ersteZeile = clean(stripEmoji(rawLines[0] || ""));
     // „2 schnelle Dips“ + „1) Kräuterquark“ / „2) Guacamole“: Titel ist die erste Zeile ohne Anzahl (K4)
@@ -2397,7 +2507,7 @@
       }
       if (mode === "ing") {
         var startsQty = (function () { var q = readQuantity(clean(plain.replace(BULLET_RE, ""))); return q && !q.fromWord; })();
-        if (isStepLike(plain) && !startsQty) { mode = "step"; steps.push(line); return; }
+        if ((isStepLike(plain) || /[.!]$/.test(plain) && plain.split(/\s+/).length >= 3 && ganzerSchritt(plain)) && !startsQty) { mode = "step"; steps.push(line); return; }
         if (looksLikeIngredient(line) || (plain.length < 45 && !/[.!?]$/.test(plain) && BULLET_RE.test(line))) {
           ingredients.push(line); return;
         }
@@ -2507,6 +2617,13 @@
       } else if (!steps.length) loose.forEach(function (l) { if (nummeriert(l)) steps.push(l); });
     }
 
+    // Umgebrochene Zeilen in nummerierten Schritten („2. Zwiebel in etwas“ / „Butter anbraten“) gehören zur Nummer davor
+    var mitNr = function (l) { return /^\s*\d{1,2}\s*[.):]\s/.test(stripEmoji(String(l))); };
+    if (steps.filter(mitNr).length >= 2 && steps.filter(mitNr).length >= steps.length / 3) steps = steps.reduce(function (a, l) {
+      var v = a[a.length - 1], k = clean(stripEmoji(String(l)));
+      if (v && mitNr(v) && !mitNr(l) && !/[.!?:]\s*$/.test(v) && !/:\s*$/.test(k) && !ganzerSchritt(v) && k.split(/\s+/).length <= 12 && !fremderSatz(k) && k !== k.toUpperCase()) a[a.length - 1] = v + " " + k; else a.push(l);
+      return a;
+    }, []);
     // Mehrere nummerierte Schritte in einer Zeile aufteilen
     var expanded = [];
     var trusted = stepHeadingSeen || steps.some(function (s) { return /^\s*\d{1,2}\s*[.):]\s/.test(stripEmoji(String(s))); });
@@ -2520,6 +2637,7 @@
       if (String(l).indexOf(GROUP_MARK) === 0) return [l];
       var p = clean(stripEmoji(l).replace(BULLET_RE, ""));
       var parts = p.split(/\s+\+\s+/);
+      if (parts.length === 2 && /^\d+\s*(?:g|kg)\s+\S+$/i.test(parts[0]) && /^[A-Za-zÄÖÜäöüß-]+$/.test(parts[1]) && !SPICES.test(lower(parts[1]))) return [l]; // „100 g Nüsse + Kerne“: das Gewicht gilt für beide
       return parts.length > 1 && parts.every(function (x) { return x.split(/\s+/).length <= 5; }) ? parts : [l];
     }));
     ingredients = zutatenZeilenFlicken(ingredients);
@@ -2598,7 +2716,7 @@
       // Teil-Überschriften („Sauce:“, „Für die Soße:“, „Dressing“) benennen einen Teil, nicht das Gericht
       // (nur Teile wie Soße, Dressing, Teig – „For the cake:“ nennt dagegen oft das Gericht)
       var istTeilKopf = function (c) { return SUBHEAD_WORD.test(c.replace(/[:：]\s*$/, "").trim()); };
-      var istProsa = function (l) { var c = clean(stripEmoji(l)), q = readQuantity(c); return c && !istTeilKopf(c) && !looksLikeIngredient(c) && !(q && !q.fromWord && (c.length < 80 || readUnit(q.rest))) && !/^\s*\d+\s*[.)]/.test(c); };
+      var istProsa = function (l) { var c = clean(stripEmoji(l)), q = readQuantity(c); return c && !RABATT.test(c) && !istTeilKopf(c) && !looksLikeIngredient(c) && !(q && !q.fromWord && (c.length < 80 || readUnit(q.rest))) && !/^\s*\d+\s*[.)]/.test(c); };
       var prose = String(text || "").split(/\n/).filter(istProsa).join("\n");
       var dp = dishPhrase(prose); if (dp) { r.dishTitle = dp; }
       r.introZeile = (textVorDopp != null ? resegment(preferGerman(normalizeFancy(textVorDopp))).split(/\n/).filter(istProsa).join("\n") : prose).split("\n").map(function (l) { return clean(stripEmoji(l)); }).filter(Boolean)[0] || "";
@@ -2625,6 +2743,7 @@
     r.yieldInfo = findServingsInfo(text);
     if (r.yieldInfo && r.yieldInfo.stueck && r.servings === r.yieldInfo.n) r.servingsUnit = "Stück";
     markProvenance(r, src);
+    OHNE_NAEHRWERTE = false;
     return r;
   }
 
@@ -2669,6 +2788,8 @@
   // oft ohne Zeilen und mit Füllwörtern: Mengenangaben werden zu Zutaten, Koch-Sätze zu Schritten.
   // So reden Leute beim Kochen: „ab in den Ofen“, „kommen die Linsen rein“, „das mischt ihr durch“
   var SPRECH_TUN = /(?:^|[^a-zäöüß])(?:nehm\w*|nimm\w*|(?:kommt|kommen|komm)(?=.*(?:rein|dazu|drüber|drauf|drunter|hinzu| in | auf ))|rein|drüber|drauf|ab in|ab auf|röst\w*|misch\w*|brös(?:el|l)\w*|schneid\w*|brat\w*|koch\w*|köch(?:el|l)\w*|back\w*|rühr\w*|verrühr\w*|vermeng\w*|vermisch\w*|würz\w*|schmeck\w* .*ab|zerdrück\w*|püriert?|gebt|gibst|gebe|lasst|lass|verteilt|verteile|streut|streue|gießt|gieße|wascht|schält|schäle|hackt|hacke|goes? in|go in|throw|toss|boil\w*|melt|fry\w*|add\w*|pour\w*|bake\w*|cook\w*|simmer\w*|mix\w*|stir\w*|chop\w*|slice\w*|grab|season\w*|top\w* it|preheat\w*)(?![a-zäöüß])/i;
+  // „Zuerst bratet ihr die Gnocchi an“, „dann hebst du den Spinat unter“: das Verb steht vor der Person
+  var SPRECH_PERSON = new RegExp("(?:^|\\s)(?:(?:ver|zer|be|ent)?(?:" + KOCH_STAMM + ")|mach|tu|lös|press|bereit)(?:e?t|en|e|e?st)?\\s+(?:(?:ihr|wir|ich|man|du)\\b|(?:es|das|die|den|alles) (?:ihr|wir|ich|man|du)\\b)", "i");
   function sprechPutzen(x) { // „Then you’re gonna add …“ → „Add …“: kürzer und besser zu übersetzen
     var y = x.replace(/^(?:(?:so|and|now|okay|ok|then|next|first|also|well|alright|yeah)[, ]+)*(?:you(?:['’]re| are)? (?:gonna|going to|want to|wanna|need to|just want to|can)|we(?:['’]re| are)? (?:gonna|going to)|i(?:['’]m| am)? (?:gonna|going to|like to)|go ahead and|let['’]?s)\s+(?:just\s+)?/i, "")
       .replace(/,?\s+(?:and\s+)?that['’]?s it[.!]?$/i, ".").replace(/^(?:also|okay|ok|so)[, ]+(?=\S)/i, "").replace(/,?\s+(?:and\s+)?you (?:want to|wanna|gonna|need to)\s+/gi, " and ").replace(/\b(for) like (?=\w+ (?:min|sec|hour))/gi, "$1 ").replace(/\b(?:super|mega|richtig) (?=(?:gut|fein|klein)\b)/gi, "");
@@ -2681,7 +2802,7 @@
   function parseTranscript(text) {
     var r = emptyRecipe();
     // Gesprochene Mengen vereinheitlichen: "eine halbe Zwiebel", "half a cup", "anderthalb Tassen"
-    var t = String(text || "").replace(/\s+/g, " ").trim()
+    var t = zahlwoerter(String(text || "").replace(/\s+/g, " ").trim())
       .replace(/\b(?:(?:eine[nrm]?|ein)\s+halbe[nrsm]?|half\s+an?|a\s+half)\b/gi, "0.5")
       .replace(/\b(?:eineinhalb|anderthalb|one and a half)\b/gi, "1.5");
     // „fünf Minuten“, „about one minute“ → Ziffern, damit Dauer und Timer stimmen
@@ -2695,7 +2816,7 @@
     // "drei bis vier", "two to three", "2-3"
     var numWords = "(?:" + einZahl + "(?:\\s*(?:-|–|to|bis|oder|or)\\s*" + einZahl + "(?=\\s))?|½|¼|¾|(?:a|an)(?=\\s+(?:handful|pinch|can|tin|cup|bunch|clove|splash|dash)))";
     var unitWords = "(?:" + UNIT_KEYS.filter(function (k) { return k.length > 1; }).map(escapeRe).join("|") + ")";
-    var re = new RegExp("\\b(" + numWords + "\\s*(?:" + unitWords + "\\.?\\s+)?(?:of\\s+|an\\s+)?(?:(?:the|some|frische[nrs]?|fresh)\\s+)?[A-Za-zÄÖÜäöüß-]{3,}(?:\\s+(?!(?:and|und|then|dann|into|in|to|with|mit|for|für|until|bis|zuerst|danach|jetzt|now|next|first|entsteht|ergibt|kommt|kommen|darüber|darunter|dazu|die|das|der|den|dem|ich|ihr|wir|du|drüber|drunter|drauf|rein|raus|hier|gut|ganz|schön|und|you|that|until|it|them|over|on)\\b)[A-Za-zÄÖÜäöüß-]{3,}){0,2})", "gi");
+    var re = new RegExp("\\b(" + numWords + "\\s*(?:" + unitWords + "\\.?\\s+)?(?:of\\s+|an\\s+)?(?:(?:the|some|frische[nrs]?|fresh)\\s+)?(?:(?:Öl|Ei|Eis|öl)(?![A-Za-zäöüß-])|[A-Za-zÄÖÜäöüß-]{3,})(?:\\s+(?!(?:and|und|then|dann|into|in|to|with|mit|for|für|until|bis|zuerst|danach|jetzt|now|next|first|entsteht|ergibt|kommt|kommen|darüber|darunter|dazu|die|das|der|den|dem|ich|ihr|wir|du|drüber|drunter|drauf|rein|raus|hier|gut|ganz|schön|und|you|that|until|it|them|over|on)\\b)[A-Za-zÄÖÜäöüß-]{3,}){0,2})", "gi");
     var seen = {}, m;
     // "den Saft von einer Zitrone", "the juice of one lemon"
     t = t.replace(/\b(?:(?:den|dem|the)\s+)?(saft|juice|abrieb|zest)\s+(?:von|of|aus)\s+(\d+(?:[.,]\d+)?|einer|eine|einem|one|a|an|two|zwei)\s+((?:bio[- ]|organic\s+)?(?:zitronen?|limetten?|orangen?|lemons?|limes?|oranges?))\b/gi, function (m0, art, n, frucht) {
@@ -2738,9 +2859,9 @@
       if (NL_IMP.test(s)) return true;
       if (s.length < 12 || CTA.test(s) || /^(hey|hi|hallo|welcome|willkommen|so guys|okay so|ok so|heute|today|this is|das ist)\b/i.test(s) || /\b(gibt es|we are making|we're making|machen wir heute)\b/i.test(s)) return false;
       var nackt = s.replace(/^(?:(?:so|and|now|okay|ok|then|next|first|finally|after that|afterwards|also|und|dann|danach|jetzt|zuerst|anschließend|zum schluss)\s+)+/i, "");
-      if (SPRECH_TUN.test(nackt) && kochDing(nackt, r) && !/^(?:hallo|hey|hi|willkommen|welcome|heute|today)\b/i.test(nackt) && !/\b(?:brauch(?:t|en|e|st)|you['’]?ll need|you need|dazu gibt|dazu passt)\b/i.test(nackt) && !/\?$/.test(nackt)) return true;
+      if ((SPRECH_TUN.test(nackt) || SPRECH_PERSON.test(nackt)) && kochDing(nackt, r) && !/^(?:hallo|hey|hi|willkommen|welcome|heute|today)\b/i.test(nackt) && !/\b(?:brauch(?:t|en|e|st)|you['’]?ll need|you need|dazu gibt|dazu passt)\b/i.test(nackt) && !/\?$/.test(nackt)) return true;
       return isInstruction(nackt.replace(/^./, function (c) { return c.toUpperCase(); }), langOfText(nackt), true) || EN_ANFANG.test(nackt) || EN_IMP.test(nackt) || STEP_VERBS.test(s) || DE_VERBS.test(s) || DE_INF_END.test(s) || /\b(we're going to|i'm going to|you want to|wir geben|ich gebe|kommt rein|kommen rein|dazu|hinzu)\b/i.test(s);
-    }).map(function (s) { return fToC(sprechPutzen(s).replace(/^(so|and|okay|ok|also|und|jetzt(?! (?:komm|geb|nehm|mach|schneid|brat|rühr|misch)))\s+/i, "").replace(/\b0\.5(?= [a-zäöüA-ZÄÖÜ])/g, "½").replace(/\b1\.5(?= [a-zäöüA-ZÄÖÜ])/g, "1½").replace(/^./, function (c) { return c.toUpperCase(); })); });
+    }).map(function (s) { return fToC(sprechPutzen(s).replace(/^(so|and|okay|ok|also|und|jetzt(?! (?:[a-zäöüß]+ (?:ihr|du|wir|ich|man)\b|komm|geb|nehm|mach|schneid|brat|rühr|misch)))\s+/i, "").replace(/\b0\.5(?= [a-zäöüA-ZÄÖÜ])/g, "½").replace(/\b([1-9])\.5(?= [a-zäöüA-ZÄÖÜ])/g, "$1½").replace(/^./, function (c) { return c.toUpperCase(); })); });
     r.title = "";
     var intro = sentences.filter(function (s) { return /\b(making|make|machen|gibt es|recipe for|rezept für)\b/i.test(s); })[0];
     var gt = gesprochenerTitel(String(text || "").replace(/\s+/g, " ").trim()); if (gt) r.dishTitle = gt;
@@ -2906,25 +3027,36 @@
     if (/vegan\w*\s+(möglich|option|variante|version|alternative)|(can be|easily|make it)\s+(made\s+)?vegan|auch vegan|für eine vegane|vegan zubereiten|veganisier/.test(t)) return false;
     return /(^|[^a-zäöüß])(#?vegan(e[rsn]?)?|#?plantbased|plant[- ]based|pflanzlich|100\s*%\s*pflanzlich|rein pflanzlich)([^a-zäöüß]|$)|#\w*vegan\w*/.test(t);
   }
+  var TIER_ALLERGEN = { "Milch": 1, "Ei": 1, "Fisch": 1, "Krebstiere": 1, "Weichtiere": 1 };
   function classify(r) {
-    var tierText = [];
+    var tierText = [], allergen = {};
     var ingText = r.ingredients.map(function (i) {
-      var full = lower(i.name + " " + (i.note || "") + " " + (i.nameOriginal || "") + " " + (i.raw || ""));
-      if (/(^|,\s*)(v|vegan|vegane?r?|pflanzlich)(\s*,|$)/i.test(i.note || "") || VEG_ZUSATZ.test(full)) return "vegan " + lower(i.name);
-      tierText.push(lower(i.name + " " + (i.note || "")));
-      return lower(i.name + " " + (i.note || ""));
+      var full = lower([i.name, i.note, i.nameOriginal, i.raw].map(ohneAlternative).join(" ")), mitNotiz = lower(i.name + " " + (i.note || ""));
+      var pflanzlich = /(^|,\s*)(v|vegan|vegane?r?|pflanzlich)(\s*,|$)/i.test(i.note || "") || VEG_ZUSATZ.test(full);
+      var gf = /glutenfrei|gluten[- ]?free/i.test(full), t = klingtNurWeg(mitNotiz.replace(/\([^)]*\b(?:zum|zur|für)\b[^)]*\)/g, " "));
+      Object.keys(ALLERGENS).forEach(function (a) {
+        if (allergen[a] || pflanzlich && TIER_ALLERGEN[a] || a === "Gluten" && gf) return;
+        var x = TIER_ALLERGEN[a] ? t : ohne(mitNotiz); if (ALLERGEN_NICHT[a]) x = x.replace(new RegExp(ALLERGEN_NICHT[a].source, "gi"), " ");
+        if (ALLERGEN_EXCEPTIONS[a]) ALLERGEN_EXCEPTIONS[a].forEach(function (y) { x = x.split(y).join(" "); });
+        if (trifftEins(x, ALLERGENS[a], ALLERGEN_MEHR[a])) allergen[a] = 1;
+      });
+      if (/bone broth|knochenbrühe/.test(full) && !pflanzlich) tierText.push("knochenbrühe");
+      if (!pflanzlich && /vegetarisch|vegetarian/.test(full)) { tierText.push("honig"); return "vegetarisch"; } // fleischlos, aber vielleicht mit Ei oder Milch
+      if (pflanzlich) return "vegan " + lower(i.name);
+      tierText.push(klingtNurWeg(lower(i.name + " " + ohneAlternative(i.note || ""))));
+      return mitNotiz;
     }).join(" | ");
-    var tierZutaten = tierText.join(" | ");
+    var tierZutaten = tierText.join(" | "); NOT_ANIMAL.forEach(function (x) { tierZutaten = tierZutaten.split(x).join(" "); });
     var allText = lower(r.title + " | " + ingText + " | " + r.steps.join(" | ") + " | " + (r.description || "") + " | " + (r.keywords || "") + " | " + (r.blogCategory || ""));
 
     // Ernährungsstil
     var diet = [];
     if (r.ingredients.length >= 2) {
-      var meat = matchWithExceptions(tierZutaten, DICT.meat, NOT_ANIMAL);
-      var fish = matchWithExceptions(tierZutaten, DICT.fish, NOT_ANIMAL);
-      var dairy = matchWithExceptions(tierZutaten, DICT.dairy, NOT_ANIMAL);
-      var egg = matchWithExceptions(tierZutaten, DICT.egg, NOT_ANIMAL);
-      var honey = matchWithExceptions(tierZutaten, DICT.honey, NOT_ANIMAL);
+      var meat = trifftEins(tierZutaten, DICT.meat, TIER_MEHR.meat);
+      var fish = trifftEins(tierZutaten, DICT.fish, TIER_MEHR.fish);
+      var dairy = trifftEins(tierZutaten, DICT.dairy, TIER_MEHR.dairy);
+      var egg = trifftEins(tierZutaten, DICT.egg, TIER_MEHR.egg);
+      var honey = trifftEins(tierZutaten, DICT.honey, TIER_MEHR.honey);
       // Sagt der Creator „vegan“ (Titel, Text, Hashtag, Kontoname), gelten Milch-, Ei- und Honig-Wörter als vegane Alternativen
       var angabe = veganAngabeImText([r.title, r.titleOriginal, r.description, r.keywords, (r.creatorClaims || []).indexOf("vegan") !== -1 ? "vegan" : ""].join(" | "));
       var kontoVegan = /vegan|plantbased|pflanzlich/i.test((r.source && r.source.account) || "");
@@ -2939,10 +3071,7 @@
     r.diet = diet;
 
     // Allergene
-    var allergens = [];
-    Object.keys(ALLERGENS).forEach(function (a) {
-      if (matchWithExceptions(ingText, ALLERGENS[a], ALLERGEN_EXCEPTIONS[a])) allergens.push(a);
-    });
+    var allergens = Object.keys(ALLERGENS).filter(function (a) { return allergen[a]; });
     if (/glutenfrei|gluten.?free/.test(allText)) allergens = allergens.filter(function (a) { return a !== "Gluten"; });
     r.allergens = allergens;
 
@@ -3155,6 +3284,7 @@
    * Wie vollständig ist das Rezept? score 0–100, missing = fehlende Teile,
    * enough = genug zum Kochen (Zutaten + Schritte).
    */
+  var NUR_PORTION = /^(?:serves|makes|yields?|ergibt|reicht für|für|for|servings?|portionen)\s*:?\s*(?:ca\.?|about|etwa)?\s*\d{1,2}(?:\s*[-–]\s*\d{1,2})?(?:\s+[\wäöüß]+)?[.!]?$/i; // „Serves 2“ ist kein Schritt
   function completeness(r) {
     var missing = [], score = 0;
     var ingOk = r.ingredients.length >= 3 && ingredientQuality(r.ingredients) >= r.ingredients.length * 0.7;
@@ -3166,6 +3296,7 @@
     var ohne = (r.logik && r.logik.ohneSchritt) || [], zaehlbar = r.ingredients.filter(function (i) { return !i.staple && !isSpice(i) && !i.optional; }).length;
     var sammelSchritt = (r.steps || []).some(function (st) { return /\b(alle|restlichen|übrigen|trockenen|feuchten|nassen|flüssigen)\s+(\w+\s+)?zutaten|\ball (the )?(\w+ )?ingredients|\b(dry|wet) ingredients|\beverything\b|\balles\b/i.test(st); });
     if (stepsOk && !sammelSchritt && ohne.length >= 4 && zaehlbar && ohne.length >= zaehlbar * 0.45) { stepsOk = false; missing.push("Teile der Zubereitung"); r.schritteLueckenhaft = true; }
+    if (r.abgeschnitten && stepsOk) { stepsOk = false; missing.push("Teile der Zubereitung"); }
     if (stepsOk) score += 30; else { if (missing.indexOf("Teile der Zubereitung") === -1) missing.push("Zubereitung"); score += r.steps.length * 10; }
     if (r.servings) score += 10; else missing.push("Portionen");
     if (r.timeTotal) score += 10; else missing.push("Dauer");
@@ -3907,7 +4038,7 @@
     }
     // Letzte Prüfung für alle Wege, auch Blog-Daten: Werbung und Erzählung sind keine Schritte
     // Ein Blog schreibt die ganze Zubereitung als einen Absatz: in Sätze trennen, nicht nach Abkürzungen („ca.“, „Min.“)
-    if (r.steps.length === 1 && r.steps[0].length > 60) { var saetze = r.steps[0].split(/(?<=[a-zäöüß)]{3}[.!])\s+(?=[A-ZÄÖÜ][a-zäöü])/); if (saetze.length >= 3 && !/\b(?:ca|min|std|evtl|bzw|ggf|inkl|geh|gestr|gr)\.\s*$/i.test(saetze.slice(0, -1).join("\n"))) r.steps = saetze.map(function (x) { return x.trim(); }).filter(Boolean); }
+    if (r.steps.length === 1 && r.steps[0].length > 60) { var saetze = r.steps[0].split(schritteKlein(r.steps) ? /(?<=[a-zäöüß)]{3}[.!])\s+(?=\S)/ : /(?<=[a-zäöüß)]{3}[.!])\s+(?=[A-ZÄÖÜ][a-zäöü])/); if (saetze.length >= 3 && !/\b(?:ca|min|std|evtl|bzw|ggf|inkl|geh|gestr|gr)\.\s*$/i.test(saetze.slice(0, -1).join("\n"))) r.steps = saetze.map(function (x) { return x.trim(); }).filter(Boolean); }
     r.ingredients.forEach(function (i) { if (i.note && /^\(?(?:das )?(?:rezept|recipe|link)\b.*\b(?:video|reel|profil|profile|bio|blog|feed|kanal|channel|highlights?|beitrag|post)\b/i.test(i.note)) i.note = ""; });
     // Schlusszeilen ohne Menge sind keine Zutat („Speicher dir den Beitrag ab“, „Mein Topf: https://…“)
     r.ingredients = r.ingredients.filter(function (i) { var roh = String(i.raw || i.name);
@@ -3915,7 +4046,8 @@
     // „Tipp: …“, „Dazu passt …“: zu den Tipps statt zu den Schritten
     var tippS = []; r.steps = r.steps.filter(function (st) { if (/^(?:tipps?|tip|hinweis|note|info|gut zu wissen)\s*:|^dazu (?:pass(?:t|en)|schmeckt)\b|^(?:das )?passt (?:gut |super |perfekt )?(?:zu|mit)\b/i.test(st)) { tippS.push(st.replace(/^(?:tipps?|tip)\s*:\s*/i, "")); return false; } return true; });
     var tp = uniq(tippsAus(input.caption).concat((r.blogTipps || "").split("\n"), blogKarte ? tippsAus(blogKarte.text) : [], tippS)).filter(Boolean).slice(0, 10); if (tp.length) r.tipps = tp; delete r.blogTipps;
-    r.steps = r.steps.filter(function (st) { return !(fremderSatz(st) || !r.fremd && ohneKochbezug(st, r)) || !!(LERN && LERN.istSchritt[lernNorm(st)]); });
+    if (ABGESCHNITTEN.test(String(input.caption || "").trim()) && !(input.blogHtml || input.blogJson || input.commentText || input.transcript || input.ocrText)) r.abgeschnitten = true;
+    r.steps = r.steps.filter(function (st) { return !(NUR_PORTION.test(clean(st)) || fremderSatz(st) || !r.fremd && ohneKochbezug(st, r)) || !!(LERN && LERN.istSchritt[lernNorm(st)]); });
     r.steps = r.steps.filter(function (st, i) { return !/^## /.test(st) || (r.steps[i + 1] && !/^## /.test(r.steps[i + 1])); });
     produkteAllgemein(r, profil);
     var folge = !input.teil && titelAusBeitrag(input.caption, r); if (folge) { r.title = folge === folge.toUpperCase() || folge === folge.toLowerCase() ? folge.toLowerCase().replace(/(^|[\s-])([a-z])(?=[a-z]{2})/g, function (_, a, b) { return a + b.toUpperCase(); }) : folge; r.titleOriginal = null; r.titleGuessed = false; r.dishTitle = ""; r.titelSignal = ""; r.hashtagTitle = ""; }
@@ -5023,6 +5155,31 @@
   // ---------------------------------------------------------------------------
   // Regel R7 (mit Jakob, 21.10.): mehrere Rezepte in einem Beitrag. Steht jedes Rezept mit eigener Überschrift
   // („Whipped tofu RECIPE (4 servings …):“) im Text, werden die Teile zurückgegeben; sonst nur die Anzahl („Top 5 Rezepte“).
+  // Zwei vollständige Rezepte hintereinander: jeder Teil hat einen Namen, Zutaten und eine eigene Zubereitung. „Teig“ und „Füllung“ sind Teile eines Rezepts.
+  var KOPF_ZUT = /^(?:zutaten(?:liste)?|du brauchst|das brauchst du|ihr braucht|ingredients|you(?:'ll| will)? need)\b[^.!?]{0,40}$/i, KOPF_ZUB = /^(?:zubereitung|anleitung|so geht(?:['’]?s| es)|so wird['’]?s gemacht|schritte|instructions|directions|method|steps|preparation)\b[^.!?]{0,25}$/i;
+  var TEIL_NAME = /(?:^|[\s-])(?:teig|hefeteig|mürbeteig|füllung|soße|sauce|sosse|dressing|topping|creme|crème|glasur|guss|boden|belag|streusel|marinade|garnitur|deko|beilage|dough|filling|frosting|glaze|crust|base|icing|gewürzmischung|variante|tipps?|schritt|step|tag|day|servieren|serving)(?:\s|:|$)|^(?:für|for)\s+(?:den|die|das|the)\b/i;
+  function rezeptBloecke(lines) {
+    var L = lines.map(function (l) { var roh = clean(stripEmoji(l).replace(/[\u20E3\uFE0F]/g, "").replace(BULLET_RE, "")); return { roh: roh, ohne: roh.replace(/^(?:(?:rezept|recipe|nr\.?|nummer)\s*)?(?:#\s*)?\d{1,2}\s*(?:[.):–-]\s*|\s+(?=[A-ZÄÖÜ]))/i, "").replace(/\s*:$/, ""), nr: /^(?:(?:rezept|recipe|nr\.?|nummer)\s*)?(?:#\s*)?\d{1,2}\s*(?:[.):–-]|\s+(?=[A-ZÄÖÜ]))/i.test(roh) || /^\s*\d\uFE0F?\u20E3/.test(l) }; });
+    var neben = function (x) { return !x || /^(?:für|for|serves|makes|ergibt)\b.{0,30}$|^\d{1,2}\s*(?:portionen|personen|servings)|(?:min(?:uten)?|std|minutes)\.?\)?$/i.test(x); };
+    var name = function (i) { var x = L[i].ohne, w = x.split(/\s+/); return x.length >= 3 && x.length <= 60 && w.length <= 8 && !/[.!?…]$/.test(L[i].roh) && !KOPF_ZUT.test(x) && !KOPF_ZUB.test(x) && !TEIL_NAME.test(x) && !/^[#@]/.test(L[i].roh) && !ganzerSchritt(x) && /^[^a-zäöü]/.test(x) && !readQuantityEcht(x) ; };
+    var zutat = function (i) { return !!(L[i] && L[i].roh && readQuantityEcht(L[i].roh) && !/^\d{1,2}[.)]\s/.test(L[i].roh) && L[i].roh.split(/\s+/).length <= 9); };
+    var start = [];
+    // a) jede Zutaten-Überschrift nach einer Zubereitung beginnt ein neues Rezept, wenn direkt davor ein Name steht
+    var zk = [], offen = true, sprache = null, nurEine = true;
+    L.forEach(function (z, i) { if (KOPF_ZUB.test(z.roh)) offen = true; else if (KOPF_ZUT.test(z.roh)) { var en = /^(?:ingr|you)/i.test(z.roh); if (sprache != null && sprache !== en) nurEine = false; sprache = en; if (offen) { zk.push(i); offen = false; } } });
+    if (zk.length >= 2 && nurEine) {
+      zk.forEach(function (i, k) { var j = i - 1; while (j >= 0 && neben(L[j].roh)) j--; if (!k) while (j > 0 && !name(j)) j--; if (j >= 0 && name(j)) start.push(j); });
+      if (start.length !== zk.length) start = [];
+    }
+    // b) ohne Überschriften: nummerierte Namen, unter denen gleich die Zutaten stehen
+    if (!start.length) {
+      L.forEach(function (z, i) { if (!z.nr || !name(i)) return; var j = i + 1; while (j < L.length && (neben(L[j].roh) && !zutat(j) || KOPF_ZUT.test(L[j].roh))) j++; if (zutat(j) && (zutat(j + 1) || zutat(j + 2))) start.push(i); });
+    }
+    if (start.length < 2) return null;
+    var teile = start.map(function (i, k) { return { titel: L[i].ohne, text: [L[i].ohne].concat(lines.slice(i + 1, k + 1 < start.length ? start[k + 1] : lines.length)).join("\n").trim() }; });
+    var voll = teile.every(function (t) { var l = t.text.split("\n").slice(1).filter(function (x) { return x.trim(); }); return l.some(function (x) { return KOPF_ZUB.test(clean(stripEmoji(x))); }) || l.some(function (x) { return !readQuantityEcht(clean(stripEmoji(x))) && ganzerSchritt(x); }); });
+    return voll ? teile : null;
+  }
   function mehrereRezepte(text) {
     var lines = String(text || "").split("\n"), kopf = [];
     lines.forEach(function (l, i) {
@@ -5030,6 +5187,7 @@
       if (m && !/^(the|my|this|full|written|das|mein|dieses)\b/i.test(m[1])) kopf.push({ i: i, titel: m[1] });
     });
     if (kopf.length >= 2) return { anzahl: kopf.length, teile: kopf.map(function (h, k) { return { titel: h.titel, text: lines.slice(h.i, k + 1 < kopf.length ? kopf[k + 1].i : lines.length).join("\n") }; }) };
+    var teile = rezeptBloecke(lines); if (teile) return { anzahl: teile.length, teile: teile };
     var m2 = lower(String(text || "").split("\n").slice(0, 5).join(" ")).match(/\b(?:top\s*)?(\d{1,2})\s+(?:[a-zäöü]+\s+)?(?:recipes|rezepte)\b/);
     if (m2 && +m2[1] >= 2 && +m2[1] <= 12) return { anzahl: +m2[1], teile: [] };
     return null;
@@ -6353,7 +6511,7 @@
   function recipeId(r) {
     var sc = shortcodeOf(r.source && r.source.url);
     if (sc) return "ig:" + sc + (r.teil ? "#" + r.teil : "");
-    if (r.source && r.source.blogUrl) return "web:" + String(r.source.blogUrl).replace(/^https?:\/\/(www\.)?/, "").replace(/[?#].*$/, "").replace(/\/$/, "");
+    if (r.source && r.source.blogUrl) return "web:" + String(r.source.blogUrl).replace(/^https?:\/\/(www\.)?/, "").replace(/[?#].*$/, "").replace(/\/$/, "") + (r.teil ? "#" + r.teil : "");
     return "t:" + normName(r.title || "").replace(/\s+/g, "-");
   }
 

@@ -312,6 +312,22 @@
   {
    "name": "Ein Reiter „Kombüse“: Kategorien zum Wischen, Suche mit Kacheln hinter der Lupe",
    "merkmal": "function suchSeite"
+  },
+  {
+   "name": "Import: Ernährung und Allergene je Zutat (Eiweiß, Guanciale, Austernsauce …), Schritte ohne Punkt, Zahlwörter, Italienisch, abgeschnittene Texte",
+   "merkmal": "cevapcici"
+  },
+  {
+   "name": "Zwei Rezepte in einem eingefügten Text werden erkannt und einzeln gespeichert",
+   "merkmal": "das brauchst du|ihr braucht|ingredients"
+  },
+  {
+   "name": "Bearbeiten: Gruppen bleiben, Neues kommt trotz eigener Änderungen dazu, ehrliche Meldung",
+   "merkmal": "Nichts Neues gefunden"
+  },
+  {
+   "name": "Foto: zwei Spalten werden getrennt gelesen",
+   "merkmal": "function spalten("
   }
  ]
 }
