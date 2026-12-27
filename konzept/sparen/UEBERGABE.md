@@ -73,3 +73,10 @@ Status der Empfehlung: `empfehlung`, `zu-knapp`, `zu-wenig-preise`, `lieblingsla
 
 ## Später
 Wochendatei über Jakobs Server (nur erlaubte Quellen, je Kette ein Schalter), dann Vertrag mit einem Prospekt-Partner. Die Rechercheberichte mit allen Quellen hat Jakob als Datei; sie liegen absichtlich nicht im öffentlichen Projekt.
+
+## Weitere Wege (27.12.2026, abends)
+- **dm:** offizieller KI-Zugang `https://mcp.dm.de/mcp`, ohne Anmeldung, höchstens 15 Treffer je Suche, Preis, Packung, Strichcode, nur Online-Preise. Aus der Web-App nicht direkt erreichbar (kein CORS), also Server oder Kurzbefehl. Eigene Nutzungsregeln nicht gefunden.
+- **Eigener Server:** nur privat, für dm, ALDI Nord, ALDI SÜD, Globus, Combi. Regeldatei beachten, ehrlicher Name, langsam, bei Ablehnung aufhören. Preisdatei nie über GitHub Pages. Weitergabe an andere erst mit Erlaubnis. Wartet auf Freigabe.
+- **Schätzregel „wie ALDI“:** 35 von 43 Eigenmarken-Paaren gleich (81 %, Bereich 67 bis 90 %); zu wenig Daten für EDEKA, Kaufland, NORMA. Immer als „geschätzt“ zeigen, nie Grund für einen Laden-Rat.
+- **Nicht:** EDEKA und marktguru auslesen, Sperren umgehen, sich als App oder Browser tarnen.
+- **Offen:** Speichern von Kette und Woche je Preis (nur auf dem Gerät) braucht die Zustimmung.
