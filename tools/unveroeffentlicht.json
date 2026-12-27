@@ -360,6 +360,10 @@
   {
    "name": "Barcode: Packungsgröße eintragen, mehrere Packungen, Eier in Stück, Dosen abgetropft; Vorrat zeigt die Restmenge",
    "merkmal": "bar-anzahl"
+  },
+  {
+   "name": "Kassenbon: Bon im Foto finden und gerade rücken, mehrfach lesen, Mengen und Rabatte zuordnen, Summe als Gegenprobe",
+   "merkmal": "function bonFotoBild"
   }
  ]
 }

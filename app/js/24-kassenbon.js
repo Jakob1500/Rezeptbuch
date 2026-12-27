@@ -23,25 +23,32 @@
   }
   function bonFoto(f) {
     var url = URL.createObjectURL(f), img = new Image(), lauf = UI.bonLauf = Date.now(), w = null, uhr = null;
-    sheet('<h2>Bon wird gelesen …</h2><p id="bonstand" role="status">Das dauert ein paar Sekunden. Beim ersten Mal lädt die App dafür einmalig etwa 5 MB.</p><button class="btn soft" data-a="bon-stopp">Abbrechen</button>');
+    sheet('<h2>Bon wird gelesen …</h2><p id="bonstand" role="status">Das dauert etwa 10 bis 20 Sekunden. Beim ersten Mal lädt die App dafür einmalig etwa 5 MB.</p><button class="btn soft" data-a="bon-stopp">Abbrechen</button>');
     function ende() { clearTimeout(uhr); if (w) w.terminate(); w = null; UI.bonWorker = null; }
     function schief(t) { ende(); if (UI.bonLauf !== lauf) return; sheet('<h2>Das hat nicht geklappt</h2><p>' + esc(t) + '</p><button class="btn accent" data-a="bon">Noch einmal</button><button class="btn soft" data-a="bon-text">Text selbst einsetzen</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>'); }
     img.onerror = function () { URL.revokeObjectURL(url); schief("Das Bild lässt sich nicht öffnen."); };
     img.onload = function () {
-      URL.revokeObjectURL(url); var c; try { c = bonBild(img); } catch (e) { schief("Das Bild ist zu groß für den Speicher."); return; } img.onerror = img.onload = null; img.removeAttribute("src");
-      c.toBlob(function (bl) { c.width = c.height = 1; if (!bl) { schief("Das Bild lässt sich nicht lesen."); return; } bl.arrayBuffer().then(function (buf) {
-        if (UI.bonLauf !== lauf) return; var psm = 6, erst = null;
-        try { w = UI.bonWorker = new Worker(BON_ORDNER + "bon-leser.js"); } catch (e) { schief("Die Texterkennung startet auf diesem Gerät nicht."); return; }
-        uhr = setTimeout(function () { schief("Das Lesen dauert zu lange. Bitte mit gutem Licht noch einmal."); }, 90000);
-        w.onerror = function () { schief(navigator.onLine ? "Die Texterkennung startet gerade nicht." : "Für das erste Mal braucht die App kurz Internet."); };
-        w.onmessage = function (ev) {
-          if (UI.bonLauf !== lauf) { ende(); return; } if (ev.data.fehler) { schief(navigator.onLine ? "Die Texterkennung startet gerade nicht." : "Für das erste Mal braucht die App kurz Internet."); return; }
-          if (ev.data.text == null) return; var b = V.bonLesen(ev.data.text, NW.zutaten || NW, true);
-          if (psm === 6) { erst = b; psm = 4; w.postMessage({ bild: buf, psm: 4 }); return; } // zweiter Durchgang mit anderer Seitenaufteilung findet übersehene Zeilen
-          b = V.bonDazu(erst, b); b.unbekannt = b.unbekannt.filter(function (x) { return !b.laden || V.ladenErkennen(x) !== b.laden; }); ende(); UI.bon = UI.bonPlus ? V.bonDazu(UI.bonPlus, b) : b; UI.bonPlus = null; bonErgebnis();
-        };
-        w.postMessage({ bild: buf, psm: psm });
-      }); }, "image/png");
+      URL.revokeObjectURL(url); img.onerror = img.onload = null;
+      // Bis zu vier Lesungen: verschieden groß und verschieden hart aufbereitet. Geht die Bonsumme auf, ist Schluss.
+      var GAENGE = [[1500, 6, 0], [1100, 4, 1], [1500, 6, 1], [1100, 4, 0]], listen = [], texte = [], n = 0;
+      function fertigLesen() {
+        var tab = NW.zutaten || NW, b = V.bonLesen(V.bonVereinen(listen, tab), tab, true); if (!b.laden) b.laden = V.ladenErkennen(texte.join("\n"));
+        if (!b.stimmt && n < GAENGE.length && !(n >= 2 && !b.artikel.length)) return false;
+        ende(); img.removeAttribute("src"); b.unbekannt = b.unbekannt.filter(function (x) { return !b.laden || V.ladenErkennen(x) !== b.laden; }); UI.bon = UI.bonPlus ? V.bonDazu(UI.bonPlus, b) : b; UI.bonPlus = null; bonErgebnis(); return true;
+      }
+      function weiter() {
+        if (UI.bonLauf !== lauf) { ende(); return; } var g = GAENGE[n++], c, st = $("#bonstand"); if (n > 1 && st) st.textContent = "Ich lese den Bon noch einmal gegen (" + n + ").";
+        try { c = bonFotoBild(img, g[0], g[2]); } catch (e) { schief("Das Bild ist zu groß für den Speicher."); return; }
+        c.toBlob(function (bl) { c.width = c.height = 1; if (!bl) { schief("Das Bild lässt sich nicht lesen."); return; } bl.arrayBuffer().then(function (buf) { if (UI.bonLauf !== lauf || !w) { ende(); return; } w.postMessage({ bild: buf, psm: g[1] }); }); }, "image/png");
+      }
+      try { w = UI.bonWorker = new Worker(BON_ORDNER + "bon-leser.js"); } catch (e) { schief("Die Texterkennung startet auf diesem Gerät nicht."); return; }
+      uhr = setTimeout(function () { if (listen.length) { n = GAENGE.length; fertigLesen(); } else schief("Das Lesen dauert zu lange. Bitte mit gutem Licht noch einmal."); }, 90000);
+      w.onerror = function () { schief(navigator.onLine ? "Die Texterkennung startet gerade nicht." : "Für das erste Mal braucht die App kurz Internet."); };
+      w.onmessage = function (ev) {
+        if (UI.bonLauf !== lauf) { ende(); return; } if (ev.data.fehler) { schief(navigator.onLine ? "Die Texterkennung startet gerade nicht." : "Für das erste Mal braucht die App kurz Internet."); return; }
+        if (ev.data.text == null) return; listen.push(ev.data.zeilen || []); texte.push(ev.data.text); if (n < 2 || !fertigLesen()) weiter();
+      };
+      setTimeout(weiter, 30);
     };
     img.src = url;
   }
@@ -55,9 +62,12 @@
   function bonErgebnis() {
     var b = UI.bon; if (!b) return;
     if (!b.artikel.length) { sheet('<h2>Nichts erkannt</h2><p>Halte die Kamera etwas näher und gerade über den Bon, am besten bei gutem Licht. Lange Bons in zwei Teilen fotografieren.</p><button class="btn accent" data-a="bon">Noch einmal</button><button class="btn soft" data-a="bon-text">Text selbst einsetzen</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>'); return; }
-    sheet('<h2>' + b.artikel.length + ' Artikel erkannt</h2>' + (b.laden ? '<p class="small muted">Laden: ' + esc(b.laden) + '</p>' : '') + '<div class="group bonliste">' + b.artikel.map(function (x, n) {
+    var euro = function (c) { return (c / 100).toFixed(2).replace(".", ",") + " €"; };
+    sheet('<h2>' + b.artikel.length + ' Artikel erkannt</h2>' + (b.laden ? '<p class="small muted">Laden: ' + esc(b.laden) + '</p>' : '') +
+      (b.stimmt ? '<p class="small bonok">' + ic("check") + '<span>Alles gelesen: ' + b.zeilen + ' Zeilen, Summe ' + euro(b.summe) + ' stimmt.</span></p>' : b.zeilen ? '<p class="small muted">' + (b.stimmt === false ? 'Nicht jeder Betrag war lesbar. Schau kurz, ob etwas fehlt.' : 'Ohne Summe kann die App nicht prüfen, ob etwas fehlt.') + '</p>' : '') + '<div class="group bonliste">' + b.artikel.map(function (x, n) {
       return '<div class="row"><span class="main"><span class="title">' + esc(x.name) + '</span><span class="sub">' + esc((x.anzahl > 1 ? x.anzahl + " × " : "") + (x.gang === "Drogerie & Haushalt" ? "" : mengeKurz(x.g, x.gang, x.allgemein || x.name) + " · ") + "Bon: " + x.zeile) + '</span></span><button class="ibtn" data-a="bon-weg" data-n="' + n + '" data-k="' + esc(x.key) + '" aria-label="' + esc(x.name) + ' nicht übernehmen">' + ic("x") + '</button></div>'; }).join("") + '</div>' +
       (b.unbekannt.length ? '<p class="small muted">Nicht zugeordnet – antippen und der App zeigen, was es ist:</p><div class="lmvor">' + b.unbekannt.slice(0, 12).map(function (u, n) { return '<button class="chip" data-a="bon-zuordnen" data-n="' + n + '">' + esc(u) + '</button>'; }).join("") + '</div>' : '') +
+      (b.kein && b.kein.length ? '<p class="small muted">Wohl kein Lebensmittel, bleibt draußen: ' + b.kein.map(esc).join(", ") + '</p>' : '') +
       '<button class="btn accent" data-a="bon-ok">In den Vorrat</button><button class="btn soft" data-a="bon-mehr">Bon geht weiter: noch ein Foto</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>');
   }
   // Eingekauftes übernehmen und auf der Einkaufsliste abhaken

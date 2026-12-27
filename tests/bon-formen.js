@@ -1,0 +1,20 @@
+// Nachgebaute Kassenbons mit erfundenen Preisen, Aufbau wie bei den Ketten (27.12.2026). Soll: Schlüssel → [Anzahl, Gramm oder null, Zeilenbetrag nach Abzug in Cent]
+module.exports = [
+["REWE Menge darunter","REWE Markt GmbH\nEUR\nTOMATEN RISPE 1,74 B\n0,583 kg x 2,99 EUR/kg\nTOFU NATUR 1,98 B\n2 Stk x 0,99\nHAFERDRINK 2,85 B\n3 Stk x 0,95\nBUTTER 1,29 B\nSUMME EUR 7,86",{tomate:[1,583,174],tofu:[2,null,198],hafermilch:[3,null,285],butter:[1,null,129]}],
+["REWE Rabatt unter Artikel","REWE\nEUR\nGOUDA SCHEIBEN 2,49 B\nRABATT 30% -0,75\nSPAGHETTI 500G 1,58 B\n2 Stk x 0,79\nPAYBACK COUPON -0,20\nSUMME EUR 3,12",{gouda:[1,null,174],nudel:[2,500,158]}],
+["EDEKA Menge darüber","EDEKA Muster\nEUR\n2 x 0,99\nG&G H-MILCH 1,5% 1,98 B\nBANANEN 1,20 B\n3 x 0,45\nNATURJOGHURT 1,35 B\n4 x 0,79\nPASSIERTE TOMATEN 3,16 B\nSUMME EUR 7,69",{milch:[2,null,198],banane:[1,null,120],naturjoghurt:[3,null,135],"passierte tomate":[4,null,316]}],
+["Lidl Menge in der Zeile","Lidl\nEUR\nSpaghetti 0,79 x 3 2,37 A\nLidl Plus Rabatt -0,30\nBio Bananen 1,29 A\nPreisvorteil -0,20\nPaprika rot 1,99 A\nzu zahlen 5,15",{nudel:[3,null,207],banane:[1,null,109],paprika:[1,null,199]}],
+["Kaufland Stern","Kaufland\nPreis EUR\nK-Bio Haferflocken\n2 * 0,89 1,78 B\nK-Classic Butter 1,39 B\nKaufland Card XTRA -0,40\nMozzarella\n4 * 0,75 3,00 B\nSumme 5,77",{haferflocken:[2,null,178],butter:[1,null,99],mozzarella:[4,null,300]}],
+["Netto 2x vorn","Netto Marken-Discount\nEUR\n2x Kidneybohnen 1,38 B\nReis Langkorn 1kg 1,49 B\nZucchini 0,89 B\nCoupon 20% -0,18\nSUMME 3,58",{kidneybohne:[2,null,138],reis:[1,1000,149],zucchini:[1,null,71]}],
+["ALDI mit Nummer","ALDI SÜD\nEUR\n812345 Weizenmehl 1kg 1,18 A\n2 x 0,59\n812399 Eier 10er 2,29 A\n812400 Kartoffeln 2,5kg 2,99 A\nSUMME 6,46",{mehl:[2,1000,118],ei:[1,550,229],kartoffel:[1,2500,299]}],
+["dm vorn","dm-drogerie markt\n2x 0,95 dmBio Haferdrink 1,90 2\ndmBio Linsen rot 500g 1,75 2\nSUMME EUR 3,65",{hafermilch:[2,null,190],"rote linse":[1,500,175]}],
+["Gleicher Artikel zweimal","PENNY\nEUR\nQUARK 0,99 B\nZWIEBELN 1KG 1,29 B\nQUARK 0,99 B\nQUARK 0,99 B\nSUMME EUR 4,26",{quark:[3,null,297],zwiebel:[1,1000,129]}],
+["Storno","REWE\nEUR\nBROKKOLI 1,49 B\nLACHSFILET 4,99 B\nSTORNO LACHSFILET -4,99 B\nREIS 1KG 1,79 B\nSUMME EUR 3,28",{brokkoli:[1,null,149],reis:[1,1000,179]}],
+["Angebot im Namen","NORMA\nEUR\nAKTION SCHLAGSAHNE 0,99 B\nANGEBOT ERDBEEREN 500G 2,49 B\nSPARPREIS JOGHURT 1,96 B\n4 x 0,49\nSUMME 5,44",{schlagsahne:[1,null,99],erdbeere:[1,500,249],joghurt:[4,null,196]}],
+["Pfand und Menge","REWE\nEUR\nAPFELSAFT 1L 2,58 B\n2 Stk x 1,29\nPFAND 0,25 EURO 0,50 B\n2 Stk x 0,25\nKAROTTEN 1KG 1,19 B\nLEERGUT -3,25 B\nSUMME EUR 1,02",{apfelsaft:[2,1000,258],"möhre":[1,1000,119]}],
+["Gewicht vor dem Namen","EDEKA\nEUR\n0,412 kg x 9,90 EUR/kg\nHACKFLEISCH GEM. 4,08 B\n1,204 kg x 1,99 EUR/kg\nAEPFEL BRAEBURN 2,40 B\nSUMME EUR 6,48",{hackfleisch:[1,412,408],apfel:[1,1204,240]}],
+["Mehrfachkauf-Rabatt","Netto\nEUR\nTOMATEN GEHACKT 400G 0,69 B\nTOMATEN GEHACKT 400G 0,69 B\nTOMATEN GEHACKT 400G 0,69 B\n3 FUER 2 -0,69\nSUMME 1,38",{dosentomaten:[3,400,138]}],
+["Zwölfer und Packs","Kaufland\nEUR\nMINERALWASSER 6X1,5L 2,34 B\nPFAND 1,50 B\nEIER 6ER 1,59 B\nJOGHURT 4X150G 1,19 B\nSUMME 6,62",{mineralwasser:[1,9000,234],ei:[1,330,159],joghurt:[1,600,119]}],
+["Zweimal gewogen","EDEKA\nEUR\n0,512 kg x 1,99 EUR/kg\nBANANEN 1,02 B\n0,300 kg x 1,99 EUR/kg\nBANANEN 0,60 B\nSUMME EUR 1,62",{banane:[1,812,162]}],
+["ALDI Nord wie im echten Aufbau","ALDI\n2 x 5,00 €\nGARTENLAMPE 10,00 € 2\n3 x 0,55 €\nKIWIS GOLD 1,65 € 1\n0,350 kg x 2,20 €/kg\nNEKTARINEN KG-WARE 0,77 € 1\nCHERRYRISPENTOMATEN 20 1,89 € 1\nKÜRBISKERN-BRÖTC 0,45 € 1\nMILRAM AUFLAUFLIEBE 1,09 € 1\nJOGHURT 3,5% 0,85 € 1\nAVOCADOS STÜCK 1,09 € 1\nZU ZAHLEN 17,79 €\nMWST NETTO MWST-BETRAG BRUTTO\n1 7,00% 7,28 0,51 7,79\n2 19,00% 8,40 1,60 10,00",{kiwi:[3,70,165],nektarine:[1,350,77],tomate:[1,null,189],"brötche":[1,50,45],"reibekäse":[1,null,109],joghurt:[1,null,85],avocado:[1,150,109]}],
+];

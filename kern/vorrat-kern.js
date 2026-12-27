@@ -175,7 +175,7 @@
   var BON_ENDE = /^\W*(summe|gesamt(betrag|summe)?|total|zu zahlen|zwischensumme|se-summe|betrag)\b/i;
   var BON_KEIN = /\b(pfand|leergut|einweg|mehrweg|rabatt|coupon|payback|bonus|punkte|gutschein|tragetasche|tüte|beutel gross|papiertasche|steuer|mwst|ust|netto|brutto|bar|geg\.|gegeben|rückgeld|wechselgeld|girocard|visa|mastercard|ec-?karte|kartenzahlung|kreditkarte|terminal|beleg|bon-?nr|kasse|bediener|markt|filiale|datum|uhrzeit|uhr|tse|signatur|seriennummer|transaktion|trace|vielen dank|danke|tel\.?|telefon|straße|str\.|www\.|öffnungszeiten|kundenbeleg|uid|steuer-?nr|preisvorteil|ersparnis|autorisierung|contactless|kontaktlos)\b/i;
   var MARKEN = /\b(ja!?|rewe|bio|beste wahl|feine welt|k-?bio|k-?classic|k-?take|gut ?& ?günstig|g ?& ?g|edeka|alnatura|dennree|demeter|naturland|bioland|milbona|vemondo|my vay|mein veggie tag|milsani|gutbio|gut bio|penny|food for future|barilla|de cecco|oatly|alpro|vly|simply v|rügenw(alder)?|taifun|dmbio|dm bio|enerbio|mutti|oro di parma|bonduelle|iglo|frosta|dr\.? ?oetker|ostmann|fuchs|hela|kühne|knorr|maggi|san lucar|chiquita|vegan[a-z]*|vegetar[a-z]*|veggie|natur|naturell|frisch[a-z]*|lose|stück|stk|st|kl\.?\s*[i1]+|qs|xxl|xl|sb|vlog|fair ?trade|mild|classic|klassisch|original|premium|ital(ienisch)?|deutsch(land)?|spanien|holland|niederlande)\b\.?/gi;
-  var KURZ = [[/\bs(ü|ue)(ß|ss)kart\w*\.?/i, "Süßkartoffeln"], [/\bveg\w*\.?\b.*\bhack\w*|\bhack\w*\b.*\bveg\w*/i, "Veganes Hack"], [/\bsp\.?\s*kart(off?|offeln?)?\b\.?/i, "Kartoffeln"], [/\b(speise)?kart(off?|\.)(?!e)\.?/i, "Kartoffeln"], [/\bkaro?tt\b\.?/i, "Karotten"], [/\bzwieb\b\.?/i, "Zwiebeln"], [/\btom\.?\s*(pass|passiert)\w*\.?|\bpass\w*\.?\s*tom\w*\.?|\bpassata\b/i, "passierte Tomaten"], [/\btom(at)?\.?\s*(st(ü|u)?(ck)?|stückig|gehackt|geh)\w*\.?/i, "stückige Tomaten"], [/\btomatenm\w*\.?/i, "Tomatenmark"], [/\b(rispen|strauch|cherry|cocktail|kirsch)[\s-]*tom\w*\.?/i, "Tomaten"], [/\btom\b\.?/i, "Tomaten"], [/\bchamp(ig)?\b\.?/i, "Champignons"], [/\bjogh?\b\.?/i, "Joghurt"], [/\bh-?milch\b|\bvollm(ilch)?\b\.?|\bfrischm(ilch)?\b\.?/i, "Milch"], [/\bhafer(dr(ink)?|milch)\b\.?|\bhafer\s+(barista|drink|voll)\b/i, "Hafermilch"], [/\bsoja(dr(ink)?|milch)\b\.?|\bsoya\s+(drink)?/i, "Sojamilch"], [/\bkicher(erb?|erbs)?\b\.?/i, "Kichererbsen"], [/\bkidn(ey)?(b|bohn)?\b\.?/i, "Kidneybohnen"], [/\bhaferfl(ock)?\b\.?/i, "Haferflocken"], [/\bspagh?(etti)?\b\.?/i, "Spaghetti"], [/\bbasm(ati)?\b\.?(\s*reis)?/i, "Basmatireis"], [/\bweizenm(ehl)?\b\.?/i, "Weizenmehl"], [/\bsal(at)?\s*gurken?\b|\bschlangeng\w*/i, "Gurke"], [/\bpaprika\s*(rot|gelb|grün|mix|tricolor|ampel)\b/i, "Paprika"], [/\bknobl\b\.?/i, "Knoblauch"], [/\bbana?n?\b\.?/i, "Bananen"], [/\bzitr\b\.?/i, "Zitronen"], [/\bblattsp(inat)?\b\.?/i, "Spinat"], [/\bkokosm(ilch)?\b\.?/i, "Kokosmilch"], [/\brapsö?l?\b/i, "Rapsöl"], [/\boliven(ö|oe)?l?\b\.?/i, "Olivenöl"], [/\bsonnenbl\w*\.?\s*öl\b/i, "Sonnenblumenöl"], [/\bräucherto?f?u?\b/i, "Räuchertofu"], [/\bmozz(arella)?\b\.?/i, "Mozzarella"], [/\beier\b.*$/i, "Eier"], [/\bschlags(ahne)?\b\.?/i, "Schlagsahne"], [/\bkichererb\w*/i, "Kichererbsen"], [/\bsüßkart\w*\.?/i, "Süßkartoffeln"]];
+  var KURZ = [[/\bbr(ö|oe)t(c|ch|chen)?\b\.?|\bsemmel\w*/i, "Brötchen"], [/\b(cherry|cocktail|kirsch|mini|romana?|datt?el|strauch)?[\s-]?rispen[\s-]?tom\w*\.?|\b(cherry|cocktail|datt?el)[\s-]?tom\w*\.?/i, "Tomaten"], [/\blinsen?\s+rot\w*/i, "Rote Linsen"], [/\bs(ü|ue)(ß|ss)kart\w*\.?/i, "Süßkartoffeln"], [/\bveg\w*\.?\b.*\bhack\w*|\bhack\w*\b.*\bveg\w*/i, "Veganes Hack"], [/\bsp\.?\s*kart(off?|offeln?)?\b\.?/i, "Kartoffeln"], [/\b(speise)?kart(off?|\.)(?!e)\.?/i, "Kartoffeln"], [/\bkaro?tt\b\.?/i, "Karotten"], [/\bzwieb\b\.?/i, "Zwiebeln"], [/\btom\.?\s*(pass|passiert)\w*\.?|\bpass\w*\.?\s*tom\w*\.?|\bpassata\b/i, "passierte Tomaten"], [/\btom(at)?\.?\s*(st(ü|u)?(ck)?|stückig|gehackt|geh)\w*\.?/i, "stückige Tomaten"], [/\btomatenm\w*\.?/i, "Tomatenmark"], [/\b(rispen|strauch|cherry|cocktail|kirsch)[\s-]*tom\w*\.?/i, "Tomaten"], [/\btom\b\.?/i, "Tomaten"], [/\bchamp(ig)?\b\.?/i, "Champignons"], [/\bjogh?\b\.?/i, "Joghurt"], [/\bh-?milch\b|\bvollm(ilch)?\b\.?|\bfrischm(ilch)?\b\.?/i, "Milch"], [/\bhafer(dr(ink)?|milch)\b\.?|\bhafer\s+(barista|drink|voll)\b/i, "Hafermilch"], [/\bsoja(dr(ink)?|milch)\b\.?|\bsoya\s+(drink)?/i, "Sojamilch"], [/\bkicher(erb?|erbs)?\b\.?/i, "Kichererbsen"], [/\bkidn(ey)?(b|bohn)?\b\.?/i, "Kidneybohnen"], [/\bhaferfl(ock)?\b\.?/i, "Haferflocken"], [/\bspagh?(etti)?\b\.?/i, "Spaghetti"], [/\bbasm(ati)?\b\.?(\s*reis)?/i, "Basmatireis"], [/\bweizenm(ehl)?\b\.?/i, "Weizenmehl"], [/\bsal(at)?\s*gurken?\b|\bschlangeng\w*/i, "Gurke"], [/\bpaprika\s*(rot|gelb|grün|mix|tricolor|ampel)\b/i, "Paprika"], [/\bknobl\b\.?/i, "Knoblauch"], [/\bbana?n?\b\.?/i, "Bananen"], [/\bzitr\b\.?/i, "Zitronen"], [/\bblattsp(inat)?\b\.?/i, "Spinat"], [/\bkokosm(ilch)?\b\.?/i, "Kokosmilch"], [/\brapsö?l?\b/i, "Rapsöl"], [/\boliven(ö|oe)?l?\b\.?/i, "Olivenöl"], [/\bsonnenbl\w*\.?\s*öl\b/i, "Sonnenblumenöl"], [/\bräucherto?f?u?\b/i, "Räuchertofu"], [/\bmozz(arella)?\b\.?/i, "Mozzarella"], [/\beier\b.*$/i, "Eier"], [/\bschlags(ahne)?\b\.?/i, "Schlagsahne"], [/\bkichererb\w*/i, "Kichererbsen"], [/\bsüßkart\w*\.?/i, "Süßkartoffeln"]];
   function titel(s) { return s.toLowerCase().replace(/(^|[\s-])([a-zäöü])/g, function (_, a, b) { return a + b.toUpperCase(); }); }
   function mengeText(s) {
     var m = String(s || "").match(/(?:(\d+)\s*[x×]\s*)?(\d+(?:[.,]\d+)?)\s*(kg|g|gr|ml|cl|l|liter)\b/i); if (!m) return null;
@@ -207,7 +207,7 @@
   }
   // Bons schreiben oft ohne Umlaute: RAEUCHERTOFU, SUESSKARTOFFELN, OLIVENOEL
   function umlaute(t) {
-    return t.replace(/oel\b/gi, "öl").replace(/\b(r|kn|h|k|m|br|w|s|gem|gew|t|f|b|kr|sch|gr|g|d|sp|st)(ae|oe|ue)(?=[a-z]{2})/gi, function (_, a, u) { return a + { ae: "ä", oe: "ö", ue: "ü" }[u.toLowerCase()]; })
+    return t.replace(/oel\b/gi, "öl").replace(/\b(ae)(?=pf|hr)/gi, "Ä").replace(/br(oe)t/gi, "bröt").replace(/\b(r|kn|h|k|m|br|w|s|gem|gew|t|f|b|kr|sch|gr|g|d|sp|st)(ae|oe|ue)(?=[a-z]{2})/gi, function (_, a, u) { return a + { ae: "ä", oe: "ö", ue: "ü" }[u.toLowerCase()]; })
       .replace(/süss/gi, "süß").replace(/gem(ue)se/gi, "gemüse").replace(/gew(ue)rz/gi, "gewürz").replace(/weiss/gi, "weiß").replace(/n(ue)sse/gi, "nüsse").replace(/m(ue)sli/gi, "müsli").replace(/gr(ue)n/gi, "grün").replace(/ger(ae)uch/gi, "geräuch").replace(/m(oe)hren/gi, "möhren").replace(/\b(soja|hafer|mandel|kokos|vollkorn|dinkel|weizen|roggen|reis|erdnuss|kräuter|tomaten)\s+(joghurt|milch|drink|nudeln|mehl|flocken|öl|butter|mus|quark|mark)\b/gi, function (_, a, b) { return a + b.toLowerCase(); });
   }
   /** Artikelname (Bon oder Produktname) → { key, name, gang, g } oder null, wenn kein bekanntes Lebensmittel. */
@@ -244,7 +244,8 @@
         if (!bekannt) continue;
         if (/^(natur|bio|rot|mix)$/i.test(i.name)) continue;
         i.raw = roh; if (/\b(dose|konserve|stückig|gehackt|geschält)/i.test(roh + " " + i.name)) i.unit = "Dose";
-        var key = schluessel(i), gang = /(keks|kekse|riegel)$/i.test(i.name) ? "Süßes & Snacks" : i.aisle !== "Sonstiges" ? i.aisle : (K.einkaufsGang ? K.einkaufsGang(i.name) : "Sonstiges");
+        var key = schluessel(i), gang = /(keks|kekse|riegel)$/i.test(i.name) ? "Süßes & Snacks" : /laugen|brezel|brötchen|croissant|baguette|ciabatta/i.test(i.name) ? "Brot & Backwaren" : i.aisle !== "Sonstiges" ? i.aisle : (K.einkaufsGang ? K.einkaufsGang(i.name) : "Sonstiges");
+        var er = !g && key === "ei" && roh.match(/\b(\d{1,2})\s*(?:er|stk|stück|st)\b/i); if (er) g = packMenge(er[1] + " Stück", key, tabelle); // „EIER 10ER“
         g = abgetropft(key, g); // Dose: auf dem Bon steht das Füllgewicht, gerechnet wird abgetropft
         return { key: key, name: anzeige(key, i.name), gang: gang, g: g };
       }
@@ -262,8 +263,18 @@
     return "";
   }
   // Zweites Foto desselben Bons: Doppeltes aus der Überlappung nicht noch einmal zählen
-  function bonDazu(a, b) { var da = {}; a.artikel.forEach(function (x) { da[x.key] = 1; }); return { artikel: a.artikel.concat(b.artikel.filter(function (x) { return !da[x.key]; })), unbekannt: a.unbekannt.concat(b.unbekannt.filter(function (x) { return a.unbekannt.indexOf(x) === -1; })), uebersprungen: a.uebersprungen + b.uebersprungen, laden: a.laden || b.laden }; }
+  function bonDazu(a, b, gleich) { if (gleich && (a.stimmt || b.stimmt)) return a.stimmt ? a : b; /* gleiches Foto, Summe geht auf: diese Lesung ist vollständig */ var da = {}; a.artikel.forEach(function (x) { da[x.key] = 1; }); return { artikel: a.artikel.concat(b.artikel.filter(function (x) { return !da[x.key]; })), unbekannt: a.unbekannt.concat(b.unbekannt.filter(function (x) { return a.unbekannt.indexOf(x) === -1; })), kein: (a.kein || []).concat((b.kein || []).filter(function (x) { return (a.kein || []).indexOf(x) === -1; })), uebersprungen: a.uebersprungen + b.uebersprungen, laden: a.laden || b.laden, stimmt: null }; }
+  // Einzeln verkauft (eine Avocado, drei Kiwis, ein Brötchen): Stückgewicht statt ganzer Packung; bei Netz-Ware entscheidet der Preis je Stück (Cent)
+  function einzeln(a, je, tabelle) {
+    if (/laugen|brezel|brötche|croissant/.test(a.key)) return je <= 120 ? packMenge("1 Stück", a.key, tabelle) || 80 : null;
+    if (/^(avocado|mango|gurke|aubergine|kohlrabi|blumenkohl|brokkoli|ananas|granatapfel|kopfsalat|eisbergsalat|grapefruit)$/.test(a.key) || /\b(stück|stk)\b/i.test(a.zeile) || /^(kiwi|zitrone|limette|orange|paprika|zucchini)$/.test(a.key) && je <= 80) return packMenge("1 Stück", a.key, tabelle);
+    return null;
+  }
+  /** Mehrere Lesungen eines Fotos → Text; siehe bon-kern.js */
+  function bonVereinen(listen, tabelle) { return BK.vereinen(listen, function (n) { return !!(haushalt(n) || artikel(n, tabelle)); }); }
+  var BK = null; function mitBon(b) { BK = b; return api; } // bon-kern.js: ordnet Mengen, Rabatte und Storno den richtigen Zeilen zu
   function bonLesen(text, tabelle, foto) {
+    var g = BK ? BK.glaetten(text) : null, laden = ladenErkennen(text); if (g && g.posten.length) text = g.text; else g = null;
     var out = [], unbekannt = [], idx = {}, letzte = null, fertig = false, skip = 0;
     String(text || "").replace(/\r/g, "").split("\n").forEach(function (z) {
       z = z.replace(/\s+/g, " ").trim(); if (!z || fertig) return;
@@ -276,6 +287,7 @@
       if (/^\d{5}\s+[A-ZÄÖÜ]/i.test(z) || /(straße|strasse|str\.|weg|platz|allee)\s*\d+/i.test(z)) return;
       if (BON_ENDE.test(z) && (out.length || unbekannt.length)) { fertig = !/^\W*zwischensumme/i.test(z); return; }
       // Folgezeile: „2 Stk x 0,99“, „0,532 kg x 2,99 EUR/kg“, „2 x 1,19“
+      if (/\s-\d{1,3}[.,]\d{2}\s*(€|EUR)?\s*[A-F0-9]?\s?\*?$/i.test(z)) { skip++; return; } // Abzug, kein Artikel
       var folge = z.match(/^(\d+(?:[.,]\d+)?)\s*(stk\.?|st\.?|stück|kg|g)?\s*(?:[x×*]|à)\s*\d+[.,]\d{2}\b/i);
       if (folge) {
         var v = parseFloat(folge[1].replace(",", ".")); if (letzte) { if (/kg/i.test(folge[2] || "")) letzte.g = Math.round(v * 1000); else if (/^g$/i.test(folge[2] || "")) letzte.g = Math.round(v); else if (v >= 1 && v <= 30) letzte.anzahl = Math.round(v); } return;
@@ -290,10 +302,15 @@
       if (a && a.drogerie && !KEIN_VORRAT.test(name)) { a = eigenes(name, "Drogerie & Haushalt"); a.g = null; a.haushalt = true; }
       if (foto && a && !/\d[.,]\s?\d{2}/.test(z) && /^(ei|bier|knochen|rum)$/.test(a.key)) return;
       if (!a) { if (name.replace(/[^A-Za-zÄÖÜäöüß]/g, "").length > 4 && !/\sx$/i.test(name)) unbekannt.push(name); letzte = null; return; } if (a.drogerie) { skip++; letzte = null; return; }
-      if (idx[a.key]) { idx[a.key].anzahl += n; if (a.g) idx[a.key].g = a.g; letzte = null; return; }
+      if (idx[a.key]) { var vor = idx[a.key]; if (vor.zeile !== name) { if (vor.allgemein) vor.name = vor.allgemein; if (!name.match(/^\W*$/) && vor.zeile.indexOf(name) < 0) vor.auch = (vor.auch || []).concat(name); } vor.anzahl += n; if (a.g) idx[a.key].g = a.g; letzte = null; return; }
       a.anzahl = n; a.zeile = name; if (/\d[.,]\s?\d{2}\s*(€|EUR)?\s*[A-F0-9*]{0,3}\s*[A-F*]?$/i.test(z)) a.preis = true; idx[a.key] = a; out.push(a); letzte = a;
     });
-    return { artikel: out, unbekannt: unbekannt, uebersprungen: skip, laden: ladenErkennen(text) };
+    if (g) out.forEach(function (a) {
+      var alle = g.posten.filter(function (x) { return [a.zeile].concat(a.auch || []).some(function (n) { return x.name.indexOf(n) !== -1; }); });
+      if (alle.length > 1 && alle.every(function (x) { return x.kg; })) { a.g = Math.round(alle.reduce(function (s, x) { return s + x.kg; }, 0) * 1000); a.anzahl = 1; return; } // zweimal gewogen: Gewichte zusammenzählen
+      if (a.g || a.haushalt) return; var p = g.posten.filter(function (x) { return x.name.indexOf(a.zeile) !== -1 && !x.kg; })[0], s = p && einzeln(a, p.c / p.n, tabelle); if (s) { a.g = s; a.stueck = true; } });
+    var kein = g && g.steuer ? unbekannt.filter(function (u) { return g.posten.some(function (p) { return p.st.toUpperCase() === g.steuer && p.name.indexOf(u) !== -1; }); }) : []; // voller Steuersatz: vermutlich kein Lebensmittel
+    return { artikel: out, unbekannt: unbekannt.filter(function (u) { return kein.indexOf(u) === -1 && !(g && g.kopf.some(function (k) { return k.indexOf(u) !== -1; })); }), kein: kein, uebersprungen: skip, laden: laden, posten: g ? g.posten.reduce(function (n, p) { return n + p.n; }, 0) : null, zeilen: g ? g.posten.length : null, summe: g ? g.summe : null, stimmt: g ? g.stimmt : null };
   }
 
   // ------------------------------------------------------------------ Barcode (EAN-13, EAN-8, UPC-A) aus einem Graustufenbild – eigener kleiner Leser, keine fremde Bibliothek
@@ -358,7 +375,7 @@
   }
 
   var api = { VERSION: "0.1.0", mit: mit, schluessel: schluessel, anzeige: anzeige, packung: packung, haltbar: haltbar, istDauer: istDauer, rest: rest, stufe: stufe, reicht: reicht, kaufen: kaufen, setzen: setzen, kochen: kochen, zurueck: zurueck, umstellen: umstellen, monatsfrage: monatsfrage,
-    artikel: artikel, eigenes: eigenes, haushalt: haushalt, mitProfil: mitProfil, personen: personen, schwund: schwund, lernen: lernen, tippQuote: tippQuote, tippMerken: tippMerken, vermutlichGekocht: vermutlichGekocht, bonLesen: bonLesen, bonDazu: bonDazu, ladenErkennen: ladenErkennen, mengeText: mengeText, packMenge: packMenge, abgetropft: abgetropft, barcodeLesen: barcodeLesen, pruefziffer: pruefziffer, produkt: produkt, PACK: PACK, TAGE: TAGE, RESERVE: RESERVE };
+    artikel: artikel, eigenes: eigenes, haushalt: haushalt, mitProfil: mitProfil, mitBon: mitBon, bonVereinen: bonVereinen, personen: personen, schwund: schwund, lernen: lernen, tippQuote: tippQuote, tippMerken: tippMerken, vermutlichGekocht: vermutlichGekocht, bonLesen: bonLesen, bonDazu: bonDazu, ladenErkennen: ladenErkennen, mengeText: mengeText, packMenge: packMenge, abgetropft: abgetropft, barcodeLesen: barcodeLesen, pruefziffer: pruefziffer, produkt: produkt, PACK: PACK, TAGE: TAGE, RESERVE: RESERVE };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; try { mit(require("./rezept-kern.js")); } catch (e) { /* im Browser über mit() */ } }
-  root.VorratKern = api; if (root.RezeptKern) mit(root.RezeptKern);
+  root.VorratKern = api; if (root.RezeptKern) mit(root.RezeptKern); if (root.BonKern) mitBon(root.BonKern);
 })(typeof globalThis !== "undefined" ? globalThis : this);
