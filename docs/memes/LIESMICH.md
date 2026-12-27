@@ -1,7 +1,7 @@
 # Meme-Ordner für das Pop-up „Gelerntes an Jakob schicken“
 
 Liegen hier Bilder und stehen sie in `memes.json`, zeigt das Pop-up nur noch diese Memes.
-Ist die Liste leer, zeigt die App die selbst gezeichnete Sanddorn-Beere.
+Ist die Liste leer, zeigt die App einen Sanddornzweig in der gewählten Farbwelt.
 
 **Achtung:** Alles in diesem Ordner ist über GitHub Pages öffentlich abrufbar – auch für Menschen,
 die den Link nicht von dir haben. Rechte an den Bildern prüfst du selbst. Wenn die App größer wird:
