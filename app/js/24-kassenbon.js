@@ -23,7 +23,7 @@
   }
   function bonFoto(f) {
     var url = URL.createObjectURL(f), img = new Image(), lauf = UI.bonLauf = Date.now(), w = null, uhr = null;
-    sheet('<h2>Bon wird gelesen …</h2><p id="bonstand" role="status">Das dauert etwa 10 bis 20 Sekunden. Beim ersten Mal lädt die App dafür einmalig etwa 5 MB.</p><button class="btn soft" data-a="bon-stopp">Abbrechen</button>');
+    ladeSheet("Bon wird gelesen …", "Das dauert etwa 10 bis 20 Sekunden. Beim ersten Mal lädt die App dafür einmalig etwa 5 MB.", '<button class="btn soft" data-a="bon-stopp">Abbrechen</button>', 14000);
     function ende() { clearTimeout(uhr); if (w) w.terminate(); w = null; UI.bonWorker = null; }
     function schief(t) { ende(); if (UI.bonLauf !== lauf) return; sheet('<h2>Das hat nicht geklappt</h2><p>' + esc(t) + '</p><button class="btn accent" data-a="bon">Noch einmal</button><button class="btn soft" data-a="bon-text">Text selbst einsetzen</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>'); }
     img.onerror = function () { URL.revokeObjectURL(url); schief("Das Bild lässt sich nicht öffnen."); };
@@ -37,7 +37,7 @@
         ende(); img.removeAttribute("src"); b.unbekannt = b.unbekannt.filter(function (x) { return !b.laden || V.ladenErkennen(x) !== b.laden; }); UI.bon = UI.bonPlus ? V.bonDazu(UI.bonPlus, b) : b; UI.bonPlus = null; bonErgebnis(); return true;
       }
       function weiter() {
-        if (UI.bonLauf !== lauf) { ende(); return; } var g = GAENGE[n++], c, st = $("#bonstand"); if (n > 1 && st) st.textContent = "Ich lese den Bon noch einmal gegen (" + n + ").";
+        if (UI.bonLauf !== lauf) { ende(); return; } var g = GAENGE[n++], c; if (n > 1) ladeStand([0, 0.45, 0.65, 0.8][n - 1], n === 2 ? "Zur Sicherheit lese ich ein zweites Mal." : "Einiges ist schwer lesbar. Ich lese noch einmal (" + n + " von 4).");
         try { c = bonFotoBild(img, g[0], g[2]); } catch (e) { schief("Das Bild ist zu groß für den Speicher."); return; }
         c.toBlob(function (bl) { c.width = c.height = 1; if (!bl) { schief("Das Bild lässt sich nicht lesen."); return; } bl.arrayBuffer().then(function (buf) { if (UI.bonLauf !== lauf || !w) { ende(); return; } w.postMessage({ bild: buf, psm: g[1] }); }); }, "image/png");
       }

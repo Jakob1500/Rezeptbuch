@@ -19,6 +19,7 @@ Prüfen: `node tools/bewegung-test.js docs`
 | Plus-Menü | Origin-aware pop in | aus dem Knopf, `scale(.95)`, 180 / 120 ms | `renderFab()` |
 | Eingeblendetes | Pop in | `rein(el, "scale(.97)", 160)` | `rein()` |
 | Willkommen: Sanddorn wächst | Zeitraffer, Idle sway | auf Wunsch von Jakob: 5,6 s Wachsen, danach Wind mit Böen, nur solange die Seite offen ist; „Los geht’s“ geht sofort; wächst auch bei „Bewegung reduzieren“ (Jakob, 26.12.), dort hört der Wind nach einer Runde auf. Gemalt aus Blender (Bilderstrom mit Deckkraft), sonst gezeichnet | `dornLos()` in `16b-willkommen.js`, Modell in `tools/sanddorn/` |
+| Laden nach Foto oder Scan | Progress, Zeitraffer | auf Wunsch von Jakob (27.12.): kleiner Sanddorn wächst mit dem Fortschritt, wird nie vorzeitig fertig; bei „Bewegung reduzieren“ ohne Wiegen | `ladeSheet()`, `ladeStand()` in `24c-laden.js` |
 | Zeile wischen | Swipe action | ab 70 px, oder 45 px mit Schwung; Innehalten löst nicht aus | `weit()` |
 
 `--raus` = `cubic-bezier(.23,1,.32,1)`, `--fenster` = `cubic-bezier(.32,.72,0,1)`
