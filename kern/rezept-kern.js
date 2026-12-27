@@ -5726,6 +5726,7 @@
   // Eine Regel für „fehlt“ am Rezept und für die Einkaufsliste: Optionales, Weggelassenes und Selbstgemachtes zählt nicht, gleiche Zutaten sind ein Einkauf
   function zaehltMit(i) { return !i.optional && !i.teilrezept && !i.weg; }
   function einkaufsSchluessel(i) { return nwSchluessel(i) === "gehackte tomaten" ? "dosentomaten" : i.key || normName(i.name); } // Dose und frische Tomaten sind zwei Einkäufe (24.12.2026)
+  var TUETCHEN = /(pulver|zucker|hefe|natron|stärke|gewürz|safran|gelatine|agar|sahnesteif|vanille)/; // nur solche Päckchen wiegen rund 15 g, eine Packung Reis nicht
   function shoppingList(entries, pantry, tabelle) {
     var table = tabelle && tabelle.zutaten ? tabelle.zutaten : tabelle;
     var map = {}, order = [];
@@ -5736,9 +5737,10 @@
         if (!zaehltMit(i)) return;
         var k = einkaufsSchluessel(i);
         if (!map[k]) { map[k] = { key: k, name: i.name, aisle: i.aisle, recipes: [], parts: [], staple: i.staple }; order.push(k); }
-        var it = map[k];
+        var it = map[k]; if (/(^| )knoblauch$/.test(k) && /zehe/i.test(i.name) && !/zehe/i.test(it.name)) it.name = i.name; // „2 Knoblauchzehen + 1 Knolle“
         if (it.recipes.indexOf(r.title) === -1) it.recipes.push(r.title);
-        it.parts.push({ qty: i.qty != null ? i.qty * f : null, qtyMax: i.qtyMax != null ? i.qtyMax * f : null, unit: i.unit, note: i.note, state: i.state, recipe: r.title });
+        var gz = i.qty != null ? zutatGramm(i, table) : null; // gramm wie am Rezept gerechnet, sonst sagen „fehlt“ und Liste Verschiedenes
+        it.parts.push({ qty: i.qty != null ? i.qty * f : null, qtyMax: i.qtyMax != null ? i.qtyMax * f : null, unit: /(^| )knoblauch$/.test(k) && /knolle/i.test(i.raw || "") ? "Knolle" : i.unit, note: i.note, state: i.state, recipe: r.title, g: gz == null ? null : gz * f });
       });
     });
     var items = order.map(function (k) {
@@ -5751,7 +5753,7 @@
         var q = p.qtyMax != null ? (p.qty + p.qtyMax) / 2 : p.qty;
         var g = null;
         if (q != null) {
-          if (entry) g = gramsOf({ qty: q, unit: p.unit, note: p.note }, entry);
+          if (entry) g = p.unit === "Pck" && !entry.stk && !TUETCHEN.test(k) ? null : gramsOf({ qty: q, unit: p.unit, note: p.note }, entry);
           else if (p.unit === "g" || p.unit === "kg") g = p.unit === "kg" ? q * 1000 : q;
         }
         if (g != null) { sumG += g; conv.push(p); units[p.unit || "Stk"] = 1; }
@@ -5789,22 +5791,24 @@
       rest.forEach(function (p) {
         if (p.qty == null) { restTexts.push(/etwas|some|little/.test(p.note || "") ? "etwas" : "nach Bedarf"); return; }
         var u = p.unit || "";
-        byUnit[u] = (byUnit[u] || 0) + p.qty;
+        byUnit[u] = (byUnit[u] || 0) + (p.qtyMax != null ? (p.qty + p.qtyMax) / 2 : p.qty);
       });
       Object.keys(byUnit).forEach(function (u) { restTexts.push(clean(kaufQty(byUnit[u], u) + " " + einheitText(u, kaufZahl(byUnit[u], u)))); });
       restTexts = uniq(restTexts);
       var quant = restTexts.filter(function (x) { return !/etwas|nach Bedarf/.test(x); }), vague = restTexts.filter(function (x) { return /etwas|nach Bedarf/.test(x); });
-      if (!main && quant.length) main = quant[0] + " " + (byUnit[""] > 0 && Object.keys(byUnit).length === 1 ? nameZahl(it.name, kaufZahl(byUnit[""], "")) : it.name) + (quant.length > 1 || vague.length ? " + " + quant.slice(1).concat(vague.length ? ["etwas"] : []).join(" + ") : "");
+      if (!main && it.parts.length === 1 && rest.length && rest[0].qty != null) main = mengeText(rest[0].qty, rest[0].qtyMax, rest[0].unit, it.name); // „2–3 Zweige“ bleibt eine Spanne
+      else if (!main && quant.length) main = quant[0] + " " + (byUnit[""] > 0 && Object.keys(byUnit).length === 1 ? nameZahl(it.name, kaufZahl(byUnit[""], "")) : it.name) + (quant.length > 1 || vague.length ? " + " + quant.slice(1).concat(vague.length ? ["etwas"] : []).join(" + ") : "");
       else if (!main) main = it.name + (vague.length ? " (" + vague[0] + ")" : "");
       else if (restTexts.length) main += " + " + restTexts.join(" + ");
       var partsTxt = it.parts.length > 1 ? it.parts.map(function (p) {
-        return p.qty == null ? "etwas" : clean(fmtQty(p.qty) + (p.qtyMax != null ? "–" + fmtQty(p.qtyMax) : "") + " " + (p.unit || "Stk"));
+        return p.qty == null ? "etwas" : clean(fmtQty(p.qty) + (p.qtyMax != null ? "–" + fmtQty(p.qtyMax) : "") + " " + (einheitText(p.unit, p.qtyMax != null ? p.qtyMax : p.qty) || "Stk"));
       }) : [];
       var vk = vorratsSchluessel(k) || k;
       var pv = pantry[vk] || pantry[k];
       var std = standardVorrat()[vk];
+      var bedarf = it.parts.reduce(function (m, p) { return m == null || p.qty != null && p.g == null ? null : m + (p.g || 0); }, 0);
       return {
-        key: k, vorratKey: vk, gramm: sumG > 0 && !rest.some(function (p) { return p.qty != null; }) ? Math.round(sumG) : null, name: it.name, aisle: it.aisle, recipes: it.recipes, staple: it.staple,
+        key: k, vorratKey: vk, gramm: bedarf > 0 ? Math.round(bedarf) : null, einheiten: uniq(it.parts.map(function (p) { return p.unit === "Stk" ? "" : p.unit || ""; })), name: it.name, aisle: it.aisle, recipes: it.recipes, staple: it.staple,
         have: pv ? !!pv.have : (std ? !!std.have : ALWAYS.indexOf(k) !== -1),
         text: clean(main), parts: partsTxt, partsText: partsTxt.join(" · "), approx: approx, grams: sumG ? Math.round(sumG) : null
       };
@@ -5824,7 +5828,7 @@
     if (!mehr && /en$/.test(l) && ZAHL_E.test(l.slice(0, -2))) return name.slice(0, -1);
     return name;
   }
-  var EINHEIT_MEHRZAHL = { Zehe: "Zehen", Scheibe: "Scheiben", Dose: "Dosen", Prise: "Prisen", Stange: "Stangen", Zweig: "Zweige", Kugel: "Kugeln", Schale: "Schalen", Tasse: "Tassen", Glas: "Gläser", Blatt: "Blätter" };
+  var EINHEIT_MEHRZAHL = { Zehe: "Zehen", Scheibe: "Scheiben", Dose: "Dosen", Prise: "Prisen", Stange: "Stangen", Zweig: "Zweige", Kugel: "Kugeln", Schale: "Schalen", Tasse: "Tassen", Glas: "Gläser", Blatt: "Blätter", Knolle: "Knollen" };
   function einheitText(u, n) { return u === "Stk" ? "" : n > 1 && EINHEIT_MEHRZAHL[u] || u || ""; }
   // Einkaufen heißt aufrunden: Ganzes gibt es nur ganz, Gramm und Liter nie weniger als gebraucht (1e-6 = Rechenrest)
   function kaufZahl(q, u) {

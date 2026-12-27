@@ -15,7 +15,7 @@
   function portionenAufraeumen(sofort) { // sofort = Rezepte, die gerade von der Liste kamen
     var alt = S.meta.portionen = portionenSichern(S.meta.portionen), ok = S.meta.planOk || {}, heute = tagKey(new Date()), n = 0;
     Object.keys(alt).forEach(function (id) {
-      if (S.shopping.list.some(function (x) { return x.id === id; }) || (S.meta.mahl || []).some(function (m) { return m.id === id; }) || Object.keys(S.plan).some(function (d) { return d >= heute && S.plan[d].indexOf(id) !== -1 && !ok[d + "|" + id]; })) return;
+      if ((S.meta.kochen || {}).id === id || S.shopping.list.some(function (x) { return x.id === id; }) || (S.meta.mahl || []).some(function (m) { return m.id === id; }) || Object.keys(S.plan).some(function (d) { return d >= heute && S.plan[d].indexOf(id) !== -1 && !ok[d + "|" + id]; })) return;
       if (sofort ? sofort.indexOf(id) !== -1 : Date.now() - alt[id].at > 864e5) { delete alt[id]; n++; }
     });
     if (n) save("meta");

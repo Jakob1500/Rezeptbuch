@@ -254,7 +254,7 @@
         var lname = (S.listen[el.dataset.k] || {}).name || "";
         if (!el.dataset.ok) { el.dataset.ok = "1"; el.textContent = "Wirklich löschen? Die Rezepte bleiben."; break; }
         var llZ = standMerken(["listen"]); delete S.listen[el.dataset.k]; save("listen"); UI.liste = null; render(); toastZurueck("Liste „" + lname + "“ gelöscht", llZ); break;
-      case "uncook": S.recipes[id].cooked = 0; S.recipes[id].lastCooked = 0; save("recipes"); kpEntkochen(id); closeSheet(); render(); break;
+      case "uncook": entkochen(id); break;
       case "back": UI.detail = null; render(); window.scrollTo(0, UI.detailY || 0); UI.detailY = 0; break;
       case "settings": settingsSheet(); break;
       case "einstell": einstellSeite(el.dataset.k); break;
@@ -371,7 +371,6 @@
         else { COACH.key = null; $("#coach").innerHTML = ""; UI.showBuild = true; setupSheet(); }
         break;
       case "coach-start": if (el.dataset.wn) { S.meta.wasNeu = WASNEU_VERSION; save("meta"); } coachStarten(el.dataset.k); break;
-        var gsh = el.closest && el.closest(".sheet"); if (gsh && (el.dataset.k === "woche" || el.dataset.k === "listen")) { var gx = gsh.querySelector("[data-id]"); if (gx) (el.dataset.k === "woche" ? planSheet : listenSheet)(gx.dataset.id); } break;
       case "info": infoSheet(); break;
       case "info-detail": UI.infoDetail = el.dataset.v === "1"; infoSheet(); break;
       case "guides-reset": S.meta.guides = {}; save("meta"); closeSheet(); render(); toast("Anleitungen werden wieder gezeigt"); break;
@@ -384,7 +383,9 @@
       case "ob-ohne": if (S.prefs.ohne.indexOf(el.dataset.w) === -1) S.prefs.ohne.push(el.dataset.w); else S.prefs.ohne = S.prefs.ohne.filter(function (w) { return w !== el.dataset.w; }); save("prefs"); onboardSheet(); break;
       case "extra-add": extraAdd(); break;
       case "vorrat-add": vorratAdd(); break;
-      case "diesmal-weg": var dwZ = standMerken(["shopping"]); S.shopping.weg = S.shopping.weg || {}; eigeneWeg(shoppingItems().filter(function (x) { return x.key === el.dataset.k; })[0]); S.shopping.weg[el.dataset.k] = true; delete S.shopping.done[el.dataset.k]; save("shopping"); render(); toastZurueck("Diesmal von der Liste genommen", dwZ); break;
+      case "diesmal-weg": var dwZ = standMerken(["shopping", "pantry"]), dwI = shoppingItems().filter(function (x) { return x.key === el.dataset.k; })[0]; S.shopping.weg = S.shopping.weg || {};
+        if (dwI && S.shopping.done[dwI.key]) { hakenSetzen(dwI, false); einkaufVorrat(dwI.vk); } eigeneWeg(dwI); // lag schon im Wagen: Vorrat wie vorher
+        S.shopping.weg[el.dataset.k] = true; delete S.shopping.done[el.dataset.k]; save("shopping"); render(); toastZurueck("Diesmal von der Liste genommen", dwZ); break;
       case "extra-weg": var exZ = standMerken(["shopping"]); S.shopping.extra = (S.shopping.extra || []).filter(function (x) { return x.t !== el.dataset.t; }); delete S.shopping.done["x:" + el.dataset.t]; save("shopping"); render(); toastZurueck("„" + el.dataset.t + "“ gelöscht", exZ); break;
       case "timer-start": timerStart(+el.dataset.min, el.dataset.t); break;
       case "timer-stop": UI.timers = UI.timers.filter(function (t) { return String(t.id) !== el.dataset.id; }); timerMerken(); timerZeigen(); break;

@@ -13,12 +13,14 @@
   function shoppingItems() {
     var mit = {}, basis = null; extraItems.mit = {}; if (!S.shopping.list.length) return [];
     (S.shopping.extra || []).forEach(function (x) {
-      if (!/^\s*[\d½¼¾]/.test(x.t) || gangFuer(x.t) === "Drogerie & Haushalt") return; var p = K.parseIngredientLine(x.t); if (!p || p.qty == null || !p.name) return;
+      if (x.gebucht || !/^\s*[\d½¼¾]/.test(x.t) || /^\s*[\d.,]+\s*%/.test(x.t) || gangFuer(x.t) === "Drogerie & Haushalt") return; var p = K.parseIngredientLine(x.t); if (!p || p.qty == null || !p.name) return;
       basis = basis || listeRechnen(); var k = K.einkaufsSchluessel(p), it = basis.filter(function (y) { return y.key === k; })[0];
-      if (it && !it.have && !S.shopping.done[k] === !S.shopping.done["x:" + x.t]) { (mit[k] = mit[k] || []).push(x.t); extraItems.mit[x.t] = p; }
+      if (it && !it.have && zaehltZusammen(p, it) && !S.shopping.done[k] === !S.shopping.done["x:" + x.t]) { (mit[k] = mit[k] || []).push(x.t); extraItems.mit[x.t] = p; }
     });
     return basis && !Object.keys(mit).length ? basis : listeRechnen(extraItems.mit, mit);
   }
+  // Nur zusammenlegen, was sich wirklich addieren lässt: „1 Packung Reis“ und 400 g oder „2x Milch“ und 500 ml bleiben zwei Zeilen
+  function zaehltZusammen(p, it) { return it.einheiten.length === 1 && it.einheiten[0] === String(p.unit || "").replace("Stk", "") || p.unit !== "Pck" && it.gramm != null && K.zutatGramm(p, NW) != null; }
   function hakenSetzen(it, an) { [it.key].concat((it.eigen || []).map(function (t) { return "x:" + t; })).forEach(function (k) { if (an) S.shopping.done[k] = true; else delete S.shopping.done[k]; }); }
   function eigeneWeg(it) { if (it && it.eigen) S.shopping.extra = S.shopping.extra.filter(function (x) { return it.eigen.indexOf(x.t) === -1; }); }
   function listeRechnen(eigene, mit) {
@@ -39,21 +41,23 @@
     return items;
   }
   function extraItems() {
-    return (S.shopping.extra || []).filter(function (x) { return !(x.t in extraItems.mit); }).map(function (x) { var it = { key: "x:" + x.t, text: x.t, name: x.t, aisle: gangFuer(x.t), recipes: [], extra: true, have: false };
-      var a = extraItems.merk[x.t]; if (a === undefined) a = extraItems.merk[x.t] = V.artikel(x.t, NW.zutaten || NW) || null; if (it.aisle === "Drogerie & Haushalt") a = haushaltArtikel(x.t); if (a && a.key) { it.vk = a.key; it.kaufG = a.g; it.kaufName = a.name; } return it; });
+    return (S.shopping.extra || []).filter(function (x) { return !(x.t in extraItems.mit); }).map(extraItem);
   }
+  function extraItem(x) { var it = { key: "x:" + x.t, text: x.t, name: x.t, aisle: gangFuer(x.t), recipes: [], extra: true, have: false };
+      var a = extraItems.merk[x.t]; if (a === undefined) a = extraItems.merk[x.t] = V.artikel(x.t, NW.zutaten || NW) || null; if (it.aisle === "Drogerie & Haushalt") a = haushaltArtikel(x.t); if (a && a.key) { it.vk = a.key; it.kaufG = a.g; it.kaufName = a.name; } it.gebucht = !!x.gebucht; return it; }
   extraItems.merk = {}; extraItems.mit = {};
   // Abhaken = eingekauft: kommt sofort in den Vorrat; Haken weg = wie vorher
   function einkaufVorrat(vk) {
     if (!fnAn("vorrat")) return; var gk = S.shopping.gekauft = S.shopping.gekauft || {};
     if (!(vk in gk)) gk[vk] = S.pantry[vk] ? JSON.parse(JSON.stringify(S.pantry[vk])) : null;
     if (gk[vk]) S.pantry[vk] = JSON.parse(JSON.stringify(gk[vk])); else delete S.pantry[vk];
-    var da = false; listeItems().forEach(function (it) { if (it.vk === vk && S.shopping.done[it.key]) { da = true; V.kaufen(S.pantry, vk, { bedarf: (it.gramm || 0) + (it.resG || 0), g: it.kaufG, name: V.anzeige(vk, it.kaufName || it.name), gang: it.aisle }); } });
+    var da = false; listeItems().forEach(function (it) { if (it.vk === vk && S.shopping.done[it.key] && !it.gebucht) { da = true; V.kaufen(S.pantry, vk, { bedarf: (it.gramm || 0) + (it.resG || 0), g: it.kaufG, name: V.anzeige(vk, it.kaufName || it.name), gang: it.aisle }); } });
     if (!da) delete gk[vk]; save("pantry");
   }
   // Kommt ein Rezept dazu, wird für seine Zutaten neu gerechnet (alte Haken und „Diesmal nicht“ gelten nicht mehr)
   function listeNeuRechnen(r) {
     var vks = {}; r.ingredients.forEach(function (i) { vks[V.schluessel(i)] = 1; });
+    (S.shopping.extra || []).forEach(function (x) { if (S.shopping.done["x:" + x.t] && vks[extraItem(x).vk]) x.gebucht = 1; }); // liegt schon im Vorrat, sonst zählt es beim nächsten Haken doppelt
     ["done", "weg"].forEach(function (f) { Object.keys(S.shopping[f] || {}).forEach(function (k) { if (!/^x:/.test(k) && vks[V.schluessel(k)]) delete S.shopping[f][k]; }); });
     Object.keys(S.shopping.gekauft || {}).forEach(function (k) { if (vks[k]) delete S.shopping.gekauft[k]; });
   }

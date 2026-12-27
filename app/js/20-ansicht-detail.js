@@ -471,6 +471,7 @@
     if (t.length !== UI.timers.length) timerMerken(); timerLaufen();
   }
   function kochBanner() {
+    var alt = Date.now() - KOCH_MAX; if (!UI.cook && (S.meta.kochen && !(S.meta.kochen.at > alt) || UI.timers.some(function (t) { return t.end <= alt; }))) kochLaden(); // App blieb über Nacht offen
     if (UI.cook) return ""; var k = S.meta.kochen && S.recipes[S.meta.kochen.id] ? S.meta.kochen : null, aus = UI.timers.filter(function (t) { return t.fertig; }), an = UI.timers.filter(function (t) { return !t.fertig; }); if (!k && !aus.length) return "";
     var tx = aus.map(function (t) { return "Timer " + t.text + " war um " + uhrzeit(t.end) + " fertig."; }).concat(k ? an.map(function (t) { return "Timer " + t.text + " läuft bis " + uhrzeit(t.end) + "."; }) : []).join(" "), zu = '<button class="iconbtn" data-a="koch-weg" aria-label="Hinweis ausblenden">' + ic("x") + '</button></div>';
     if (!k) return '<div class="banner koch">' + ic("clock") + '<div class="main">' + esc(tx) + '</div>' + zu;
