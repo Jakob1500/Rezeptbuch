@@ -61,7 +61,7 @@
   function artikelKaufen(x, key, g) {
     var e = S.pantry[key], weiss = function (q) { return q && e.kauf === q.k; }; // Die Schätzung vom Abhaken gehört zu einem anderen Einkauf: V.kaufen darf sie nicht noch einmal ersetzen
     if (e && e.gs && (weiss((S.shopping.buch || {})[key]) || (S.shopping.letzte || []).some(function (l) { return l.p.some(function (q) { return q.key === key && weiss(q); }); }))) delete e.gs;
-    V.kaufen(S.pantry, key, { g: g || artikelMenge(x), pack: x.pack, name: key === x.key ? x.name : V.anzeige(key, (S.pantry[key] || {}).name || x.name), gang: gangFuer(x.name, x.gang), quelle: x.quelle }); if (x.laden && S.pantry[key]) S.pantry[key].laden = x.laden;
+    V.kaufen(S.pantry, key, { g: g || artikelMenge(x), pack: x.pack, name: key === x.key ? x.name : V.anzeige(key, (S.pantry[key] || {}).name || x.name), gang: gangFuer(x.name, x.gang), quelle: x.quelle });
   }
   // Artikel gehören zu einem Posten: abhaken und die geschätzte Buchung durch das Gekaufte ersetzen
   function postenKaufen(p, l, basis, scan) {
@@ -71,7 +71,7 @@
     if (b) {
       if (!echt && !scan) g = Math.max(g, b.g); // Bon ohne Gewicht: eine Zeile sagt nicht, wie viele Packungen es waren
       if (scan && b.s || !AK.ersetzen(S.pantry, key, b, g, { pack: x.pack }) && scan) { var gilt = b.s && vor && vor.kauf === b.k; artikelKaufen(x, key, g); if (gilt) g += b.g; } // zweimal gescannt = zwei Packungen
-      else { var e = S.pantry[key]; if (e && e.kauf === b.k) { e.quelle = x.quelle; if (x.laden) e.laden = x.laden; if (scan && e.g != null) e.name = e.name || x.name; } }
+      else { var e = S.pantry[key]; if (e && e.kauf === b.k) { e.quelle = x.quelle; if (scan && e.g != null) e.name = e.name || x.name; } }
     } else if (!p.ok || p.frei || !S.pantry[key] || scan) { // noch nicht gebucht
       var da = vor ? V.rest(vor, key, Date.now()) || 0 : 0, pk = V.packung(key, x.gang); if (!echt && !scan) g = Math.max(g, Math.ceil(((p.gramm || 0) + (p.resG || 0) - da) / pk) * pk); artikelKaufen(x, key, g);
     }
@@ -96,7 +96,7 @@
   }
   function bonBuchen(b) {
     var zur = standMerken(["pantry", "shopping"]), a = bonAbgleich(b), an = fnAn("vorrat"), druck = bonAbdruck(b), posten = [];
-    b.artikel.forEach(function (x) { x.quelle = "bon"; x.laden = b.laden; });
+    b.artikel.forEach(function (x) { x.quelle = "bon"; });
     a.z.forEach(function (y) { if (y.art !== "liste") return; var q = posten.filter(function (o) { return o.p === y.p; })[0]; if (q) q.l.push(y.x); else posten.push({ p: y.p, l: [y.x] }); });
     posten.forEach(function (q) { postenKaufen(q.p, q.l, a.basis, false); });
     var neu = a.z.filter(function (y) { return y.art === "neu"; }); if (an) neu.forEach(function (y) { if ((y.x.zu === "" || b.nochmal) && S.pantry[y.x.key]) delete S.pantry[y.x.key].gs; var k = y.frage && !y.frage.frei ? y.frage.key : y.x.key, buch = S.shopping.buch = S.shopping.buch || {}, q = buch[k]; artikelKaufen(y.x, k); if (!q || q.b || q.a || q.o || q.k < Date.now() - LISTE_ZEIT) buch[k] = { n: y.x.name.slice(0, 60), g: artikelMenge(y.x), k: S.pantry[k].kauf, b: Date.now() }; });

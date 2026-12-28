@@ -109,6 +109,10 @@ const BON = "Markt\nEUR\nREIS 1KG 1,11 B\nTOMATEN 500G 1,22 B\nSCHLAGSAHNE 200G 
   await neu(); for (const x of ["200 g Tofu", "500 g Joghurt", "500 g Reis"]) await eigen(x); await haken(); await lesen("Markt\nEUR\nTOFU NATUR 200G 1,29 B\nJOGHURT 500G 0,88 B\nSUMME EUR 2,17"); await buchen(); await scan(); check("Rest der Liste gescannt statt Bon: eine Packung", nah(await g("reis"), 1000), await g("reis")); await scan(); check("… noch einmal gescannt: zwei", nah(await g("reis"), 2000), await g("reis"));
   await neu(); await eigen("2 kg Kartoffeln"); await haken(); await lesen("Markt\nEUR\nSPEISEKARTOFFELN 1,99 B\nSUMME EUR 1,99"); await buchen(); check("Bon ohne Gewicht: Menge von der Liste gilt", nah(await g("kartoffel"), 2000), await g("kartoffel"));
 
+  // ---- Der Laden steht nie am Vorrat, alte Einträge werden beim Start bereinigt
+  await neu(); await lesen("REWE Markt\nEUR\nREIS 500G 0,77 B\nSUMME EUR 0,77"); await buchen(); let lv = await db("pantry"); check("Bon mit Ladenname: Laden steht nicht am Vorrat", Object.keys(lv).length > 0 && !/laden|rewe/i.test(JSON.stringify(lv)), lv);
+  Object.values(lv).forEach(x => { x.laden = "REWE"; }); await put("pantry", lv); await p.reload(); await w(1500); lv = await db("pantry"); check("Früher gespeicherter Laden ist nach dem Start weg", Object.keys(lv).length > 0 && !/laden/i.test(JSON.stringify(lv)), lv);
+
   // ---- Vorrat aus
   await neu(); await eigen("500 g Reis"); await lesen("Markt\nEUR\nREIS 500G 0,77 B\nMILCH 1L 0,99 B\nSUMME EUR 1,76"); await p.evaluate(() => 0); await akt("pref-funktion", { f: "vorrat" }, 300); await buchen(); check("Vorrat aus: nichts gebucht, Liste abgehakt", !Object.keys(await db("pantry")).length && (await zeilen())[0].done, await db("pantry")); await akt("pref-funktion", { f: "vorrat" });
   check("Keine Skriptfehler", !fehler.length, fehler); console.log(ok + " bestanden, " + bad + " Fehler"); await b.close(); srv.close(); process.exit(bad ? 1 : 0);
