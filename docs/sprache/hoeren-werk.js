@@ -1,4 +1,5 @@
 // Spracherkennung auf dem Gerät: Whisper (OpenAI, Apache-2.0) mit onnxruntime-web (Microsoft, MIT). Läuft als eigener Worker, bekommt nur Töne und liefert nur Text.
+import "./werk-schutz.js"; // zuerst: sperrt das Netz
 import * as ort from "./ort.wasm.min.mjs";
 const N = 400, H = 160, MEL = 80, RAHMEN = 3000; let enc, dec, woerter, konf, art;
 ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = new URL("./", import.meta.url).href; ort.env.logLevel = "error";
@@ -42,4 +43,31 @@ async function erkennen(ton) {
   }
   return { text: text(ids), sicher: Math.exp(summe / (ids.length + 1)), ms: [t1 - t0, t2 - t1, performance.now() - t2].map(Math.round) };
 }
-self.onmessage = async e => { const { nr, was, d } = e.data; try { self.postMessage({ nr, ok: was === "laden" ? (await laden(d), true) : await erkennen(d.ton) }); } catch (x) { self.postMessage({ nr, fehler: String(x && x.message || x).slice(0, 200) }); } };
+// Kochbefehle: Es kommen nur Sätze aus einer Liste infrage. Whisper sagt, wie gut der beste davon zum Ton passt und wie gut freies Mitschreiben passt.
+// Kurze einzelne Wörter versteht es frei nur schlecht, mit Liste gut (gemessen mit künstlichen Stimmen: 17 → über 40 von 48, 28.12.2026)
+let zeichen = null; const ascii = t => [...new TextEncoder().encode(t)].map(b => String.fromCharCode(b >= 65 && b <= 90 ? b + 32 : b)).join("");
+async function befehl(ton, saetze) {
+  if (!zeichen) { zeichen = new Map(); for (let i = 0; i < konf.start[3]; i++) { const w = woerter[i]; if (!w) continue; const t = [...w].map(c => byte[c]); if (t.some(b => b == null)) continue; const k = t.map(b => String.fromCharCode(b >= 65 && b <= 90 ? b + 32 : b)).join(""); if (!zeichen.has(k)) zeichen.set(k, []); zeichen.get(k).push(i); } }
+  const h = Object.values(await enc.run({ input_features: new ort.Tensor("float32", mel(ton), [1, MEL, RAHMEN]) }))[0], koepfe = h.dims[2] / 64, leer = () => new ort.Tensor("float32", new Float32Array(0), [1, koepfe, 0, 64]);
+  const lauf = async (ein, past, erst) => {
+    const r = await dec.run({ input_ids: new ort.Tensor("int64", BigInt64Array.from(ein, BigInt), [1, ein.length]), encoder_hidden_states: h, use_cache_branch: new ort.Tensor("bool", [!erst], [1]), ...past }), [, l, V] = r.logits.dims, z = r.logits.data.subarray((l - 1) * V, l * V), p = { ...past };
+    let mx = -Infinity, s = 0; for (let i = 0; i < V; i++) if (z[i] > mx) mx = z[i]; for (let i = 0; i < V; i++) s += Math.exp(z[i] - mx); const n = mx + Math.log(s);
+    for (const k in r) if (k.startsWith("present.") && (erst || k.includes(".decoder."))) p[k.replace("present", "past_key_values")] = r[k]; return { z, n, p };
+  };
+  const past = {}; for (let i = 0; i < art.schichten; i++) for (const a of ["decoder", "encoder"]) for (const b of ["key", "value"]) past[`past_key_values.${i}.${a}.${b}`] = leer();
+  const anfang = await lauf(konf.start, past, true), sperre = new Set(konf.sperre), ENDE = [".", "!", "?"];
+  let frei = 0, a = anfang; for (let s = 0; s < 14; s++) { let best = -1, bw = -Infinity; for (let i = 0; i < a.z.length; i++) { if (i >= konf.start[3] || sperre.has(i) || s === 0 && konf.anfangSperre.includes(i)) continue; if (a.z[i] > bw) { bw = a.z[i]; best = i; } } frei += bw - a.n; if (best === konf.ende) break; a = await lauf([best], a.p); }
+  const alle = [...new Set(saetze)].map(t => ({ t, b: ascii(" " + t) })), fertig = []; let strahl = [{ w: 0, da: "", st: anfang, zu: false }];
+  for (let s = 0; s < 14 && strahl.length; s++) {
+    const wege = [];
+    for (const x of strahl) {
+      const passend = alle.filter(c => c.b.startsWith(x.da)), gut = new Set();
+      if (x.da) for (const c of passend) if (c.b === x.da) { fertig.push({ t: c.t, w: x.w + x.st.z[konf.ende] - x.st.n }); if (!x.zu) for (const e of ENDE) for (const i of zeichen.get(e) || []) wege.push({ w: x.w + x.st.z[i] - x.st.n, da: x.da, i, st: x.st, zu: true }); }
+      if (!x.zu) { for (const c of passend) for (let l = 1; l <= 14 && x.da.length + l <= c.b.length; l++) gut.add(c.b.slice(x.da.length, x.da.length + l)); for (const k of gut) for (const i of zeichen.get(k) || []) wege.push({ w: x.w + x.st.z[i] - x.st.n, da: x.da + k, i, st: x.st }); }
+    }
+    wege.sort((p, q) => q.w - p.w); const best = fertig.reduce((m, f) => Math.max(m, f.w), -Infinity); strahl = [];
+    for (const w of wege.slice(0, 8)) if (w.w > best) { const st = await lauf([w.i], w.st.p); strahl.push({ w: w.w, da: w.da, st, zu: w.zu }); }
+  }
+  fertig.sort((p, q) => q.w - p.w); const e = fertig[0], z = e && fertig.find(f => f.t !== e.t); return e ? { text: e.t, wert: e.w, frei, abstand: z ? e.w - z.w : 9 } : { text: "", wert: -99, frei, abstand: 0 };
+}
+self.onmessage = async e => { const { nr, was, d } = e.data; try { self.postMessage({ nr, ok: was === "laden" ? (await laden(d), true) : was === "befehl" ? await befehl(d.ton, d.saetze) : await erkennen(d.ton) }); } catch (x) { self.postMessage({ nr, fehler: String(x && x.message || x).slice(0, 200) }); } };

@@ -1,6 +1,6 @@
 // Offline-Speicher der App (nur eigene Dateien, keine fremden Abrufe)
-const CACHE = "rezeptbuch-0.9.9-my68l1n2";
-const DATEN = "rezeptbuch-daten-8b59057c0e";
+const CACHE = "rezeptbuch-0.9.9-my78j9w2";
+const DATEN = "rezeptbuch-daten-7a3b2a5de0";
 const FILES = ["./", "index.html", "manifest.webmanifest", "logo-k.svg", "logo-k-180.png", "logo-k-192.png", "schriften/jakarta.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => /^rezeptbuch-/.test(k) && k !== CACHE && k !== DATEN).map(k => caches.delete(k))))); self.clients.claim(); });
@@ -20,7 +20,7 @@ self.addEventListener("fetch", e => {
     }).catch(() => caches.match("index.html").then(hit => hit || caches.match("./"))));
     return;
   }
-  const gross = /(bls-suche|zutaten-welt|kuechen-modell|laeden-de)\.json$/.test(u.pathname) || /\/(bergamot|lesen|bilder|kueche|schriften)\/|\/sprache\/[^/]+js$/.test(u.pathname);
+  const gross = /(bls-suche|zutaten-welt|kuechen-modell|laeden-de)\.json$/.test(u.pathname) || /\/(bergamot|lesen|pdf|bilder|kueche|schriften)\/|\/sprache\/[^/]+js$/.test(u.pathname);
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
     if (res.ok && gross) { const copy = res.clone(); caches.open(DATEN).then(c => c.put(e.request, copy)); }
     return res;
