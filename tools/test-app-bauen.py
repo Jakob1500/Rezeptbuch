@@ -6,7 +6,7 @@ Ziel: neue Fassungen erst am eigenen iPhone prüfen, die echte App bleibt unver�
 - eigener Offline-Speicher („kombuese-test-…“), der nur eigene Speicher löscht
 - eigenes Symbol mit orangem TEST-Band, eigener Name, Hinweisleiste oben
 - große Daten (Nährwerte, Übersetzer) werden von der echten App mitbenutzt (../), nicht kopiert
-- kein Kurzbefehl-Download in der Test-App (Kurzbefehl kommt per AirDrop)
+- Kurzbefehl: dieselbe signierte Datei wie die echte App; fehlt sie, erklärt eine Seite den Weg per AirDrop
 
 Aufruf: python3 tools/test-app-bauen.py <ziel-ordner>   (z. B. docs/test auf main)
 """
@@ -39,7 +39,7 @@ ersetzen = [
     ("src=\"memes/' + encodeURIComponent(m.bild)", "src=\"../memes/' + encodeURIComponent(m.bild)"),
     # Vollständiger Kurzbefehl gilt als bereit (sonst stellt die App auf „einfach“ um, Jakob 14.12. 22:19).
     # Liegt ein signierter Test-Kurzbefehl bei, wird er direkt geladen, sonst erklärt eine kleine Seite den Weg per AirDrop.
-    ('window.KURZBEFEHL_LINKS = { einfach: "kurzbefehl/In-die-Kombuese.shortcut", komplett: "kurzbefehl/In-die-Kombuese.shortcut" };', 'window.KURZBEFEHL_LINKS = { einfach: "__KB__", komplett: "__KB__" };'),
+    ('window.KURZBEFEHL_LINKS = { einfach: "kurzbefehl/In%20die%20Komb%C3%BCse.shortcut", komplett: "kurzbefehl/In%20die%20Komb%C3%BCse.shortcut" };', 'window.KURZBEFEHL_LINKS = { einfach: "__KB__", komplett: "__KB__" };'),
 ]
 for alt, neu in ersetzen:
     n = seite.count(alt)
@@ -63,8 +63,9 @@ seite = seite.replace("<body>", "<body>" + leiste, 1) if "<body>" in seite else 
 signiert = os.path.join(ROOT, "tools", "kurzbefehl", "signiert", "In-die-Kombuese.shortcut")
 if os.path.exists(signiert):
     os.makedirs(os.path.join(ziel, "kurzbefehl"), exist_ok=True)
-    open(os.path.join(ziel, "kurzbefehl", "In-die-Kombuese.shortcut"), "wb").write(open(signiert, "rb").read())
-    kb = "kurzbefehl/In-die-Kombuese.shortcut"
+    for n in ("In die Kombüse", "In-die-Kombuese"):  # iOS übernimmt den Dateinamen als Namen des Kurzbefehls
+        shutil.copyfile(signiert, os.path.join(ziel, "kurzbefehl", n + ".shortcut"))
+    kb = "kurzbefehl/In%20die%20Komb%C3%BCse.shortcut"
 else:
     kb = "kurzbefehl.html"
     open(os.path.join(ziel, "kurzbefehl.html"), "w", encoding="utf-8").write("""<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">

@@ -3,7 +3,7 @@
 Gilt für jede neue Funktion. `tools/sicherheit-test.js` greift die App an (präparierte Sicherung, Links, Texte) und muss grün sein.
 
 ## Immer
-1. **Alles von außen prüfen.** Sicherung, geteilte Links, Kurzbefehl, Export, Open Food Facts, Blogs, später Server und Angebote laufen durch `app/js/03a-sicherheit.js` (`jsonLesen`, `sichereUrl`, `sicheresBild`, `rezeptSichern`, `paketSichern`). Neue Datenart = neue Prüfung dort + neuer Angriff im Test.
+1. **Alles von außen prüfen.** Sicherung, geteilte Links, Kurzbefehl, Export, Open Food Facts, Blogs, später Server und Angebote laufen durch `app/js/03a-sicherheit.js` (`jsonLesen`, `sichereUrl`, `sicheresBild`, `rezeptSichern`, `paketSichern`). Neue Datenart = neue Prüfung dort + neuer Angriff im Test. Eingefügte Nachrichten liest `kern/nachricht-kern.js`: Nur der bereinigte Link geht an den Kurzbefehl, die Nachricht selbst wird nirgends gespeichert (`tools/nachricht-test.js`).
 2. **Text ins HTML nur mit `esc()`.** Adressen zusätzlich mit `sichereUrl()`. Kein `onclick="…"`, kein `eval`.
 3. **Fremde Server nur über `netzHolen()`** (`app/js/03b-netz.js`): feste Liste, ohne Cookies, ohne Absenderadresse, mit Zeit- und Größengrenze. Derselbe Server muss in `tools/schutzregel.js` stehen, sonst sperrt ihn der Browser.
 4. **Schutzregel (CSP)** setzt der Bau automatisch: nur unsere Skripte laufen, eingeschleuste nicht.

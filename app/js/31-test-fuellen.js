@@ -79,6 +79,8 @@
     UI.geteiltNext = !!(p && p.g); // kommt von einem geteilten Kombüse-Link (B6)
     S.meta.lastImport = { at: Date.now(), u: (p.u || "").length, t: (p.t || "").length, d: (p.d || "").length, o: (p.o || "").length, s: (p.s || "").length }; save("meta");
     var text = p.t || "", url = p.u || "";
+    // Testlauf aus der Einrichtung: Den Beitrag gibt es nicht, deshalb vor jeder Prüfung des Textes (sonst kam „nicht erreichbar“ statt „funktioniert“)
+    if (/instagram\.com\/p\/C0Test\/?(?:\?|$)/.test(url)) { S.meta.shortcutOk = true; save("meta"); setTimeout(function () { toast("Der Kurzbefehl funktioniert. Jetzt in Instagram teilen."); }, 300); return true; }
     // Profil oder Startseite statt eines Beitrags geteilt: kein leeres Rezept „Instagram“ anlegen
     if (/instagram\.com/.test(url) && !/instagram\.com\/(?:[\w.]+\/)?(?:p|reel|reels|tv|share)\//.test(url)) {
       setTimeout(function () { diagSheet("Das war ein Profil und kein Beitrag. Öffne in Instagram den Beitrag mit dem Rezept und tippe dort auf „Teilen“ → „" + SC_NAME + "“.", text, "kein-beitrag", { link: url }); }, 250);
@@ -140,8 +142,6 @@
     if (de && /Gefällt|class="Caption"|Profil ansehen|Speichern|Save/.test(de)) { var embDe = K.parseInstagramEmbed(de); de = embDe ? embDe.caption : ""; }
     if (de && caption && de.replace(/\s+/g, " ").trim() === caption.replace(/\s+/g, " ").trim()) de = ""; // war schon deutsch
     if (url && /instagram\.com/.test(url)) { S.meta.shortcutOk = true; save("meta"); }
-    // Testlauf aus der Einrichtung
-    if (/\/p\/C0Test\/?$/.test(url)) { setTimeout(function () { toast("Der Kurzbefehl funktioniert. Jetzt in Instagram teilen."); }, 300); return false; }
     var input = { caption: caption, url: url, account: account, ocrText: p.o || "", transcript: p.s || "", captionDe: de };
     UI.letzteBeschreibung = String(caption || "").slice(0, 6000);
     // Blog-Seite aus demselben Kurzbefehl-Lauf gleich mit auswerten

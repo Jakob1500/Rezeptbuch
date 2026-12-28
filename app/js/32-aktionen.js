@@ -283,7 +283,7 @@
         el.setAttribute("aria-checked", String(fnAn(fk))); if (!fnAn(UI.tab)) UI.tab = "rezepte"; render(); break;
       case "geraet-hab-ich": var gl2 = S.prefs.geraete || []; if (gl2.indexOf(el.dataset.g) === -1) gl2.push(el.dataset.g); S.prefs.geraete = gl2; save("prefs"); render(); toast(el.dataset.g + " ist jetzt in deiner Küche"); break;
       case "geraet-ok": if (S.recipes[id]) { S.recipes[id].geraetOk = true; save("recipes"); render(); } break;
-      case "setup": setupSheet(); render(); break;
+      case "setup": UI.showBuild = false; setupSheet(); render(); break;
       case "share-paste": importFromClipboard(); break;
       case "blog-fetch": toast("Der Kurzbefehl holt die Blog-Seite …"); runShortcut(sichereUrl(el.dataset.t)); break;
       case "kommentar":
@@ -298,7 +298,7 @@
         startDraft(bIn); if (UI.draft && UI.draft.res.recipe.ingredients.length >= 2) { var bo = addRecipe(UI.draft.res, { input: bIn }); UI.draft = null; UI.tab = "rezepte"; UI.detail = bo.id; toast("Rezept vom Blog gespeichert"); } else { UI.tab = "neu"; }
         render(); break;
       case "trotzdem-speichern": var tsp = UI.keinRezept; UI.keinRezept = null; closeSheet(); if (tsp) { handleImport(tsp, "sicher"); render(); } break;
-      case "share-apply": var stx = (($("#sharetext") || {}).value || ""); closeSheet(); if (geteiltVerarbeiten(stx)) break; var sf = payloadFields(stx); if (sf && handleImport(sf, true)) render(); else diagSheet("Kein geteiltes Rezept erkannt.", stx, !stx.trim() ? "zwischenablage-leer" : sf ? "nicht-gelesen" : "keine-daten"); break;
+      case "share-apply": var stx = (($("#sharetext") || {}).value || ""); closeSheet(); eingefuegtVerarbeiten(stx, "fenster"); break;
       case "sc-version": if (el.dataset.v === "komplett" && !komplettBereit()) break; S.prefs.kurzbefehl = el.dataset.v; save("prefs"); UI.showBuild = false; setupSheet(); break;
       case "sc-wahl": UI.scWahl = true; setupSheet(); break;
       case "kb-tipp-weg": S.meta.kbTippWeg = true; save("meta"); render(); break;
@@ -335,7 +335,10 @@
       case "wasneu-version": S.prefs.kurzbefehl = el.dataset.v; save("prefs"); closeSheet(); wasNeuPruefen(); break;
       case "export-spaeter": S.meta.exportHinweisWeg = true; save("meta"); closeSheet(); if (el.dataset.weiter) coachStarten(el.dataset.weiter); break;
       case "show-build": UI.showBuild = true; setupSheet(); break;
-      case "sc-run-link": closeSheet(); UI.pasteText = ""; runShortcut(el.dataset.t); break;
+      case "sc-run-link": closeSheet(); linkHolen(el.dataset.t); break;
+      case "sc-link": S.meta.awaitShortcut = Date.now(); save("meta"); setTimeout(closeSheet, 300); break; // der Link selbst öffnet den Kurzbefehl
+      case "text-lesen": var tlx = UI.nachricht || ""; UI.nachricht = ""; closeSheet(); textLesen(tlx, ""); break;
+      case "sc-adresse": copy(new URL(scAdresse(scLink()), location.href).href, "Kopiert. Jetzt Safari öffnen und oben einsetzen"); break;
       case "sc-test": closeSheet(); toast("Kurzbefehl wird mit einem Beispiel-Link gestartet …"); setTimeout(function () { runShortcut("https://www.instagram.com/p/C0Test/"); }, 400); break;
       case "protokoll-show": protokollSheet(); break;
       case "fuellen": fuellenSheet(); break;
@@ -369,7 +372,7 @@
       case "coach-ring": if (COACH.key && COACH.i < GUIDES[COACH.key].s.length - 1) { COACH.i++; coachMalen(); } else coachFertig(); break;
       case "coach-adresse": copy(location.origin + location.pathname, "Kopiert – jetzt Safari öffnen und oben einsetzen"); break;
       case "coach-sc": S.meta.setupAsked = true; save("meta");
-        if (scLink()) { try { window.open(scLink(), "_blank", "noopener"); } catch (x) { location.href = scLink(); } }
+        if (scLink()) { var scT = document.createElement("div"); scT.innerHTML = scLadeKnopf(scLink(), ""); scT.hidden = true; document.body.appendChild(scT); scT.firstChild.click(); scT.remove(); }
         else { COACH.key = null; $("#coach").innerHTML = ""; UI.showBuild = true; setupSheet(); }
         break;
       case "coach-start": if (el.dataset.wn) { S.meta.wasNeu = WASNEU_VERSION; save("meta"); } coachStarten(el.dataset.k); break;
@@ -565,18 +568,7 @@
       case "analyse":
         var txt2 = ($("#paste").value || "").trim(); UI.pasteText = txt2;
         if (!txt2) { toast("Bitte erst Text einfügen"); break; }
-        if (geteiltVerarbeiten(txt2)) { UI.pasteText = ""; $("#paste").value = ""; break; }
-        if (payloadFields(txt2)) { UI.pasteText = ""; var okP = handleImport(payloadFields(txt2), true); render(); if (!okP) diagSheet("Das Rezept konnte nicht gelesen werden.", txt2); break; }
-        if (/^https?:\/\/(www\.)?instagram\.com\/\S+$/i.test(txt2)) {
-          // Link aus Instagram („Link kopieren“): der Kurzbefehl holt die Beschreibung und kommt zurück
-          if (S.meta.shortcutOk) { UI.pasteText = ""; runShortcut(txt2); break; }
-          sheet('<h2>Link erkannt</h2><p class="small">Den Text hinter dem Link holt der Kurzbefehl „' + SC_NAME + '“. Ist er schon eingerichtet, starte ihn direkt. Sonst richte ihn einmal ein.</p>' +
-            '<button class="btn accent" data-a="sc-run-link" data-t="' + esc(txt2) + '">' + ic("play") + 'Kurzbefehl starten</button><button class="btn" data-a="setup">Einrichten</button><button class="btn soft" data-a="close-sheet">Schließen</button>');
-          break;
-        }
-        var emb2 = /Gefällt|Liked by|class="Caption"/.test(txt2) ? K.parseInstagramEmbed(txt2) : null;
-        var mr2 = K.mehrereRezepte(emb2 ? emb2.caption : txt2); if (mr2 && mr2.teile.length >= 2) { UI.pasteText = ""; mehrereSheet({ caption: emb2 ? emb2.caption : txt2, account: emb2 ? emb2.account : "", url: "" }, mr2); break; }
-        startDraft({ caption: emb2 ? emb2.caption : txt2, account: emb2 ? emb2.account : "", url: "" }); render(); break;
+        eingefuegtVerarbeiten(txt2, "feld"); break;
       case "drop-draft": UI.draft = null; UI.pasteText = ""; render(); break;
       case "save-draft":
         var d = UI.draft, nt2 = ($("#dtitle").value || "").trim();
