@@ -9,7 +9,7 @@
     var gewartet = !!S.meta.awaitShortcut && Date.now() - S.meta.awaitShortcut < 600000, letzter = S.meta.awaitLink || "";
     if (geteiltVerarbeiten(txt)) { UI.pasteText = ""; if ($("#paste")) $("#paste").value = ""; return; }
     var pf = payloadFields(txt);
-    S.meta.awaitShortcut = null; S.meta.awaitLink = ""; UI.shareBanner = false; save("meta");
+    S.meta.awaitShortcut = null; S.meta.awaitLink = ""; save("meta");
     if (pf) {
       UI.pasteText = ""; var ok = handleImport(pf, true);
       render(); window.scrollTo(0, 0);
@@ -47,7 +47,7 @@
   }
   function holenSheet(link) { // ein echter Link: den öffnet iOS immer
     save("meta");
-    sheet('<h2>Link gefunden</h2><p class="small">Der Kurzbefehl „' + SC_NAME + '“ holt das Rezept. Danach hier „Einfügen“ tippen.</p>' +
+    sheet('<h2>Link gefunden</h2><p class="small">Der Kurzbefehl „' + SC_NAME + '“ holt das Rezept. Danach hier auf + und „Geteiltes einfügen“ tippen.</p>' +
       '<a class="btn accent" data-a="sc-link" href="' + esc(scStartAdresse(link)) + '">' + ic("play") + 'Rezept holen</a><button class="btn soft" data-a="close-sheet">Abbrechen</button>');
   }
   // Rezepttext als Entwurf zeigen; der Link aus der Nachricht bleibt als Quelle

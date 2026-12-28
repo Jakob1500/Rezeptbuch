@@ -418,7 +418,7 @@
     if (!link) return "";
     return (ok ? '<p class="small">Klappt etwas nicht? Lade ihn neu und <b>vorher den alten löschen oder ersetzen</b>.</p>' +
         '<div class="btnrow">' + scLadeKnopf(link, "Neu laden") + '<a class="btn soft" href="shortcuts://">Kurzbefehle öffnen</a></div>'
-      : '<p class="small">1. „Kurzbefehl laden“ → „Laden“. 2. Oben auf den Pfeil (Downloads) → Datei antippen → „Kurzbefehl hinzufügen“. Gibt es schon einen „' + SC_NAME + '“, ersetze ihn. 3. In Instagram: Teilen → „Teilen über …“ → „' + SC_NAME + '“. Fragt iOS nach dem Zugriff: „Immer erlauben“. 4. Kombüse öffnen → „Einfügen“.</p>' + scLadeKnopf(link, "Kurzbefehl laden")) +
+      : '<p class="small">1. „Kurzbefehl laden“ → „Laden“. 2. Oben auf den Pfeil (Downloads) → Datei antippen → „Kurzbefehl hinzufügen“. Gibt es schon einen „' + SC_NAME + '“, ersetze ihn. 3. In Instagram: Teilen → „Teilen über …“ → „' + SC_NAME + '“. Fragt iOS nach dem Zugriff: „Immer erlauben“. 4. Kombüse öffnen → + → „Geteiltes einfügen“.</p>' + scLadeKnopf(link, "Kurzbefehl laden")) +
       '<p class="small">Er muss genau so heißen, ohne Zahl dahinter. Sonst umbenennen:</p>' + snip(SC_NAME) +
       '<button class="btn ghost" data-a="sc-adresse">Lädt nicht? Adresse für Safari kopieren</button>';
   }
@@ -448,10 +448,10 @@
     sheet('<h2>Aus Instagram in die Kombüse</h2>' +
       '<div class="row" style="padding:0 4px;min-height:0"><span class="main small muted">Version: <b>' + SC_VERSIONEN[ver] + '</b></span><button class="btn ghost" style="width:auto;min-height:36px;padding:0" data-a="sc-wahl">Ändern</button></div>' +
       '<button class="btn soft" data-a="coach-start" data-k="teilen">' + ic("play") + 'Schritt für Schritt mit Bildern</button>' +
-      (ok ? '<div class="note info"><b>Eingerichtet.</b><span>In Instagram: Teilen → „Teilen über …“ → „' + SC_NAME + '“. Dann die Kombüse öffnen und oben auf „Einfügen“ tippen (iOS fragt einmal „Einsetzen erlauben?“).</span></div>' : '') +
+      (ok ? '<div class="note info"><b>Eingerichtet.</b><span>In Instagram: Teilen → „Teilen über …“ → „' + SC_NAME + '“. Dann die Kombüse öffnen und unten auf + und dann auf „Geteiltes einfügen“ tippen (iOS fragt einmal „Einsetzen erlauben?“).</span></div>' : '') +
       scLadeBereich(link, ok) +
       ((ok || link) && !UI.showBuild ? '<button class="btn ghost" data-a="show-build">Selbst bauen (Bauanleitung)</button>' :
-      '<p class="small">Einmal in der Kurzbefehle-App anlegen (ca. ' + (komplett ? 5 : 3) + ' Minuten). Danach in Instagram: Teilen → „Teilen über …“ → „' + SC_NAME + '“, dann die Kombüse öffnen und oben auf „Einfügen“ tippen.</p>' +
+      '<p class="small">Einmal in der Kurzbefehle-App anlegen (ca. ' + (komplett ? 5 : 3) + ' Minuten). Danach in Instagram: Teilen → „Teilen über …“ → „' + SC_NAME + '“, dann die Kombüse öffnen und unten auf + und dann auf „Geteiltes einfügen“ tippen.</p>' +
       '<p class="small"><b>Teil A – Beitrag holen</b></p><div class="build"><ol>' +
       '<li>Kurzbefehle-App → „+“ → oben auf den Namen → Umbenennen: <b>' + SC_NAME + '</b>.' + snip(SC_NAME) + '</li>' +
       '<li>Unten auf <b>ⓘ</b> → <b>Im Share-Sheet anzeigen</b> an. Im Block oben: Eingabe nur <b>URLs</b> und <b>Text</b>; „Falls keine Eingabe“: <b>Zwischenablage abrufen</b>.</li>' +
