@@ -39,7 +39,7 @@
   // Übliche Menge je Portion, für den Abzug vom Vorrat. Nudeln, Reis und Linsen trocken gewogen
   function kpPortion(x) { return /nudel|spaghetti|reis|linse|couscous|bulgur|quinoa|haferflocken|müsli/i.test(x.n) ? 80 : x.g.indexOf("nuss") !== -1 ? 25 : x.g.indexOf("milch") !== -1 ? 100 : KP_PORTION[x.g[0]] || 100; }
   function kpVorratFrage(l) { // nur, wenn etwas davon mit Menge im Vorrat steht
-    var jetzt = Date.now(), da = {}, w = !fnAn("vorrat") ? [] : l.map(function (x) { var key = V.schluessel({ name: x.n }), e = S.pantry[key]; if (!e || da[key] || e.g == null || e.stufe || V.istDauer && V.istDauer(key, e.gang) || V.rest(e, key, jetzt) <= 0) return null; da[key] = 1; return { key: key, n: x.n, g: kpPortion(x), an: true }; }).filter(Boolean);
+    var jetzt = Date.now(), da = {}, w = !fnAn("vorrat") ? [] : l.map(function (x) { var key = KA.finden(S.pantry, { name: x.n }) || V.schluessel({ name: x.n }), e = S.pantry[key]; if (!e || da[key] || e.g == null || e.stufe || V.istDauer && V.istDauer(key, e.gang) || V.rest(e, key, jetzt) <= 0) return null; da[key] = 1; return { key: key, n: x.n, g: kpPortion(x), an: true }; }).filter(Boolean);
     if (!w.length) { closeSheet(); return; } UI.kpVorrat = w;
     sheet('<h2>Aus deinem Vorrat?</h2><p class="small muted">Was davon war von zu Hause?</p><div class="wrapchips">' + w.map(function (x, i) { return '<button class="chip on" data-a="kp-mahl-v" data-n="' + i + '" aria-pressed="true">' + esc(x.n) + ' · ' + x.g + ' g</button>'; }).join("") + '</div><button class="btn accent" data-a="kp-mahl-vorrat">Vom Vorrat abziehen</button><button class="btn soft" data-a="close-sheet">Nein, Vorrat so lassen</button>');
   }
