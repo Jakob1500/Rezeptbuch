@@ -79,7 +79,7 @@ h2 { margin: 0; font-family: var(--font-display); font-size: 1.2rem; font-weight
 .monat, .vermutet { gap: 10px; } .app .monat { background: var(--surface); gap: 12px; } .monat > .btn { margin-top: 4px; }
 .toast.mitknopf { display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 24px); width: max-content; }
 .toast.mitknopf button { border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; min-height: 44px; padding: 0 6px; flex: none; }
-.bonliste { max-height: 46vh; overflow: auto; }
+.bonliste { max-height: 46vh; overflow: auto; } .bonliste button.main { background: none; border: 0; padding: 0; text-align: left; } .bonliste .mitfrage { flex-wrap: wrap; } .bonliste .mitfrage > .main { flex-basis: calc(100% - 64px); } .bonliste .mitfrage > .chip { white-space: normal; text-align: left; } .bonkopf { align-items: center; min-height: 44px; }
 .wisch-hinter span { display: inline-flex; align-items: center; gap: 6px; opacity: 0.7; transition: opacity .12s; }
 .wisch-hinter.bereit span { opacity: 1; font-weight: 700; }
 .wisch-hinter svg { width: 16px; height: 16px; flex: none; }

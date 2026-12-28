@@ -117,4 +117,10 @@ check("Foto: Rand-Buchstaben weg", V.bonLesen(": © BANANEN 6,32 A |\nee ei: a",
   const T0 = Date.UTC(2026, 11, 1), tag = 864e5, p = {}; V.kaufen(p, "joghurt", { g: 500, jetzt: T0, gang: "Kühlregal" }); V.kaufen(p, "joghurt", { g: 500, jetzt: T0 + 3 * tag, gang: "Kühlregal" });
   check("Nachkauf: ältere Ware zählt weiter", V.kaufVon(p.joghurt, "joghurt", T0 + 3 * tag) === T0, p.joghurt); p.joghurt.g = 400; check("Älteres verbraucht: neues Datum gilt", V.kaufVon(p.joghurt, "joghurt", T0 + 3 * tag) === T0 + 3 * tag, p.joghurt);
 }
+{ // Verarbeitetes ist nicht das Gemüse, Umlaute ausgeschrieben, vegan und getrocknet (28.12.2026)
+  const T = require("../daten/naehrwerte.json").zutaten, k = t => (V.artikel(t, T) || {}).key;
+  for (const t of ["KARTOFFELCHIPS", "KART.CHIPS PAPRIKA", "KARTOFFELPUEREE", "KARTOFFELSALAT", "KARTOFFELSTAERKE", "GETR. TOMATEN", "Tomaten-Brotaufstrich", "TOMATEN BROTAUFSTRICH"]) check(t + ": kein frisches Gemüse", !/^(kartoffel|tomate|paprika)/.test(k(t) || "") || /salat|aufstrich/.test(k(t)), k(t));
+  for (const [t, soll] of Object.entries({ "SPEISEKARTOFFELN 2KG": "kartoffel", "SP. KARTOFF": "kartoffel", "KART. MEHLIG": "kartoffel", "KARTOFFELN": "kartoffel", "Oliven": "olive", "OLIVEN GRUEN": "grüne olive", "OLIVENOEL": "olivenöl", "NATIVES OLIVENÖL 0,5L": "olivenöl", "REIBEKAESE": "reibekäse", "FRISCHKAESE": "frischkäse", "GEMUESEBRUEHE": "gemüsebrühe", "BIO FREILANDEIER": "ei", "PARMIGIANO REGGIANO": "parmesan", "BUTTER": "butter", "RISPENTOMATEN": "tomate" })) check(t + " → " + soll, k(t) === soll, k(t));
+  check("Vegane Butter ist nicht Butter", k("VEGANE BUTTER") !== "butter" && V.artikel("VEGANE BUTTER", T).name === "Vegane Butter", V.artikel("VEGANE BUTTER", T));
+}
 console.log(`Vorrat-Kern: ${ok} bestanden, ${bad} fehlgeschlagen`); process.exit(bad ? 1 : 0);
