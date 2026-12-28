@@ -34,7 +34,7 @@
     else if (einwilligungFehlt() || einfOffen()) setTimeout(function () { if ($("#layer").innerHTML) UI.einwilligungSpaeter = true; else ersterStart(); }, 300); // geteilter Inhalt zuerst, Einwilligung danach
     setTimeout(ladenPruefen, 1000);
     if (!imSafari()) setTimeout(wasNeuPruefen, 1500);
-    if (!imSafari()) setTimeout(neuigkeitenPruefen, 2000);
+    if (!imSafari() || TESTPROTOKOLL) setTimeout(neuigkeitenPruefen, 2000);
     if (!imSafari()) setTimeout(erstbefragungNachtrag, 2500);
     if (!imSafari()) setTimeout(lernPopupPruefen, 4000);
   });

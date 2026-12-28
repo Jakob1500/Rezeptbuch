@@ -192,7 +192,7 @@
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
-    { id: 17, version: "0.20.101", punkte: ["Kochmodus: Frag einfach. „Lies mir nochmal alle Zutaten vor“ oder „Was ist jetzt der nächste Schritt?“ Die App antwortet laut.", "Auch das bleibt auf dem Gerät. Zum Unterbrechen tippst du auf „Still“."] },
+    { id: 17, version: "0.20.102", punkte: ["Kochmodus: Frag einfach. „Lies mir nochmal alle Zutaten vor“ oder „Was ist jetzt der nächste Schritt?“ Die App antwortet laut.", "Auch das bleibt auf dem Gerät. Zum Unterbrechen tippst du auf „Still“.", "Was neu ist, kannst du jederzeit nachlesen: Einstellungen, „Neu in der App“."] },
     { id: 16, version: "0.20.100", punkte: ["Vorrat einsprechen: Sag, was du gekauft, gekocht oder aufgebraucht hast. Du siehst erst, was verstanden wurde.", "Deine Stimme bleibt dabei auf dem Gerät."] },
     { id: 15, version: "0.20.99", punkte: ["Kochmodus: Zuhören läuft jetzt nur auf deinem Gerät. Nichts geht an Apple oder Google.", "Bon und Barcode: Vor der ersten Aufnahme sagt dir die App, was mit dem Bild passiert."] },
     { id: 14, version: "0.20.98", punkte: ["Barcode: Die Kamera ist jetzt quer und zeigt einen Rahmen. Etwa 20 cm Abstand genügen, dann wird das Bild schärfer.", "Bon und Barcode: Nach dem Foto oder Scan schließt sich die Kamera. Solange die App arbeitet, wächst ein kleiner Sanddorn."] },
@@ -266,8 +266,12 @@
       "Steht eine Zutat im Original doppelt, wählst du mit einem Tipp die richtige Menge.",
       "Ist ein Beitrag gelöscht oder privat, sagt dir die App das, statt ein leeres Rezept anzulegen." ] }
   ];
+  function neuigkeitenListe() { return NEUIGKEITEN.filter(function (x) { return TESTPROTOKOLL || x.id !== 13; }); }
+  function neuigkeitenSheet() { // zum Nachlesen, die letzten fünf
+    sheet('<button class="btn ghost zurueckzu" data-a="settings">' + ic("back") + 'Einstellungen</button><h2>Neu in der App</h2>' + neuigkeitenListe().slice(0, 5).map(function (x) { return '<section class="sec"><div class="sec-head"><h3>Version ' + esc(x.version) + '</h3></div><ul class="small">' + x.punkte.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join("") + '</ul></section>'; }).join("") + '<button class="btn soft" data-a="close-sheet">Fertig</button>');
+  }
   function neuigkeitenPruefen() {
-    var neu = NEUIGKEITEN.filter(function (x) { return TESTPROTOKOLL || x.id !== 13; })[0]; if (!neu) return; // 13 = nur Geldsparen (Test-App)
+    var neu = neuigkeitenListe()[0]; if (!neu) return; // 13 = nur Geldsparen (Test-App)
     if (!S.prefs.onboarded) { S.meta.neuigkeiten = neu.id; save("meta"); return; } // Neue Nutzer kennen schon alles
     if ((S.meta.neuigkeiten || 0) >= neu.id || einwilligungFehlt()) return;
     (function zeigen() {

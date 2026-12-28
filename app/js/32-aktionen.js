@@ -258,6 +258,7 @@
       case "uncook": entkochen(id); break;
       case "back": UI.detail = null; render(); window.scrollTo(0, UI.detailY || 0); UI.detailY = 0; break;
       case "settings": settingsSheet(); break;
+      case "neuigkeiten": neuigkeitenSheet(); break;
       case "einstell": einstellSeite(el.dataset.k); break;
       case "profil": profilSheet(); break;
       case "pref-zeit": S.prefs.zeitWoche = +el.dataset.v; save("prefs"); Array.prototype.forEach.call(el.parentNode.children, function (b) { b.setAttribute("aria-pressed", String(b === el)); }); render(); break;

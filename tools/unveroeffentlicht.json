@@ -2,6 +2,14 @@
  "hinweis": "Was nur in der Test-App steckt (Zweig kurzbefehl-download, noch nicht in der echten Kombüse). Jede Zeile: Beschreibung für die Leiste „Was ist neu?“ und ein Merkmal im Code, das nur in docs/test/index.html vorkommt. Wird ein Punkt veröffentlicht, Zeile löschen. Prüfung: node tools/unveroeffentlicht-test.js <main-docs>",
  "punkte": [
   {
+   "name": "Kochmodus: Frag laut nach Zutaten, Mengen, Timer oder dem nächsten Schritt. Die App antwortet laut (Rezept öffnen, Kochmodus, „Zuhören“)",
+   "merkmal": "Bei einer Allergie sieh bitte selbst nach"
+  },
+  {
+   "name": "Einstellungen: „Neu in der App“ zum Nachlesen",
+   "merkmal": "function neuigkeitenSheet"
+  },
+  {
    "name": "Einkauf: Preise vergleichen, sparen und Prospekte als PDF einlesen (in der echten App gesperrt)",
    "merkmal": "var TESTPROTOKOLL = true;"
   }
