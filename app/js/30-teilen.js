@@ -113,23 +113,6 @@
     else { paketImport(kp[1]); render(); }
     return true;
   }
-  function importFromClipboard() {
-    var go = function (txt) {
-      txt = String(txt || "");
-      if (geteiltVerarbeiten(txt)) return;
-      var pf = payloadFields(txt);
-      S.meta.awaitShortcut = null; UI.shareBanner = false; save("meta");
-      if (!pf) {
-        if (/instagram\.com\/(p|reel|reels|tv)\//.test(txt) && txt.length < 300) { toast("Nur ein Link – der Kurzbefehl holt jetzt den Text …"); runShortcut(txt.trim()); return; }
-        var g0 = !txt.trim() ? "zwischenablage-leer" : /instagram\.com\/share\//.test(txt) ? "share-link" : "keine-daten";
-        diagSheet(g0 === "share-link" ? "Dieser Link (instagram.com/share/…) wird noch nicht unterstützt. Bitte in Instagram über „Teilen“ → „" + SC_NAME + "“ teilen." : g0 === "zwischenablage-leer" ? "Die Zwischenablage war leer. Lief der Kurzbefehl bis zum Ende?" : "In der Zwischenablage ist kein geteiltes Rezept.", txt, g0); render(); return;
-      }
-      var ok = handleImport(pf, true);
-      render(); window.scrollTo(0, 0);
-      if (!ok) diagSheet("Das Rezept konnte nicht gelesen werden.", txt);
-    };
-    try { navigator.clipboard.readText().then(go, function () { pasteSheet(); }); } catch (x) { pasteSheet(); }
-  }
   // Teilen-Probleme merken (die App lernt, wo es hakt; geht mit „An Jakob schicken“ mit)
   var HARTE_FEHLER = { "zwischenablage-leer": 1, "keine-daten": 1, "keine-beschreibung": 1, "nicht-gelesen": 1, "share-link": 1, "gemeldet": 1, "nicht-uebersetzt": 1, "blog-unvollstaendig": 1, "uebersetzer": 1, "nicht-erreichbar": 1 };
   var FEHLER_TEXT = { "zwischenablage-leer": "Zwischenablage war leer", "keine-daten": "Kein Kombüse-Text in der Zwischenablage", "keine-beschreibung": "Instagram gab keine Beschreibung heraus",
@@ -146,13 +129,14 @@
     if (st && !z) return "nur-schritte";
     return "unvollstaendig";
   }
+  // extra.privat: es ging um eine eingefügte Nachricht, ihr Inhalt wird nie gespeichert (28.12.2026)
   function merkeFehler(grund, txt, extra) {
     if (!S.lernen) return null;
     try {
       var info = Object.assign({ grund: grund, app: APP_VERSION }, extra || {});
       if (txt != null) info.diagnose = K.teilenDiagnose(txt);
       var f = K.lerneTeilenFehler(S.lernen, info);
-      if (f && !f.beschreibung) f.beschreibung = txt != null ? String(txt).slice(0, 6000) : UI.letzteBeschreibung || "";
+      if (f && !f.beschreibung && !info.privat) f.beschreibung = txt != null ? String(txt).slice(0, 6000) : UI.letzteBeschreibung || "";
       save("lernen"); return f;
     } catch (x) { return null; }
   }
@@ -178,8 +162,8 @@
       '<p class="small muted">App ' + APP_VERSION + ' · Kern ' + esc(K.VERSION) + '</p><button class="btn soft" data-a="close-sheet">Schließen</button>');
   }
   function pasteSheet() {
-    sheet('<h2>Geteiltes Rezept einfügen</h2><p class="small">Tippe ins Feld, halte kurz gedrückt und wähle „Einsetzen“. Dann „Übernehmen“.</p>' +
-      '<div class="field"><textarea class="input" id="sharetext" placeholder="https://jakob1500.github.io/Rezeptbuch/#u=…"></textarea></div>' +
+    sheet('<h2>Geteiltes Rezept einfügen</h2><p class="small">Rezept, Link oder ganze Nachricht: ins Feld tippen, kurz halten, „Einsetzen“.</p>' +
+      '<div class="field"><textarea class="input" id="sharetext" aria-label="Rezept, Link oder Nachricht" placeholder="Schau mal, lecker! https://www.instagram.com/reel/…"></textarea></div>' +
       '<div class="btnrow"><button class="btn" data-a="share-apply">Übernehmen</button><button class="btn soft" data-a="close-sheet">Abbrechen</button></div>');
   }
   // Wer „Einfach“ nutzt, bekommt einen Hinweis auf „Komplett“, sobald diese Version freigegeben ist und Rezepte aus Reels unvollständig sind
@@ -294,7 +278,7 @@
         '<div class="group" style="padding:16px;display:grid;gap:10px"><b>1 · Alten Kurzbefehl löschen</b><span class="small muted">In der Kurzbefehle-App lange auf den alten Kurzbefehl drücken („Ins Rezeptbuch“ oder deinen selbst gebauten „' + SC_NAME + '“) → Löschen. Das geht nur von Hand – Apple lässt Apps keine Kurzbefehle löschen.</span>' +
         '<a class="btn soft" href="shortcuts://">Kurzbefehle-App öffnen</a></div>' +
         '<div class="group" style="padding:16px;display:grid;gap:10px"><b>2 · Neuen Kurzbefehl laden</b><span class="small muted">Er heißt „' + SC_NAME + '“ und holt Beschreibung, Blog und Ton. Tippe auf „Kurzbefehl laden“ → „Laden“ → oben auf den Pfeil (Downloads) → Datei antippen → „Kurzbefehl hinzufügen“.</span>' +
-        '<a class="btn accent" href="' + esc(link) + '" download="In die Kombüse.shortcut">Kurzbefehl laden</a>' +
+        scLadeKnopf(link, "Kurzbefehl laden") +
         (linkAndere && linkAndere !== link ? '<button class="btn ghost" data-a="wasneu-version" data-v="' + andere + '">Lieber „' + (andere === "komplett" ? "Komplett" : "Einfach") + '“</button>' : '') + '</div>' +
         '<button class="btn soft" data-a="coach-start" data-k="teilen" data-wn="1">' + ic("play") + 'So geht das Teilen – mit Bildern</button>' +
         '<p class="small muted">Die Anleitung mit Bildern findest du jederzeit unter Einstellungen → „Hilfe und Infos“.</p>' +

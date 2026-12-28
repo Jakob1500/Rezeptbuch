@@ -27,10 +27,10 @@ function kernSchlank(src) {
 }
 if (/<\/script/i.test(kern)) throw new Error("Kern enthält </script>");
 const kleinerKern = (datei) => { const t = fs.readFileSync(path.join(root, "kern", datei), "utf8").replace(/^\s*\/\/.*$/gm, "").replace(/^\/\*\*[\s\S]*?\*\//, "").replace(/\n\s*\n/g, "\n"); if (/<\/script/i.test(t)) throw new Error(datei + " enthält </script>"); return t; };
-const bon = kleinerKern("bon-kern.js"), vorrat = kleinerKern("vorrat-kern.js"), stimme = kleinerKern("stimme-kern.js"), romanisch = kleinerKern("romanisch-kern.js"), laeden = kleinerKern("laeden-kern.js"), sparen = ["angebote-kern.js", "sparen-kern.js", "preise-kern.js", "shopseite-kern.js", "prospekt-kern.js", "prospekt-pdf-kern.js"].map(kleinerKern).join("\n;"), ausgewogen = kleinerKern("ausgewogen-kern.js"), kinder = kleinerKern("kinder-kern.js"), foto = kleinerKern("foto-kern.js"), mahlzeit = ["mahlzeit-kern.js", "vorratssatz-kern.js"].map(kleinerKern).join("\n;");
+const bon = kleinerKern("bon-kern.js"), vorrat = kleinerKern("vorrat-kern.js"), stimme = kleinerKern("stimme-kern.js"), romanisch = kleinerKern("romanisch-kern.js"), laeden = kleinerKern("laeden-kern.js"), sparen = ["angebote-kern.js", "sparen-kern.js", "preise-kern.js", "shopseite-kern.js", "prospekt-kern.js", "prospekt-pdf-kern.js"].map(kleinerKern).join("\n;"), ausgewogen = kleinerKern("ausgewogen-kern.js"), kinder = kleinerKern("kinder-kern.js"), foto = kleinerKern("foto-kern.js"), mahlzeit = ["mahlzeit-kern.js", "vorratssatz-kern.js"].map(kleinerKern).join("\n;"), nachricht = kleinerKern("nachricht-kern.js");
 const nw = fs.readFileSync(path.join(root, "daten/naehrwerte.json"), "utf8");
 const zentral = fs.readFileSync(path.join(root, "daten/gelernt-zentral.json"), "utf8");
-const body = tpl.replace("/*KERN*/", () => kern).replace("/*BON*/", () => bon).replace("/*VORRAT*/", () => vorrat).replace("/*STIMME*/", () => stimme).replace("/*ROMANISCH*/", () => romanisch).replace("/*LAEDEN*/", () => laeden).replace("/*SPAREN*/", () => sparen).replace("/*AUSGEWOGEN*/", () => ausgewogen).replace("/*KINDER*/", () => kinder).replace("/*FOTO*/", () => foto).replace("/*MAHLZEIT*/", () => mahlzeit).replace("/*NAEHRWERTE*/", () => nw).replace("/*ZENTRAL*/", () => zentral);
+const body = tpl.replace("/*KERN*/", () => kern).replace("/*BON*/", () => bon).replace("/*VORRAT*/", () => vorrat).replace("/*STIMME*/", () => stimme).replace("/*ROMANISCH*/", () => romanisch).replace("/*LAEDEN*/", () => laeden).replace("/*SPAREN*/", () => sparen).replace("/*AUSGEWOGEN*/", () => ausgewogen).replace("/*KINDER*/", () => kinder).replace("/*FOTO*/", () => foto).replace("/*MAHLZEIT*/", () => mahlzeit).replace("/*NACHRICHT*/", () => nachricht).replace("/*NAEHRWERTE*/", () => nw).replace("/*ZENTRAL*/", () => zentral);
 
 const docs = path.join(root, "docs");
 fs.mkdirSync(docs, { recursive: true });
@@ -101,8 +101,8 @@ self.addEventListener("fetch", e => {
 // Gegenprobe: ein Tippfehler im Service Worker legt das Offline-Speichern still, ohne dass die App es merkt
 try { new Function(fs.readFileSync(path.join(docs, "sw.js"), "utf8")); } catch (e) { console.error("sw.js fehlerhaft: " + e.message); process.exit(1); }
 fs.writeFileSync(path.join(docs, ".nojekyll"), "");
-// Kurzbefehl: immer die signierte Fassung ausliefern
-fs.mkdirSync(path.join(docs, "kurzbefehl"), { recursive: true }); fs.copyFileSync(path.join(root, "tools/kurzbefehl/signiert/In-die-Kombuese.shortcut"), path.join(docs, "kurzbefehl/In-die-Kombuese.shortcut"));
+// Kurzbefehl: immer die signierte Fassung ausliefern. Unter dem echten Namen (den übernimmt iOS), der alte Dateiname bleibt für schon geöffnete Apps
+fs.mkdirSync(path.join(docs, "kurzbefehl"), { recursive: true }); for (const n of ["In die Kombüse", "In-die-Kombuese"]) fs.copyFileSync(path.join(root, "tools/kurzbefehl/signiert/In-die-Kombuese.shortcut"), path.join(docs, "kurzbefehl", n + ".shortcut"));
 // Kurze Teilen-Adresse …/t/#l.… (15.12.2026): dieselbe Zwischenseite wie teilen.html, Bilder eine Ebene höher
 if (fs.existsSync(path.join(docs, "teilen.html"))) {
   fs.mkdirSync(path.join(docs, "t"), { recursive: true });

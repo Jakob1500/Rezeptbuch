@@ -20,7 +20,7 @@
     zutaten: { t: "Zutaten", s: [["check", "Tippe auf den Kreis: Grün heißt, du hast es zu Hause. Es steht dann auch in deinem Vorrat.", "Hast du schon?"], ["x", "Tippe auf die Zutat selbst, um sie wegzulassen. Sie kommt dann nicht auf die Einkaufsliste. Noch einmal tippen holt sie zurück.", "Magst du nicht?"]] },
     // Mit Bild: [Symbol, Text, Titel, Bild (ILL), Knopf]. Startet nicht von selbst, sondern über coachStarten()
     teilen: { t: "Rezept aus Instagram holen", s: [
-      ["link", function () { return scLink() ? "Tippe unten auf „Kurzbefehl laden“. In der Kurzbefehle-App dann auf „Kurzbefehl hinzufügen“ tippen und zurück in die Kombüse wechseln." : "Lege den Kurzbefehl einmal in der Kurzbefehle-App an. Die Bauanleitung führt dich durch."; }, "1 · Kurzbefehl holen", "icloud", "sc"],
+      ["link", function () { return scLink() ? "Tippe unten auf „Kurzbefehl laden“. Dann oben auf den Pfeil (Downloads), die Datei antippen und „Kurzbefehl hinzufügen“ wählen. Einen alten „{SC}“ vorher löschen oder ersetzen." : "Lege den Kurzbefehl einmal in der Kurzbefehle-App an. Die Bauanleitung führt dich durch."; }, "1 · Kurzbefehl holen", "icloud", "sc"],
       ["share", "Öffne in Instagram ein Rezept und tippe beim Beitrag auf das Teilen-Symbol (Papierflieger).", "2 · In Instagram teilen", "ig"],
       ["more", "Unten in der Reihe „Teilen über …“ antippen. Steht es nicht da, die Reihe nach links wischen.", "3 · „Teilen über …“", "igteilen"],
       ["bolt", "Im iPhone-Menü „{SC}“ wählen. Fehlt es, im Menü nach unten wischen.", "4 · „{SC}“ wählen", "sheet"],

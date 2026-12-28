@@ -405,10 +405,22 @@
   ];
   var SC_NAME = "In die Kombüse"; // Name des Kurzbefehls (Jakob, 26.10.; vorher „In die Kombüse“)
   function snip(t) { return '<div class="snip"><code>' + esc(t) + '</code><button data-a="copy-item" data-t="' + esc(t) + '">Kopieren</button></div>'; }
+  function scStartAdresse(text) { return "shortcuts://run-shortcut?name=" + encodeURIComponent(SC_NAME) + (text ? "&input=text&text=" + encodeURIComponent(text) : ""); }
   function runShortcut(text) {
     S.meta.awaitShortcut = Date.now(); save("meta");
-    var u = "shortcuts://run-shortcut?name=" + encodeURIComponent(SC_NAME) + (text ? "&input=text&text=" + encodeURIComponent(text) : "");
+    var u = scStartAdresse(text);
     try { var a = document.createElement("a"); a.href = u; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); } catch (x) { try { location.href = u; } catch (y) { /* kein Kurzbefehl */ } }
+  }
+  // Laden überall gleich (28.12.2026): als Datei unter dem Namen des Kurzbefehls, denn die App startet ihn über den Namen. „?v=“ umgeht eine alte Fassung im Zwischenspeicher.
+  function scAdresse(link) { return /\.shortcut$/.test(link) ? link + "?v=" + encodeURIComponent(APP_VERSION) : link; }
+  function scLadeKnopf(link, text, art) { return '<a class="btn ' + (art || "accent") + '" href="' + esc(scAdresse(link)) + '"' + (/\.shortcut$/.test(link) ? ' download="' + esc(SC_NAME) + '.shortcut"' : ' target="_blank" rel="noopener"') + '>' + esc(text) + '</a>'; }
+  function scLadeBereich(link, ok) {
+    if (!link) return "";
+    return (ok ? '<p class="small">Klappt etwas nicht? Lade ihn neu und <b>vorher den alten löschen oder ersetzen</b>.</p>' +
+        '<div class="btnrow">' + scLadeKnopf(link, "Neu laden") + '<a class="btn soft" href="shortcuts://">Kurzbefehle öffnen</a></div>'
+      : '<p class="small">1. „Kurzbefehl laden“ → „Laden“. 2. Oben auf den Pfeil (Downloads) → Datei antippen → „Kurzbefehl hinzufügen“. Gibt es schon einen „' + SC_NAME + '“, ersetze ihn. 3. In Instagram: Teilen → „Teilen über …“ → „' + SC_NAME + '“. Fragt iOS nach dem Zugriff: „Immer erlauben“. 4. Kombüse öffnen → „Einfügen“.</p>' + scLadeKnopf(link, "Kurzbefehl laden")) +
+      '<p class="small">Er muss genau so heißen, ohne Zahl dahinter. Sonst umbenennen:</p>' + snip(SC_NAME) +
+      '<button class="btn ghost" data-a="sc-adresse">Lädt nicht? Adresse für Safari kopieren</button>';
   }
   // Kurzbefehl in zwei Versionen (Jakob, 26.10.): „Einfach“ (nur Beschreibung) oder „Komplett“ (mit Blog und Ton)
   var SC_VERSIONEN = { einfach: "Einfach – nur die Beschreibung", komplett: "Komplett – mit Ton und Blog" };
@@ -437,7 +449,8 @@
       '<div class="row" style="padding:0 4px;min-height:0"><span class="main small muted">Version: <b>' + SC_VERSIONEN[ver] + '</b></span><button class="btn ghost" style="width:auto;min-height:36px;padding:0" data-a="sc-wahl">Ändern</button></div>' +
       '<button class="btn soft" data-a="coach-start" data-k="teilen">' + ic("play") + 'Schritt für Schritt mit Bildern</button>' +
       (ok ? '<div class="note info"><b>Eingerichtet.</b><span>In Instagram: Teilen → „Teilen über …“ → „' + SC_NAME + '“. Dann die Kombüse öffnen und oben auf „Einfügen“ tippen (iOS fragt einmal „Einsetzen erlauben?“).</span></div>' : '') +
-      (ok && !UI.showBuild ? '<button class="btn soft" data-a="show-build">Bauanleitung anzeigen</button>' : link && !UI.showBuild ? '<p class="small">1. Tippe auf „Kurzbefehl hinzufügen“ und dort auf „Kurzbefehl hinzufügen“. 2. In Instagram: Teilen → „Teilen über …“ → „' + SC_NAME + '“. 3. Beim ersten Mal fragt iOS, ob instagram.com abgerufen werden darf: „Immer erlauben“. 4. Kombüse öffnen → „Einfügen“.</p><a class="btn accent" href="' + esc(link) + '" target="_blank" rel="noopener">Kurzbefehl hinzufügen</a><button class="btn ghost" data-a="show-build">Selbst bauen (Bauanleitung)</button>' :
+      scLadeBereich(link, ok) +
+      ((ok || link) && !UI.showBuild ? '<button class="btn ghost" data-a="show-build">Selbst bauen (Bauanleitung)</button>' :
       '<p class="small">Einmal in der Kurzbefehle-App anlegen (ca. ' + (komplett ? 5 : 3) + ' Minuten). Danach in Instagram: Teilen → „Teilen über …“ → „' + SC_NAME + '“, dann die Kombüse öffnen und oben auf „Einfügen“ tippen.</p>' +
       '<p class="small"><b>Teil A – Beitrag holen</b></p><div class="build"><ol>' +
       '<li>Kurzbefehle-App → „+“ → oben auf den Namen → Umbenennen: <b>' + SC_NAME + '</b>.' + snip(SC_NAME) + '</li>' +
