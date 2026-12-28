@@ -35,7 +35,7 @@
       function fertigLesen() {
         var tab = NW.zutaten || NW, b = V.bonLesen(V.bonVereinen(listen, tab), tab, true); if (!b.laden) b.laden = V.ladenErkennen(texte.join("\n"));
         if (!b.stimmt && n < GAENGE.length && !(n >= 2 && !b.artikel.length)) return false;
-        ende(); img.removeAttribute("src"); b.unbekannt = b.unbekannt.filter(function (x) { return !b.laden || V.ladenErkennen(x) !== b.laden; }); UI.bon = UI.bonPlus ? V.bonDazu(UI.bonPlus, b) : b; UI.bonPlus = null; bonErgebnis(); return true;
+        ende(); img.removeAttribute("src"); b.unbekannt = b.unbekannt.filter(function (x) { return !b.laden || V.ladenErkennen(x) !== b.laden; }); UI.bon = UI.bonPlus ? Object.assign(V.bonDazu(UI.bonPlus, b), { weg: UI.bonPlus.weg, zurueck: UI.bonPlus.zurueck, nochmal: UI.bonPlus.nochmal, auf: UI.bonPlus.auf }) : b; UI.bonPlus = null; bonErgebnis(); return true;
       }
       function weiter() {
         if (UI.bonLauf !== lauf) { ende(); return; } var g = GAENGE[n++], c; if (n > 1) ladeStand([0, 0.45, 0.65, 0.8][n - 1], n === 2 ? "Zur Sicherheit lese ich ein zweites Mal." : "Einiges ist schwer lesbar. Ich lese noch einmal (" + n + " von 4).");
@@ -65,26 +65,12 @@
     if (!b.artikel.length) { sheet('<h2>Nichts erkannt</h2><p>Halte die Kamera etwas näher und gerade über den Bon, am besten bei gutem Licht. Lange Bons in zwei Teilen fotografieren.</p><button class="btn accent" data-a="bon">Noch einmal</button><button class="btn soft" data-a="bon-text">Text selbst einsetzen</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>'); return; }
     var euro = function (c) { return (c / 100).toFixed(2).replace(".", ",") + " €"; };
     sheet('<h2>' + b.artikel.length + ' Artikel erkannt</h2>' + (b.laden ? '<p class="small muted">Laden: ' + esc(b.laden) + '</p>' : '') +
-      (b.stimmt ? '<p class="small bonok">' + ic("check") + '<span>Alles gelesen: ' + b.zeilen + ' Zeilen, Summe ' + euro(b.summe) + ' stimmt.</span></p>' : b.zeilen ? '<p class="small muted">' + (b.stimmt === false ? 'Nicht jeder Betrag war lesbar. Schau kurz, ob etwas fehlt.' : 'Ohne Summe kann die App nicht prüfen, ob etwas fehlt.') + '</p>' : '') + '<div class="group bonliste">' + b.artikel.map(function (x, n) {
-      return '<div class="row"><span class="main"><span class="title">' + esc(x.name) + '</span><span class="sub">' + esc((x.anzahl > 1 ? x.anzahl + " × " : "") + (x.gang === "Drogerie & Haushalt" ? "" : mengeKurz(x.g, x.gang, x.allgemein || x.name) + " · ") + sparBonPreis(b, x) + "Bon: " + x.zeile) + '</span></span><button class="ibtn" data-a="bon-weg" data-n="' + n + '" data-k="' + esc(x.key) + '" aria-label="' + esc(x.name) + ' nicht übernehmen">' + ic("x") + '</button></div>'; }).join("") + '</div>' +
+      (b.stimmt ? '<p class="small bonok">' + ic("check") + '<span>Alles gelesen: ' + b.zeilen + ' Zeilen, Summe ' + euro(b.summe) + ' stimmt.</span></p>' : b.zeilen ? '<p class="small muted">' + (b.stimmt === false ? 'Nicht jeder Betrag war lesbar. Schau kurz, ob etwas fehlt.' : 'Ohne Summe kann die App nicht prüfen, ob etwas fehlt.') + '</p>' : '') + bonGruppen(b) +
       (b.unbekannt.length ? '<p class="small muted">Nicht zugeordnet – antippen und der App zeigen, was es ist:</p><div class="lmvor">' + b.unbekannt.slice(0, 12).map(function (u, n) { return '<button class="chip" data-a="bon-zuordnen" data-n="' + n + '">' + esc(u) + '</button>'; }).join("") + '</div>' : '') +
       (b.kein && b.kein.length ? '<p class="small muted">Wohl kein Lebensmittel, bleibt draußen: ' + b.kein.map(esc).join(", ") + '</p>' : '') +
-      sparBon(b) + '<button class="btn accent" data-a="bon-ok">In den Vorrat</button><button class="btn soft" data-a="bon-mehr">Bon geht weiter: noch ein Foto</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>');
-  }
-  // Eingekauftes übernehmen und auf der Einkaufsliste abhaken
-  function eingekauft(liste) {
-    var vorP = JSON.stringify(S.pantry), vorS = JSON.stringify(S.shopping), items = listeItems();
-    S.shopping.gekauft = S.shopping.gekauft || {};
-    liste.forEach(function (x) {
-      items.forEach(function (it) { if (it.vk === x.key && !it.have) { if (!S.shopping.done[it.key] && !(x.key in S.shopping.gekauft)) S.shopping.gekauft[x.key] = S.pantry[x.key] ? JSON.parse(JSON.stringify(S.pantry[x.key])) : null; if (S.shopping.done[it.key]) x.schon = true; hakenSetzen(it, true); } });
-      if (x.schon && S.shopping.gekauft[x.key] !== undefined) { if (S.shopping.gekauft[x.key]) S.pantry[x.key] = JSON.parse(JSON.stringify(S.shopping.gekauft[x.key])); else delete S.pantry[x.key]; } // schon von Hand abgehakt: nicht doppelt zählen
-      V.kaufen(S.pantry, x.key, { g: x.g ? x.g * (x.gewogen ? 1 : x.anzahl || 1) : V.packung(x.key, x.gang) * (x.anzahl || 1), pack: x.pack, name: x.name, gang: gangFuer(x.name, x.gang), quelle: x.quelle }); if (x.laden && S.pantry[x.key]) S.pantry[x.key].laden = x.laden;
-    });
-    save("pantry"); save("shopping");
-    return function () { S.pantry = JSON.parse(vorP); S.shopping = JSON.parse(vorS); save("pantry"); save("shopping"); };
+      sparBon(b) + '<button class="btn accent" data-a="bon-ok">' + (UI.bonStand.z.some(function (y) { return y.art !== "da"; }) ? fnAn("vorrat") ? UI.bonStand.z.some(function (y) { return y.art === "da"; }) ? 'Nur Neues in den Vorrat' : 'In den Vorrat' : 'Übernehmen' : 'Fertig') + '</button><button class="btn soft" data-a="bon-mehr">Bon geht weiter: noch ein Foto</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>');
   }
   function bonUebernehmen() {
-    var b = UI.bon; if (!b) return; var zurP = sparBonFertig(b); UI.bon = null; b.artikel.forEach(function (x) { x.quelle = "bon"; x.laden = b.laden; });
-    var zur = eingekauft(b.artikel); closeSheet(); render(); toastZurueck(b.artikel.length + " Zutaten im Vorrat" + (zurP ? ", Preise gemerkt" : ""), function () { zur(); if (zurP) zurP(); });
+    var b = UI.bon; if (!b) return; var zurP = sparBonFertig(b); UI.bon = null; var e = bonBuchen(b); closeSheet(); render(); if (!e.neu && !e.liste) { toast("Alles schon eingetragen"); return; }
+    toastZurueck((!fnAn("vorrat") ? "Einkaufsliste abgeglichen" : e.liste ? "Vorrat stimmt" + (e.neu ? ", " + e.neu + " zusätzlich" : "") : e.neu + (e.neu === 1 ? " Zutat" : " Zutaten") + " im Vorrat") + (zurP ? ", Preise gemerkt" : ""), function () { e.zur(); if (zurP) zurP(); });
   }
-

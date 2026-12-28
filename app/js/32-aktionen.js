@@ -411,8 +411,8 @@
       case "clear-list":
         var altL = JSON.stringify(S.shopping), gekN = Object.keys(S.shopping.gekauft || {}).length, altP = JSON.stringify(S.pantry);
         var altMa = JSON.stringify(S.meta.mahl || []), mahlN = mahlEinkauf(), altPo = JSON.stringify(S.meta.portionen || {}), altIds = S.shopping.list.map(function (x) { return x.id; });
-        oftZaehlen(listeItems().filter(function (i) { return S.shopping.done[i.key]; }));
-        S.shopping = { list: [], done: {}, extra: [], gaenge: S.shopping.gaenge || {}, oft: S.shopping.oft, reihe: S.shopping.reihe }; portionenAufraeumen(altIds); save("shopping"); render();
+        var letzteL = listeMerken(); oftZaehlen(listeItems().filter(function (i) { return S.shopping.done[i.key]; }));
+        S.shopping = { list: [], done: {}, extra: [], gaenge: S.shopping.gaenge || {}, oft: S.shopping.oft, reihe: S.shopping.reihe, letzte: letzteL, buch: buchLose(), bons: S.shopping.bons || [] }; portionenAufraeumen(altIds); save("shopping"); render();
         toastZurueck(gekN ? gekN + (gekN === 1 ? " Zutat" : " Zutaten") + " im Vorrat" + (mahlN ? ", reserviert für " + mahlN + (mahlN === 1 ? " Gericht" : " Gerichte") : "") : "Liste geleert", function () { S.meta.mahl = JSON.parse(altMa); S.meta.portionen = JSON.parse(altPo); save("meta"); S.shopping = JSON.parse(altL); S.pantry = JSON.parse(altP); save("shopping"); save("pantry"); }); break;
       case "done":
         var dIt = listeItems().filter(function (x) { return x.key === el.dataset.k; })[0];
@@ -449,7 +449,8 @@
       case "bon-text": bonTextSheet(); break;
       case "bon-stopp": UI.bonLauf = 0; if (UI.bonWorker) { UI.bonWorker.terminate(); UI.bonWorker = null; } closeSheet(); break;
       case "bon-lesen": bonAuswerten(); break;
-      case "bon-weg": if (UI.bon) { sparBonMerker(UI.bon); UI.bon.artikel.splice(+el.dataset.n, 1); bonErgebnis(); } break;
+      case "bon-weg": bonWeg(+el.dataset.n); break;
+      case "bon-ordnen": case "bon-da": case "bon-auf": case "bon-nochmal": case "bon-zurliste": case "bon-posten": bonKlick(a, el); break;
       case "bon-ok": bonUebernehmen(); break;
       case "barcode": barcodeSheet(); break;
       case "barcode-nr": var bn = (($("#ean") || {}).value || "").replace(/\D/g, ""); if (/^(\d{8}|\d{12,13})$/.test(bn) && V.pruefziffer(bn.length === 12 ? "0" + bn : bn)) barcodeSuchen(bn.length === 12 ? "0" + bn : bn); else toast("Bitte alle Ziffern unter dem Strichcode eingeben"); break;

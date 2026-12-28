@@ -5,7 +5,8 @@
   dbOpen().then(function () {
     return Promise.all(["fotos", "recipes", "pantry", "shopping", "follow", "zuord", "meta", "prefs", "lernen", "plan", "listen", "konto", "kompass", "preise"].concat(TESTPROTOKOLL ? ["protokoll"] : []).map(function (k) { return dbGet(k).then(function (v) { if (v) S[k] = (k === "meta" || k === "prefs") ? Object.assign(S[k], v) : v; }); }));
   }).then(function () {
-    speicherHeilen();
+    speicherHeilen(); if (listeAufraeumen()) save("shopping");
+    if (Object.keys(S.pantry).filter(function (k) { var e = S.pantry[k]; return e && "laden" in e && delete e.laden; }).length) save("pantry"); // früher stand der Laden neben dem Kaufzeitpunkt (28.12.2026)
     if (!S.lernen || S.lernen.app !== "rezeptbuch-lernen") S.lernen = K.neuerLernspeicher();
     kontoSicherstellen();
     if (S.prefs.kacheln && S.prefs.kacheln.indexOf("neu") === -1 && !S.meta.kachelNeu) { S.prefs.kacheln.unshift("neu"); S.meta.kachelNeu = true; save("prefs"); save("meta"); } // neue Kachel „Zuletzt hinzugefügt“

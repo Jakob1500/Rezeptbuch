@@ -55,6 +55,7 @@
     ["done", "weg"].forEach(function (f) { if (istObjekt(s[f])) Object.keys(s[f]).slice(0, 2000).forEach(function (k) { if (s[f][k] === true && k.length < 120) o[f][k] = true; }); });
     if (istObjekt(s.gaenge)) Object.keys(s.gaenge).slice(0, 2000).forEach(function (k) { if (gang(s.gaenge[k])) o.gaenge[k.slice(0, 120)] = s.gaenge[k]; });
     if (istObjekt(s.oft)) Object.keys(s.oft).slice(0, 2000).forEach(function (k) { var x = s.oft[k], t = istObjekt(x) && text(x.t, 60); if (t && x.n > 0 && x.n < 1e5) o.oft[k.slice(0, 120)] = { t: t, n: Math.round(x.n), at: +x.at || 0, vk: text(x.vk, 80) }; });
+    Object.assign(o, AbgleichKern.sauber(s)); // zuletzt geleerte Listen, Buchungen, Bon-Fingerabdrücke
     if (Array.isArray(s.reihe)) o.reihe = s.reihe.filter(function (g, i, a) { return gang(g) && a.indexOf(g) === i; });
     return o;
   }

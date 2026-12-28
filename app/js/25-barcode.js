@@ -165,6 +165,8 @@
       var g = t ? V.packMenge(t, b.key, NW.zutaten || NW) : null; if (t && !g) { toast("Bitte so eintragen: 500 g, 1 l oder 10 Stück"); f.focus(); return; }
       b.g = g; b.pack = g || undefined; var m = (S.meta.produkte || {})[b.code]; if (g && m && m.g !== g) { m.g = g; save("meta"); }
     }
-    UI.bar = null; var zur = eingekauft([b]); render(); barcodeSheet(); toastZurueck(b.name + (b.g && !b.ohne ? " · " + mengeKurz(b.g * b.anzahl, b.gang, b.allgemein || b.name) : "") + " im Vorrat", zur);
+    UI.bar = null; var schon = schonAufBon(b), da = function (zur) { toastZurueck(b.name + (b.g && !b.ohne ? " · " + mengeKurz(b.g * b.anzahl, b.gang, b.allgemein || b.name) : "") + " im Vorrat", zur); };
+    if (schon) { barcodeSheet(); toastZurueck(b.name + " war schon auf dem Bon", function () { var zur = trotzdemKaufen(b, schon); render(); da(zur); }, "Trotzdem dazu"); return; }
+    var zur = eingekauft([b]); render(); barcodeSheet(); da(zur);
   }
 

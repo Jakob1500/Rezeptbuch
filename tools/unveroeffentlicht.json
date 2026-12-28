@@ -2,6 +2,10 @@
  "hinweis": "Was nur in der Test-App steckt (Zweig kurzbefehl-download, noch nicht in der echten Kombüse). Jede Zeile: Beschreibung für die Leiste „Was ist neu?“ und ein Merkmal im Code, das nur in docs/test/index.html vorkommt. Wird ein Punkt veröffentlicht, Zeile löschen. Prüfung: node tools/unveroeffentlicht-test.js <main-docs>",
  "punkte": [
   {
+   "name": "Kassenbon: vergleicht mit deiner letzten Einkaufsliste. Zusätzlich Gekauftes kommt dazu, nichts zählt doppelt (Vorrat, Kamera, „Kassenbon einlesen“)",
+   "merkmal": "Zusätzlich gekauft"
+  },
+  {
    "name": "Hinzufügen: ganze Nachricht mit Rezeptlink einfügen. Die App findet den Link und gibt nur ihn an den Kurzbefehl",
    "merkmal": "function eingefuegtVerarbeiten"
   },

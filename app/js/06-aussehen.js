@@ -111,10 +111,10 @@
     return '<div class="banner">' + ic("bild") + '<div class="main"><b>Kombüse sieht neu aus.</b> Behalte den Standard oder stell dir das Aussehen selbst zusammen.</div><button class="btn accent" data-a="design-start">Wählen</button></div>';
   }
   function setHave(key, have, o) { o = o || {}; var k = V.schluessel(key); if (S.shopping.gekauft) delete S.shopping.gekauft[k]; V.setzen(S.pantry, k, have ? "da" : "leer", { name: o.name && V.anzeige(k, o.name), gang: o.gang || gangFuer(V.anzeige(k)), bedarf: o.bedarf }); save("pantry"); save("shopping"); }
-  function toastZurueck(msg, fn) {
+  function toastZurueck(msg, fn, knopf) { // knopf: anderes Wort als „Rückgängig“, dann meldet fn selbst
     var ersetzt = document.querySelector(".toast"); Array.prototype.forEach.call(document.querySelectorAll(".toast"), function (x) { x.remove(); });
-    var t = document.createElement("div"); t.className = "toast mitknopf" + ($("#layer").innerHTML ? " oben" : ""); t.setAttribute("role", "status"); t.innerHTML = "<span>" + esc(msg) + "</span>"; var b = document.createElement("button"); b.type = "button"; b.textContent = "Rückgängig"; t.appendChild(b);
-    b.addEventListener("click", function () { t.remove(); fn(); render(); toast("Rückgängig gemacht"); }); toastDa(t, ersetzt); setTimeout(function () { toastWeg(t); }, 7000);
+    var t = document.createElement("div"); t.className = "toast mitknopf" + ($("#layer").innerHTML ? " oben" : ""); t.setAttribute("role", "status"); t.innerHTML = "<span>" + esc(msg) + "</span>"; var b = document.createElement("button"); b.type = "button"; b.textContent = knopf || "Rückgängig"; t.appendChild(b);
+    b.addEventListener("click", function () { t.remove(); fn(); if (knopf) return; render(); toast("Rückgängig gemacht"); }); toastDa(t, ersetzt); setTimeout(function () { toastWeg(t); }, 7000);
   }
   // Vor dem Löschen Stand merken → Funktion, die ihn zurückholt
   function standMerken(keys) { var alt = {}; keys.forEach(function (k) { alt[k] = JSON.stringify(S[k]); }); return function () { keys.forEach(function (k) { S[k] = JSON.parse(alt[k]); save(k); }); }; }
