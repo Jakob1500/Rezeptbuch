@@ -49,9 +49,11 @@
   // Abhaken = eingekauft: kommt sofort in den Vorrat; Haken weg = wie vorher
   function einkaufVorrat(vk) {
     if (!fnAn("vorrat")) return; var gk = S.shopping.gekauft = S.shopping.gekauft || {};
-    if (!(vk in gk)) gk[vk] = S.pantry[vk] ? JSON.parse(JSON.stringify(S.pantry[vk])) : null;
+    var buch = S.shopping.buch = S.shopping.buch || {}, alt = buch[vk], v = alt && alt.v || null; // buch: was gebucht wurde, damit der Kassenbon es später nicht noch einmal zählt (24e-bon-abgleich.js)
+    if (!(vk in gk)) { gk[vk] = S.pantry[vk] ? JSON.parse(JSON.stringify(S.pantry[vk])) : null; v = alt && !alt.b && !alt.a && !alt.o && gk[vk] && gk[vk].kauf === alt.k ? { n: alt.n, g: alt.g, k: alt.k } : null; }
     if (gk[vk]) S.pantry[vk] = JSON.parse(JSON.stringify(gk[vk])); else delete S.pantry[vk];
-    var da = false; listeItems().forEach(function (it) { if (it.vk === vk && S.shopping.done[it.key] && !it.gebucht) { da = true; V.kaufen(S.pantry, vk, { bedarf: (it.gramm || 0) + (it.resG || 0), g: it.kaufG, name: V.anzeige(vk, it.kaufName || it.name), gang: it.aisle }); } });
+    var da = "", vor = gk[vk] ? V.rest(gk[vk], vk, Date.now()) || 0 : 0; listeItems().forEach(function (it) { if (it.vk === vk && S.shopping.done[it.key] && !it.gebucht) { da = V.anzeige(vk, it.kaufName || it.name); V.kaufen(S.pantry, vk, { bedarf: (it.gramm || 0) + (it.resG || 0), g: it.kaufG, name: da, gang: it.aisle }); } });
+    if (da) { var e = S.pantry[vk]; buch[vk] = { n: da, g: e.g == null ? 0 : Math.round(e.g - vor + (v ? v.g : 0)), k: e.kauf }; if (v) buch[vk].v = v; } else if (v) buch[vk] = v; else delete buch[vk];
     if (!da) delete gk[vk]; save("pantry");
   }
   // Kommt ein Rezept dazu, wird für seine Zutaten neu gerechnet (alte Haken und „Diesmal nicht“ gelten nicht mehr)
