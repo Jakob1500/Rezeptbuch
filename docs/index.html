@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-T1znylTO6JXY8ZAynCEJtga29nXxNn4Rigt/UHyt68Q=' 'sha256-25sfxKIcad8hJnK4Cm+p1pnOqHq5HI0UWSigobAWE8w=' 'sha256-WRoOVdLpfRbofK9kwSvWJCnqSCdHCx38+xE6niGd814=' 'sha256-/txZPPJludKRhEP+l2JBdXyRXiSiSf0ypOvYtfjuZuA=' 'sha256-wtURC22KhFsrmQXilRbSerLmeAUQkS2Kq659dLaXMxo=' 'sha256-9jbJ3oKGCgGO9XgB0YeG95XankFz0GrMUn2gpGKcLwg=' 'sha256-4i6yjhZfh4lfRO8Fot6aH0Pn/gMbKhR7wYzBw/WokMs=' 'sha256-ZmxdGwU0mAdVvw24Aq5KPAHYW0wCJFpUx3wGVhLfIQU=' 'sha256-hYW+TXzN4WnEdnzn091pBdTaqcuuCTLLcKe9iQfQ3/4=' 'sha256-HrSOwGe+rUNcklfKUM3M1G1DoLa5GTevLT30yP8MH1Q=' 'sha256-DKN0qG8H6G4dAiujz4xR0TkszO57+JblYr+hZXcJoj4=' 'sha256-q7tc9xmDEPJVTtbRXZ7tA57j+VQ5jkRKjFFUgB36EUQ=' 'sha256-CTfWnBBQN+Z7qK2E5zU2G4kmo/ycBeU0JwEK8Uak3Qs=' 'sha256-YQQa6Azylvuk5O5akSE3fJru7yBVI4D/AKVmNica3r4=' 'sha256-fg2xNYFYEn3xJtDP9aTA1cf9TGGNpXsaDC5ujHvctpU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://de.openfoodfacts.org https://world.openfoodfacts.org; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-T1znylTO6JXY8ZAynCEJtga29nXxNn4Rigt/UHyt68Q=' 'sha256-25sfxKIcad8hJnK4Cm+p1pnOqHq5HI0UWSigobAWE8w=' 'sha256-WRoOVdLpfRbofK9kwSvWJCnqSCdHCx38+xE6niGd814=' 'sha256-/txZPPJludKRhEP+l2JBdXyRXiSiSf0ypOvYtfjuZuA=' 'sha256-wtURC22KhFsrmQXilRbSerLmeAUQkS2Kq659dLaXMxo=' 'sha256-9jbJ3oKGCgGO9XgB0YeG95XankFz0GrMUn2gpGKcLwg=' 'sha256-4i6yjhZfh4lfRO8Fot6aH0Pn/gMbKhR7wYzBw/WokMs=' 'sha256-ZmxdGwU0mAdVvw24Aq5KPAHYW0wCJFpUx3wGVhLfIQU=' 'sha256-hYW+TXzN4WnEdnzn091pBdTaqcuuCTLLcKe9iQfQ3/4=' 'sha256-HrSOwGe+rUNcklfKUM3M1G1DoLa5GTevLT30yP8MH1Q=' 'sha256-DKN0qG8H6G4dAiujz4xR0TkszO57+JblYr+hZXcJoj4=' 'sha256-q7tc9xmDEPJVTtbRXZ7tA57j+VQ5jkRKjFFUgB36EUQ=' 'sha256-CTfWnBBQN+Z7qK2E5zU2G4kmo/ycBeU0JwEK8Uak3Qs=' 'sha256-YQQa6Azylvuk5O5akSE3fJru7yBVI4D/AKVmNica3r4=' 'sha256-bVml1JoZIgHNxnCnc9lb9BYUkt9zqKNX8+ZPR2+ESVo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://de.openfoodfacts.org https://world.openfoodfacts.org; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -12714,7 +12714,7 @@ root.RezeptKern = api;
   V.mitProfil(function () { V.personen(haushaltPortionen()); return [ZENTRAL, S.lernen]; });
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.100";
+  var APP_VERSION = "0.20.103";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = false;
@@ -13672,7 +13672,7 @@ root.RezeptKern = api;
       ["more", "Unten in der Reihe „Teilen über …“ antippen. Steht es nicht da, die Reihe nach links wischen.", "3 · „Teilen über …“", "igteilen"],
       ["bolt", "Im iPhone-Menü „{SC}“ wählen. Fehlt es, im Menü nach unten wischen.", "4 · „{SC}“ wählen", "sheet"],
       ["check", "Nur beim ersten Mal fragt dein iPhone, ob instagram.com abgerufen werden darf. Tippe auf „Immer erlauben“.", "5 · Einmal erlauben", "erlauben"],
-      ["copy", "Zurück in der Kombüse tippst du auf „Einfügen“ – oben im Hinweis „Rezept aus Instagram geteilt?“ oder hier unter „Neu“.", "6 · In der Kombüse einfügen", "einfuegen"],
+      ["copy", "Zurück in der Kombüse tippst du unten auf + und dann auf „Geteiltes einfügen“.", "6 · In der Kombüse einfügen", "einfuegen"],
       ["check", "Dein iPhone fragt, ob die Kombüse einsetzen darf: „Einsetzen erlauben“. Fertig – das Rezept ist gespeichert.", "7 · Einsetzen erlauben", "einsetzen"]] },
     installieren: { t: "Kombüse als App", s: [
       ["share", "Die Kombüse läuft als App auf deinem Home-Bildschirm. Tippe dazu unten in Safari auf Teilen – bei neueren iPhones erst auf „•••“.", "Auf den Home-Bildschirm legen", "safari"],
@@ -13749,7 +13749,7 @@ root.RezeptKern = api;
     igteilen: function () { return tel("unten", '<div class="m-blatt"><span class="m-griff"></span><span class="m-suche">Suchen</span><div class="m-reihe">' + [1, 2, 3, 4].map(function () { return '<span class="m-kontakt"><i></i><span class="m-zeile kurz"></span></span>'; }).join("") + '</div><div class="m-reihe m-aktionen"><span class="m-akt"><i>' + ic("plus") + '</i>Story</span><span class="m-akt"><i>' + ic("link") + '</i>Link kopieren</span>' + ziel("m-akt", '<i>' + ic("share") + '</i>Teilen über …', "o") + '<span class="m-akt"><i>' + ic("more") + '</i>Mehr</span></div></div>', "#8a8f98"); },
     sheet: function () { return tel("unten", '<div class="m-blatt"><span class="m-griff"></span><div class="m-quelle"><span class="m-thumb">🥘</span><span><b>instagram.com</b><span class="m-grau">Optionen ›</span></span></div><div class="m-reihe">' + ["#34C759", "#0A84FF", "#FFCC00", "#AF52DE"].map(function (c) { return '<span class="m-app" style="background:' + c + '"></span>'; }).join("") + '</div><div class="m-liste"><span class="m-li">Kopieren<i>' + ic("copy") + '</i></span>' + ziel("m-li", SC_NAME + '<i>' + scKachel() + '</i>', "in") + '<span class="m-li m-blau">Aktionen bearbeiten …</span></div></div>', "#8a8f98"); },
     erlauben: function () { return tel("oben", '<div class="m-dim"><div class="m-alert">' + scKachel() + '<b>Darf „' + SC_NAME + '“ auf „instagram.com“ zugreifen?</b><span class="m-btn">Einmal erlauben</span>' + ziel("m-btn", "Immer erlauben", "in") + '<span class="m-btn">Nicht erlauben</span></div></div>', "#c7c9cc"); },
-    einfuegen: function () { return tel("oben", kombueseSchirm('<div class="m-banner">' + ic("share") + '<span><b>Rezept aus Instagram geteilt?</b></span>' + ziel("m-orange", "Einfügen", "u") + '</div>')); },
+    einfuegen: function () { return tel("oben", kombueseSchirm('<div class="m-banner">' + ic("copy") + ziel("m-orange", "Geteiltes einfügen", "u") + '</div>')); },
     einsetzen: function () { return tel("oben", '<div class="m-dim leicht">' + kombueseSchirm("") + '<div class="m-alert m-quer"><b>„Kombüse“ möchte aus „Kurzbefehle“ einsetzen</b><div class="m-zwei"><span class="m-btn">Nicht erlauben</span>' + ziel("m-btn", "Einsetzen erlauben", "u") + '</div></div></div>'); },
     safari: function () { return tel("unten", '<div class="m-pad"><b class="m-h1">Kombüse</b><span class="m-zeile"></span><span class="m-zeile kurz"></span></div><div class="m-safari"><span class="m-grau">‹</span><span class="m-adresse">jakob1500.github.io</span>' + ziel("m-icon", ic("share"), "o") + '<span class="m-grau">•••</span></div>'); },
     safarimenue: function () { return tel("unten", '<div class="m-blatt"><span class="m-griff"></span><div class="m-liste"><span class="m-li">Kopieren<i>' + ic("copy") + '</i></span><span class="m-li">Zur Leseliste hinzufügen<i>' + svgL('<circle cx="7" cy="12" r="3"/><circle cx="17" cy="12" r="3"/>') + '</i></span>' + ziel("m-li", 'Zum Home-Bildschirm<i>' + MK.plusq + '</i>', "in") + '<span class="m-li">Lesezeichen hinzufügen<i>' + ic("book") + '</i></span></div></div>', "#8a8f98"); },
@@ -14516,8 +14516,7 @@ root.RezeptKern = api;
     if (!all.length) return head + guide("start") + '<div class="group empty">' + ic("book") + '<p><b>Noch keine Rezepte.</b></p><p class="muted small">Neue Rezepte kommen über das + unten rechts – aus Instagram oder als Text. Schon viele auf Instagram gespeichert? Hol alle auf einmal.</p><div class="btnrow"><button class="btn accent" data-a="tab" data-t="neu">Rezept hinzufügen</button><button class="btn soft" data-a="export-anleitung">Alle aus Instagram holen</button></div></div>';
     planAufraeumen();
     // Höchstens ein Hinweis, über der Woche (Übersetzen wird hier nicht angezeigt)
-    var geteilt = UI.shareBanner && !UEB.laeuft ? '<div class="banner">' + ic("share") + '<div class="main"><b>Rezept aus Instagram geteilt?</b> Hier einfügen, dann ist es gespeichert.</div><button class="btn accent" data-a="share-paste">Einfügen</button></div>' : "";
-    var banner = [kochBanner(), geteilt, onboardBanner(), designBanner(), lernBanner(), kurzbefehlBanner(), backupBanner()].filter(Boolean)[0] || "";
+    var banner = [kochBanner(), onboardBanner(), designBanner(), lernBanner(), kurzbefehlBanner(), backupBanner()].filter(Boolean)[0] || "";
     var neu = mine.slice(0, 3);
     var neuBlock = neu.length ? '<section class="sec"><div class="sec-head"><h2>Neu gespeichert</h2><button class="link" data-a="schnell" data-k="alle">Alle Rezepte</button></div><div class="group">' + neu.map(recipeRow).join("") + '</div></section>' : "";
     if (UI.bau) banner = "";
@@ -17435,7 +17434,7 @@ root.RezeptKern = api;
         (ir.neu.length ? '<button class="btn accent" data-a="import-commit">' + ir.neu.length + ' neue Rezepte übernehmen</button>' : '<p class="small muted">Es gibt keine neuen Rezepte.</p>') +
         '<button class="btn soft" data-a="import-drop">Abbrechen</button></section>';
     }
-    return '<header class="topbar"><button class="iconbtn" data-a="tab" data-t="rezepte" aria-label="Zurück zu Rezepte">' + ic("back") + '</button><h1 style="flex:1">Hinzufügen</h1></header>' + guide("neu") + shareBanner() + rfWeiter() +
+    return '<header class="topbar"><button class="iconbtn" data-a="tab" data-t="rezepte" aria-label="Zurück zu Rezepte">' + ic("back") + '</button><h1 style="flex:1">Hinzufügen</h1></header>' + guide("neu") + rfWeiter() +
       '<div class="neuwahl"><button class="gross" data-a="share-paste">' + ic("copy") + '<span><b>Geteiltes einfügen</b><span>Rezept in Instagram geteilt? Hier antippen.</span></span></button>' +
       '<button class="breit" data-a="rf-start">' + ic("camera") + '<span><b>Rezept fotografieren</b><span>Aus Kochbuch oder Zeitschrift. Bleibt auf dem Gerät</span></span></button>' +
       '<button data-a="setup">' + ic("share") + '<span><b>Kurzbefehl</b><span>Einmal einrichten, dann immer teilen</span></span></button><button data-a="export-anleitung">' + ic("file") + '<span><b>Alle holen</b><span>Alles Gespeicherte aus Instagram</span></span></button></div>' +
@@ -17881,9 +17880,9 @@ root.RezeptKern = api;
     sheet('<h2>Aus Instagram in die Kombüse</h2>' +
       '<div class="row" style="padding:0 4px;min-height:0"><span class="main small muted">Version: <b>' + SC_VERSIONEN[ver] + '</b></span><button class="btn ghost" style="width:auto;min-height:36px;padding:0" data-a="sc-wahl">Ändern</button></div>' +
       '<button class="btn soft" data-a="coach-start" data-k="teilen">' + ic("play") + 'Schritt für Schritt mit Bildern</button>' +
-      (ok ? '<div class="note info"><b>Eingerichtet.</b><span>In Instagram: Teilen → „Teilen über …“ → „' + SC_NAME + '“. Dann die Kombüse öffnen und oben auf „Einfügen“ tippen (iOS fragt einmal „Einsetzen erlauben?“).</span></div>' : '') +
-      (ok && !UI.showBuild ? '<button class="btn soft" data-a="show-build">Bauanleitung anzeigen</button>' : link && !UI.showBuild ? '<p class="small">1. Tippe auf „Kurzbefehl hinzufügen“ und dort auf „Kurzbefehl hinzufügen“. 2. In Instagram: Teilen → „Teilen über …“ → „' + SC_NAME + '“. 3. Beim ersten Mal fragt iOS, ob instagram.com abgerufen werden darf: „Immer erlauben“. 4. Kombüse öffnen → „Einfügen“.</p><a class="btn accent" href="' + esc(link) + '" target="_blank" rel="noopener">Kurzbefehl hinzufügen</a><button class="btn ghost" data-a="show-build">Selbst bauen (Bauanleitung)</button>' :
-      '<p class="small">Einmal in der Kurzbefehle-App anlegen (ca. ' + (komplett ? 5 : 3) + ' Minuten). Danach in Instagram: Teilen → „Teilen über …“ → „' + SC_NAME + '“, dann die Kombüse öffnen und oben auf „Einfügen“ tippen.</p>' +
+      (ok ? '<div class="note info"><b>Eingerichtet.</b><span>In Instagram: Teilen → „Teilen über …“ → „' + SC_NAME + '“. Dann die Kombüse öffnen und unten auf + und dann auf „Geteiltes einfügen“ tippen (iOS fragt einmal „Einsetzen erlauben?“).</span></div>' : '') +
+      (ok && !UI.showBuild ? '<button class="btn soft" data-a="show-build">Bauanleitung anzeigen</button>' : link && !UI.showBuild ? '<p class="small">1. Tippe auf „Kurzbefehl hinzufügen“ und dort auf „Kurzbefehl hinzufügen“. 2. In Instagram: Teilen → „Teilen über …“ → „' + SC_NAME + '“. 3. Beim ersten Mal fragt iOS, ob instagram.com abgerufen werden darf: „Immer erlauben“. 4. Kombüse öffnen → + → „Geteiltes einfügen“.</p><a class="btn accent" href="' + esc(link) + '" target="_blank" rel="noopener">Kurzbefehl hinzufügen</a><button class="btn ghost" data-a="show-build">Selbst bauen (Bauanleitung)</button>' :
+      '<p class="small">Einmal in der Kurzbefehle-App anlegen (ca. ' + (komplett ? 5 : 3) + ' Minuten). Danach in Instagram: Teilen → „Teilen über …“ → „' + SC_NAME + '“, dann die Kombüse öffnen und unten auf + und dann auf „Geteiltes einfügen“ tippen.</p>' +
       '<p class="small"><b>Teil A – Beitrag holen</b></p><div class="build"><ol>' +
       '<li>Kurzbefehle-App → „+“ → oben auf den Namen → Umbenennen: <b>' + SC_NAME + '</b>.' + snip(SC_NAME) + '</li>' +
       '<li>Unten auf <b>ⓘ</b> → <b>Im Share-Sheet anzeigen</b> an. Im Block oben: Eingabe nur <b>URLs</b> und <b>Text</b>; „Falls keine Eingabe“: <b>Zwischenablage abrufen</b>.</li>' +
@@ -18237,7 +18236,7 @@ root.RezeptKern = api;
     txt = String(txt || "");
     var zp = txt.match(/#z=([lwk])\.([A-Za-z0-9_-]+)/) || txt.match(/\/t\/(?:index\.html)?#([lwk])\.([A-Za-z0-9_-]+)/), tp = txt.match(/#(l|w)=([A-Za-z0-9_-]+)/), kp = txt.match(/#k=([A-Za-z0-9_-]+)/);
     if (!zp && !tp && !kp) return false;
-    S.meta.awaitShortcut = null; UI.shareBanner = false; save("meta");
+    S.meta.awaitShortcut = null; save("meta");
     if (zp) teilOeffnen(zp[1], zp[2], true, "", true);
     else if (tp) teilOeffnen(tp[1], tp[2], false, "", true);
     else { paketImport(kp[1]); render(); }
@@ -18248,7 +18247,7 @@ root.RezeptKern = api;
       txt = String(txt || "");
       if (geteiltVerarbeiten(txt)) return;
       var pf = payloadFields(txt);
-      S.meta.awaitShortcut = null; UI.shareBanner = false; save("meta");
+      S.meta.awaitShortcut = null; save("meta");
       if (!pf) {
         if (/instagram\.com\/(p|reel|reels|tv)\//.test(txt) && txt.length < 300) { toast("Nur ein Link – der Kurzbefehl holt jetzt den Text …"); runShortcut(txt.trim()); return; }
         var g0 = !txt.trim() ? "zwischenablage-leer" : /instagram\.com\/share\//.test(txt) ? "share-link" : "keine-daten";
@@ -18443,10 +18442,6 @@ root.RezeptKern = api;
       '<label class="btn accent" for="expfile" style="cursor:pointer">' + ic("file") + 'Datei auswählen</label>' +
       '<button class="btn soft" data-a="export-spaeter" data-weiter="' + esc(weiter || "") + '">Später' + (weiter ? ' – erst den Kurzbefehl einrichten' : '') + '</button>' +
       '<p class="small muted">Später findest du das unter Einstellungen → „Rezepte holen“.</p>');
-  }
-  function shareBanner() {
-    if (!UI.shareBanner || UEB.laeuft) return "";
-    return '<div class="banner">' + ic("share") + '<div class="main"><b>Rezept aus Instagram geteilt?</b> Hier einfügen, dann ist es gespeichert.</div><button class="btn accent" data-a="share-paste">Einfügen</button></div>';
   }
   function handleImport(p, forceSave) {
     if (!TESTPROTOKOLL) return handleImportEcht(p, forceSave);
@@ -19237,7 +19232,7 @@ root.RezeptKern = api;
       case "share-recipe":
         var r = S.recipes[id].recipe, t = K.toCookidoo(r).fullText.replace(/^.*\n/, titleOf(S.recipes[id]) + "\n");
         // Kombüse-Link (B6): Daten hinter „#“, gehen an keinen Server; Original-Link immer dabei
-        t = titleOf(S.recipes[id]) + "\n\nIn Kombüse öffnen (oder Link kopieren und in Kombüse „Einfügen“ tippen):\n" + kombueseLink(S.recipes[id]) + (r.source.url ? "\n\nOriginal" + (r.source.account ? " von @" + r.source.account : "") + ": " + r.source.url : "") + "\n\n" + t.replace(/^.*\n/, "");
+        t = titleOf(S.recipes[id]) + "\n\nIn Kombüse öffnen (oder Link kopieren und in Kombüse auf + und „Geteiltes einfügen“ tippen):\n" + kombueseLink(S.recipes[id]) + (r.source.url ? "\n\nOriginal" + (r.source.account ? " von @" + r.source.account : "") + ": " + r.source.url : "") + "\n\n" + t.replace(/^.*\n/, "");
         // Kurz teilen (15.12.): Titel + Original im Text, Kombüse-Link als Vorschaukarte; ganzer Rezepttext nur beim Kopieren
         var kL = kombueseLink(S.recipes[id]);
         try { if (navigator.share) { navigator.share({ title: titleOf(S.recipes[id]), text: titleOf(S.recipes[id]) + (r.source.url ? "\nOriginal" + (r.source.account ? " von @" + r.source.account : "") + ": " + r.source.url : "") + "\n\nIn deiner Kombüse übernehmen:", url: kL }).catch(function () {}); break; } } catch (x) { /* weiter */ }
@@ -19378,13 +19373,8 @@ root.RezeptKern = api;
     if (ev.key === "Enter" && ev.target && ev.target.id === "ohne-immer-q") { ev.preventDefault(); ohneAdd(S.prefs.ohne, "#ohne-immer-q"); save("prefs"); render(); ohneNeuZeigen(); }
   });
   window.addEventListener("hashchange", function () { if (readHashImport()) render(); });
-  var hiddenAt = 0;
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden) { hiddenAt = Date.now(); return; }
-    // Zurück in der App: kam der Nutzer vom Kurzbefehl (Teilen in Instagram oder „Link einfügen“)?
-    if (S.meta.shortcutOk || S.meta.awaitShortcut || S.meta.setupAsked) {
-      if (hiddenAt && Date.now() - hiddenAt > 2000) UI.shareBanner = true;
-    }
+    if (document.hidden) return;
     if (S.meta.awaitShortcut && Date.now() - S.meta.awaitShortcut < 600000 && !UEB.laeuft) { UI.detail = null; UI.tab = "neu"; }
     render();
     setTimeout(lernPopupPruefen, 2500);
