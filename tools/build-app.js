@@ -27,11 +27,13 @@ function kernSchlank(src) {
 }
 if (/<\/script/i.test(kern)) throw new Error("Kern enthält </script>");
 const kleinerKern = (datei) => { const t = fs.readFileSync(path.join(root, "kern", datei), "utf8").replace(/^\s*\/\/.*$/gm, "").replace(/^\/\*\*[\s\S]*?\*\//, "").replace(/\n\s*\n/g, "\n"); if (/<\/script/i.test(t)) throw new Error(datei + " enthält </script>"); return t; };
-const bon = kleinerKern("bon-kern.js"), vorrat = ["vorrat-kern.js", "kochabzug-kern.js", "abgleich-kern.js"].map(kleinerKern).join("\n;"), stimme = kleinerKern("stimme-kern.js"), romanisch = kleinerKern("romanisch-kern.js"), laeden = kleinerKern("laeden-kern.js"), sparen = ["angebote-kern.js", "sparen-kern.js", "preise-kern.js", "shopseite-kern.js", "prospekt-kern.js", "prospekt-pdf-kern.js"].map(kleinerKern).join("\n;"), ausgewogen = kleinerKern("ausgewogen-kern.js"), kinder = kleinerKern("kinder-kern.js"), foto = kleinerKern("foto-kern.js"), mahlzeit = ["mahlzeit-kern.js", "vorratssatz-kern.js"].map(kleinerKern).join("\n;"), nachricht = kleinerKern("nachricht-kern.js");
+const bon = kleinerKern("bon-kern.js"), vorrat = ["vorrat-kern.js", "kochabzug-kern.js", "vorbereitung-kern.js", "wuerz-kern.js", "abgleich-kern.js"].map(kleinerKern).join("\n;"), stimme = kleinerKern("stimme-kern.js"), romanisch = kleinerKern("romanisch-kern.js"), laeden = kleinerKern("laeden-kern.js"), sparen = ["angebote-kern.js", "sparen-kern.js", "preise-kern.js", "shopseite-kern.js", "prospekt-kern.js", "prospekt-pdf-kern.js"].map(kleinerKern).join("\n;"), ausgewogen = kleinerKern("ausgewogen-kern.js"), kinder = kleinerKern("kinder-kern.js"), foto = kleinerKern("foto-kern.js"), mahlzeit = ["mahlzeit-kern.js", "vorratssatz-kern.js"].map(kleinerKern).join("\n;"), nachricht = kleinerKern("nachricht-kern.js");
 const nw = fs.readFileSync(path.join(root, "daten/naehrwerte.json"), "utf8");
 const zentral = fs.readFileSync(path.join(root, "daten/gelernt-zentral.json"), "utf8");
 const body = tpl.replace("/*KERN*/", () => kern).replace("/*BON*/", () => bon).replace("/*VORRAT*/", () => vorrat).replace("/*STIMME*/", () => stimme).replace("/*ROMANISCH*/", () => romanisch).replace("/*LAEDEN*/", () => laeden).replace("/*SPAREN*/", () => sparen).replace("/*AUSGEWOGEN*/", () => ausgewogen).replace("/*KINDER*/", () => kinder).replace("/*FOTO*/", () => foto).replace("/*MAHLZEIT*/", () => mahlzeit).replace("/*NACHRICHT*/", () => nachricht).replace("/*NAEHRWERTE*/", () => nw).replace("/*ZENTRAL*/", () => zentral);
 
+// Alle Dateien in app/js teilen sich einen Namensraum: Ein doppelter Funktionsname überschreibt still die ältere (28.12.2026, ladenMerken)
+{ const n = {}, doppelt = []; fs.readdirSync(path.join(root, "app/js")).filter(f => f.endsWith(".js")).forEach(f => (fs.readFileSync(path.join(root, "app/js", f), "utf8").match(/^  (?:async )?function \w+/gm) || []).forEach(x => { const k = x.split(" ").pop(); if (n[k]) doppelt.push(k + " (" + n[k] + ", " + f + ")"); n[k] = f; })); if (doppelt.length) throw new Error("Doppelte Funktionen: " + doppelt.join("; ")); }
 const docs = path.join(root, "docs");
 fs.mkdirSync(docs, { recursive: true });
 const page = `<!doctype html>
@@ -86,7 +88,7 @@ self.addEventListener("fetch", e => {
   if (/\\.mp4$/.test(u.pathname)) return; // Safari lädt Videos stückweise (Range), das kann der Offline-Speicher nicht beantworten
   if (e.request.mode === "navigate" || /\\/(index\\.html)?$/.test(u.pathname)) {
     e.respondWith(fetch(e.request, { cache: "no-cache" }).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("index.html", copy)); }
+      if (res.ok && /\\/(index\\.html)?$/.test(u.pathname)) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("index.html", copy)); }
       return res;
     }).catch(() => caches.match("index.html").then(hit => hit || caches.match("./"))));
     return;

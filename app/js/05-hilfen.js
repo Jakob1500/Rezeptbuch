@@ -156,8 +156,9 @@
   function mahlVorbei(x) {
     var e = S.recipes[x.id]; if (!e) return; var spur = e.kochSpur && (x.koch || tagKey(new Date(e.kochSpur)) === x.d) ? "koch" : e.viewedAt && (x.d ? tagKey(new Date(e.viewedAt)) === x.d : e.viewedAt > x.at + 6e5) ? "offen" : "", v = V.vermutlichGekocht(S.meta.tipp, spur); delete e.kochSpur;
     S.meta.tipp = V.tippMerken(S.meta.tipp, false, v.c); if (!(v.ja || x.sicher) || x.fest) return;
-    var r = e.recipe, erg = KA.kochen(S.pantry, r.ingredients, r.servings ? (x.s || defaultServings(r)) / r.servings : 1, NW), ab = erg.ab;
-    if (erg.namen.length) { S.meta.vermutet = (S.meta.vermutet || []).filter(function (y) { return y.id !== x.id; }).slice(-2).concat([{ id: x.id, s: x.s, d: x.d || "", at: Date.now(), ab: ab, c: v.c }]); save("pantry"); }
+    var r = e.recipe, erg = KA.kochen(S.pantry, r.ingredients, r.servings ? (x.s || defaultServings(r)) / r.servings : 1, NW, Date.now(), { port: x.s || defaultServings(r), standard: K.standardVorrat() }), ab = erg.ab;
+    if (erg.namen.length && !Object.keys(ab).length) { V.zurueck(S.pantry, erg.vorher); return; } // nur Gewürze oder Öl getroffen: zu wenig für eine Vermutung
+    if (erg.namen.length) { S.meta.vermutet = (S.meta.vermutet || []).filter(function (y) { return y.id !== x.id; }).slice(-2).concat([{ id: x.id, s: x.s, d: x.d || "", at: Date.now(), ab: ab, an: erg.anteil, c: v.c }]); save("pantry"); }
   }
   function mahlPruefen() {
     if (!fnAn("vorrat")) return; var jetzt = Date.now(), heute = tagKey(new Date()), ok = S.meta.planOk || {}, faellig = [];
@@ -175,7 +176,7 @@
     var t = S.meta.tipp; if (war === "getippt" && t) S.meta.tipp = { t: t.t + 1, u: Math.max(0, t.u - x.c), n: t.n };
     if (war === "nein") { // zurücklegen und noch drei Tage reservieren, danach nicht noch einmal vermuten
       if (t) S.meta.tipp = { t: t.t, u: Math.max(0, t.u - x.c), n: t.n };
-      Object.keys(x.ab).forEach(function (k) { var e = S.pantry[k]; if (e && e.g != null && x.ab[k]) { e.g = Math.round(V.rest(e, k, Date.now()) + x.ab[k]); e.stand = Date.now(); e.have = true; } });
+      Object.keys(x.ab).forEach(function (k) { var e = S.pantry[k]; if (e && e.g != null && x.ab[k]) { e.g = Math.round(V.rest(e, k, Date.now()) + x.ab[k]); e.stand = Date.now(); e.have = true; } }); Object.keys(x.an || {}).forEach(function (k) { var e = S.pantry[k]; if (e && e.ant != null) { e.ant = Math.min(1, e.ant + x.an[k]); e.stufe = e.ant < 0.2 ? "wenig" : "da"; } });
       (S.meta.mahl = S.meta.mahl || []).push({ id: id, s: x.s, at: Date.now(), bis: Date.now() + 3 * 864e5, fest: 1 }); save("pantry");
     }
     planTermine.l = null; save("meta"); return true;

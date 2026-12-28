@@ -218,10 +218,10 @@
         var cmin = Math.round((Date.now() - (UI.cook.start || Date.now())) / 60000), cr = ce.recipe;
         var cpr = K.zeitAusreisser({ min: cmin, geschaetzt: cr.timeTotal && !cr.timeOvernight ? cr.timeTotal : null, schritte: cookList(cr).length, besucht: Object.keys(UI.cook.besucht || {}).length,
           aktionen: [UI.cook.start].concat(UI.cook.aktionen || []), ende: Date.now(), laengsterSchritt: Math.max.apply(null, [0].concat((cr.steps || []).map(function (st) { return K.schrittMinutenAngabe(st) || 0; }))) });
-        gekochtEintragen(cid); endCook(); render();
-        if (cpr.ok) { zeitMerken(ce, cmin, "kochmodus"); fotoFrage(cid); }
-        else if (cpr.grund === "kurz") { fotoFrage(cid); }
-        else zeitFrageSheet(cid, cmin, cpr); break;
+        var cErg = gekochtEintragen(cid); endCook(); render(); if (cpr.ok) zeitMerken(ce, cmin, "kochmodus");
+        kochBilanz(cid, cErg, function () { if (cpr.ok || cpr.grund === "kurz") fotoFrage(cid); else zeitFrageSheet(cid, cmin, cpr); }); break;
+      case "kb-ok": case "kb-dazu": case "kb-ton": case "kb-auf": case "kb-an": case "kb-wuerz": case "kb-minus": case "kb-plus": kbKlick(a, el); break;
+      case "bon-kein": delete S.shopping.bonOffen; save("shopping"); closeSheet(); break;
       case "zeit-ja": zeitMerken(S.recipes[id], +el.dataset.min, "kochmodus-bestaetigt"); save("recipes"); closeSheet(); if (S.recipes[id].nochmal == null) nochmalSheet(id); else toast("Gemerkt: " + el.dataset.min + " Minuten"); break;
       case "zeit-nein": closeSheet(); if (S.recipes[id].nochmal == null) nochmalSheet(id); else toast("Okay, diese Zeit zählt nicht"); break;
       case "nochmal-frage": nochmalSheet(id); break;
@@ -305,7 +305,7 @@
       case "mark-cooked":
         var mc = S.recipes[id];
         if (mc.lastCooked && relDay(mc.lastCooked) === "heute") { toast("Für heute schon eingetragen"); break; }
-        gekochtEintragen(id); render(); setTimeout(function () { fotoFrage(id); }, 300); break;
+        var mcE = gekochtEintragen(id); render(); setTimeout(function () { kochBilanz(id, mcE, function () { fotoFrage(id); }); }, 300); break;
       case "abhaken": // Zutat durchstreichen = „lasse ich weg“: bleibt gespeichert, gilt für Einkaufsliste, Vorrat und Nährwerte (Jakob, 25.12.2026)
         var abE = S.recipes[id], abI = abE && abE.recipe.ingredients[+el.dataset.n]; if (!abI) break;
         if (abI.weg) delete abI.weg; else abI.weg = true;
@@ -386,6 +386,9 @@
       case "ohne-immer-add": ohneAdd(S.prefs.ohne, "#ohne-immer-q"); save("prefs"); render(); ohneNeuZeigen(); break;
       case "ohne-immer-weg": S.prefs.ohne = S.prefs.ohne.filter(function (w) { return w !== el.dataset.w; }); save("prefs"); render(); ohneNeuZeigen(); break;
       case "ob-ohne": if (S.prefs.ohne.indexOf(el.dataset.w) === -1) S.prefs.ohne.push(el.dataset.w); else S.prefs.ohne = S.prefs.ohne.filter(function (w) { return w !== el.dataset.w; }); save("prefs"); onboardSheet(); break;
+      case "menge-auf": UI.mengeFuer = UI.mengeFuer === el.dataset.t ? null : el.dataset.t; render(); var mlN = $(".mengeleiste"); if (mlN) mlN.scrollIntoView({ block: "center" }); break;
+      case "menge-egal": UI.mengeFuer = null; render(); break;
+      case "menge-fuer": mengeSetzen(el.dataset.v); break;
       case "extra-add": extraAdd(); break;
       case "vorrat-add": vorratAdd(); break;
       case "diesmal-weg": var dwZ = standMerken(["shopping", "pantry"]), dwI = shoppingItems().filter(function (x) { return x.key === el.dataset.k; })[0]; S.shopping.weg = S.shopping.weg || {};
@@ -407,12 +410,13 @@
         save("shopping"); render();
         var tlN = missingOf(e2.recipe, sv).missing; toast(tlN + (tlN === 1 ? " Zutat" : " Zutaten") + " auf der Einkaufsliste");
         break;
+      case "text-zutat": if (extraDrauf(el.dataset.t)) S.shopping.extra = S.shopping.extra.filter(function (x) { return x.t.toLowerCase() !== el.dataset.t.toLowerCase(); }); else (S.shopping.extra = S.shopping.extra || []).push({ t: el.dataset.t, at: Date.now() }); save("shopping"); render(); break;
       case "unlist": var ulZ = standMerken(["shopping"]), ulP = portionenWahl(id); S.shopping.list = S.shopping.list.filter(function (x) { return x.id !== id; }); portionenAufraeumen([id]); save("shopping"); render(); toastZurueck("Von der Liste genommen", function () { ulZ(); if (ulP) portionenSetzen(id, ulP); }); break;
       case "clear-list":
         var altL = JSON.stringify(S.shopping), gekN = Object.keys(S.shopping.gekauft || {}).length, altP = JSON.stringify(S.pantry);
         var altMa = JSON.stringify(S.meta.mahl || []), mahlN = mahlEinkauf(), altPo = JSON.stringify(S.meta.portionen || {}), altIds = S.shopping.list.map(function (x) { return x.id; });
         var letzteL = listeMerken(); oftZaehlen(listeItems().filter(function (i) { return S.shopping.done[i.key]; }));
-        S.shopping = { list: [], done: {}, extra: [], gaenge: S.shopping.gaenge || {}, oft: S.shopping.oft, reihe: S.shopping.reihe, letzte: letzteL, buch: buchLose(), bons: S.shopping.bons || [] }; portionenAufraeumen(altIds); save("shopping"); render();
+        S.shopping = { list: [], done: {}, extra: [], gaenge: S.shopping.gaenge || {}, oft: S.shopping.oft, reihe: S.shopping.reihe, letzte: letzteL, buch: buchLose(), bons: S.shopping.bons || [] }; if (gekN && fnAn("vorrat")) S.shopping.bonOffen = { at: Date.now(), n: 0, z: 0 }; else if (JSON.parse(altL).bonOffen) S.shopping.bonOffen = JSON.parse(altL).bonOffen; portionenAufraeumen(altIds); save("shopping"); render();
         toastZurueck(gekN ? gekN + (gekN === 1 ? " Zutat" : " Zutaten") + " im Vorrat" + (mahlN ? ", reserviert für " + mahlN + (mahlN === 1 ? " Gericht" : " Gerichte") : "") : "Liste geleert", function () { S.meta.mahl = JSON.parse(altMa); S.meta.portionen = JSON.parse(altPo); save("meta"); S.shopping = JSON.parse(altL); S.pantry = JSON.parse(altP); save("shopping"); save("pantry"); }); break;
       case "done":
         var dIt = listeItems().filter(function (x) { return x.key === el.dataset.k; })[0];
@@ -449,8 +453,7 @@
       case "bon-text": bonTextSheet(); break;
       case "bon-stopp": UI.bonLauf = 0; if (UI.bonWorker) { UI.bonWorker.terminate(); UI.bonWorker = null; } closeSheet(); break;
       case "bon-lesen": bonAuswerten(); break;
-      case "bon-weg": bonWeg(+el.dataset.n); break;
-      case "bon-ordnen": case "bon-da": case "bon-auf": case "bon-nochmal": case "bon-zurliste": case "bon-posten": bonKlick(a, el); break;
+      case "bon-ordnen": case "bon-da": case "bon-auf": case "bon-nochmal": case "bon-zurliste": case "bon-haken": case "bon-fehlt": case "bon-posten": bonKlick(a, el); break;
       case "bon-ok": bonUebernehmen(); break;
       case "barcode": barcodeSheet(); break;
       case "barcode-nr": var bn = (($("#ean") || {}).value || "").replace(/\D/g, ""); if (/^(\d{8}|\d{12,13})$/.test(bn) && V.pruefziffer(bn.length === 12 ? "0" + bn : bn)) barcodeSuchen(bn.length === 12 ? "0" + bn : bn); else toast("Bitte alle Ziffern unter dem Strichcode eingeben"); break;
@@ -612,6 +615,7 @@
     if (ev.key === "Enter" && ev.target && ev.target.id === "vorrat-q") { ev.preventDefault(); vorratAdd(); }
     if (ev.key === "Enter" && ev.target && ev.target.id === "ort-q") { ev.preventDefault(); ortNeu(); }
     if (ev.key === "Enter" && ev.target && ev.target.id === "extra-q") { ev.preventDefault(); extraAdd(); }
+    if (ev.key === "Enter" && ev.target && ev.target.id === "menge-q") { ev.preventDefault(); mengeSetzen(ev.target.value); }
     if (ev.key === "Enter" && ev.target && ev.target.id === "reste-q") { ev.preventDefault(); UI.reste = ev.target.value.trim(); resteSheet(); }
     if (ev.key === "Enter" && ev.target && ev.target.id === "liste-neu") { ev.preventDefault(); var lb = $('[data-a="liste-neu"]'); listeNeu(lb ? lb.dataset.id : ""); }
     if (ev.key === "Enter" && ev.target && ev.target.id === "ohne-q") { ev.preventDefault(); ohneAdd(UI.ohne, "#ohne-q"); render(); filterSheet(); }

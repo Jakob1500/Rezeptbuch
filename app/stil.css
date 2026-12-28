@@ -803,3 +803,9 @@ html:has(#layer > :is(.dstart, .kueche, .cook)) :is(#app, .tabbar, #fab) { visib
 .dstart.einf > .einfbody { touch-action: pan-y; } .einf .dots i, .kueche .dots i { overflow: hidden; } .dots i b { display: block; height: 100%; border-radius: inherit; background: var(--accent); } .einf.film .dots i b { background: #ef9b62; } .kueche .glas .dots i b { background: #fff; }
 /* Vorrat erzählen (28.12.2026) */
 #ve-liste { display: grid; gap: 12px; } #ve-was { resize: none; min-height: 72px; max-height: 168px; field-sizing: content; line-height: 1.4; padding-block: 12px; } .velist .vepost { display: grid; gap: 10px; } .velist .vepost + .vepost { border-top: 1px solid var(--line); } .velist .vepost > .row { padding-right: 6px; } .velist .vepost > :not(.row) { margin-inline: 14px; } .velist .vepost > :not(.row):last-child { margin-bottom: 14px; } .vezeile { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; border: 0; background: none; padding: 0; color: inherit; font: inherit; text-align: left; } .vezeile .main { display: grid; }
+
+/* Nach „Gekocht“ und Bon-Haken (28.12.2026) */
+.kbaus .title { color: var(--muted); text-decoration: line-through; }
+.kbschritt { width: 48px !important; flex: none; padding-inline: 0; font-size: 1.3rem; }
+#kb-menge { text-align: center; min-width: 0; } #kb-inhalt { display: grid; gap: 12px; } #kb-inhalt p { margin: 0; } #kb-sagt:empty { display: none; }
+.mengeleiste { display: grid; gap: 8px; margin-top: 10px; } .mengeleiste .input { width: 112px; min-height: 44px; }

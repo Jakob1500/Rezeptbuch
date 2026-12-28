@@ -86,7 +86,8 @@
   function ersetzen(pantry, key, buch, g, o) {
     var e = pantry[key]; o = o || {}; if (!e || !buch || e.kauf !== buch.k) return false; if (e.g == null || e.stufe) return true;
     var jetzt = o.jetzt || Date.now(), da = V.rest(e, key, jetzt), neu = Math.max(0, Math.round(da + g - (buch.g || 0)));
-    e.g = neu; e.stand = jetzt; e.at = jetzt; e.have = neu > 0; delete e.gs; if (e.alt) e.alt.neu = Math.round(g); if (o.pack) { e.pack = o.pack; e.packEcht = true; } return true;
+    e.g = neu; e.stand = jetzt; e.at = jetzt; e.have = neu > 0; delete e.gs; if (e.alt) e.alt.neu = Math.round(g); if (o.pack) { e.pack = o.pack; e.packEcht = true; }
+    if (o.genau && (e.genau || da - (buch.g || 0) <= (e.pack || 100) * 0.05)) { e.genau = 1; if (o.stk) { e.stk = o.stk; if (o.einh) e.einh = o.einh; else delete e.einh; } else { delete e.stk; delete e.einh; } } return true;
   }
 
   // Fingerabdruck eines Bons: je Artikel eine Prüfzahl aus Ware, Anzahl und Betrag, in der Reihenfolge des Bons. Laden, Datum und Summe gehen nie ein.

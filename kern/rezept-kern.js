@@ -3755,7 +3755,7 @@
       gaenge: L.gaenge || {}, // Einkaufs-Gänge, die jemand von Hand geändert hat (C7)
       protokoll: (L.protokoll || []).filter(function (x) { return !x.gesendet; }),
       titel: (L.titel || []).filter(function (x) { return !x.gesendet; }).map(function (x) { return { konto: x.konto, link: x.link, automatisch: x.automatisch, original: x.original || undefined, neu: x.neu, datum: x.datum }; }) };
-    daten.produkte = L.produkte || {}; daten.neueZutaten = L.neueZutaten || {}; daten.verbrauch = (meta && meta.verbrauch) || {}; daten.personen = (meta && meta.personen) || undefined;
+    daten.neueZutaten = L.neueZutaten || {}; // Einkauf, Vorrat, Verbrauch und Haushaltsgröße bleiben auf dem Gerät (Jakob, 28.12.2026)
     if (L.nutzung && !(meta && meta.alles)) daten.nutzung = L.nutzung; // gezählte Nutzung, nach dem Senden geleert
     daten.korrekturen = (L.korrekturen || []).filter(function (x) { return !x.gesendet; });
     if (meta && meta.alles) return daten;
@@ -3765,7 +3765,7 @@
   // ---- Nur Neues senden und Abgleich mit der App-Version (Jakob, Entscheidungen 06.11.2026, Punkt 5 A)
   // L.gesendet = Abdruck dessen, was schon an Jakob ging: je Abschnitt Schlüssel -> JSON des Werts.
   // Ein Eintrag geht erneut mit, wenn er neu ist oder sich geändert hat (z. B. eine Zutat ist öfter unbekannt).
-  var LERN_OBJ = ["unbekannt", "naehrwerte", "zeiten", "kategorien", "gaenge", "produkte", "neueZutaten", "verbrauch"], LERN_LISTEN = ["ignorieren", "keinSchritt", "istSchritt", "keineZutat", "keineFloskel"];
+  var LERN_OBJ = ["unbekannt", "naehrwerte", "zeiten", "kategorien", "gaenge", "neueZutaten"], LERN_LISTEN = ["ignorieren", "keinSchritt", "istSchritt", "keineZutat", "keineFloskel"];
   function lernNurNeu(L, d) {
     var G = (L && L.gesendet) || null; if (!G) return d;
     var neu = function (sek, obj) { var g = G[sek] || {}, o = {}; Object.keys(obj || {}).forEach(function (k) { if (g[k] !== JSON.stringify(obj[k])) o[k] = obj[k]; }); return o; };
@@ -5029,6 +5029,11 @@
       var nm = lower(i.name + " " + (i.key || ""));
       SCHRITT_OBERBEGRIFFE.forEach(function (g) { if (g[0].test(nm)) g[1].forEach(function (w) { if (heads[n].indexOf(w) === -1) heads[n].push(w); }); });
     });
+    // Dieselbe Ware unter anderem Namen: Die Liste sagt „Schalotte“, der Schritt „Zwiebel“. Gilt nur, wenn das andere Wort nicht selbst in der Liste steht (28.12.2026)
+    [[/schalotte/, "zwiebel"], [/zwiebel/, "schalott"], [/möhre/, "karott"], [/karotte/, "möhr"], [/lauch(?!zwiebel)/, "porree"], [/porree/, "lauch"], [/champignon|shiitake|egerling|seitling|pfifferling/, "pilz"], [/pilz/, "champignon"]].forEach(function (g) {
+      var hat = function (i) { return lower((i.name || "") + " " + (i.key || "")); }; if (ings.some(function (i) { return hat(i).indexOf(g[1]) !== -1; })) return;
+      ings.forEach(function (i, n) { if (g[0].test(hat(i)) && !/pulver|getrocknet|röst|frühling|lauchzwiebel|schnittlauch/.test(hat(i)) && heads[n].indexOf(g[1]) === -1) heads[n].push(g[1]); });
+    });
     var trifft = function (n, low) {
       return heads[n].some(function (h) {
         if (h.length <= 3) return new RegExp("[\\s-]" + escapeRe(h) + "(e|en|n|s|er)?[\\s-]").test(low);
@@ -5095,6 +5100,9 @@
         res[si].push(n); used[n] = 1;
       });
     });
+    // „Gemüse würfeln“, „das Gemüse dazugeben“: das frische Gemüse, das kein Schritt beim Namen nennt (28.12.2026)
+    var gemuese = []; ings.forEach(function (i, n) { if (!used[n] && i.aisle === "Obst & Gemüse" && !i.optional && !isSpice(i) && !/(apfel|äpfel|birne|banane|orange|zitrone|limette|beere|mango|ananas|traube|pfirsich|aprikose|nektarine|kirsche|pflaume|melone|kiwi|feige|dattel|granat|avocado|salat|rucola|knoblauch|ingwer|petersilie|basilikum|koriander|dill|schnittlauch|minze|kräuter|obst|frucht)/.test(lower(i.key || "") + " " + lower(i.name))) gemuese.push(n); });
+    if (gemuese.length) steps.forEach(function (st, si) { if (/(^|[^a-zäöüß-])gemüse(?![a-zäöüß-])/.test(lower(st))) gemuese.forEach(function (n) { if (res[si].indexOf(n) === -1) res[si].push(n); used[n] = 1; }); });
     // "Alle Zutaten für das Dressing …": Zutaten dieser Gruppe; "restliche Zutaten": bisher ungenutzte
     steps.forEach(function (st, si) {
       var l = lower(st);
@@ -6902,7 +6910,7 @@
     (r.ingredients || []).forEach(function (i) { if ((i.group || "") !== gruppe) { gruppe = i.group || ""; p.z.push("## " + (gruppe || "Weitere Zutaten")); } p.z.push(zutatZeile(i)); });
     if (r.servings) p.p = r.servings;
     if (r.timeTotal && !r.timeEstimated) p.m = r.timeTotal;
-    if (r.source && r.source.url) p.u = r.source.url;
+    if (r.source && r.source.url) p.u = /^https?:\/\/(?:www\.)?instagram\.com\//i.test(r.source.url) ? r.source.url.replace(/[?#].*$/, "") : r.source.url; // ohne „igsh=…“, die Kennung gehört nicht in einen geteilten Link
     if (r.source && r.source.account) p.a = r.source.account;
     if (r.source && r.source.blogUrl) p.b = r.source.blogUrl;
     return p;
