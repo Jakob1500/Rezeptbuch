@@ -108,7 +108,7 @@ ig = A[j:ende_ig]; ig[4:4] = ersetze("beitrag", "Link", r"^.*?/(?:[A-Za-z0-9._]+
 n = next(x for x, a in enumerate(ig) if a["WFWorkflowActionParameters"].get("WFVariableName") == "Inhalt"); ig[n + 1:n + 1] = besser("ig")
 web = A[sonst + 1:ende_sonst]; w0 = web[0]["WFWorkflowActionParameters"]; w0.update(WFMatchTextPattern=WEBLINK, text=tok("①", a="Eingang")); assert web[3]["WFWorkflowActionParameters"]["WFVariableName"] == "Link"
 gr = web[1]["WFWorkflowActionParameters"]["GroupingIdentifier"]; schluss = web.pop(); assert schluss["WFWorkflowActionParameters"]["GroupingIdentifier"] == gr
-web[4:4] = ersetze("weblink", "Link", SCHEMA, "https://") + sicher("web") + [melde("Kombüse – Link erkannt", tok("①\nKommt gleich kein „fertig“? Dann war die Seite nicht erreichbar.", a="Link"))]
+web[4:4] = ersetze("weblink", "Link", SCHEMA, "https://") + sicher("web") + [melde("Kombüse – Link erkannt", tok("①\nKommt gleich nichts mehr? Dann war die Seite nicht erreichbar.", a="Link"))]
 web += besser("web") + fertig("web", "Kombüse – Seite kopiert", tok("Öffne jetzt die Kombüse, sie sucht das Rezept heraus.\n①", a="Link"))
 web += [akt("conditional", GroupingIdentifier=gr, UUID=uid("zweig1-weblink"), WFControlFlowMode=1)] + falls("text", "^(?:voll|rezept)$", tok("①", a="Nachricht"),
     [setze("text", "Inhalt", "Eingang")] + fertig("text", "Kombüse – fertig", tok("Rezepttext aus der Nachricht kopiert – jetzt Kombüse öffnen.")),
