@@ -107,7 +107,7 @@
     txt = String(txt || "");
     var zp = txt.match(/#z=([lwk])\.([A-Za-z0-9_-]+)/) || txt.match(/\/t\/(?:index\.html)?#([lwk])\.([A-Za-z0-9_-]+)/), tp = txt.match(/#(l|w)=([A-Za-z0-9_-]+)/), kp = txt.match(/#k=([A-Za-z0-9_-]+)/);
     if (!zp && !tp && !kp) return false;
-    S.meta.awaitShortcut = null; UI.shareBanner = false; save("meta");
+    S.meta.awaitShortcut = null; save("meta");
     if (zp) teilOeffnen(zp[1], zp[2], true, "", true);
     else if (tp) teilOeffnen(tp[1], tp[2], false, "", true);
     else { paketImport(kp[1]); render(); }
@@ -118,7 +118,7 @@
       txt = String(txt || "");
       if (geteiltVerarbeiten(txt)) return;
       var pf = payloadFields(txt);
-      S.meta.awaitShortcut = null; UI.shareBanner = false; save("meta");
+      S.meta.awaitShortcut = null; save("meta");
       if (!pf) {
         if (/instagram\.com\/(p|reel|reels|tv)\//.test(txt) && txt.length < 300) { toast("Nur ein Link – der Kurzbefehl holt jetzt den Text …"); runShortcut(txt.trim()); return; }
         var g0 = !txt.trim() ? "zwischenablage-leer" : /instagram\.com\/share\//.test(txt) ? "share-link" : "keine-daten";
@@ -318,10 +318,6 @@
       '<label class="btn accent" for="expfile" style="cursor:pointer">' + ic("file") + 'Datei auswählen</label>' +
       '<button class="btn soft" data-a="export-spaeter" data-weiter="' + esc(weiter || "") + '">Später' + (weiter ? ' – erst den Kurzbefehl einrichten' : '') + '</button>' +
       '<p class="small muted">Später findest du das unter Einstellungen → „Rezepte holen“.</p>');
-  }
-  function shareBanner() {
-    if (!UI.shareBanner || UEB.laeuft) return "";
-    return '<div class="banner">' + ic("share") + '<div class="main"><b>Rezept aus Instagram geteilt?</b> Hier einfügen, dann ist es gespeichert.</div><button class="btn accent" data-a="share-paste">Einfügen</button></div>';
   }
   function handleImport(p, forceSave) {
     if (!TESTPROTOKOLL) return handleImportEcht(p, forceSave);

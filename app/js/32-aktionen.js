@@ -485,7 +485,7 @@
       case "share-recipe":
         var r = S.recipes[id].recipe, t = K.toCookidoo(r).fullText.replace(/^.*\n/, titleOf(S.recipes[id]) + "\n");
         // Kombüse-Link (B6): Daten hinter „#“, gehen an keinen Server; Original-Link immer dabei
-        t = titleOf(S.recipes[id]) + "\n\nIn Kombüse öffnen (oder Link kopieren und in Kombüse „Einfügen“ tippen):\n" + kombueseLink(S.recipes[id]) + (r.source.url ? "\n\nOriginal" + (r.source.account ? " von @" + r.source.account : "") + ": " + r.source.url : "") + "\n\n" + t.replace(/^.*\n/, "");
+        t = titleOf(S.recipes[id]) + "\n\nIn Kombüse öffnen (oder Link kopieren und in Kombüse auf + und „Geteiltes einfügen“ tippen):\n" + kombueseLink(S.recipes[id]) + (r.source.url ? "\n\nOriginal" + (r.source.account ? " von @" + r.source.account : "") + ": " + r.source.url : "") + "\n\n" + t.replace(/^.*\n/, "");
         // Kurz teilen (15.12.): Titel + Original im Text, Kombüse-Link als Vorschaukarte; ganzer Rezepttext nur beim Kopieren
         var kL = kombueseLink(S.recipes[id]);
         try { if (navigator.share) { navigator.share({ title: titleOf(S.recipes[id]), text: titleOf(S.recipes[id]) + (r.source.url ? "\nOriginal" + (r.source.account ? " von @" + r.source.account : "") + ": " + r.source.url : "") + "\n\nIn deiner Kombüse übernehmen:", url: kL }).catch(function () {}); break; } } catch (x) { /* weiter */ }
@@ -626,13 +626,8 @@
     if (ev.key === "Enter" && ev.target && ev.target.id === "ohne-immer-q") { ev.preventDefault(); ohneAdd(S.prefs.ohne, "#ohne-immer-q"); save("prefs"); render(); ohneNeuZeigen(); }
   });
   window.addEventListener("hashchange", function () { if (readHashImport()) render(); });
-  var hiddenAt = 0;
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden) { hiddenAt = Date.now(); return; }
-    // Zurück in der App: kam der Nutzer vom Kurzbefehl (Teilen in Instagram oder „Link einfügen“)?
-    if (S.meta.shortcutOk || S.meta.awaitShortcut || S.meta.setupAsked) {
-      if (hiddenAt && Date.now() - hiddenAt > 2000) UI.shareBanner = true;
-    }
+    if (document.hidden) return;
     if (S.meta.awaitShortcut && Date.now() - S.meta.awaitShortcut < 600000 && !UEB.laeuft) { UI.detail = null; UI.tab = "neu"; }
     render();
     setTimeout(lernPopupPruefen, 2500);
