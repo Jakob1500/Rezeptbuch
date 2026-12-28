@@ -4,11 +4,18 @@
   function einwilligungText() {
     return '<p class="small">Kombüse ist noch in der Testphase. Damit Fehler schnell behoben werden, sammelt die App, was beim Erkennen passiert. Du schickst es mit einem Tipp an Jakob.</p>' +
       '<ul class="small">' +
-      '<li><b>Was:</b> Links und öffentliche Beschreibungen der Instagram-Beiträge, die du speicherst; was die App daraus erkannt hat; Probleme beim Teilen; deine Korrekturen, geänderte Titel (mit Link zum Beitrag) und Nährwert-Angaben; wie oft du welche Bereiche und Funktionen antippst (nur die Anzahl, keine Inhalte und keine Uhrzeiten), welches Aussehen du wählst und wie viele Erwachsene zu deinem Haushalt gehören. <b>Nicht:</b> dein Name, Angaben zu Kindern, Kontakte, Fotos, Standort oder dein Instagram-Konto.</li>' +
+      '<li><b>Was:</b> Links und öffentliche Beschreibungen der Instagram-Beiträge, die du speicherst; was die App daraus erkannt hat; Probleme beim Teilen; deine Korrekturen, geänderte Titel (mit Link zum Beitrag) und Nährwert-Angaben; wie oft du welche Bereiche und Funktionen antippst (nur die Anzahl, keine Inhalte und keine Uhrzeiten), welches Aussehen du wählst und wie viele Erwachsene zu deinem Haushalt gehören. <b>Nicht:</b> dein Name, Angaben zu Kindern, Kontakte, Fotos, Standort, deine Stimme oder dein Instagram-Konto.</li>' +
       '<li><b>Wie:</b> gesammelt über „An Jakob schicken“ (Einstellungen → Was die App gelernt hat). Die App erinnert dich daran.</li>' +
       '<li><b>Wozu:</b> nur um Erkennung, Design und Bedienung zu verbessern. Jakob wertet die Daten mit dem KI-Assistenten Claude (Anthropic) aus.</li>' +
       '<li><b>Wie lange:</b> höchstens 3 Monate nach Eingang, dann gelöscht. Auf deinem iPhone löscht die App die Texte nach dem Senden.</li>' +
       '<li><b>Deine Rechte:</b> Auskunft, Löschung und Widerruf jederzeit bei Jakob Teichmann. Ohne diese Einwilligung ist eine Teilnahme am Test nicht möglich.</li></ul>';
+  }
+  // Kurzfassung für die Einführung. Sagt nichts anderes als der ganze Text oben, der steht direkt darunter hinter „Genau nachlesen“
+  function einwilligungKurz() {
+    return datenZeilen([["link", "Das geht mit", "Links und Texte deiner Instagram-Rezepte, was die App erkannt hat, deine Korrekturen, gezählte Tipps, dein Aussehen und die Zahl der Erwachsenen."],
+      ["schloss", "Das nie", "Name, Kinder, Fotos, Stimme, Standort, Kontakte, Instagram-Konto."],
+      ["sparkle", "Wofür", "Nur um die App zu verbessern. Jakob wertet mit dem KI-Assistenten Claude aus."],
+      ["trash", "Wie lange", "Höchstens 3 Monate. Widerrufen kannst du jederzeit."]]) + '<p class="small muted">Ohne Einwilligung geht die Teilnahme am Test nicht.</p>';
   }
   function einwilligungSheet() {
     sheet('<h2>Teilnahme am Test</h2>' + (S.prefs.testEinwilligung ? '<p class="small"><b>Neu:</b> Hier steht jetzt auch, dass die Zahl der Erwachsenen in deinem Haushalt mitgeschickt wird. Angaben zu Kindern gehen nie mit. Bitte einmal neu bestätigen.</p>' : '') + einwilligungText() +

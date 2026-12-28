@@ -57,12 +57,12 @@
   }
   function sprErkennen(ton) {
     var laut = 0; for (var i = 0; i < ton.length; i++) laut = Math.max(laut, Math.abs(ton[i])); if (laut < 0.01) return Promise.resolve(""); if (laut < 0.5) for (i = 0; i < ton.length; i++) ton[i] *= 0.5 / laut; // leise Aufnahmen anheben
-    return sprWerk().then(function () { return sprRuf("hoeren", { ton: ton }); }).then(function (r) { return r.sicher < 0.3 ? "" : r.text; }); // bei Stille erfindet das Modell Sätze, aber mit wenig Sicherheit
+    return sprWerk().then(function () { return sprRuf("hoeren", { ton: ton }); }).then(function (r) { return r.sicher < 0.3 ? "" : r.text.replace(/(^|[^a-zäöüß])sex\s*(?=$|[^a-zäöüß]|[a-zäöüß]{3})/gi, "$1sechs ").replace(/ {2,}/g, " ").replace(/ ([.,!?])/g, "$1").trim(); }); // „sechs“ schreibt es oft als „Sex“. Bei Stille erfindet das Modell Sätze, aber mit wenig Sicherheit
   }
 
   // ---- Fragen, laden, sprechen. ziel(text) bekommt das Gehörte
-  function sprStart(ziel) {
-    SPR.ziel = ziel; SPR.nach = null; if (!sprGeht()) { tippAuf("Sprechen geht hier nicht", "<p>Dieser Browser kann nicht auf dem Gerät zuhören. Eintippen geht immer.</p>"); return; }
+  function sprStart(ziel, wort) { // wort = { titel, beispiel } für das Hörfenster
+    SPR.ziel = ziel; SPR.wort = wort || { titel: "Was gab es?", beispiel: "Mittags Linsensuppe mit Karotten und Brot." }; SPR.nach = null; if (!sprGeht()) { tippAuf("Sprechen geht hier nicht", "<p>Dieser Browser kann nicht auf dem Gerät zuhören. Eintippen geht immer.</p>"); return; }
     if (!sprBereit()) { sprFrage(); return; } sprHoeren();
   }
   function sprFrage() {
@@ -77,7 +77,7 @@
     });
   }
   function sprHoeren() {
-    tippAuf("Was gab es?", '<div class="sprhoer"><button class="sprknopf" data-a="spr-fertig" aria-label="Fertig gesprochen">' + ic("mikro") + '</button><p id="spr-stand" role="status" class="small">Mikrofon startet …</p></div><p class="small muted">Zum Beispiel: „Mittags Linsensuppe mit Karotten und Brot.“</p>'); var z = $("#tipp .btn.soft"); if (z) z.textContent = "Abbrechen";
+    tippAuf(SPR.wort.titel, '<div class="sprhoer"><button class="sprknopf" data-a="spr-fertig" aria-label="Fertig gesprochen">' + ic("mikro") + '</button><p id="spr-stand" role="status" class="small">Mikrofon startet …</p></div><p class="small muted">Zum Beispiel: „' + esc(SPR.wort.beispiel) + '“</p>'); var z = $("#tipp .btn.soft"); if (z) z.textContent = "Abbrechen";
     var st = function (t) { var s = $("#spr-stand"); if (s) s.textContent = t; return !!s; }; sprWerk().catch(function () { /* meldet sich beim Erkennen */ });
     sprAufnehmen(function (s) { if (!st("Ich höre zu, " + s + " s. Tippe zum Beenden.") && SPR.auf) SPR.auf.weg(); }).then(function (b) { st("Einen Moment, ich schreibe mit …"); var k = $(".sprknopf"); if (k) k.classList.add("denkt"); return sprTon(b); }).then(sprErkennen).then(function (t) {
       if (!$("#tipp .sprhoer")) return; if (!t) { st("Ich habe nichts verstanden. Versuch es noch einmal."); sprNochmal(); return; } tippZu(); if (SPR.ziel) SPR.ziel(t);

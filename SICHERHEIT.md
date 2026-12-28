@@ -24,6 +24,7 @@ Gilt für jede neue Funktion. `tools/sicherheit-test.js` greift die App an (prä
 ## Mikrofon und Stimme
 - Die Spracherkennung des Browsers (`SpeechRecognition`) wird nie benutzt, sie schickt Ton an Apple oder Google. Kompass und Kochmodus nutzen Whisper auf dem Gerät (`18c-sprache.js`, `18d-zuhoeren.js`). Prüfung: `tools/kochen-hoeren-test.js`.
 - Vorlesen nur mit Stimmen, die auf dem Gerät liegen (`localService`).
+- Vorrat erzählen (`23a-vorrat-erzaehlen.js`): Der Satz steht nur im offenen Fenster, wird nicht gespeichert und nicht gelernt. Verhörtes darf nie nach `S.lernen`. Gebucht wird nur nach „Übernehmen“.
 - Mikrofon aus, sobald Zuhören aus, der Kochmodus zu oder die App im Hintergrund ist. Ton wird nie gespeichert.
 
 ## Einbetten
