@@ -178,6 +178,7 @@
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
+    { id: 19, version: "0.20.109", punkte: ["Rezepte aus Blogs werden genauer gelesen: Titel, Mengen, Portionen und getrennte Teile wie Soße oder Belag.", "Hat ein Beitrag keinen Namen, schlägt die App einen passenden vor, zum Beispiel „Kichererbsen-Curry“."] },
     { id: 18, version: "0.20.108", punkte: ["Nach „Gekocht“ siehst du, was vom Vorrat abging: 2 Stück, 250 g. Ändern geht mit einem Tipp oder Satz: „noch 100 g Erbsen, ohne Zwiebel“.", "Gewürze, Soßen und Brühe gehen anteilig ab. Die App merkt sich, womit du würzt.", "Nach dem Einkauf fragt die App beim nächsten Öffnen nach dem Bon. Haken weg heißt: nicht in den Vorrat.", "Einkaufsliste: Tippe an, wie viel du brauchst, zum Beispiel 3 Avocados.", "Kochmodus: Alles Schneiden kommt vor dem Kochen.", "„An Jakob schicken“ enthält keinen Vorrat und keinen Einkauf mehr."] },
     { id: 17, version: "0.20.102", punkte: ["Kochmodus: Frag einfach. „Lies mir nochmal alle Zutaten vor“ oder „Was ist jetzt der nächste Schritt?“ Die App antwortet laut.", "Auch das bleibt auf dem Gerät. Zum Unterbrechen tippst du auf „Still“.", "Was neu ist, kannst du jederzeit nachlesen: Einstellungen, „Neu in der App“."] },
     { id: 16, version: "0.20.100", punkte: ["Vorrat einsprechen: Sag, was du gekauft, gekocht oder aufgebraucht hast. Du siehst erst, was verstanden wurde.", "Deine Stimme bleibt dabei auf dem Gerät."] },
