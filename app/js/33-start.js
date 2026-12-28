@@ -6,7 +6,8 @@
     return Promise.all(["fotos", "recipes", "pantry", "shopping", "follow", "zuord", "meta", "prefs", "lernen", "plan", "listen", "konto", "kompass", "preise"].concat(TESTPROTOKOLL ? ["protokoll"] : []).map(function (k) { return dbGet(k).then(function (v) { if (v) S[k] = (k === "meta" || k === "prefs") ? Object.assign(S[k], v) : v; }); }));
   }).then(function () {
     speicherHeilen(); if (listeAufraeumen()) save("shopping");
-    if (Object.keys(S.pantry).filter(function (k) { var e = S.pantry[k]; return e && "laden" in e && delete e.laden; }).length) save("pantry"); // früher stand der Laden neben dem Kaufzeitpunkt (28.12.2026)
+    if (((S.lernen || {}).fehler || []).filter(fehlerSauber).length) save("lernen");
+    if (Object.keys(S.pantry).filter(function (k) { var e = S.pantry[k]; if (!e || !("laden" in e)) return false; ladenVonMerken(k, e.laden); return delete e.laden; }).length) save("pantry"); // Der Laden steht getrennt vom Kaufzeitpunkt (28.12.2026)
     if (!S.lernen || S.lernen.app !== "rezeptbuch-lernen") S.lernen = K.neuerLernspeicher();
     kontoSicherstellen();
     if (S.prefs.kacheln && S.prefs.kacheln.indexOf("neu") === -1 && !S.meta.kachelNeu) { S.prefs.kacheln.unshift("neu"); S.meta.kachelNeu = true; save("prefs"); save("meta"); } // neue Kachel „Zuletzt hinzugefügt“
@@ -33,7 +34,7 @@
     if (Object.keys(UNLESBAR).length) sheet('<h2>Gerade nicht lesbar</h2><p>Das Gerät gibt deine gespeicherten Daten im Moment nicht heraus. Sie sind nicht gelöscht. Schließ die App ganz und öffne sie neu.</p><button class="btn accent" data-a="close-sheet">Verstanden</button>');
     if (imSafari() && !S.meta.guides.installieren) coachMerken("installieren");
     else if (einwilligungFehlt() || einfOffen()) setTimeout(function () { if ($("#layer").innerHTML) UI.einwilligungSpaeter = true; else ersterStart(); }, 300); // geteilter Inhalt zuerst, Einwilligung danach
-    setTimeout(ladenPruefen, 1000);
+    setTimeout(ladenPruefen, 1000); setTimeout(bonFrage, 1200);
     if (!imSafari()) setTimeout(wasNeuPruefen, 1500);
     if (!imSafari() || TESTPROTOKOLL) setTimeout(neuigkeitenPruefen, 2000);
     if (!imSafari()) setTimeout(erstbefragungNachtrag, 2500);

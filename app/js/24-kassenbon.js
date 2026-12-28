@@ -64,7 +64,7 @@
     var b = UI.bon; if (!b) return;
     if (!b.artikel.length) { sheet('<h2>Nichts erkannt</h2><p>Halte die Kamera etwas näher und gerade über den Bon, am besten bei gutem Licht. Lange Bons in zwei Teilen fotografieren.</p><button class="btn accent" data-a="bon">Noch einmal</button><button class="btn soft" data-a="bon-text">Text selbst einsetzen</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>'); return; }
     var euro = function (c) { return (c / 100).toFixed(2).replace(".", ",") + " €"; };
-    sheet('<h2>' + b.artikel.length + ' Artikel erkannt</h2>' + (b.laden ? '<p class="small muted">Laden: ' + esc(b.laden) + '</p>' : '') +
+    sheet('<h2>' + b.artikel.length + ' Artikel erkannt</h2><p class="small muted">' + (fnAn("vorrat") ? 'Haken weg: kommt nicht in den Vorrat.' : 'Haken weg: zählt nicht.') + '</p>' + (b.laden ? '<p class="small muted">Laden: ' + esc(b.laden) + '</p>' : '') +
       (b.stimmt ? '<p class="small bonok">' + ic("check") + '<span>Alles gelesen: ' + b.zeilen + ' Zeilen, Summe ' + euro(b.summe) + ' stimmt.</span></p>' : b.zeilen ? '<p class="small muted">' + (b.stimmt === false ? 'Nicht jeder Betrag war lesbar. Schau kurz, ob etwas fehlt.' : 'Ohne Summe kann die App nicht prüfen, ob etwas fehlt.') + '</p>' : '') + bonGruppen(b) +
       (b.unbekannt.length ? '<p class="small muted">Nicht zugeordnet – antippen und der App zeigen, was es ist:</p><div class="lmvor">' + b.unbekannt.slice(0, 12).map(function (u, n) { return '<button class="chip" data-a="bon-zuordnen" data-n="' + n + '">' + esc(u) + '</button>'; }).join("") + '</div>' : '') +
       (b.kein && b.kein.length ? '<p class="small muted">Wohl kein Lebensmittel, bleibt draußen: ' + b.kein.map(esc).join(", ") + '</p>' : '') +

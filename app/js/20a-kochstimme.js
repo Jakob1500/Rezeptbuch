@@ -50,17 +50,18 @@
   function kochJetzt() {
     var c = UI.cook, r = S.recipes[c.id].recipe, cl = cookList(r), x = cl[c.step], f = r.servings ? c.serv / r.servings : 1, da = {};
     var idx = (x.zutaten || K.stepIngredients(r)[x.k] || []).filter(function (n) { if (da[n] || !r.ingredients[n] || r.ingredients[n].weg) return false; return da[n] = 1; });
-    return { r: r, cl: cl, x: x, f: f, vor: cl[0].bereitlegen ? 1 : 0, zutaten: idx.map(function (n) { return kochZutat(r, r.ingredients[n], f); }) };
+    return { r: r, cl: cl, x: x, f: f, vor: cl[0].bereitlegen ? 1 : 0, zutaten: idx.map(function (n) { return kochZutat(r, r.ingredients[n], f); }).concat(x.fehlt || []) };
   }
   function liste(l) { return l.length > 1 ? l.slice(0, -1).join(", ") + " und " + l[l.length - 1] : l[0] || ""; }
   function kochAlle(j) { // alle Zutaten, nach Abschnitten („Für die Soße: …“)
     var g = [], l = j.r.ingredients.filter(function (i) { return !i.weg && !i.teilrezept; }), out = []; l.forEach(function (i) { var n = clean2(i.group || ""), a = g[g.length - 1]; if (!a || a.n !== n) g.push(a = { n: n, l: [] }); a.l.push(kochZutat(j.r, i, j.f)); });
     g.forEach(function (a, n) { out = out.concat(StimmeKern.gruppen(a.l, (n ? "" : l.length > 1 ? "Alle " + l.length + " Zutaten: " : "") + (a.n ? a.n.replace(/:$/, "") + ": " : ""))); }); return out;
   }
+  function vorherSagen(j) { var v = j.x.vorher || {}, m = {}, l = []; Object.keys(v).forEach(function (n) { if (j.r.ingredients[n].weg) return; if (!m[v[n]]) l.push(v[n]); (m[v[n]] = m[v[n]] || []).push(j.r.ingredients[n].name); }); return l.length ? ["Vor dem Kochen: " + l.map(function (t) { return liste(m[t]) + " " + t; }).join(". ") + "."] : []; }
   function schrittVorlesen(kurz) {
     var j = kochJetzt(), n = UI.cook.step; STIMME.schritt = n; if (!STIMME.redet && STIMME.status) stimmeStatus("");
     var vh = K.vorheizHinweis(j.r), ofen = vh && (vh.schritt === j.x.k || j.x.bereitlegen && j.cl[1] && vh.schritt === j.cl[1].k) ? [vh.text] : [];
-    sagen(ofen.concat(j.x.bereitlegen ? (j.zutaten.length ? StimmeKern.gruppen(j.zutaten, "Leg dir alles bereit: ") : "Leg dir alles bereit.") : (kurz ? "" : "Schritt " + (n + 1 - j.vor) + ". ") + (j.x.h ? j.x.h + ". " : "") + schrittText(j.x.t)), true);
+    sagen(ofen.concat(j.x.bereitlegen ? (j.zutaten.length ? StimmeKern.gruppen(j.zutaten, "Leg dir alles bereit: ") : "Leg dir alles bereit.").concat(vorherSagen(j)) : (kurz ? "" : "Schritt " + (n + 1 - j.vor) + ". ") + (j.x.h ? j.x.h + ". " : "") + schrittText(j.x.t)), true);
   }
   function schrittGehen(n) { // blättern und vorlesen; „Rückgängig“ führt zurück
     var alt = UI.cook.step, l = cookList(S.recipes[UI.cook.id].recipe).length; UI.cook.step = Math.max(0, Math.min(l - 1, n)); STIMME.schritt = UI.cook.step; renderCook(); kochSpur(); schrittVorlesen();

@@ -11,7 +11,7 @@
   var ZAHLFELD = /^(addedAt|updatedAt|at|cooked|lastCooked|servings|time[A-Z][a-z]+|amount|amountMax|anzahl|grams|gramm|kcal|fat|satFat|carbs|sugar|fiber|protein|salt|minuten|g|verworfen|erstellt|index|score|perServing|matched|total)$/;
   function zahlenPruefen(x, tiefe) { // Text in einem Zahlenfeld, der wie HTML aussieht, wird entfernt; alles andere bleibt unverändert
     if (!x || typeof x !== "object" || tiefe > 12) return x;
-    Object.keys(x).forEach(function (k) { var v = x[k]; if (typeof v === "string") { if (ZAHLFELD.test(k) && /[<>"]/.test(v)) x[k] = null; } else zahlenPruefen(v, (tiefe || 0) + 1); });
+    Object.keys(x).forEach(function (k) { var v = x[k]; if (typeof v === "string" || Array.isArray(v) && ZAHLFELD.test(k)) { if (ZAHLFELD.test(k) && /[<>"]/.test(String(v))) x[k] = null; } else zahlenPruefen(v, (tiefe || 0) + 1); });
     return x;
   }
   // Sehr alte Rezepte, denen Zutaten oder Schritte ganz fehlen: ergänzen statt löschen (27.12.2026). true = aus der gemerkten Beschreibung neu lesen

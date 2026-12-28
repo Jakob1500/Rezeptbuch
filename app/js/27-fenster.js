@@ -367,7 +367,7 @@
       sec("person", "Deine Rechte und Kontrolle",
         '<ul><li>Alle Einstellungen, auch Name, Haushalt und Ernährung, bleiben auf diesem Gerät.</li><li>Du kannst jedes Rezept löschen. Alles auf einmal löschst du, indem du die App vom Home-Bildschirm entfernst und die Website-Daten in den Safari-Einstellungen löschst.</li>' +
         '<li>Weil die App nur privat in einem kleinen Kreis genutzt wird und nichts zentral speichert, gelten die strengen Pflichten für Anbieter nach der DSGVO hier weitgehend nicht (Ausnahme für persönliche und familiäre Tätigkeiten).</li></ul>', false,
-        '<p><b>Rechtsgrundlage:</b> Art. 2 Abs. 2 lit. c DSGVO, ausschließlich persönliche oder familiäre Tätigkeiten (Europäisches Parlament &amp; Rat der Europäischen Union, 2016). Die Person, die die App bereitstellt, erhält keine Daten der Nutzerinnen und Nutzer. Für Zugriffe auf die Webseite ist GitHub verantwortlich (GitHub, o. J.-a). Diese Einordnung ist keine Rechtsberatung.</p>') +
+        '<p><b>Rechtsgrundlage:</b> Art. 2 Abs. 2 lit. c DSGVO, ausschließlich persönliche oder familiäre Tätigkeiten (Europäisches Parlament &amp; Rat der Europäischen Union, 2016). Von selbst schickt die App nichts an die Person, die sie bereitstellt. Nur wer „An Jakob schicken“ antippt, gibt eine Datei weiter. Für Zugriffe auf die Webseite ist GitHub verantwortlich (GitHub, o. J.-a). Diese Einordnung ist keine Rechtsberatung.</p>') +
       sec("book", "Quellen",
         '<p>Zitierweise nach APA, 7. Auflage. Bei Seiten, die sich ändern können, steht das Abrufdatum dabei.</p><ol class="refs">' + QUELLEN.map(function (q) {
           return '<li>' + q[0] + (q[1] ? ' <a href="' + esc(q[1]) + '" target="_blank" rel="noopener">' + esc(q[1]) + '</a>' : '') + '</li>';

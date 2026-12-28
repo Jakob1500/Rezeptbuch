@@ -121,13 +121,14 @@
   // „Gekocht“ und „Fertig gekocht“: ein Weg, und „Rückgängig“ holt alles zurück (Zähler, Vorrat, Woche, Kompass, gemessene Zeit)
   function gekochtEintragen(id, still) { // still: der Aufrufer zeigt selbst „Rückgängig“ (23a-vorrat-erzaehlen.js)
     var e = S.recipes[id], RF = ["cooked", "lastCooked", "kochSpur", "zeiten"], MF = ["tipp", "mahl", "planOk", "verschoben", "vermutet", "kindOk"], alt = JSON.stringify([RF.map(function (k) { return e[k]; }), MF.map(function (k) { return S.meta[k]; }), S.kompass, S.lernen && S.lernen.zeitFaktor, (S.meta.kochen || {}).id === id ? S.meta.kochen : null]);
-    e.cooked = (e.cooked || 0) + 1; e.lastCooked = Date.now(); save("recipes"); if (!UI.cook && (S.meta.kochen || {}).id === id) delete S.meta.kochen; kpKochen(id); var erg = vorratKochen(id); kindNeueRunde(id); abgezogenMerken(id, erg, JSON.parse(alt)[1]);
-    if (still) return; var n = erg ? erg.namen : [];
+    e.cooked = (e.cooked || 0) + 1; e.lastCooked = Date.now(); save("recipes"); if (!UI.cook && (S.meta.kochen || {}).id === id) delete S.meta.kochen; kpKochen(id); var erg = vorratKochen(id); kindNeueRunde(id); abgezogenMerken(id, erg, JSON.parse(alt)[1]); if (erg) erg.war = JSON.parse(alt)[1];
+    if (still) return erg; var n = erg ? erg.namen : [];
     setTimeout(function () { toastZurueck(n.length ? "Vom Vorrat abgezogen: " + n.slice(0, 2).join(", ") + (n.length > 2 ? " +" + (n.length - 2) : "") : "Als gekocht eingetragen" + warumNichts(id, erg), function () {
+      if (UI.kb && UI.kb.id === id) { UI.kb = null; closeSheet(); }
       var a = JSON.parse(alt), setzen = function (o, k, w) { if (w == null) delete o[k]; else o[k] = w; };
       RF.forEach(function (k, i) { setzen(e, k, a[0][i]); }); MF.forEach(function (k, i) { setzen(S.meta, k, a[1][i]); }); if (a[2]) S.kompass = a[2]; if (S.lernen) setzen(S.lernen, "zeitFaktor", a[3]); if (a[4] && !UI.cook && !S.meta.kochen) S.meta.kochen = a[4]; // Weiterkochen steht wieder da
       delete S.meta.abgezogen; if (erg) V.zurueck(S.pantry, erg.vorher); ["recipes", "meta", "kompass", "lernen", "pantry"].forEach(save);
-    }); }, 400);
+    }); }, 400); return erg;
   }
   // Merkt sich, was das letzte „Gekocht“ abgezogen hat, damit „zurücksetzen“ es am selben Tag wieder hinlegen kann
   function abgezogenMerken(id, erg, war) {
@@ -139,7 +140,7 @@
     var e = S.recipes[id], x = S.meta.abgezogen, n = 0; if (!e) return;
     var MF = ["abgezogen", "verschoben", "planOk", "mahl"], alt = JSON.stringify([e.cooked, e.lastCooked, MF.map(function (k) { return S.meta[k]; })]), stand = standMerken(["pantry", "kompass"]);
     if (istObjekt(x) && x.id === id && x.at === e.lastCooked && relDay(x.at) === "heute") {
-      Object.keys(x.vorher).forEach(function (k) { if (JSON.stringify(S.pantry[k]) !== x.nach[k]) return; S.pantry[k] = x.vorher[k]; S.meta.verschoben = (S.meta.verschoben || []).filter(function (v) { return !(v.k === k && v.w === "koch"); }); n++; });
+      Object.keys(x.vorher).forEach(function (k) { if (JSON.stringify(S.pantry[k]) !== x.nach[k]) return; if (x.vorher[k]) S.pantry[k] = x.vorher[k]; else delete S.pantry[k]; S.meta.verschoben = (S.meta.verschoben || []).filter(function (v) { return !(v.k === k && v.w === "koch"); }); n++; });
       x.plan.forEach(function (k) { delete (S.meta.planOk || {})[k]; }); if (x.mahl.length) S.meta.mahl = (S.meta.mahl || []).filter(function (m) { return m.id !== id; }).concat(x.mahl);
       delete S.meta.abgezogen; save("pantry"); save("meta");
     }
@@ -149,15 +150,14 @@
   // Nichts abgezogen? Dann sagt die Meldung, warum
   function warumNichts(id, erg) {
     if (!erg) return ""; if (erg.schon) return ". Die Zutaten waren schon abgezogen";
-    var dauer = S.recipes[id].recipe.ingredients.some(function (i) { var k = V.schluessel(i); return S.pantry[k] && S.pantry[k].have && V.istDauer(k, S.pantry[k].gang || i.aisle); });
-    return dauer ? ". Gewürze und Saucen bleiben im Vorrat" : ". Im Vorrat war nichts davon";
+    return ". Im Vorrat war nichts davon";
   }
-  // Rezeptmenge still vom Vorrat abziehen (nie Gewürze und Öle). Zuordnung und fehlende Mengen: kochabzug-kern.js
+  // Rezeptmenge still vom Vorrat abziehen (Gewürze, Öle und Soßen als Anteil der Packung). Zuordnung und fehlende Mengen: kochabzug-kern.js
   function vorratKochen(id) {
     if (!fnAn("vorrat")) return; var e = S.recipes[id]; if (!e) return; if (!planGekocht(id) && vermutetWeg(id, "getippt")) return { vorher: {}, namen: [], schon: true }; // war schon vermutet und abgezogen
     var r = e.recipe, f = r.servings ? kochPortionen(id) / r.servings : 1;
-    var erg = KA.kochen(S.pantry, r.ingredients, f, NW); save("pantry");
-    Object.keys(erg.vorher).forEach(function (k) { if (V.stufe(S.pantry[k], k, Date.now()) === "leer") verschobenMerken(k, erg.vorher[k], "koch"); });
+    var erg = KA.kochen(S.pantry, r.ingredients, f, NW, Date.now(), { port: kochPortionen(id), standard: Object.keys(S.pantry).length ? K.standardVorrat() : null }); save("pantry"); kochLeer(erg);
     return erg;
   }
+  function kochLeer(erg) { Object.keys(erg.vorher).forEach(function (k) { if (S.pantry[k] && V.stufe(S.pantry[k], k, Date.now()) === "leer") verschobenMerken(k, erg.vorher[k], "koch"); }); }
 

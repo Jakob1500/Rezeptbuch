@@ -38,6 +38,8 @@ Gilt für jede neue Funktion. `tools/sicherheit-test.js` greift die App an (prä
 
 ## Bon und Einkaufsliste
 - `24e-bon-abgleich.js` merkt sich höchstens zwei geleerte Listen (`S.shopping.letzte`), sieben Tage lang: Schlüssel, Name, gebuchte Menge, abgehakt. Nie zusammen mit einem Laden, auch nicht am Vorratseintrag.
+- Wo etwas zuletzt gekauft wurde, steht getrennt in `S.meta.ladenVon` (Ware → Laden, ohne Datum): nur auf dem Gerät, nicht in Sicherung, Links, Protokoll oder Gelerntem. Dasselbe gilt für `S.meta.wuerze`.
+- „An Jakob schicken“ enthält weder Produkte noch Verbrauch, Haushalt oder Laden. Fremder Text aus der Zwischenablage wird nicht gespeichert, nur seine Länge (`fehlerSauber`).
 - Was heute vom Bon gebucht wurde, trägt den Zeitpunkt (`S.shopping.buch[…].b`), damit ein Barcode danach nicht doppelt zählt. Nach einem Tag bleibt nur „ja“.
 - Fingerabdruck eines Bons (`S.shopping.bons`, höchstens fünf): je Artikel eine Prüfzahl aus Ware, Anzahl und Betrag. Laden, Datum und Summe gehen nicht ein. Text und Foto vom Bon werden nicht gespeichert.
 - Aus einer Sicherung kommt beides nur durch `AbgleichKern.sauber`. Prüfung: `tests/abgleich.test.js`, `tools/bon-abgleich-test.js`.

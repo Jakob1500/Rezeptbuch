@@ -17,7 +17,7 @@ p = da("500 g Ramen Nudeln"); koch(p, "250 g Ramennudeln", 2); check("doppelte P
 p = da("10 Eier"); koch(p, "2 weichgekochte Eier"); check("Zwei Eier wiegen zwei Eier", Math.abs(p.ei.g - (da("10 Eier").ei.g - 110)) <= 20, p);
 p = da("500 g Nudeln"); koch(p, "Nudeln nach Wahl"); check("Ohne Zahl: halbe Packung", p.nudel.g === 250, p);
 for (const z of ["Etwas Kokosmilch", "Petersilie zum Garnieren", "1 Prise Zucker"]) { p = da(z.replace(/^(Etwas|1 Prise) | zum Garnieren/g, "")); const v = JSON.stringify(p); koch(p, z); check(z + ": nichts gerechnet", JSON.stringify(p) === v, p); }
-p = da("Sojasauce", "Misopaste", "Gemüsebrühe"); let v = JSON.stringify(p); r = koch(p, ["3 EL Sojasauce", "2 EL Misopaste", "1 l Gemüsebrühe"]); check("Saucen und Brühe bleiben", !r.namen.length && JSON.stringify(p) === v);
+p = da("Sojasauce", "Misopaste", "Gemüsebrühe"); let v = JSON.stringify(p); r = koch(p, ["3 EL Sojasauce", "2 EL Misopaste", "1 l Gemüsebrühe"]); check("Saucen und Brühe anteilig, nie leer", r.namen.length === 3 && Object.values(p).every(e => e.have && e.ant > 0 && e.ant < 1) && !Object.keys(r.ab).length, p); V.zurueck(p, r.vorher); check("… Rückgängig", JSON.stringify(p) === v);
 p = da("Tofu"); koch(p, "200 g Tofu (optional)"); check("Optionales zählt nicht", !Object.values(p)[0].koch);
 p = da("Tofu"); { const i = P("200 g Tofu"); i.weg = true; r = KA.kochen(p, [i], 1, NW, J); check("Durchgestrichenes zählt nicht", !r.namen.length); }
 // 4. Genau die Ware geht vor, dann dieselbe unter anderem Namen, dann die nächste Sorte; Leeres wird übersprungen

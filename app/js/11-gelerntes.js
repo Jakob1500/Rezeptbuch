@@ -17,14 +17,14 @@
     var N = nutzungSpeicher(); N.an[n] = (N.an[n] || 0) + 1;
     pending.lernen = 1; // geht mit dem nächsten Speichern oder beim Verlassen der App mit, ohne andere Speicherungen aufzuschieben
   }
-  function lernMeta(alles) { return { app: APP_VERSION, zuord: S.zuord, verbrauch: verbrauchGelernt(), personen: S.prefs.persons, alles: alles }; }
+  function lernMeta(alles) { return { app: APP_VERSION, zuord: S.zuord, alles: alles }; }
   function lernListe() {
     var L = S.lernen || {}, R = K.lernRegeln([L]), out = [];
     Object.keys(R.floskeln).forEach(function (a) { Object.keys(R.floskeln[a]).forEach(function (x) { out.push({ k: "floskel", a: a, v: x, t: "Floskel von @" + a, d: x }); }); });
     Object.keys(L.keinSchritt || {}).forEach(function (x) { out.push({ k: "keinSchritt", v: x, t: "Kein Schritt", d: x }); });
     Object.keys(L.istSchritt || {}).forEach(function (x) { out.push({ k: "istSchritt", v: x, t: "Ist ein Schritt", d: x }); });
     Object.keys(L.zutatAlias || {}).forEach(function (x) { out.push({ k: "zutatAlias", v: x, t: "Zutat", d: x + " → " + L.zutatAlias[x] }); });
-    Object.keys(L.produkte || {}).forEach(function (x) { var p = L.produkte[x]; out.push({ k: "produkte", v: x, t: "Produkt", d: p.name + " → " + p.a }); });
+    Object.keys(L.produkte || {}).forEach(function (x) { var p = L.produkte[x]; out.push({ k: "produkte", v: x, t: "Produkt (bleibt hier)", d: p.name + " → " + p.a }); });
     Object.keys(L.neueZutaten || {}).forEach(function (x) { var p = L.neueZutaten[x]; out.push({ k: "neueZutaten", v: x, t: "Neue Zutat", d: p.name + (p.gang && p.gang !== "Sonstiges" ? " · " + p.gang : "") + " – wird ab jetzt vorgeschlagen" }); });
     var vb = verbrauchGelernt(); Object.keys(vb).forEach(function (k) { out.push({ k: "verbrauch", v: k, t: "Verbrauch", d: V.anzeige(k, S.pantry[k].name) + ": " + (vb[k].gelernt > vb[k].angenommen ? "schneller" : "langsamer") + " leer als gedacht" }); });
     Object.keys(L.keineZutat || {}).forEach(function (x) { out.push({ k: "keineZutat", v: x, t: "Keine Zutat", d: x }); });
@@ -62,7 +62,7 @@
       '<div class="group" style="padding:14px 16px">' + lernFuellstand(lernStand()) + '</div>' +
       '<p class="small muted" style="padding-inline:4px">' + (L.rezepte || 0) + ' Rezepte ausgewertet · seit dem letzten Senden ' + (L.rezepteSeitSenden || 0) + (L.gesendetAm ? ' · zuletzt gesendet ' + esc(dateDe(L.gesendetAm)) : '') + '</p>' +
       '<button class="btn accent" data-a="lern-send">' + ic("share") + 'An Jakob schicken</button>' +
-      '<p class="small muted" style="padding-inline:4px">Keine Fotos, nichts über dich.</p>' + erklaer("Das wird geschickt", '<p>Geschickt wird eine kleine Datei mit den Regeln, der gezählten Nutzung (nur Anzahl), deinen Produkt-Zuordnungen und Korrekturen, dem gelernten Verbrauch mit der Zahl der Erwachsenen, deinen Nährwert-Angaben, deinen geänderten Titeln (mit Link zum Beitrag), unbekannten Zutatennamen, einem Protokoll je Rezept (Link, Beschreibung des Beitrags, was erkannt wurde) und Problemen beim Teilen. Während der Testphase gehen die öffentlichen Instagram-Texte immer mit, damit Fehler schnell behoben werden. Keine Fotos, nichts über dich. Du wählst selbst, wie (z. B. WhatsApp oder Mail an Jakob).</p>', "Was genau wird geschickt?") + '' +
+      '<p class="small muted" style="padding-inline:4px">Keine Fotos, kein Vorrat, kein Einkauf.</p>' + erklaer("Das wird geschickt", '<p>Geschickt wird eine kleine Datei mit den Regeln, der gezählten Nutzung (nur Anzahl), deinen Korrekturen und selbst angelegten Zutaten, deinen Nährwert-Angaben, deinen geänderten Titeln (mit Link zum Beitrag), unbekannten Zutatennamen, einem Protokoll je Rezept (Link, Beschreibung des Beitrags, was erkannt wurde) und Problemen beim Teilen. Während der Testphase gehen die öffentlichen Instagram-Texte immer mit, damit Fehler schnell behoben werden. Vorrat, Einkauf, Verbrauch, Laden und Angaben zu dir gehen nicht mit. Wer die Datei bekommt, sieht aber, dass sie von dir kommt. Du wählst selbst, wie (z. B. WhatsApp oder Mail an Jakob).</p>', "Was genau wird geschickt?") + '' +
       '<div class="btnrow"><button class="btn soft" data-a="lern-reset">Alles zurücksetzen</button><button class="btn soft" data-a="close-sheet">Schließen</button></div>');
   }
   // Lernspeicher: wie voll, wann erinnern (Regeln im Kern: K.lernStand, Vorschlag M)
@@ -164,7 +164,7 @@
     var done = function () { K.lernGesendetMerken(S.lernen, K.lernExport(S.lernen, lernMeta(true))); S.lernen.rezepteSeitSenden = 0; delete S.lernen.nutzung; S.lernen.gesendetAm = Date.now(); S.meta.lernSpaeter = null; save("meta"); (S.lernen.fehler || []).forEach(function (f) { f.gesendet = true; }); (S.lernen.protokoll || []).forEach(function (x) { x.gesendet = true; delete x.beschreibung; }); (S.lernen.titel || []).forEach(function (x) { x.gesendet = true; }); (S.lernen.naehrwertAbweichungen || []).forEach(function (x) { x.gesendet = true; }); (S.lernen.fehler || []).forEach(function (x) { delete x.beschreibung; }); save("lernen"); closeSheet(); render(); toast("Danke! Gelerntes geteilt"); };
     try {
       var file = new File([text], name, { type: "application/json" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: "Kombüse: Gelerntes für Jakob", text: "Gelerntes aus meiner Kombüse (nur Regeln, keine Rezepte)" }).then(done, function () { /* abgebrochen */ }); return; }
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: "Kombüse: Gelerntes für Jakob", text: "Gelerntes aus meiner Kombüse (ohne Vorrat und Einkauf)" }).then(done, function () { /* abgebrochen */ }); return; }
     } catch (x) { /* weiter */ }
     copy(text, "Gelerntes kopiert – bitte in WhatsApp oder Mail an Jakob einfügen"); done();
   }

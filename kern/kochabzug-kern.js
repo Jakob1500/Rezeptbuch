@@ -3,7 +3,7 @@
  * Rezept, Einkaufszettel, Kassenbon und Handeingabe schreiben dieselbe Ware verschieden („Ramennudeln“, „Ramen Nudeln“, „RAMEN“).
  * finden(pantry, zutat, streng) → Schlüssel im Vorrat oder null. streng = nur dieselbe Ware; sonst auch die nächste Sorte (Kirschtomaten → Tomaten).
  * menge(zutat, ziel, eintrag, NW) → { g, etwa } oder null (nur „etwas“, „zum Garnieren“).
- * kochen(pantry, zutaten, faktor, NW, jetzt) → { vorher, namen, ab: { schluessel: g } } wie im Vorrat-Kern, nur mit Zuordnung.
+ * planen(…) → Posten [{ name, key, g, etwa, dauer }], abziehen(pantry, posten) → { vorher, namen, ab: { schluessel: g }, anteil: { gewürz: 0–1 }, posten }; kochen = beides.
  */
 (function (root) {
   "use strict";
@@ -57,9 +57,11 @@
   var EIN_STUECK = { ei: 55, zwiebel: 80, knoblauch: 4, limette: 60, zitrone: 80 };
   var NUR_WENIG = /\b(?:etwas|bisschen|wenig|prise|schuss|spritzer|nach (?:geschmack|belieben|bedarf|wunsch)|zum (?:garnieren|bestreuen|servieren|anbraten|braten|dekorieren|abschmecken|würzen|toppen)|für die (?:deko|form|garnitur)|optional|to taste|to serve|for garnish|a little|some)\b/i;
   function menge(i, ziel, e, NW) {
-    var g = K.zutatGramm(i, NW), z = form(ziel)[0], p = e && e.pack || V.packung(ziel, e && e.gang || i.aisle), q = i.qtyMax != null ? (i.qty + i.qtyMax) / 2 : i.qty, u = i.unit || "";
-    if (q != null && /^(?:Stk)?$/.test(u) && z === "ei") return { g: q * 55 }; // auch Eigelb: Es wird ein ganzes Ei aufgeschlagen
+    var g = K.zutatGramm(i, NW), z = form(ziel)[0], p = e && e.pack || V.packung(ziel, e && e.gang || i.aisle), q = i.qtyMax != null ? (i.qty + i.qtyMax) / 2 : i.qty, u = i.unit || "", stk = e && e.genau && e.stk;
+    if (q != null && /^(?:Stk)?$/.test(u) && z === "ei") return { g: q * (stk && !e.einh ? stk : 55) }; // auch Eigelb: Es wird ein ganzes Ei aufgeschlagen
+    if (q > 0 && stk && (e.einh ? u && new RegExp("^" + (e.einh === "Packung" ? "Pck" : e.einh) + "$").test(u) : /^(?:Stk)?$/.test(u) && gleich(i, ziel))) return { g: q * stk }; // in Stück gekauft, in Stück verbraucht
     if (g != null && g > 0 && /saft/.test(V.schluessel(i)) && EIN_STUECK[z]) return { g: Math.max(1, Math.round(g / 30)) * EIN_STUECK[z], etwa: true }; // rund 30 ml Saft je Frucht
+    if (g > 0 && q > 0 && /^(?:ml|cl|l)$/.test(u)) { var ml = q * { ml: 1, cl: 10, l: 1000 }[u]; if (g > ml * 0.85 && g < ml * 1.15) g = ml; } // der Vorrat zählt Milch in ml, nicht nach Gewicht
     if (g != null && g > 0) return { g: g };
     if (q != null && q > 0) {
       var g2 = K.zutatGramm(Object.assign({}, i, { key: ziel, name: V.anzeige(ziel) }), NW); if (g2) return { g: g2, etwa: true };
@@ -70,24 +72,65 @@
     }
     return NUR_WENIG.test((i.raw || "") + " " + (i.note || "")) ? null : { g: p / 2, etwa: true }; // „Nudeln“ ohne Zahl: eine halbe Packung
   }
-  function zaehlt(i) { return !i.teilrezept && !i.optional && !i.weg; }
-  function kochen(pantry, zutaten, faktor, NW, jetzt) {
-    jetzt = jetzt || Date.now(); var vorher = {}, namen = [], ab = {};
-    zutaten.filter(zaehlt).forEach(function (i) {
-      var k = finden(pantry, i, false, jetzt), e = k && pantry[k]; if (!e || V.istDauer(k, e.gang || i.aisle)) return;
-      if (e.g == null) { // steht nur als „da“ oder „wenig“ drin (alte Sicherung): eine übliche Packung annehmen
-        var st = V.stufe(e, k, jetzt); if (st === "leer") return; if (!(k in vorher)) { vorher[k] = JSON.parse(JSON.stringify(e)); }
-        e.pack = e.pack || V.packung(k, e.gang || i.aisle); e.g = st === "wenig" ? e.pack * 0.25 : e.pack; delete e.stufe; e.stand = jetzt; e.kauf = e.kauf || e.at || jetzt;
-      }
-      var m = menge(i, k, e, NW), vor = V.rest(e, k, jetzt); // unter 1 g („1 Prise“) lohnt keine Buchung
-      if (!m || m.g * faktor < 1) { if (vorher[k] && !(k in ab)) { pantry[k] = vorher[k]; delete vorher[k]; } return; }
-      var r = V.kochen(pantry, [{ key: k, g: m.g * faktor, gang: e.gang || i.aisle }], jetzt); if (!r.namen.length) return;
-      if (!(k in vorher)) vorher[k] = r.vorher[k]; if (namen.indexOf(r.namen[0]) === -1) namen.push(r.namen[0]); ab[k] = (ab[k] || 0) + Math.max(0, Math.round(vor - pantry[k].g));
-    });
-    Object.keys(ab).forEach(function (k) { pantry[k].koch = { t: jetzt, g: ab[k] }; }); // für die Zeile im Vorrat
-    return { vorher: vorher, namen: namen, ab: ab };
-  }
+  function gleich(i, ziel) { return V.schluessel(i) === ziel || form(V.schluessel(i))[0] === form(ziel)[0]; }
 
-  var api = { finden: finden, menge: menge, kochen: kochen, form: form };
+  // ------------------------------------------------------------------ Gewürze, Öle, Soßen, Brühe: Anteil der Packung statt Gramm (28.12.2026)
+  // Eintrag im Vorrat: ant = wie viel noch da ist (0 bis 1). Packungen und übliche Mengen je Portion sind Schätzungen, deshalb zeigt die App „ca. 80 %“
+  var DAUER = [[/^(?:meer|jod|stein)?salz$/, 500, 1.5], [/pfeffer/, 50, 0.3], [/öl$/, 750, 5], [/essig/, 500, 4], [/soja|tamari|shoyu/, 250, 6], [/fisch(?:sauce|soße)|austern/, 250, 4], [/senf/, 200, 5], [/honig|sirup|dicksaft/, 300, 7], [/sauce|soße|ketchup|mayo/, 250, 12], [/paste|harissa|miso/, 200, 8], [/brühe|bouillon|fond/, 150, 4], [/backpulver/, 150, 2], [/natron/, 50, 1], [/vanillezucker/, 80, 3], [/lorbeer/, 10, 0.1], [/safran/, 1, 0.05], [/muskat/, 30, 0.1], [/nelke|kardamom|sternanis|zimtstange/, 30, 0.3]];
+  function dauerWert(key) { return DAUER.filter(function (x) { return x[0].test(key); })[0] || [null, 40, 0.6]; }
+  function dauerMenge(i, key, e, NW, port) { // Gramm oder ml aus der Packung für i (schon mit Rezeptfaktor) → { g, etwa }
+    var w = dauerWert(key), q = i && (i.qtyMax != null ? (i.qty + i.qtyMax) / 2 : i.qty), u = i && i.unit || "", g = i && q > 0 ? K.zutatGramm(i, NW) : null;
+    if (/brühe|bouillon|fond/.test(key)) { // 1 Liter Brühe sind rund 20 g Pulver; wer fertige Brühe kauft, gießt sie direkt ab
+      if (q > 0 && /^(?:ml|cl|l)$/.test(u)) { var ml = q * { ml: 1, cl: 10, l: 1000 }[u]; return { g: e && e.inhalt >= 330 ? ml : ml * 0.02 }; }
+      if (q > 0 && !u) return { g: q * 10 }; // Würfel
+    }
+    if (q > 0 && u === "Prise") return { g: q * 0.3 }; if (q > 0 && u === "Msp") return { g: q * 0.25 };
+    if (q > 0 && /^(?:TL|EL)$/.test(u) && !(g > 0)) return { g: q * (u === "EL" ? 3 : 1) * (w[1] >= 200 ? 5 : 2) };
+    return g > 0 ? { g: g } : { g: w[2] * port, etwa: true, proPort: true };
+  }
+  function anteil(e) { return e.ant != null ? e.ant : e.stufe === "wenig" ? 0.2 : e.stufe === "leer" ? 0 : 1; }
+  function dauerInhalt(e, key) { return e && e.inhalt || dauerWert(key)[1]; }
+
+  function zaehlt(i) { return !i.teilrezept && !i.optional && !i.weg; }
+  function kopie(o) { return JSON.parse(JSON.stringify(o)); }
+  /** Ein Posten: Was geht für diese Zutat vom Vorrat ab? → { name, key, g, etwa, dauer } ; key null = nicht im Vorrat ; null = zählt nicht */
+  function einPosten(pantry, i, faktor, NW, jetzt, o) {
+    o = o || {}; var k = finden(pantry, i, false, jetzt), e = k && pantry[k], eigen = V.schluessel(i), port = o.port || 2;
+    if (!e && o.standard && o.standard[eigen] && o.standard[eigen].have && V.istDauer(eigen, i.aisle)) { k = eigen; e = { stufe: "da", have: true }; } // Salz, Pfeffer, Öl stehen im Grundvorrat, ohne eigenen Eintrag
+    if (!e || V.stufe(e, k, jetzt) === "leer") return NUR_WENIG.test((i.raw || "") + " " + (i.note || "")) || V.istDauer(eigen, i.aisle) ? null : { name: i.name, key: null };
+    var r = { name: V.anzeige(k, e.name || i.name), key: k, gang: e.gang || i.aisle || "" };
+    if (V.istDauer(k, r.gang)) { if (r.gang === "Drogerie & Haushalt") return null; var d = dauerMenge(i, k, e, NW, port); r.dauer = true; r.g = d.g * (d.proPort ? 1 : faktor); r.etwa = true; return r; }
+    var m = menge(i, k, e, NW); if (!m || m.g * faktor < 1) return null; r.g = m.g * faktor; if (m.etwa) r.etwa = true; return r;
+  }
+  function buchen(pantry, p, jetzt, erg) {
+    var k = p.key, e = pantry[k], alt = e ? kopie(e) : null; if (!k || p.aus) return; var merken = function () { if (!(k in erg.vorher)) erg.vorher[k] = alt; var n = V.anzeige(k, (e || {}).name || p.name); if (erg.namen.indexOf(n) === -1) erg.namen.push(n); };
+    if (p.dauer) {
+      if (!e) e = pantry[k] = { have: true, stufe: "da", at: jetzt, name: p.name, gang: p.gang || "Gewürze, Öle & Saucen" }; var a = anteil(e), b = Math.max(0, a - p.g / dauerInhalt(e, k)); if (!(p.g > 0)) return;
+      merken(); e.ant = Math.round(b * 10000) / 10000; e.stufe = b < 0.2 ? "wenig" : "da"; e.have = true; e.at = jetzt; erg.anteil[k] = (erg.anteil[k] || 0) + a - b; return; // geschätzt, deshalb nie von selbst „leer“
+    }
+    if (!e) return;
+    if (e.g == null) { // steht nur als „da“ oder „wenig“ drin (alte Sicherung): eine übliche Packung annehmen
+      var st = V.stufe(e, k, jetzt); if (st === "leer") return; e.pack = e.pack || V.packung(k, e.gang || p.gang); e.g = st === "wenig" ? e.pack * 0.25 : e.pack; delete e.stufe; e.stand = jetzt; e.kauf = e.kauf || e.at || jetzt;
+    }
+    var vor = V.rest(e, k, jetzt), r = V.kochen(pantry, [{ key: k, g: p.g, gang: e.gang || p.gang }], jetzt); if (!r.namen.length) { pantry[k] = alt; return; }
+    merken(); erg.ab[k] = (erg.ab[k] || 0) + Math.max(0, Math.round(vor - pantry[k].g));
+  }
+  function planen(pantry, zutaten, faktor, NW, jetzt, o) { // auf einer Kopie, damit die zweite Zeile „Zwiebel“ den Rest der ersten sieht
+    jetzt = jetzt || Date.now(); var p = kopie(pantry), l = [];
+    zutaten.filter(zaehlt).forEach(function (i) {
+      var x = einPosten(p, i, faktor, NW, jetzt, o); if (!x) return; var da = x.key && l.filter(function (y) { return y.key === x.key; })[0];
+      if (da) { da.g += x.g; if (x.etwa) da.etwa = true; } else l.push(x); if (x.key) buchen(p, x, jetzt, { vorher: {}, namen: [], ab: {}, anteil: {} });
+    });
+    return l;
+  }
+  function abziehen(pantry, posten, jetzt) {
+    jetzt = jetzt || Date.now(); var erg = { vorher: {}, namen: [], ab: {}, anteil: {}, posten: posten };
+    posten.forEach(function (p) { buchen(pantry, p, jetzt, erg); });
+    Object.keys(erg.ab).forEach(function (k) { pantry[k].koch = { t: jetzt, g: erg.ab[k] }; }); // für die Zeile im Vorrat
+    return erg;
+  }
+  function kochen(pantry, zutaten, faktor, NW, jetzt, o) { return abziehen(pantry, planen(pantry, zutaten, faktor, NW, jetzt, o), jetzt); }
+
+  var api = { finden: finden, menge: menge, kochen: kochen, planen: planen, abziehen: abziehen, einPosten: einPosten, dauerWert: dauerWert, dauerInhalt: dauerInhalt, anteil: anteil, form: form };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.KochabzugKern = api;
 })(typeof window !== "undefined" ? window : globalThis);

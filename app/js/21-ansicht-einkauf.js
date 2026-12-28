@@ -44,7 +44,7 @@
     return (S.shopping.extra || []).filter(function (x) { return !(x.t in extraItems.mit); }).map(extraItem);
   }
   function extraItem(x) { var it = { key: "x:" + x.t, text: x.t, name: x.t, aisle: gangFuer(x.t), recipes: [], extra: true, have: false };
-      var a = extraItems.merk[x.t]; if (a === undefined) a = extraItems.merk[x.t] = V.artikel(x.t, NW.zutaten || NW) || null; if (it.aisle === "Drogerie & Haushalt") a = haushaltArtikel(x.t); if (a && a.key) { it.vk = a.key; it.kaufG = a.g; it.kaufName = a.name; } it.gebucht = !!x.gebucht; return it; }
+      var a = extraItems.merk[x.t]; if (a === undefined) a = extraItems.merk[x.t] = V.artikel(x.t, NW.zutaten || NW) || null; if (it.aisle === "Drogerie & Haushalt") a = haushaltArtikel(x.t); if (a && a.key) { it.vk = a.key; it.kaufG = a.g; it.kaufName = a.name; var z = a.gang === "Drogerie & Haushalt" ? null : V.gezaehlt(x.t, a.key, it.aisle, NW.zutaten || NW); if (z) { it.zahl = z; it.kaufG = z.g; } else if (!V.istDauer(a.key, it.aisle)) it.ohneMenge = a.key; } it.gebucht = !!x.gebucht; return it; }
   extraItems.merk = {}; extraItems.mit = {};
   // Abhaken = eingekauft: kommt sofort in den Vorrat; Haken weg = wie vorher
   function einkaufVorrat(vk) {
@@ -52,7 +52,7 @@
     var buch = S.shopping.buch = S.shopping.buch || {}, alt = buch[vk], v = alt && alt.v || null; // buch: was gebucht wurde, damit der Kassenbon es später nicht noch einmal zählt (24e-bon-abgleich.js)
     if (!(vk in gk)) { gk[vk] = S.pantry[vk] ? JSON.parse(JSON.stringify(S.pantry[vk])) : null; v = alt && !alt.b && !alt.a && !alt.o && gk[vk] && gk[vk].kauf === alt.k ? { n: alt.n, g: alt.g, k: alt.k } : null; }
     if (gk[vk]) S.pantry[vk] = JSON.parse(JSON.stringify(gk[vk])); else delete S.pantry[vk];
-    var da = "", vor = gk[vk] ? V.rest(gk[vk], vk, Date.now()) || 0 : 0; listeItems().forEach(function (it) { if (it.vk === vk && S.shopping.done[it.key] && !it.gebucht) { da = V.anzeige(vk, it.kaufName || it.name); V.kaufen(S.pantry, vk, { bedarf: (it.gramm || 0) + (it.resG || 0), g: it.kaufG, name: da, gang: it.aisle }); } });
+    var da = "", vor = gk[vk] ? V.rest(gk[vk], vk, Date.now()) || 0 : 0; listeItems().forEach(function (it) { if (it.vk === vk && S.shopping.done[it.key] && !it.gebucht) { da = V.anzeige(vk, it.kaufName || it.name); V.kaufen(S.pantry, vk, Object.assign({}, it.zahl, { bedarf: (it.gramm || 0) + (it.resG || 0), g: it.kaufG, name: da, gang: it.aisle })); } });
     if (da) { var e = S.pantry[vk]; buch[vk] = { n: da, g: e.g == null ? 0 : Math.round(e.g - vor + (v ? v.g : 0)), k: e.kauf }; if (v) buch[vk].v = v; } else if (v) buch[vk] = v; else delete buch[vk];
     if (!da) delete gk[vk]; save("pantry");
   }
@@ -79,19 +79,20 @@
   function vorratAdd() {
     var el = $("#vorrat-q"), t = el ? el.value.replace(/\s+/g, " ").trim().slice(0, 60) : ""; if (!t) { if (el) el.focus(); return; }
     var a = V.artikel(t, NW.zutaten || NW); if (a ? a.drogerie : gangFuer(t) === "Drogerie & Haushalt") a = haushaltArtikel(t);
-    if (!a) { zutatNeu(t); return; } vorratHand(a);
+    if (!a) { zutatNeu(t); return; } a.text = t; vorratHand(a);
   }
   // Steht nirgends: trotzdem in den Vorrat, ab jetzt vorschlagen und als Gelerntes mitschicken (Jakob, 25.12.2026)
   function zutatNeu(t) {
     t = String(t || "").replace(/\s+/g, " ").trim().slice(0, 60); if (t.replace(/[^a-zäöüß]/gi, "").length < 2) { toast("Bitte einen Namen eintippen"); return; }
     if (gangFuer(t) === "Drogerie & Haushalt") { vorratHand(haushaltArtikel(t)); return; }
-    var a = V.eigenes(t), neu = K.lerneNeueZutat(S.lernen, a.name, { gang: gangFuer(a.name, a.gang) }); save("lernen");
+    var a = V.eigenes(t); a.text = t; var neu = K.lerneNeueZutat(S.lernen, a.name, { gang: gangFuer(a.name, a.gang) }); save("lernen");
     vorratHand(a, neu && neu.n === 1 ? " im Vorrat und neu gelernt" : "", neu && neu.n === 1 ? function () { delete S.lernen.neueZutaten[K.produktNorm(a.name)]; save("lernen"); } : null);
   }
   // Putzmittel und Drogerie (Jakob, 24.12.2026): ohne Menge, eigenes Fach, kommt nie in Rezepte
   function haushaltArtikel(t) { var a = V.eigenes(t, "Drogerie & Haushalt"); a.g = null; var h = V.haushalt(t); if (h) a.key = h.key; return a; } // „Klopapier“ auf der Liste = Toilettenpapier auf dem Bon
   function vorratHand(a, text, auch) {
-    var alt = S.pantry[a.key] ? JSON.parse(JSON.stringify(S.pantry[a.key])) : null, o = { name: a.name, gang: gangFuer(a.name, a.gang) };
+    var alt = S.pantry[a.key] ? JSON.parse(JSON.stringify(S.pantry[a.key])) : null, o = { name: a.name, gang: gangFuer(a.name, a.gang) }, z = a.gang === "Drogerie & Haushalt" ? null : V.gezaehlt(a.text, a.key, o.gang, NW.zutaten || NW);
+    if (z) { a.g = z.g; Object.assign(o, z); }
     if (a.g) V.kaufen(S.pantry, a.key, Object.assign({ g: a.g, quelle: "hand" }, o)); else V.setzen(S.pantry, a.key, "da", o);
     save("pantry"); closeSheet(); render(); var n = $("#vorrat-q"); if (n) try { n.focus({ preventScroll: true }); } catch (e) { /* egal */ }
     toastZurueck(a.name + (text || " im Vorrat"), function () { if (auch) auch(); if (alt) S.pantry[a.key] = alt; else delete S.pantry[a.key]; save("pantry"); render(); });
@@ -103,7 +104,7 @@
     var da = S.shopping.extra.filter(function (x) { return x.t.toLowerCase() === t.toLowerCase(); })[0], wagen = da && S.shopping.done["x:" + da.t];
     if (!da) S.shopping.extra.push({ t: t, at: Date.now() });
     else if (wagen) { delete S.shopping.done["x:" + da.t]; if (da.gebucht) delete da.gebucht; else { var vk = extraItem(da).vk; if (vk) einkaufVorrat(vk); } } // wie Haken weg: Vorrat wie vorher
-    save("shopping"); render(); if (da) toast("„" + da.t + "“ " + (wagen ? "ist wieder offen" : "steht schon auf der Liste"));
+    UI.mengeFuer = !da && extraItem({ t: t }).ohneMenge ? t : null; save("shopping"); render(); if (da) toast("„" + da.t + "“ " + (wagen ? "ist wieder offen" : "steht schon auf der Liste"));
     var n = $("#extra-q"); if (n) try { n.focus({ preventScroll: true }); } catch (e) { /* egal */ }
   }
   function ohneAdd(liste, sel) {
@@ -113,8 +114,19 @@
   }
   var extraZeile = function () {
     return '<div class="addrow"><div class="feld"><button class="plus" data-a="extra-add" aria-label="Auf die Liste setzen">' + ic("plus") + '</button><input id="extra-q" placeholder="Was brauchst du noch?" autocomplete="off" enterkeyhint="done" aria-label="Eigener Eintrag"></div></div>' +
-      (S.meta.guides.einkauf ? guide("extra") : '');
+      mengeLeiste() + (S.meta.guides.einkauf ? guide("extra") : '');
   };
+  // Wie viel davon? Übliche Mengen zum Antippen, eigene zum Eintippen. Nichts davon ist Pflicht (28.12.2026)
+  function mengeLeiste() {
+    var t = UI.mengeFuer, x = t && (S.shopping.extra || []).filter(function (y) { return y.t === t; })[0]; if (!x || S.shopping.done["x:" + t]) { UI.mengeFuer = null; return ""; }
+    var it = extraItem(x), n = mengeOhne(t); return '<div class="mengeleiste"><div class="sec-head"><h2>' + esc(n) + ': wie viel?</h2><button class="link" data-a="menge-egal">Egal</button></div><div class="wrapchips">' + V.mengenVorschlag(it.vk, it.aisle, NW.zutaten || NW).map(function (m) { return '<button class="chip" data-a="menge-fuer" data-v="' + esc(m) + '">' + esc(/^\d+$/.test(m) ? m + " Stück" : m) + '</button>'; }).join("") + '<input class="input" id="menge-q" placeholder="z. B. 350 g" maxlength="16" autocomplete="off" enterkeyhint="done" aria-label="Menge ' + esc(n) + '"></div></div>';
+  }
+  function mengeOhne(t) { return t.replace(/^(?:\d+(?:[.,]\d+)?|½)\s*(?:(?:kg|g|ml|l|stück|strauch|sträuche|netze?|packung(?:en)?|dosen?|bund|schalen?|becher|gläser|glas|flaschen?|beutel)\s+)?(?=\S)/i, "").trim() || t; }
+  function mengeSetzen(m) {
+    var t = UI.mengeFuer, l = S.shopping.extra || [], x = l.filter(function (y) { return y.t === t; })[0]; if (!x) return; m = m.replace(/\s+/g, " ").trim(); if (!m) { UI.mengeFuer = null; render(); return; }
+    var neu = (m.replace(/^(\d+(?:[.,]\d+)?)\s*stück$/i, "$1") + " " + mengeOhne(t)).slice(0, 60); if (!extraItem({ t: neu }).zahl) { toast("Bitte mit Zahl, zum Beispiel 3 oder 350 g"); return; }
+    if (l.some(function (y) { return y !== x && y.t.toLowerCase() === neu.toLowerCase(); })) l.splice(l.indexOf(x), 1); else x.t = neu; UI.mengeFuer = null; save("shopping"); render(); var q = $("#extra-q"); if (q) try { q.focus({ preventScroll: true }); } catch (e) { /* egal */ }
+  }
   function viewEinkauf() {
     var items = listeItems();
     var need = items.filter(function (i) { return !i.have; }), have = items.filter(function (i) { return i.have; });
@@ -149,8 +161,8 @@
   function shopRow(i) {
     var done = !!S.shopping.done[i.key];
     return '<div class="row' + (done ? " done" : "") + '"' + (done ? '' : ' data-gang="' + esc(i.key) + '" data-n="' + esc(i.name) + '"') + '><button class="check" role="checkbox" aria-checked="' + done + '" data-a="done" data-k="' + esc(i.key) + '" aria-label="' + esc(i.name) + ' in den Wagen">' + ic("check") + '</button>' +
-      '<button class="main" style="background:none;border:0;text-align:left;padding:0" data-a="copy-item" data-t="' + esc(i.text) + '" aria-label="' + esc(i.text) + ' kopieren"><span class="title">' + esc(i.text) + '</span>' +
-      '<span class="sub">' + (i.extra ? "eigener Eintrag" : (i.wohlLeer && !done ? '<b class="wohl">wohl leer</b> · ' : '') + esc(i.partsText ? i.partsText + " · " : "") + esc(i.recipes.length > 1 ? i.recipes.length + " Rezepte" : i.recipes[0] || "") + (i.eigen ? " + eigener Eintrag" : "") + (i.auchFuer && !i.have ? ' · <b class="wohl">+ ' + esc(mengeKurz(Math.round(i.auchFuer.g), i.aisle, i.name)) + '</b> eingeplant für ' + esc(i.auchFuer.n.join(", ")) : "")) + '</span></button>' +
+      '<button class="main" style="background:none;border:0;text-align:left;padding:0" data-a="' + (i.extra && !done && (i.zahl || i.ohneMenge) ? 'menge-auf" aria-expanded="' + (UI.mengeFuer === i.text) : 'copy-item') + '" data-t="' + esc(i.text) + '" aria-label="' + esc(i.text) + (i.extra && !done && (i.zahl || i.ohneMenge) ? ': Menge ändern' : ' kopieren') + '"><span class="title">' + esc(i.text) + '</span>' +
+      '<span class="sub">' + (i.extra ? done || !i.vk || i.zahl ? "eigener Eintrag" : i.ohneMenge ? "Menge angeben" : "eigener Eintrag" : (i.wohlLeer && !done ? '<b class="wohl">wohl leer</b> · ' : '') + esc(i.partsText ? i.partsText + " · " : "") + esc(i.recipes.length > 1 ? i.recipes.length + " Rezepte" : i.recipes[0] || "") + (i.eigen ? " + eigener Eintrag" : "") + (!done && (S.meta.ladenVon || {})[i.vk] ? ' · zuletzt bei ' + esc(S.meta.ladenVon[i.vk]) : "") + (i.auchFuer && !i.have ? ' · <b class="wohl">+ ' + esc(mengeKurz(Math.round(i.auchFuer.g), i.aisle, i.name)) + '</b> eingeplant für ' + esc(i.auchFuer.n.join(", ")) : "")) + '</span></button>' +
       (i.extra ? '<button class="ibtn" data-a="extra-weg" data-t="' + esc(i.text) + '" aria-label="' + esc(i.text) + ' entfernen" title="Entfernen">' + ic("x") + '</button>' : '') +
       (done ? '' : '<button class="sr" data-a="gang" data-k="' + esc(i.key) + '" data-n="' + esc(i.name) + '" aria-label="' + esc(i.name) + ': Gang ändern (jetzt ' + esc(i.aisle) + ')">Abteilung ändern</button>') +
       (i.extra ? '' : i.wohlLeer && !done ? '<button class="sr" data-a="noch-da" data-k="' + esc(i.key) + '">' + esc(i.name) + ' ist noch da</button>' : '<button class="sr" data-a="diesmal-weg" data-k="' + esc(i.key) + '">' + esc(i.name) + ' diesmal von der Liste nehmen</button>') +

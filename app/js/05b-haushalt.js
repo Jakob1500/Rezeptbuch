@@ -51,7 +51,7 @@
   function kindZutat(l, n) { var h = l.filter(function (x) { return x.idx.indexOf(n) !== -1; })[0]; return h ? '<span class="sub kindz">' + KIND_KURZ[h.k] + '</span>' : ""; }
   function kindSchritt(id, cl, k) { // Kochmodus: beim ersten Schritt, in dem es darauf ankommt
     if (cl[k].bereitlegen) return ""; var hat = function (c, h) { return !c.bereitlegen && (c.zutaten || []).some(function (n) { return h.idx.indexOf(n) !== -1; }); };
-    var l = kindHinweise(id).filter(function (h) { return h.k === "baby" ? h.schritt === cl[k].k && !cl.slice(0, k).some(function (c) { return !c.bereitlegen && c.k === h.schritt; }) : h.k !== "mag" && hat(cl[k], h) && !cl.slice(0, k).some(function (c) { return hat(c, h); }); }).sort(function (a, b) { return (b.k === "baby") - (a.k === "baby"); });
+    var l = kindHinweise(id).filter(function (h) { return h.k === "baby" ? (h.schritt === cl[k].k || (cl[k].auch || []).indexOf(h.schritt) !== -1) && !cl.slice(0, k).some(function (c) { return !c.bereitlegen && c.k === h.schritt; }) : h.k !== "mag" && hat(cl[k], h) && !cl.slice(0, k).some(function (c) { return hat(c, h); }); }).sort(function (a, b) { return (b.k === "baby") - (a.k === "baby"); });
     return l.length ? '<div class="note info kindschritt">' + l.map(function (h) { return '<b>' + esc(h.titel) + '</b><span>' + esc(h.text) + '</span>'; }).join("") + '</div>' : "";
   }
   // Einmal je Runde als Fenster: vor dem Kochen oder beim Einplanen. true = Fenster steht, die Aktion läuft nach „Verstanden“ weiter

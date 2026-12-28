@@ -146,13 +146,16 @@
     if (st && !z) return "nur-schritte";
     return "unvollstaendig";
   }
+  // In der Zwischenablage lag etwas anderes als ein Rezept, vielleicht eine private Nachricht: nur Grund und Länge behalten (28.12.2026)
+  function fehlerFremd(f) { return f.grund === "keine-daten" || !/instagram\.com|^https?:/i.test(f.link || "") && !f.rezept && /^(?:nicht-gelesen|zwischenablage-leer|share-link)$/.test(f.grund); }
+  function fehlerSauber(f) { if (!fehlerFremd(f)) return false; var war = !!(f.beschreibung || f.diagnose && (f.diagnose.kopf || f.diagnose.fuss)); f.beschreibung = ""; f.link = ""; f.diagnose = { laenge: (f.diagnose || {}).laenge || 0 }; return war; }
   function merkeFehler(grund, txt, extra) {
     if (!S.lernen) return null;
     try {
       var info = Object.assign({ grund: grund, app: APP_VERSION }, extra || {});
       if (txt != null) info.diagnose = K.teilenDiagnose(txt);
       var f = K.lerneTeilenFehler(S.lernen, info);
-      if (f && !f.beschreibung) f.beschreibung = txt != null ? String(txt).slice(0, 6000) : UI.letzteBeschreibung || "";
+      if (f && !f.beschreibung) f.beschreibung = txt != null ? String(txt).slice(0, 6000) : UI.letzteBeschreibung || ""; if (f) fehlerSauber(f);
       save("lernen"); return f;
     } catch (x) { return null; }
   }
@@ -170,11 +173,11 @@
   function diagSheet(msg, txt, grund, extra) {
     var li = S.meta.lastImport || {};
     var f = merkeFehler(grund || "nicht-gelesen", txt, extra); UI.fehler = f; UI.fehlerText = String(txt || "").slice(0, 6000);
-    if (f && !f.beschreibung) { f.beschreibung = UI.fehlerText; save("lernen"); }
+    if (f && !f.beschreibung && !fehlerFremd(f)) { f.beschreibung = UI.fehlerText; save("lernen"); }
     sheet('<h2>Nicht erkannt</h2><p class="small">' + esc(msg) + '</p>' +
       '<div class="note"><b>Was angekommen ist</b><span>Länge: ' + String(txt || "").length + ' Zeichen · Link ' + (li.u || 0) + ' · Text ' + (li.t || 0) + ' · Übersetzung ' + (li.d || 0) + '</span>' +
       '<span class="small" style="overflow-wrap:anywhere">Anfang: ' + esc(String(txt || "").slice(0, 160) || "(leer)") + '</span></div>' +
-      (f ? '<div class="note info"><b>Problem gespeichert.</b><span>Es geht gesammelt mit „An Jakob schicken“ raus (Einstellungen → Was die App gelernt hat), zusammen mit dem angekommenen Text.</span></div>' : '') +
+      (f ? '<div class="note info"><b>Problem gespeichert.</b><span>Es geht gesammelt mit „An Jakob schicken“ raus (Einstellungen → Was die App gelernt hat)' + (fehlerFremd(f) ? '. Der Text selbst wird nicht gespeichert.' : ', zusammen mit dem angekommenen Text.') + '</span></div>' : '') +
       '<p class="small muted">App ' + APP_VERSION + ' · Kern ' + esc(K.VERSION) + '</p><button class="btn soft" data-a="close-sheet">Schließen</button>');
   }
   function pasteSheet() {
@@ -192,6 +195,7 @@
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
+    { id: 18, version: "0.20.108", punkte: ["Nach „Gekocht“ siehst du, was vom Vorrat abging: 2 Stück, 250 g. Ändern geht mit einem Tipp oder Satz: „noch 100 g Erbsen, ohne Zwiebel“.", "Gewürze, Soßen und Brühe gehen anteilig ab. Die App merkt sich, womit du würzt.", "Nach dem Einkauf fragt die App beim nächsten Öffnen nach dem Bon. Haken weg heißt: nicht in den Vorrat.", "Einkaufsliste: Tippe an, wie viel du brauchst, zum Beispiel 3 Avocados.", "Kochmodus: Alles Schneiden kommt vor dem Kochen.", "„An Jakob schicken“ enthält keinen Vorrat und keinen Einkauf mehr."] },
     { id: 17, version: "0.20.102", punkte: ["Kochmodus: Frag einfach. „Lies mir nochmal alle Zutaten vor“ oder „Was ist jetzt der nächste Schritt?“ Die App antwortet laut.", "Auch das bleibt auf dem Gerät. Zum Unterbrechen tippst du auf „Still“.", "Was neu ist, kannst du jederzeit nachlesen: Einstellungen, „Neu in der App“."] },
     { id: 16, version: "0.20.100", punkte: ["Vorrat einsprechen: Sag, was du gekauft, gekocht oder aufgebraucht hast. Du siehst erst, was verstanden wurde.", "Deine Stimme bleibt dabei auf dem Gerät."] },
     { id: 15, version: "0.20.99", punkte: ["Kochmodus: Zuhören läuft jetzt nur auf deinem Gerät. Nichts geht an Apple oder Google.", "Bon und Barcode: Vor der ersten Aufnahme sagt dir die App, was mit dem Bild passiert."] },

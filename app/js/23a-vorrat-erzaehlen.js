@@ -61,10 +61,11 @@
       if (x.art === "gekocht") { if (S.recipes[x.id]) gekochtEintragen(x.id, true); return; }
       if (x.art !== "gekauft") { var da = KA.finden(S.pantry, { key: x.key, name: x.name }, true); if (da && da !== x.key) { x.key = da; x.name = S.pantry[da].name || V.anzeige(da); } }
       var o = { name: x.name, gang: gangFuer(x.name, (S.pantry[x.key] || {}).gang) };
-      if (x.art === "gekauft") { if (x.g) o.g = x.g; V.kaufen(S.pantry, x.key, o); if (S.shopping.gekauft) delete S.shopping.gekauft[x.key]; }
+      var z = x.g && x.menge ? V.gezaehlt(x.menge + " " + x.name, x.key, o.gang, NW.zutaten || NW) : null; // „3 Zwiebeln“ bleiben 3 Stück, auch nach dem Kochen
+      if (x.art === "gekauft") { if (z) Object.assign(o, z); else if (x.g) o.g = x.g; V.kaufen(S.pantry, x.key, o); if (S.shopping.gekauft) delete S.shopping.gekauft[x.key]; }
       else if (x.art === "leer") { var vor = S.pantry[x.key]; if (vor) verschobenMerken(x.key, JSON.parse(JSON.stringify(vor)), "hand"); V.setzen(S.pantry, x.key, "leer", o); }
       else if (x.art === "verbraucht") { if (x.g && S.pantry[x.key] && S.pantry[x.key].g != null) V.kochen(S.pantry, [{ key: x.key, g: x.g, gang: o.gang }]); else V.setzen(S.pantry, x.key, "wenig", o); }
-      else { V.setzen(S.pantry, x.key, "da", o); var e = S.pantry[x.key]; if (x.g && !e.stufe) { e.g = x.g; e.stand = e.kauf = jetzt; } }
+      else { V.setzen(S.pantry, x.key, "da", o); var e = S.pantry[x.key]; if (x.g && !e.stufe) { e.g = z ? z.g : x.g; ["genau", "stk", "einh"].forEach(function (f) { if (z && z[f]) e[f] = z[f]; else delete e[f]; }); e.stand = e.kauf = jetzt; } }
     });
     ["pantry", "shopping", "meta"].forEach(save); UI.ve = null; closeSheet(); render(); toastZurueck(l.length + (l.length === 1 ? " Eintrag" : " Einträge") + " übernommen", alt);
   }

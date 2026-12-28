@@ -75,6 +75,7 @@
   function rest(e, key, jetzt) {
     if (!e || e.g == null) return null;
     var kauf = e.kauf || e.at || jetzt, tage = Math.max(0, (jetzt - (e.stand || kauf)) / TAG);
+    if (e.genau) return (jetzt - kauf) / TAG > 2 * (e.halt || haltbar(key, e.gang)) ? 0 : Math.max(0, e.g); // Menge bekannt: Es geht nur ab, was wirklich gekocht oder gesagt wurde (28.12.2026)
     if ((jetzt - kauf) / TAG > (e.halt || haltbar(key, e.gang))) return 0;
     return Math.max(0, e.g - schwund(key, e.v) * (e.pack || packung(key, e.gang)) * tage / 7);
   }
@@ -92,7 +93,7 @@
     var s = stufe(e, key, jetzt);
     if (e.g == null || e.stufe) return { da: s !== "leer", wohlLeer: false };
     if (bedarf != null && e.bestaetigt && jetzt - e.bestaetigt < 2 * TAG && s !== "leer") return { da: true, wohlLeer: false };
-    var r = rest(e, key, jetzt), da = bedarf ? r >= bedarf * RESERVE : s !== "leer";
+    var r = rest(e, key, jetzt), da = bedarf ? r >= bedarf * (e.genau ? 0.98 : RESERVE) : s !== "leer";
     // genau passend gekauft (z. B. 1 Dose für 1 Dose): kurz nach dem Einkauf gilt der Kauf, nicht die Reserve
     if (!da && bedarf && jetzt - (e.kauf || 0) < 3 * TAG && r >= bedarf * 0.9) da = true;
     return { da: da, wohlLeer: !da && !!(e.kauf || e.have) };
@@ -101,13 +102,16 @@
   /** Eingekauft: legt mindestens eine Packung dazu. Gibt den alten Eintrag zurück (zum Rückgängigmachen). */
   function kaufen(pantry, key, o) {
     o = o || {}; var jetzt = o.jetzt || Date.now(), a = pantry[key], vorher = kopie(a) || null, gang = o.gang || (a && a.gang) || "";
-    if (istDauer(key, gang)) { pantry[key] = { have: true, stufe: "da", at: jetzt, kauf: jetzt, name: o.name || (a && a.name), gang: gang, quelle: o.quelle }; return vorher; }
+    if (istDauer(key, gang)) { pantry[key] = { have: true, stufe: "da", at: jetzt, kauf: jetzt, name: o.name || (a && a.name), gang: gang, quelle: o.quelle }; if (o.genau && o.g) pantry[key].inhalt = o.g; else if (a && a.inhalt) pantry[key].inhalt = a.inhalt; return vorher; }
     var p = o.pack || (a && a.packEcht && a.pack) || packung(key, gang), da = a ? rest(a, key, jetzt) || 0 : 0, dazu = o.g || Math.max(1, Math.ceil(((o.bedarf || 0) - da) / p)) * p;
     // Echte Menge (Barcode, Bon mit Gewicht) ersetzt eine frische Schätzung vom Abhaken, statt sich dazuzuzählen (Jakob, 24.12.)
     if (o.g && a && a.gs && jetzt - (a.kauf || 0) < 3 * TAG) da = Math.max(-o.g, a.gs.v - Math.max(0, a.gs.v + a.gs.d - da));
     pantry[key] = { have: true, at: jetzt, kauf: jetzt, stand: jetzt, g: Math.round(da + dazu), pack: p, name: o.name || (a && a.name), gang: gang, quelle: o.quelle };
     if (da >= dazu * 0.1 && a && a.kauf && jetzt - a.kauf > TAG) pantry[key].alt = { k: kaufVon(a, key, jetzt), neu: Math.round(dazu) }; /* Rest vom letzten Mal bleibt alt, bis er rechnerisch aufgebraucht ist */
     if (!o.g) pantry[key].gs = { v: Math.round(da), d: Math.round(dazu) }; // gs = Menge geschätzt: v vorher, d dazu
+    if (o.genau && o.g && (da <= p * 0.05 || a && a.genau)) { // genau bleibt es nur, wenn auch der Rest davor genau war
+      var n = pantry[key]; n.genau = 1; var alt1 = da > p * 0.05 ? a : null; if (o.stk && (!alt1 || alt1.stk === o.stk && alt1.einh === o.einh)) { n.stk = o.stk; if (o.einh) n.einh = o.einh; if (o.einh) n.pack = o.stk; }
+    }
     if (a && a.v) pantry[key].v = a.v; // gelernter Verbrauch bleibt
     if (o.pack) pantry[key].packEcht = true;
     return vorher;
@@ -117,7 +121,7 @@
   /** Von Hand gesetzt (Antippen, „Habe ich zu Hause“, „ist noch da“) */
   function setzen(pantry, key, st, o) {
     o = o || {}; var jetzt = o.jetzt || Date.now(), a = pantry[key] || {}, gang = o.gang || a.gang || "", vorher = kopie(pantry[key]) || null, gelernt = lernen("basis" in o ? o.basis : pantry[key], key, st, jetzt);
-    if (istDauer(key, gang)) { pantry[key] = { have: st !== "leer", stufe: st, at: jetzt, kauf: a.kauf, name: o.name || a.name, gang: gang }; return vorher; }
+    if (istDauer(key, gang)) { pantry[key] = { have: st !== "leer", stufe: st, at: jetzt, kauf: a.kauf, name: o.name || a.name, gang: gang }; if (a.inhalt) pantry[key].inhalt = a.inhalt; return vorher; }
     var p = a.pack || packung(key, gang), g = st === "leer" ? 0 : st === "wenig" ? p * 0.25 : Math.max(p, (o.bedarf || 0) * RESERVE);
     pantry[key] = { have: st !== "leer", at: jetzt, kauf: jetzt, stand: jetzt, g: Math.round(g), pack: p, name: o.name || a.name, gang: gang, bestaetigt: st === "leer" ? 0 : jetzt };
     if (gelernt) pantry[key].v = gelernt;
@@ -186,6 +190,32 @@
     v *= m[1] ? +m[1] : 1; return v >= 5 && v <= 20000 ? Math.round(v) : null;
   }
   /** Inhalt einer Packung in g/ml: „500 g“, „75 cl“, „10 Eier“, „6 Stück“ (Stückgewicht der Zutat), „500“; Dosen Hülsenfrüchte zählen abgetropft (27.12.2026) */
+  function stueckGramm(key, tabelle) { if (key === "ei") return 55; var i = K.parseIngredientLine("1 " + anzeige(key)), g = i && !i.unit && i.qty === 1 && K.zutatGramm(i, tabelle); return g >= 3 && g <= 5000 ? Math.round(g) : null; }
+  var ZAHLWORT = { ein: 1, eine: 1, einen: 1, zwei: 2, drei: 3, vier: 4, "fünf": 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, elf: 11, "zwölf": 12, "½": 0.5, halbe: 0.5, halber: 0.5, halbes: 0.5, halben: 0.5, anderthalb: 1.5, eineinhalb: 1.5 };
+  var GEBINDE = [[/^(?:dosen?|konserven?)$/, "Dose"], [/^(?:gläser|glas)$/, "Glas"], [/^(?:packung(?:en)?|pck|pkg|pack|päckchen|pakete?)$/, "Packung"], [/^(?:beutel|tüten?)$/, "Beutel"], [/^becher$/, "Becher"], [/^flaschen?$/, "Flasche"], [/^bunde?$/, "Bund"], [/^netze?$/, "Netz"], [/^(?:strauch|sträuche|sträucher|hand)$/, "Strauch"], [/^schalen?$/, "Schale"]];
+  /** Was jemand über die Menge sagt: „10 Eier“ → { g: 550, stk: 55 }, „2 Dosen Mais“ → { g, stk: Dose, einh: "Dose" }, „halber Liter“ → { g: 500 }; ohne Menge null (28.12.2026) */
+  function gezaehlt(text, key, gang, tabelle) {
+    var t = String(text || "").toLowerCase().replace(/^(?:ein(?:en?)?\s+)?halbe[srn]?\s/, "halber ").replace(/\s+/g, " ").trim(), g = mengeText(t); if (g) return { g: abgetropft(key, g), genau: true };
+    var w = t.match(/^([a-zäöüß]+|½)\s/); if (w && ZAHLWORT[w[1]]) t = ZAHLWORT[w[1]] + t.slice(w[1].length);
+    var m = t.match(/^(?:ca\.?\s*)?(\d+\/\d+|\d+(?:[.,]\d+)?)(?![a-zäöüß]*\d)(er\b)?\s*(?:x\s+|×\s*)?([a-zäöüß]+)?/); if (!m) return null;
+    if (/^\d[a-zäöüß]/.test(t) && !m[2] && !GEBINDE.some(function (x) { return x[0].test(m[3]); }) && !/^\d+x\s/.test(t)) return null; // „7up“ ist ein Name
+    var n = m[1].indexOf("/") > 0 ? m[1].split("/")[0] / m[1].split("/")[1] : parseFloat(m[1].replace(",", ".")), u = m[3] || ""; if (!(n > 0)) return null;
+    if (/^(?:kilo|kilogramm|liter|pfund|gramm|milliliter)$/.test(u)) return { g: Math.round(n * { kilo: 1000, kilogramm: 1000, liter: 1000, pfund: 500, gramm: 1, milliliter: 1 }[u]), genau: true };
+    if (n > 99) return null; var b = GEBINDE.filter(function (x) { return x[0].test(u); })[0]; if (b) { var p = b[1] === "Strauch" && key === "banane" ? 600 : packung(key, gang); return { g: Math.round(n * p), stk: p, einh: b[1], genau: true }; }
+    var s = stueckGramm(key, tabelle); if (s) return { g: Math.round(n * s), stk: s, genau: true }; var q = packung(key, gang); return n <= 20 ? { g: Math.round(n * q), stk: q, einh: "Packung", genau: true } : null;
+  }
+  var MEHRZAHL = { Dose: "Dosen", Glas: "Gläser", Packung: "Packungen", Flasche: "Flaschen", Netz: "Netze", Strauch: "Sträuche", Schale: "Schalen" };
+  // Übliche Mengen zum Antippen auf der Einkaufsliste. Sonst: Stückzahl, wenn man die Ware einzeln nimmt, oder eine und zwei Packungen (28.12.2026)
+  var UEBLICH = { banane: ["2", "3", "5", "1 Strauch"], champignon: ["250 g", "400 g", "500 g"], pilz: ["250 g", "400 g", "500 g"], ei: ["6", "10", "12"], kartoffel: ["1 kg", "2 kg", "2,5 kg"], tomate: ["3", "250 g", "500 g"], "möhre": ["3", "500 g", "1 kg"], zwiebel: ["3", "500 g", "1 kg"], milch: ["1 l", "2 l", "3 l"], hackfleisch: ["250 g", "400 g", "500 g"], apfel: ["3", "6", "1 kg"], spinat: ["125 g", "250 g", "500 g"], knoblauch: ["1 Netz"], traube: ["250 g", "500 g"], erdbeere: ["250 g", "500 g"], "hähnchenbrust": ["300 g", "400 g", "600 g"], mineralwasser: ["1,5 l", "9 l"] };
+  function mengenVorschlag(key, gang, tabelle) {
+    if (!key || istDauer(key, gang)) return []; if (UEBLICH[key]) return UEBLICH[key]; if (gang === "Obst & Gemüse" && stueckGramm(key, tabelle) >= 40) return ["1", "2", "3", "5"];
+    var p = packung(key, gang), t = function (g) { return g >= 1000 ? String(g / 1000).replace(".", ",") + " kg" : g + " g"; }, fl = gang === "Getränke" || /(?:milch|drink|sahne|saft|joghurtdrink|kefir)$/.test(key), f = function (g) { return fl ? t(g).replace("kg", "l").replace(" g", " ml") : t(g); }; return [f(p), f(2 * p), f(3 * p)];
+  }
+  /** Menge in der Einheit, in der sie im Vorrat steht: „8 Stück“, „1½ Dosen“; ohne Stückzahl null */
+  function stueckText(e, g) {
+    if (!e || !e.genau || !e.stk) return null; var n = Math.round(g / e.stk * 4) / 4; if (!n) return null; var ganz = Math.floor(n), r = n - ganz, z = (ganz || (r ? "" : "0")) + ({ 0.25: "¼", 0.5: "½", 0.75: "¾" }[r] || "");
+    return z + " " + (e.einh ? n > 1 ? MEHRZAHL[e.einh] || e.einh : e.einh : "Stück");
+  }
   function packMenge(text, key, tabelle) {
     var t = String(text || "").trim(), g = mengeText(t), m; if (!g && (m = t.match(/^(\d{1,3})(?:er)?[\s-]*(?:stück|stk|st|eier|ei|eggs?|pieces?|pcs|x)?\.?(?:[\s-]*(?:packung|pack))?$/i)) && (tabelle && !/^\d+$/.test(t))) { var i = K.parseIngredientLine(m[1] + " " + anzeige(key)); g = i && i.key ? Math.round(K.zutatGramm(i, tabelle)) || null : null; }
     if (!g && /^\d{2,5}$/.test(t) && +t >= 50) g = +t; /* „10“ allein könnte Stück heißen */ if (!(g >= 5 && g <= 20000)) return null; return abgetropft(key, g);
@@ -309,7 +339,7 @@
       if (a && a.drogerie && !KEIN_VORRAT.test(name)) { a = eigenes(name, "Drogerie & Haushalt"); a.g = null; a.haushalt = true; }
       if (foto && a && !/\d[.,]\s?\d{2}/.test(z) && /^(ei|bier|knochen|rum)$/.test(a.key)) return;
       if (!a) { if (name.replace(/[^A-Za-zÄÖÜäöüß]/g, "").length > 4 && !/\sx$/i.test(name)) unbekannt.push(name); letzte = null; return; } if (a.drogerie) { skip++; letzte = null; return; }
-      if (idx[a.key]) { var vor = idx[a.key]; if (vor.zeile !== name) { if (vor.allgemein) vor.name = vor.allgemein; if (!name.match(/^\W*$/) && vor.zeile.indexOf(name) < 0) vor.auch = (vor.auch || []).concat(name); } vor.anzahl += n; if (a.g) idx[a.key].g = a.g; letzte = null; return; }
+      if (idx[a.key]) { var vor = idx[a.key]; if (vor.zeile !== name) { if (vor.allgemein) vor.name = vor.allgemein; if (!name.match(/^\W*$/) && vor.zeile.indexOf(name) < 0) vor.auch = (vor.auch || []).concat(name); } if (a.g && vor.g && a.g !== vor.g) { vor.g = vor.g * vor.anzahl + a.g * n; vor.anzahl = 1; } else { vor.anzahl += n; if (a.g) vor.g = a.g; } letzte = null; return; } // zwei Größen derselben Ware: zusammenzählen
       a.anzahl = n; a.zeile = name; if (/\d[.,]\s?\d{2}\s*(€|EUR)?\s*[A-F0-9*]{0,3}\s*[A-F*]?$/i.test(z)) a.preis = true; idx[a.key] = a; out.push(a); letzte = a;
     });
     if (g) out.forEach(function (a) {
@@ -381,7 +411,7 @@
     return namen.length ? { key: null, produkt: namen[0], g: g } : null;
   }
 
-  var api = { VERSION: "0.1.0", mit: mit, schluessel: schluessel, anzeige: anzeige, packung: packung, haltbar: haltbar, istDauer: istDauer, rest: rest, stufe: stufe, reicht: reicht, kaufen: kaufen, kaufVon: kaufVon, setzen: setzen, kochen: kochen, zurueck: zurueck, umstellen: umstellen, monatsfrage: monatsfrage,
+  var api = { VERSION: "0.1.0", gezaehlt: gezaehlt, mengenVorschlag: mengenVorschlag, stueckGramm: stueckGramm, stueckText: stueckText, mit: mit, schluessel: schluessel, anzeige: anzeige, packung: packung, haltbar: haltbar, istDauer: istDauer, rest: rest, stufe: stufe, reicht: reicht, kaufen: kaufen, kaufVon: kaufVon, setzen: setzen, kochen: kochen, zurueck: zurueck, umstellen: umstellen, monatsfrage: monatsfrage,
     artikel: artikel, eigenes: eigenes, haushalt: haushalt, mitProfil: mitProfil, mitBon: mitBon, bonVereinen: bonVereinen, personen: personen, schwund: schwund, lernen: lernen, tippQuote: tippQuote, tippMerken: tippMerken, vermutlichGekocht: vermutlichGekocht, bonLesen: bonLesen, bonDazu: bonDazu, ladenErkennen: ladenErkennen, mengeText: mengeText, packMenge: packMenge, abgetropft: abgetropft, barcodeLesen: barcodeLesen, pruefziffer: pruefziffer, produkt: produkt, PACK: PACK, TAGE: TAGE, RESERVE: RESERVE };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; try { mit(require("./rezept-kern.js")); } catch (e) { /* im Browser über mit() */ } }
   root.VorratKern = api; if (root.RezeptKern) mit(root.RezeptKern); if (root.BonKern) mitBon(root.BonKern);

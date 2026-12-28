@@ -34,10 +34,10 @@ const SALAT = "Reissalat B\n\nZutaten für 2 Personen:\n200 g Reis\n1 Gurke\n\nZ
   for (const n of Object.keys(wege)) {
     const o = await neu(); await o.kauf(WAREN); const id = await o.rezept("RAMEN", RAMEN); await o.akt("tab", { t: "vorrat" }); await o.zu(); const vor = summe(await o.db("pantry"));
     await wege[n](o, id); await o.w(900); const t = await o.toast(), nach = summe(await o.db("pantry")), weg = weniger(vor, nach); check(n + ": " + ZAHL + " Zutaten abgezogen", weg.length === ZAHL, [weg, vor, nach]); check(n + ": eingetragen", ((await o.db("recipes"))[id] || {}).cooked === 1);
-    if (n !== "Vorrat erzählen") check(n + ": Meldung nennt es", /Vom Vorrat abgezogen: .+\+4/.test(t), t);
+    if (n !== "Vorrat erzählen") check(n + ": Meldung nennt es", /Vom Vorrat abgezogen: .+\+[4-9]/.test(t), t);
     if (n === "Knopf „Gekocht“ am Rezept") {
       if (bilder) await o.p.screenshot({ path: bilder + "/meldung.png" }); await o.zu(); await o.akt("mark-cooked", { id }); check("Zweites Tippen zieht nicht doppelt ab", JSON.stringify(summe(await o.db("pantry"))) === JSON.stringify(nach), await o.toast());
-      await o.akt("tab", { t: "vorrat" }); await o.zu(); await o.w(300); if (bilder) await o.p.screenshot({ path: bilder + "/vorrat.png" }); await o.akt("ort-auf", { k: "schrank" }); await o.w(300); const txt = await o.p.innerText("#app"); if (bilder) await o.p.screenshot({ path: bilder + "/fach.png" }); check("Im Vorrat steht, was das Kochen genommen hat", /beim Kochen: ca\. 250 g weg/.test(txt), txt.slice(0, 400)); await o.akt("ort-zu");
+      await o.akt("tab", { t: "vorrat" }); await o.zu(); await o.w(300); if (bilder) await o.p.screenshot({ path: bilder + "/vorrat.png" }); await o.akt("ort-auf", { k: "schrank" }); await o.w(300); const txt = await o.p.innerText("#app"); if (bilder) await o.p.screenshot({ path: bilder + "/fach.png" }); check("Im Vorrat steht, was das Kochen genommen hat", /beim Kochen: 250 g weg/.test(txt), txt.slice(0, 400)); await o.akt("ort-zu");
       await o.akt("uncook", { id }, 600); check("„Zurücksetzen“ legt alles wieder hin", JSON.stringify(summe(await o.db("pantry"))) === JSON.stringify(vor), [vor, summe(await o.db("pantry"))]);
     } else { await o.rueck(); check(n + ": „Rückgängig“ holt alles zurück", JSON.stringify(summe(await o.db("pantry"))) === JSON.stringify(vor), [vor, summe(await o.db("pantry"))]); }
     await o.p.context().close();
@@ -54,7 +54,7 @@ const SALAT = "Reissalat B\n\nZutaten für 2 Personen:\n200 g Reis\n1 Gurke\n\nZ
   }
   { // Nichts da, nur Gewürze da; andere Schreibweise zählt im Rezept als vorhanden, „Brauche ich“ von Hand geht vor
     const o = await neu(), id = await o.rezept("RAMEN", RAMEN); await o.akt("mark-cooked", { id }, 900); check("Leerer Vorrat: Meldung sagt es", /Im Vorrat war nichts davon/.test(await o.toast()), await o.toast()); await o.rueck(); await o.zu();
-    await o.kauf(["Sojasauce", "Misopaste"]); await o.akt("mark-cooked", { id }, 900); check("Nur Saucen da: Meldung sagt es", /Gewürze und Saucen bleiben/.test(await o.toast()), await o.toast()); await o.rueck(); await o.zu();
+    await o.kauf(["Sojasauce", "Misopaste"]); await o.akt("mark-cooked", { id }, 900); check("Nur Saucen da: anteilig abgezogen", /Vom Vorrat abgezogen: .*(?:Soja|Miso)/.test(await o.toast()) && (await o.db("pantry")).sojasauce.ant < 1, [await o.toast(), await o.db("pantry")]); await o.rueck(); await o.zu();
     const fehlt = async () => { await o.akt("to-list", { id }); await o.zu(); await o.akt("tab", { t: "einkauf" }); await o.zu(); const l = (await o.p.evaluate(() => [...document.querySelectorAll('#app [data-a="done"]')].map(x => x.dataset.k))).includes("ramennudel"); return l; };
     check("Ramen fehlen: stehen auf der Liste", await fehlt()); await o.kauf(["500 g Ramen Nudeln"]); check("„Ramen Nudeln“ im Vorrat: „Ramennudeln“ fehlen nicht mehr", !(await fehlt())); await o.akt("need", { k: "ramennudel" }); check("„Brauche ich“ von Hand gilt trotzdem", await fehlt()); await o.p.context().close();
   }

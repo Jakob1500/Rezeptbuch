@@ -57,23 +57,27 @@
     if (!z.some(function (y) { return y.p || y.tipp || y.frage; }) && /^re/.test(basis.art)) { erg.basis = null; return erg; }
     if (/^l/.test(basis.art) && z.some(function (y) { return y.p && !y.p.rest; })) erg.fehlt = basis.p.filter(function (p) { return !p.lose && (p.ok || basis.art === "letzte") && !z.some(function (y) { return y.p === p; }); }); return erg;
   }
-  function artikelMenge(x) { return x.g ? x.g * (x.anzahl || 1) : V.packung(x.key, x.gang) * (x.anzahl || 1); }
-  function artikelKaufen(x, key, g) {
+  // Vom Bon gelesen: Gewicht oder ausdrücklich mehrere Stück. Alles andere ist eine übliche Packung und bleibt geschätzt
+  function artikelGenau(x) { if (x.haushalt || x.schaetz) return {}; if (x.g) return x.key === "ei" ? { genau: true, stk: 55 } : { genau: true }; if (x.anzahl > 1 && x.gang === "Obst & Gemüse") { var s = V.stueckGramm(x.key, NW.zutaten || NW); if (s >= 40) return { genau: true, stk: s }; } return {}; }
+  function artikelMenge(x) { var z = !x.g && artikelGenau(x); return z && z.stk ? z.stk * x.anzahl : x.g ? x.g * (x.anzahl || 1) : V.packung(x.key, x.gang) * (x.anzahl || 1); }
+  // Wo zuletzt gekauft? Nur auf diesem Gerät, ohne Datum, nicht in Sicherung, Links oder Gelerntem
+  function ladenVonMerken(key, laden) { if (!laden) return; var l = S.meta.ladenVon = S.meta.ladenVon || {}; l[key] = String(laden).slice(0, 40); save("meta"); }
+  function artikelKaufen(x, key, g, genau) {
     var e = S.pantry[key], weiss = function (q) { return q && e.kauf === q.k; }; // Die Schätzung vom Abhaken gehört zu einem anderen Einkauf: V.kaufen darf sie nicht noch einmal ersetzen
     if (e && e.gs && (weiss((S.shopping.buch || {})[key]) || (S.shopping.letzte || []).some(function (l) { return l.p.some(function (q) { return q.key === key && weiss(q); }); }))) delete e.gs;
-    V.kaufen(S.pantry, key, { g: g || artikelMenge(x), pack: x.pack, name: key === x.key ? x.name : V.anzeige(key, (S.pantry[key] || {}).name || x.name), gang: gangFuer(x.name, x.gang), quelle: x.quelle });
+    ladenVonMerken(key, x.laden); V.kaufen(S.pantry, key, Object.assign({}, genau || artikelGenau(x), { g: g || artikelMenge(x), pack: x.pack, name: key === x.key ? x.name : V.anzeige(key, (S.pantry[key] || {}).name || x.name), gang: gangFuer(x.name, x.gang), quelle: x.quelle }));
   }
   // Artikel gehören zu einem Posten: abhaken und die geschätzte Buchung durch das Gekaufte ersetzen
   function postenKaufen(p, l, basis, scan) {
-    var key = p.frei ? l[0].key : p.key, x = l[0], g = l.reduce(function (s, y) { return s + artikelMenge(y); }, 0), echt = l.every(function (y) { return y.g; }), b = p.buch, vor = S.pantry[key] ? JSON.parse(JSON.stringify(S.pantry[key])) : null, gk = S.shopping.gekauft = S.shopping.gekauft || {};
+    var key = p.frei ? l[0].key : p.key, x = l[0], g = l.reduce(function (s, y) { return s + artikelMenge(y); }, 0), echt = l.every(function (y) { return y.g || artikelGenau(y).stk; }), zahl = p.i.length === 1 && p.i[0].zahl || null, gz = echt ? artikelGenau(x) : zahl || {}, b = p.buch, vor = S.pantry[key] ? JSON.parse(JSON.stringify(S.pantry[key])) : null; ladenVonMerken(key, x.laden); var gk = S.shopping.gekauft = S.shopping.gekauft || {};
     p.i.forEach(function (it) { hakenSetzen(it, true); }); if (!fnAn("vorrat")) return;
     if (p.i.length && !(key in gk)) gk[key] = vor;
     if (b) {
-      if (!echt && !scan) g = Math.max(g, b.g); // Bon ohne Gewicht: eine Zeile sagt nicht, wie viele Packungen es waren
-      if (scan && b.s || !AK.ersetzen(S.pantry, key, b, g, { pack: x.pack }) && scan) { var gilt = b.s && vor && vor.kauf === b.k; artikelKaufen(x, key, g); if (gilt) g += b.g; } // zweimal gescannt = zwei Packungen
+      if (!echt && zahl) g = b.g; else if (!echt && !scan) g = Math.max(g, b.g); // Bon ohne Gewicht: eine Zeile sagt nicht, wie viele Packungen es waren
+      if (scan && b.s || !AK.ersetzen(S.pantry, key, b, g, Object.assign({ pack: x.pack }, gz)) && scan) { var gilt = b.s && vor && vor.kauf === b.k; artikelKaufen(x, key, g); if (gilt) g += b.g; } // zweimal gescannt = zwei Packungen
       else { var e = S.pantry[key]; if (e && e.kauf === b.k) { e.quelle = x.quelle; if (scan && e.g != null) e.name = e.name || x.name; } }
     } else if (!p.ok || p.frei || !S.pantry[key] || scan) { // noch nicht gebucht
-      var da = vor ? V.rest(vor, key, Date.now()) || 0 : 0, pk = V.packung(key, x.gang); if (!echt && !scan) g = Math.max(g, Math.ceil(((p.gramm || 0) + (p.resG || 0) - da) / pk) * pk); artikelKaufen(x, key, g);
+      var da = vor ? V.rest(vor, key, Date.now()) || 0 : 0, pk = V.packung(key, x.gang); if (!echt && zahl) g = zahl.g; else if (!echt && !scan) g = Math.max(g, Math.ceil(((p.gramm || 0) + (p.resG || 0) - da) / pk) * pk); artikelKaufen(x, key, g, gz);
     }
     var n = S.pantry[key], neu = { n: p.zeig, g: g, k: n && n.kauf || Date.now() }, wo = p.rest || basis; if (scan) neu.s = 1; else neu.b = Date.now(); if (p.lose && scan) neu.o = 1;
     if (!scan || p.lose || wo.art === "liste") { S.shopping.buch = S.shopping.buch || {}; S.shopping.buch[key] = S.shopping.buch[p.key] = neu; }
@@ -94,14 +98,21 @@
       if (t) postenKaufen(b.p[t.posten], [x], b, true); else if (u) postenKaufen(r[u.posten], [x], b, true); else if (fnAn("vorrat")) { artikelKaufen(x, x.key); var e = S.pantry[x.key]; (S.shopping.buch = S.shopping.buch || {})[x.key] = { n: x.name.slice(0, 60), g: artikelMenge(x), k: e && e.kauf || Date.now(), s: 1, o: 1 }; } // kommt der Bon danach, zählt es nicht doppelt
     }); save("pantry"); save("shopping"); return zur;
   }
+  // Haken weg: Was dafür schon in den Vorrat kam, geht wieder heraus. Was davor da war, bleibt
+  function postenRaus(p) {
+    var q = p.buch, key = p.key, e = S.pantry[key]; if (!q || !e || e.kauf !== q.k) return; if (V.istDauer(key, e.gang)) V.setzen(S.pantry, key, "leer", { basis: null }); else AK.ersetzen(S.pantry, key, q, 0);
+    delete (S.shopping.buch || {})[key]; (S.shopping.letzte || []).forEach(function (l) { l.p = l.p.filter(function (x) { return !(x.key === key && x.k === q.k); }); });
+  }
   function bonBuchen(b) {
-    var zur = standMerken(["pantry", "shopping"]), a = bonAbgleich(b), an = fnAn("vorrat"), druck = bonAbdruck(b), posten = [];
-    b.artikel.forEach(function (x) { x.quelle = "bon"; });
+    var zur = standMerken(["pantry", "shopping"]), nein = b.artikel.filter(function (x) { return x.nein; }), raus = [];
+    if (nein.length) { bonAbgleich(b).z.forEach(function (y) { if (y.x.nein && y.art === "liste") raus.push(y.p); }); b.weg = (b.weg || []).concat(bonAbdruck(b, nein)); b.artikel = b.artikel.filter(function (x) { return !x.nein; }); }
+    delete S.shopping.bonOffen; var a = bonAbgleich(b), an = fnAn("vorrat"), druck = bonAbdruck(b), posten = [];
+    b.artikel.forEach(function (x) { x.quelle = "bon"; x.laden = b.laden || b.ladenWahl; }); if (an) raus.forEach(postenRaus); a.fehlt = a.fehlt.filter(function (p) { return !raus.some(function (q) { return q.key === p.key; }); });
     a.z.forEach(function (y) { if (y.art !== "liste") return; var q = posten.filter(function (o) { return o.p === y.p; })[0]; if (q) q.l.push(y.x); else posten.push({ p: y.p, l: [y.x] }); });
     posten.forEach(function (q) { postenKaufen(q.p, q.l, a.basis, false); });
     var neu = a.z.filter(function (y) { return y.art === "neu"; }); if (an) neu.forEach(function (y) { if ((y.x.zu === "" || b.nochmal) && S.pantry[y.x.key]) delete S.pantry[y.x.key].gs; var k = y.frage && !y.frage.frei ? y.frage.key : y.x.key, buch = S.shopping.buch = S.shopping.buch || {}, q = buch[k]; artikelKaufen(y.x, k); if (!q || q.b || q.a || q.o || q.k < Date.now() - LISTE_ZEIT) buch[k] = { n: y.x.name.slice(0, 60), g: artikelMenge(y.x), k: S.pantry[k].kauf, b: Date.now() }; });
     a.z.forEach(function (y) { var p = y.frage; if (!p || !an || posten.some(function (q) { return q.p === p; })) return; var q = (S.shopping.buch || {})[p.key]; if (q && !q.b) q.b = 1; if (p.rest.art === "letzte") S.shopping.letzte.forEach(function (l) { if (l.at === p.rest.at) l.p = l.p.filter(function (x) { return x.key !== p.key; }); }); }); // beantwortet: nicht beim nächsten Bon wieder fragen
-    var gebucht = a.basis ? a.basis.p.filter(function (p) { return p.ok && !p.lose; }).length : 0; var eigene = posten.filter(function (q) { return !q.p.rest; }); if (b.summe != null && eigene.length && eigene.filter(function (q) { return q.p.ok && !q.p.lose; }).length >= gebucht / 2) bonFertig(a.basis); a.fehlt.forEach(function (p) { if (b.zurueck && b.zurueck[p.key]) postenZurueck(p); });
+    var gebucht = a.basis ? a.basis.p.filter(function (p) { return p.ok && !p.lose; }).length : 0; var eigene = posten.filter(function (q) { return !q.p.rest; }); if (b.summe != null && eigene.length && eigene.filter(function (q) { return q.p.ok && !q.p.lose; }).length >= gebucht / 2) bonFertig(a.basis); a.fehlt.forEach(function (p) { var z = b.zurueck && b.zurueck[p.key]; if (an && (z || b.ohne && b.ohne[p.key])) postenRaus(p); if (z) postenZurueck(p); });
     if (an && a.z.some(function (y) { return y.art !== "da"; })) S.shopping.bons = (S.shopping.bons || []).concat([druck.concat(b.weg || [])]).slice(-5);
     listeAufraeumen(); save("pantry"); save("shopping"); return { zur: zur, neu: neu.length, liste: posten.reduce(function (n, q) { return n + q.l.length; }, 0) };
   }
@@ -115,14 +126,15 @@
     S.shopping.extra = S.shopping.extra || []; if (!S.shopping.extra.some(function (x) { return x.t.toLowerCase() === p.zeig.toLowerCase(); })) S.shopping.extra.push({ t: p.zeig, at: Date.now() }); delete S.shopping.done["x:" + p.zeig];
   }
   // ---------------------------------------------------------------- Anzeige
+  function bonHaken(a, daten, name, an) { return '<button class="check" role="checkbox" aria-checked="' + an + '" data-a="' + a + '"' + daten + ' aria-label="' + esc(name) + (fnAn("vorrat") ? ' in den Vorrat' : ' übernehmen') + '">' + (an ? ic("check") : '') + '</button>'; }
   function bonReihe(b, y) {
     var x = y.x, schon = y.art === "liste" && y.p.ok, kann = y.art !== "da" && bonWahl().length;
     var text = '<span class="title">' + esc(x.name) + '</span><span class="sub">' + esc((x.anzahl > 1 ? x.anzahl + " × " : "") + (x.gang === "Drogerie & Haushalt" ? "" : mengeKurz(x.g, x.gang, x.allgemein || x.name) + " · ") + (schon && fnAn("vorrat") ? "schon im Vorrat · " : "") + sparBonPreis(b, x) + "Bon: " + x.zeile) + '</span>';
-    return '<div class="row' + (y.tipp || y.frage ? " mitfrage" : "") + '">' + (kann ? '<button class="main" data-a="bon-ordnen" data-n="' + y.n + '" aria-label="' + esc(x.name) + (y.art === "liste" ? ': stand nicht auf der Liste' : ': stand auf der Liste') + '">' + text + '</button>' : '<span class="main">' + text + '</span>') +
-      '<button class="ibtn" data-a="bon-weg" data-n="' + y.n + '" data-k="' + esc(x.key) + '" aria-label="' + esc(x.name) + ' nicht übernehmen">' + ic("x") + '</button>' + (y.tipp && x.zu !== "" ? '<button class="chip" data-a="bon-ordnen" data-n="' + y.n + '">Ist das „' + esc(y.tipp.zeig) + '“ von der Liste?</button>' : '') + (y.frage ? '<span class="small bonfrage" id="bf' + y.n + '">' + (y.frage.lose ? 'Schon eingescannt?' : 'Schon im Vorrat von deiner Liste?') + '</span>' + [1, 0].map(function (w) { var an = (y.p === y.frage) === !!w; return '<button class="chip' + (an ? ' on' : '') + '" data-a="bon-da" data-n="' + y.n + '" data-v="' + w + '" aria-pressed="' + an + '" aria-describedby="bf' + y.n + '">' + (w ? 'Ja' : 'Nein') + '</button>'; }).join('') : '') + '</div>';
+    return '<div class="row' + (y.tipp || y.frage ? " mitfrage" : "") + (x.nein ? " kbaus" : "") + '">' + (y.art === "da" ? '' : bonHaken("bon-haken", ' data-n="' + y.n + '" data-k="' + esc(x.key) + '"', x.name, !x.nein)) + (kann ? '<button class="main" data-a="bon-ordnen" data-n="' + y.n + '" aria-label="' + esc(x.name) + (y.art === "liste" ? ': stand nicht auf der Liste' : ': stand auf der Liste') + '">' + text + '</button>' : '<span class="main">' + text + '</span>') +
+      (y.tipp && x.zu !== "" ? '<button class="chip" data-a="bon-ordnen" data-n="' + y.n + '">Ist das „' + esc(y.tipp.zeig) + '“ von der Liste?</button>' : '') + (y.frage ? '<span class="small bonfrage" id="bf' + y.n + '">' + (y.frage.lose ? 'Schon eingescannt?' : 'Schon im Vorrat von deiner Liste?') + '</span>' + [1, 0].map(function (w) { var an = (y.p === y.frage) === !!w; return '<button class="chip' + (an ? ' on' : '') + '" data-a="bon-da" data-n="' + y.n + '" data-v="' + w + '" aria-pressed="' + an + '" aria-describedby="bf' + y.n + '">' + (w ? 'Ja' : 'Nein') + '</button>'; }).join('') : '') + '</div>';
   }
   function bonWahl() { var a = UI.bonStand; return a && a.basis ? a.basis.p.concat(a.rest || []) : []; }
-  function bonOffen(b, k) { return b.auf && k in b.auf ? b.auf[k] : k === "liste" && (fnAn("sparen") && b.stimmt !== true && !!(b.liste || []).length || !!UI.bonStand && UI.bonStand.z.some(function (y) { return y.frage && y.p; })); } // zugeklappt, außer es sind noch Beträge zu vergleichen oder eine Frage steht darin
+  function bonOffen(b, k) { return b.auf && k in b.auf ? b.auf[k] : k === "fehlt" ? true : k === "liste" && (fnAn("sparen") && b.stimmt !== true && !!(b.liste || []).length || !!UI.bonStand && UI.bonStand.z.some(function (y) { return y.frage && y.p; })); } // zugeklappt, außer es sind noch Beträge zu vergleichen oder eine Frage steht darin
   function bonTeil(b, k, titel, n, inhalt, info) {
     var auf = bonOffen(b, k); return '<div class="sec-head bonkopf"><h2>' + titel + ' (' + n + ')</h2>' + (info || '<button class="link" data-a="bon-auf" data-k="' + k + '" aria-expanded="' + !!auf + '">' + (auf ? "Ausblenden" : "Anzeigen") + '</button>') + '</div>' + (info || auf ? '<div class="group bonliste">' + inhalt() + '</div>' : '');
   }
@@ -132,7 +144,7 @@
     if (!a.basis) return h + (neu.length ? '<div class="group bonliste">' + reihen(neu)() + '</div>' : '') + (da.length ? bonTeil(b, "da", "Schon eingetragen", da.length, reihen(da)) : '');
     var vonListe = drauf.some(function (y) { return y.p.rest && !y.p.lose; }) || z0.some(function (y) { return y.frage; }), rz = a.basis.art === "rezepte" && !vonListe, info = erklaer("Bon und Liste", '<p>Die App vergleicht den Bon mit deiner ' + (rz ? 'Wochenplanung' : 'letzten Einkaufsliste und dem, was du gescannt hast') + '. Was schon in den Vorrat kam, zählt nicht doppelt. Es gilt die Menge vom Bon.</p><p>Tippe auf eine Zeile, wenn sie in die andere Gruppe gehört.</p>');
     return h + (neu.length ? bonTeil(b, "neu", "Zusätzlich gekauft", neu.length, reihen(neu), info) : drauf.length ? '<p class="small muted">Nichts zusätzlich gekauft.</p>' : '') + (drauf.length ? bonTeil(b, "liste", rz ? "Für deine Rezepte" : a.basis.art === "scan" && !vonListe ? "Schon eingescannt" : "Stand auf der Liste", drauf.length, reihen(drauf)) : '') + (da.length ? bonTeil(b, "da", "Schon eingetragen", da.length, reihen(da)) : '') +
-      (a.fehlt.length ? bonTeil(b, "fehlt", "Nicht auf dem Bon", a.fehlt.length, function () { return a.fehlt.map(function (p) { var an = b.zurueck && b.zurueck[p.key]; return '<div class="row"><span class="main"><span class="title">' + esc(p.zeig) + '</span></span><button class="chip' + (an ? " on" : "") + '" data-a="bon-zurliste" data-k="' + esc(p.key) + '" aria-pressed="' + !!an + '">' + (an ? "Kommt auf die Liste" : "Auf die Liste") + '</button></div>'; }).join(""); }) : '');
+      (a.fehlt.length ? bonTeil(b, "fehlt", "Nicht auf dem Bon", a.fehlt.length, function () { return a.fehlt.map(function (p) { var an = b.zurueck && b.zurueck[p.key], da = !an && !(b.ohne && b.ohne[p.key]), buch = fnAn("vorrat") && p.buch; return '<div class="row' + (buch && !da ? ' kbaus' : '') + '">' + (buch ? bonHaken("bon-fehlt", ' data-k="' + esc(p.key) + '"', p.zeig, da) : '') + '<span class="main"><span class="title">' + esc(p.zeig) + '</span>' + (buch ? '<span class="sub">' + (da ? 'bleibt im Vorrat' : 'kommt aus dem Vorrat') + '</span>' : '') + '</span><button class="chip' + (an ? " on" : "") + '" data-a="bon-zurliste" data-k="' + esc(p.key) + '" aria-pressed="' + !!an + '">' + (an ? "Kommt auf die Liste" : "Auf die Liste") + '</button></div>'; }).join(""); }) : '');
   }
   function bonNeuMalen() { // Fenster neu zeichnen, ohne dass die Stelle verloren geht
     var s = $("#layer .sheet"), l = s && s.querySelector(".bonliste"), y = s ? s.scrollTop : 0, z = l ? l.scrollTop : 0; if (UI.bon) sparBonMerker(UI.bon); bonErgebnis(); s = $("#layer .sheet"); if (!s) return; s.scrollTop = y; l = s.querySelector(".bonliste"); if (l) l.scrollTop = z;
@@ -141,6 +153,8 @@
     var b = UI.bon, x = b && b.artikel[+el.dataset.n], y = x && UI.bonStand && UI.bonStand.z[+el.dataset.n]; if (!b) return;
     if (a === "bon-auf") { var offen = bonOffen(b, el.dataset.k); b.auf = b.auf || {}; b.auf[el.dataset.k] = !offen; }
     else if (a === "bon-nochmal") b.nochmal = !b.nochmal;
+    else if (a === "bon-haken") { if (x) x.nein = !x.nein; }
+    else if (a === "bon-fehlt") { var k0 = el.dataset.k; b.ohne = b.ohne || {}; if (b.zurueck && b.zurueck[k0]) { b.zurueck[k0] = false; b.ohne[k0] = false; } else b.ohne[k0] = !b.ohne[k0]; }
     else if (a === "bon-zurliste") { b.zurueck = b.zurueck || {}; b.zurueck[el.dataset.k] = !b.zurueck[el.dataset.k]; }
     else if (a === "bon-da") { if (x) x.ja = el.dataset.v === "1"; }
     else if (a === "bon-posten") { if (x) x.zu = el.dataset.k; }
@@ -150,4 +164,3 @@
     }
     if (a === "bon-posten") bonErgebnis(); else bonNeuMalen();
   }
-  function bonWeg(n) { var b = UI.bon; if (!b || !b.artikel[n]) return; (b.weg = b.weg || []).push(bonAbdruck(b, [b.artikel[n]])[0]); sparBonMerker(b); b.artikel.splice(n, 1); bonNeuMalen(); }
