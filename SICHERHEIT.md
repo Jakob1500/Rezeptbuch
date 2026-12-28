@@ -22,8 +22,9 @@ Gilt für jede neue Funktion. `tools/sicherheit-test.js` greift die App an (prä
 - Die Schutzregel der Seite gilt für sie nicht von selbst. Jedes lädt deshalb als Erstes `app/werk-schutz.js`: nur Dateien aus dem eigenen Ordner, nur lesen, kein anderer Weg ins Netz. Neues Hintergrundprogramm = dieselbe erste Zeile und ein Fall in `tools/kamera-test.js`.
 
 ## Mikrofon und Stimme
-- Die Spracherkennung des Browsers (`SpeechRecognition`) wird nie benutzt, sie schickt Ton an Apple oder Google. Kompass und Kochmodus nutzen Whisper auf dem Gerät (`18c-sprache.js`, `18d-zuhoeren.js`). Prüfung: `tools/kochen-hoeren-test.js`.
-- Vorlesen nur mit Stimmen, die auf dem Gerät liegen (`localService`).
+- Die Spracherkennung des Browsers (`SpeechRecognition`) wird nie benutzt, sie schickt Ton an Apple oder Google. Kompass und Kochmodus nutzen Whisper auf dem Gerät (`18c-sprache.js`, `18d-zuhoeren.js`). Prüfung: `tools/kochen-hoeren-test.js`, `tools/kochen-sprechen-test.js`.
+- Vorlesen nur mit Stimmen, die auf dem Gerät liegen (`localService`). Fehlt so eine Stimme, steht die Antwort nur da.
+- Gehörtes wird nicht gespeichert. Endgültiges nie auf Zuruf allein: „Kochmodus beenden“ fragt nach, Timer und Mengen lassen sich mit „Rückgängig“ zurückholen.
 - Vorrat erzählen (`23a-vorrat-erzaehlen.js`): Der Satz steht nur im offenen Fenster, wird nicht gespeichert und nicht gelernt. Verhörtes darf nie nach `S.lernen`. Gebucht wird nur nach „Übernehmen“.
 - Mikrofon aus, sobald Zuhören aus, der Kochmodus zu oder die App im Hintergrund ist. Ton wird nie gespeichert.
 

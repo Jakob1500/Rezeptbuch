@@ -80,8 +80,9 @@
     var sag = function (t) { stimmeStatus([].concat(t).join(" ")); sagen(t); }, frag = function (t, was) { STIMME.offen = { b: was, bis: Date.now() + 60000 }; sag(t + " Sag „Ja“ oder „Nein“."); }, zutat = b.zutat ? StimmeKern.zutatFinden(j.r.ingredients.filter(function (i) { return !i.weg; }), b.zutat) : [], nenn = b.zutat ? b.zutat.charAt(0).toUpperCase() + b.zutat.slice(1) : "";
     var laufen = UI.timers.filter(function (x) { return !x.fertig; }), gemeint = timerFinden(UI.timers, b.name), kein = b.name && UI.timers.length ? "Einen Timer für „" + b.name + "“ gibt es nicht." : "Es läuft kein Timer.";
     switch (b.art) {
-      case "ja": if (offen) stimmeBefehl(Object.assign({ sicher: true }, offen.b)); break;
-      case "nein": if (offen) sag("Gut, ich lasse alles so."); break;
+      case "ja": if (offen && offen.b) stimmeBefehl(Object.assign({ sicher: true }, offen.b)); break;
+      case "nein": if (offen && offen.b) sag("Gut, ich lasse alles so."); break;
+      case "zeit": if (offen && offen.zeit) stimmeBefehl({ art: "timer", min: b.min, name: offen.zeit === 1 ? "" : offen.zeit }); else frag("Timer auf " + restSagen(b.min * 6e4) + " stellen?", { art: "timer", min: b.min }); break;
       case "rufen": sag("Ja?"); break;
       case "weiter": if (letzter) sag("Das war der letzte Schritt. Tippe auf „Fertig gekocht“."); else schrittGehen(n + 1); break;
       case "zurueck": if (!n) sag("Das ist schon der Anfang."); else schrittGehen(n - 1); break;
@@ -109,7 +110,7 @@
       case "dauer-gesamt": var za = zeitAnzeige(e); sag(za.min ? "Insgesamt " + restSagen(za.min * 6e4) + (za.art ? ", " + za.art : "") + "." : "Im Rezept steht keine Gesamtzeit."); break;
       case "uhrzeit": sag("Es ist " + uhrSagen(Date.now()) + "."); break;
       case "fertig-um": var zg = zeitAnzeige(e).min, spaet = laufen.reduce(function (m, x) { return Math.max(m, x.end); }, 0), bis = zg ? Date.now() + zg * 6e4 * (j.cl.length - n) / j.cl.length : 0; sag((spaet ? "Der " + (laufen.length > 1 ? "letzte " : "") + "Timer ist um " + uhrSagen(spaet) + " fertig. " : "") + (bis ? "Das Essen ungefähr um " + uhrSagen(Math.max(bis, spaet)) + ", geschätzt." : spaet ? "" : "Das kann ich nicht sagen. Im Rezept steht keine Zeit.")); break;
-      case "timer": var m = b.min || (K.schrittTimer(j.x.t)[0] || {}).min; if (!m) { sag("Wie lange? Sag zum Beispiel „Timer 10 Minuten“."); break; } var mt = m < 1 ? Math.round(m * 60) + " Sek." : m % 1 || m < 60 ? String(Math.round(m * 10) / 10).replace(".", ",") + " Min." : Math.floor(m / 60) + " Std." + (m % 60 ? " " + m % 60 + " Min." : ""), tn = b.name ? b.name.charAt(0).toUpperCase() + b.name.slice(1, 40) : ""; timerStart(m, (tn ? tn + " · " : "") + mt + " · Schritt " + Math.max(1, vorSchritt(j, n)));
+      case "timer": var m = b.min || (K.schrittTimer(j.x.t)[0] || {}).min; if (!m) { sag("Wie lange? Sag zum Beispiel „10 Minuten“."); STIMME.offen = { zeit: b.name || 1, bis: Date.now() + 60000 }; break; } var mt = m < 1 ? Math.round(m * 60) + " Sek." : m % 1 || m < 60 ? String(Math.round(m * 10) / 10).replace(".", ",") + " Min." : Math.floor(m / 60) + " Std." + (m % 60 ? " " + m % 60 + " Min." : ""), tn = b.name ? b.name.charAt(0).toUpperCase() + b.name.slice(1, 40) : ""; timerStart(m, (tn ? tn + " · " : "") + mt + " · Schritt " + Math.max(1, vorSchritt(j, n)));
         var neuer = UI.timers[UI.timers.length - 1].id; STIMME.vorher = { tu: function () { timerNeu(UI.timers.filter(function (x) { return x.id !== neuer; })); sag("Der Timer ist wieder weg."); } }; sag("Timer läuft, " + (tn ? tn + ", " : "") + mt); break;
       case "timer-weg": if (!gemeint.length) { sag(kein); break; } var aus = gemeint.filter(function (x) { return x.fertig; }), weg = b.alle || !aus.length ? gemeint : aus; if (weg.length > 1 && weg !== aus && !b.sicher) { frag("Es laufen " + weg.length + " Timer. Alle stoppen?", { art: "timer-weg", name: b.name, alle: true }); break; }
         var vorher = UI.timers.slice(), lief = weg.some(function (x) { return !x.fertig; }); timerNeu(UI.timers.filter(function (x) { return weg.indexOf(x) === -1; })); if (lief) STIMME.vorher = { knopf: 1, tu: function () { timerNeu(vorher.concat(UI.timers.filter(function (x) { return vorher.indexOf(x) === -1; }))); sag(vorher.length > 1 ? "Die Timer laufen wieder." : "Der Timer läuft wieder."); } }; sag((weg.length > 1 ? "Alle Timer gestoppt." : "Timer gestoppt.") + (lief ? " Falls das falsch war, sag „Rückgängig“." : "")); break;
@@ -134,7 +135,7 @@
   function essbar(w) { return !/^(?:Sonstiges|Drogerie)/.test(K.guessAisle(w)); }
   function hoerenStart() {
     if (!STIMME.hoert || !UI.cook || STIMME.redet || STIMME.rec || document.hidden) return; if (STIMME.offen && Date.now() > STIMME.offen.bis) STIMME.offen = null; tonWeg("auto");
-    var wissen = { zutaten: S.recipes[UI.cook.id].recipe.ingredients.filter(function (i) { return !i.weg; }).map(function (i) { return i.name; }), timer: UI.timers.filter(eigenerName).map(timerName), essbar: essbar, frage: !!STIMME.offen };
+    var wissen = { zutaten: S.recipes[UI.cook.id].recipe.ingredients.filter(function (i) { return !i.weg; }).map(function (i) { return i.name; }), timer: UI.timers.filter(eigenerName).map(timerName), essbar: essbar, frage: !!(STIMME.offen && STIMME.offen.b) };
     var r = STIMME.rec = new Zuhoerer(StimmeKern.saetze(wissen.zutaten, wissen.frage)), a = "Einen Moment …";
     r.onbereit = function () { if (STIMME.rec !== r || STIMME.gruss) return; STIMME.gruss = true; sagen("Ich höre zu."); }; // zeigt zugleich, ob der Ton an ist
     r.ondenkt = function (ja) { if (STIMME.rec !== r) return; if (ja) { STIMME.davor = STIMME.status; stimmeStatus(a, true); } else if (STIMME.status === a) stimmeStatus(STIMME.davor, true); };
@@ -157,7 +158,7 @@
       (STIMME.status || STIMME.hoert ? '<p class="stimmestatus small" role="status">' + esc(STIMME.status || (STIMME.redet ? "Ich lese vor." : "Ich höre zu. Sag „Weiter“ oder „Hilfe“.")) + '</p>' : '') +
       (STIMME.hilfe ? '<div class="stimmehilfe">' + STIMME_HILFE.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join("") + '</div>' : '') +
       (an && STIMME.ohneTon ? '<p class="stimmestatus small">' + esc(STIMME.ohneTon) + '</p>' : '') +
-      '<div class="stimmeleiste">' + (STIMME.redet ? kn("still", "Still") : '') + (STIMME.offen ? kn("ja", "Ja") + kn("nein", "Nein") : '') + (STIMME.vorher && STIMME.vorher.knopf ? kn("rueckgaengig", "Rückgängig") : '') + (SPRECHEN ? '<button class="chip' + (STIMME.liest ? ' on' : '') + '" data-a="stimme-lesen" aria-pressed="' + STIMME.liest + '">' + ic("laut") + 'Vorlesen</button>' : '') +
+      '<div class="stimmeleiste">' + (STIMME.redet ? kn("still", "Still") : '') + (STIMME.offen && STIMME.offen.b ? kn("ja", "Ja") + kn("nein", "Nein") : '') + (STIMME.vorher && STIMME.vorher.knopf ? kn("rueckgaengig", "Rückgängig") : '') + (SPRECHEN ? '<button class="chip' + (STIMME.liest ? ' on' : '') + '" data-a="stimme-lesen" aria-pressed="' + STIMME.liest + '">' + ic("laut") + 'Vorlesen</button>' : '') +
       (sprGeht() ? '<button class="chip' + (STIMME.hoert ? ' on' : '') + '" data-a="stimme-hoeren" aria-pressed="' + STIMME.hoert + '">' + ic("mikro") + (STIMME.hoert ? 'Hört zu' : 'Zuhören') + '</button>' : '') +
       (an ? STIMME_KNOEPFE.map(function (k) { return kn(k[0], k[1]); }).join("") : '') + '</div>'; if (x0 && !STIMME.offen) B.querySelector(".stimmeleiste").scrollLeft = x0;
   }
@@ -165,7 +166,7 @@
   function stimmeAlles() { stimmeStill(); stimmenListe(); /* stößt das Laden der Stimmen an */ STIMME.hoert = STIMME.frage = STIMME.hilfe = false; hoerenPause(); hoerKlangWeg(); tonWeg("auto"); if (SPR.werk) sprEnde(); STIMME.status = STIMME.ohneTon = ""; STIMME.schritt = -1; STIMME.offen = STIMME.vorher = STIMME.rest = null; }
   function stimmeKlick(a, el) {
     if (a === "stimme-lesen") { STIMME.liest = S.prefs.vorlesen = !STIMME.liest; save("prefs"); stimmeStatus(""); if (STIMME.liest) schrittVorlesen(); else { stimmeStill(); stimmeZeigen(); if (STIMME.hoert) setTimeout(hoerenStart, 250); } }
-    else if (a === "stimme-hoeren") { stimmeFrei(); if (STIMME.hoert) { stimmeStill(); hoerenAus(""); } else if (!sprBereit()) { hoerKlang(); SPR.nach = hoerenAn; sprFrage(); } else if (!S.meta.mikroOk) { STIMME.frage = !STIMME.frage; stimmeZeigen(); } else hoerenAn(); }
+    else if (a === "stimme-hoeren") { stimmeFrei(); tonAn(); /* damit ein gesprochener Timer später klingeln darf */ if (STIMME.hoert) { stimmeStill(); hoerenAus(""); } else if (!sprBereit()) { hoerKlang(); SPR.nach = hoerenAn; sprFrage(); } else if (!S.meta.mikroOk) { STIMME.frage = !STIMME.frage; stimmeZeigen(); } else hoerenAn(); }
     else if (a === "stimme-ja") { stimmeFrei(); hoerenAn(); }
     else if (a === "stimme-nein") { STIMME.frage = false; stimmeZeigen(); }
     else stimmeBefehl({ art: el.dataset.k });

@@ -15,10 +15,10 @@
     EINHEIT.forEach(function (e) { t = t.replace(new RegExp("(\\d|halbe|viertel|dreiviertel|einhalb|drittel)\\s*" + e[0] + "(?![A-Za-zÄÖÜäöüß])", "g"), "$1 " + e[1]); });
     return t.replace(/\b1 (Minute|Stunde|Sekunde)n\b/g, "1 $1").replace(/\s*[·•]\s*/g, ", ").replace(/\s*\/\s*/g, " oder ").replace(/\s+/g, " ").trim();
   }
-  // iOS bricht lange Texte ab: in Sätze teilen, höchstens etwa 180 Zeichen
+  // iOS bricht lange Texte ab: in Sätze teilen, höchstens etwa 180 Zeichen; Kurzes („Schritt 2.“) bleibt beim Nächsten
   function haeppchen(text) {
     var out = []; String(text || "").split(/(?<=[.!?:;])\s+/).forEach(function (s) { while (s.length > 190) { var n = s.lastIndexOf(", ", 180); if (n < 60) n = s.lastIndexOf(" ", 180); if (n < 1) n = 180; out.push(s.slice(0, n + 1).trim()); s = s.slice(n + 1).trim(); } if (s) out.push(s); });
-    return out;
+    return out.reduce(function (l, s) { var n = l.length - 1; if (n >= 0 && l[n].length < 40 && l[n].length + s.length < 180) l[n] += " " + s; else l.push(s); return l; }, []);
   }
   // ---- Laut sprechen: „1 Zwiebel“ → „eine Zwiebel“, „½ TL“ → „ein halber Teelöffel“, „2½ EL“ → „zweieinhalb Esslöffel“
   var WEIBLICH = /(?:^|[a-zäöüß])(?:zwiebel|kartoffel|paprika|zucchini|avocado|mango|kiwi|papaya|zucht|handvoll|packung|dose|nuss|wurst|wurzel|kugel|gurke|zehe|prise|stange|scheibe|flasche|knolle|schote|tasse|tüte|möhre|stunde|minute|sekunde|person|portion|sahne|butter|milch|messerspitze|muschel|chili|peperoni|aubergine|limette|zitrone|orange|frucht|brühe)$/i;
@@ -26,9 +26,9 @@
   function geschlecht(w) { return MAENNLICH.test(w) ? "m" : SAECHLICH.test(w) ? "n" : WEIBLICH.test(w) || /[a-zäöüß]{2}e$/i.test(w) ? "f" : "m"; }
   var WORT12 = ["", "ein", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf"];
   function sprechen(text) {
-    var t = String(text || "").replace(/(^|[^\d\/½¼¾⅓⅔ ]|[^\d] )(?:½|1\/2)(?=\s+[A-Za-zÄÖÜäöü])/g, "$1§½").replace(/Ober-?\s*\/\s*-?Unterhitze/gi, "Ober- und Unterhitze").replace(/\bO\/U\b/g, "Ober- und Unterhitze").replace(/(\d)\s*[x×]\s*(?=\d)/g, "$1 mal ").replace(/([a-zäöü])\((n|en|e|r|s)\)/g, "$1$2").replace(/\s&\s/g, " und ").replace(/\bmind\.\s*/g, "mindestens ").replace(/\bmax\.\s*/g, "höchstens ").replace(/\binkl\.\s*/g, "inklusive ").replace(/\bn\.\s?B\./g, "nach Bedarf").replace(/\bggfs\./g, "gegebenenfalls").replace(/\bd\.\s?h\./g, "das heißt").replace(/\bu\.\s?a\./g, "unter anderem");
+    var t = String(text || "").replace(/(^|[^\d\/½¼¾⅓⅔ ]|[^\d] )(½|¼|⅓|1\/[234])(?=\s+[A-Za-zÄÖÜäöü])/g, "$1§$2").replace(/Ober-?\s*\/\s*-?Unterhitze/gi, "Ober- und Unterhitze").replace(/\bO\/U\b/g, "Ober- und Unterhitze").replace(/(\d)\s*[x×]\s*(?=\d)/g, "$1 mal ").replace(/([a-zäöü])\((n|en|e|r|s)\)/g, "$1$2").replace(/\s&\s/g, " und ").replace(/\bmind\.\s*/g, "mindestens ").replace(/\bmax\.\s*/g, "höchstens ").replace(/\binkl\.\s*/g, "inklusive ").replace(/\bn\.\s?B\./g, "nach Bedarf").replace(/\bggfs\./g, "gegebenenfalls").replace(/\bd\.\s?h\./g, "das heißt").replace(/\bu\.\s?a\./g, "unter anderem");
     t = vorlesen(t);
-    return t.replace(/§halbe ([A-Za-zÄÖÜäöüß-]+)/g, function (_, w) { var g = geschlecht(w); return g === "f" ? "eine halbe " + w : "ein halbe" + (g === "n" ? "s " : "r ") + w; }).replace(/§/g, "")
+    return t.replace(/§halbe ([A-Za-zÄÖÜäöüß-]+)/g, function (_, w) { var g = geschlecht(w); return g === "f" ? "eine halbe " + w : "ein halbe" + (g === "n" ? "s " : "r ") + w; }).replace(/§(viertel|drittel)/g, "ein $1").replace(/§/g, "")
       .replace(/\b(\d+)einhalb\b/g, function (_, n) { return (WORT12[+n] || n) + "einhalb"; })
       .replace(/(^|[^\wäöüß.,:-]|[^\d][.,:] ?)1 (?=([A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]*))/g, function (m, v, w, i, ganz) { return /(?:Schritt|Stufe|Nummer|Teil|bis|und|oder)\s*$/.test(ganz.slice(0, i + v.length)) && !/(?:und|oder)\s*$/.test(ganz.slice(0, i + v.length)) ? m : v + (geschlecht(w) === "f" ? "eine " : "ein "); });
   }
@@ -115,6 +115,7 @@
       r = rest(ohne, LOS); return r.length > 2 || r.length && !z.min && !/(?:^| )für /.test(ohne) ? null : mitName({ art: "timer", min: z.min }, name || r.join(" "));
     }
     if (z.min) {
+      if (/^(?:auf |für )?§$/.test(v)) return { art: "zeit", min: z.min }; // nur „Zehn Minuten“: Antwort auf „Wie lange?“, sonst fragt die App nach
       if (re(/\b(?:länger|verlängere?n?|mehr|drauf)\b/).test(v) && !rest(v, W("noch länger verlängern verlängere mehr drauf um § gib")).length) return { art: "timer-plus", min: z.min };
       if ((m = /^(?:weck|wecke|erinner|erinnere|klingel|klingle|piep|piepe|bescheid|sag bescheid|stell|stelle|starte|start) ?(?:mich |bescheid |mir )?(?:in |nach |auf )?§(?: (?:ein|bescheid|an|sagen|geben))?(?: (?:an )?(?:die |den |das )?([\wäöüß]+))?$/.exec(v))) return mitName({ art: "timer", min: z.min }, m[1]);
       return null;
@@ -210,11 +211,11 @@
     ["stell den wecker auf eine stunde", "stell einen timer auf eine stunde", "stell einen timer auf eine halbe stunde", "timer anderthalb stunden", "timer eineinhalb stunden", "timer zwei stunden"].forEach(function (x) { l.push(x); }); Object.keys(REIHE).forEach(function (x) { if (/en$/.test(x)) l.push("zum " + x + " schritt", "zurück zum " + x + " schritt"); });
     for (n = 1; n < 13; n++) l.push("mach das für " + n + " personen", "rechne das rezept auf " + n + " personen um", "rechne auf " + n + " portionen um");
     (zutaten || []).slice(0, 40).forEach(function (z) { var t = zutatWort(z), k = t.split(" "); if (!t) return; (k.length > 1 ? [t, k[k.length - 1]] : [t]).forEach(function (x) { l.push("wie viele " + x, "und wie viel " + x, "wie viele " + x + " brauche ich", "wie viel " + x + " kommt da rein", "wie viele " + x + " kommen da rein", "wie viel " + x + " muss ich nehmen", "wie viel gramm " + x + " brauche ich", "wie viel " + x + " war das", "sag mir nochmal wie viel " + x + " ich brauche", "kommt da " + x + " rein", "sind da " + x + " drin", "brauche ich " + x, "muss da " + x + " rein", "wann kommt " + x + " rein", "wann kommt der " + x + " rein", "wann kommt die " + x + " rein", "wann kommen die " + x + " rein", "wann kommt die " + x + " dazu", "in welchem schritt brauche ich " + x, "timer für " + x); }); });
-    l = l.map(function (x) { return { t: x, k: klang(x) }; }); GROSS = { k: k, l: l }; return l;
+    l = l.filter(function (x) { return !/^kombüse ./.test(x); }).map(function (x) { return { t: x, k: klang(x) }; }); GROSS = { k: k, l: l }; return l;
   }
   function gleicherSinn(a, b) { return !!a && !!b && a.art === b.art && a.n === b.n && a.min === b.min && a.zutat === b.zutat; }
   function klangFinden(gehoert, zutaten, frage) { // → { b, nah: 0…1 } oder null, wenn zwei verschiedene Befehle fast gleich klingen
-    var g = klang(String(gehoert || "").replace(/\bkomm?[ ,-]*b[üi]e?s+e\b/gi, "kombüse")), best = [], max = Math.max(1, g.length * 0.4); if (g.length < 4) return null;
+    var g = klang(verhoert(gehoert).replace(/(^| )(?:hey )?kombüse(?= .)/, " ")), best = [], max = Math.max(1, g.length * 0.4); if (g.length < 4) return null;
     grosse(zutaten, frage).forEach(function (x) { var d = Math.abs(x.k.length - g.length) > max ? 99 : abstand(g, x.k, max); if (d <= max) best.push({ t: x.t, nah: 1 - d / Math.max(g.length, x.k.length), d: d }); });
     best.sort(function (a, b) { return b.nah - a.nah; }); if (!best.length) return null; var b = befehl(best[0].t); if (b.zutat && best[0].d > klang(b.zutat).length * 0.5) return null; /* „Sahne“ ist nicht „Zucker“ */ var zwei = best.find(function (x) { return x.nah < best[0].nah + 1 && !gleicherSinn(befehl(x.t), b); }); return { b: b, t: best[0].t, nah: best[0].nah, vor: zwei ? best[0].nah - zwei.nah : 1 };
   }
@@ -232,7 +233,9 @@
     var ruf = function (t, b) { return b && b.art === "hilfe" && /^(?:hey |hallo )?komb[üu]se\W*$/i.test(t) ? { art: "rufen" } : b; };
     var k = klangFinden(text, wissen.zutaten, wissen.frage), nahe = k && k.nah >= 0.75 && k.vor >= 0.04 && geht(k.b) ? ruf(k.t, k.b) : null, nah = r.text && text ? aehnlich(text, r.text) : 0;
     mit = r.sicher >= 0.4 ? geht(mit) || geht(befehl(verhoert(text))) : null; if (mit && mit.art === "unklar") mit = geht(befehl(verhoert(text))) || mit;
+    if (mit && fremd(mit) && geht(aus) && nah >= 0.7 && passt >= -7) return ruf(r.text, aus); // „Wie viel Wurst ist es?“ war die Frage nach der Uhr
     if (mit && mit.art !== "unklar" && !(fremd(mit) && nahe && !(mit.zutat && aehnlich(mit.zutat, nahe.zutat || "") < 0.5))) return ruf(text, mit); if (nahe) return nahe;
+    if (r.sicher >= 0.7 && worte > 3 && nah < 0.8) return mit; // deutlich gehört und kein Befehl: „Wie geht es deiner Mutter?“
     if (geht(aus) && (nah >= 0.75 && passt >= -10 || nah >= 0.6 && passt >= -6 || worte < 5 && (nah >= 0.5 && passt >= -4 || passt >= -1))) return ruf(r.text, aus);
     return mit;
   }
@@ -241,9 +244,9 @@
     var t = String(text || "").toLowerCase().replace(/[.,!?]/g, "").replace(re(/\bkomm?(?:en)?[ -]*(?:wir )?(?:b[üi]e?s+e|b[üi]r?ste|wiese|bis er|wir sie)\b/g), "kombüse").replace(re(/\bzu ?(?:taten|dachten|daten)\b/g), "zutaten").replace(re(/\b(?:ließ|liest|liess|liesst|dies|lich|lieg|liecht) (?:mir|mit|wir|mich)\b/g), "lies mir").replace(re(/\bw[äe]c?ker\b/g), "wecker").replace(re(/^(?:weckt|weg) mi(?:ch|r)\b/g), "weck mich").replace(re(/^(?:macht|stellt|startet|stoppt|löschen)\b/), function (x) { return { macht: "mach", stellt: "stell", startet: "starte", stoppt: "stopp", "löschen": "lösche" }[x]; }).replace(re(/\brein tun\b/g), "reintun").replace(re(/\bum luft\b/g), "umluft");
     if (re(/^(?:kannst du |bitte )?(?:mir )?(?:stell|stelle|starte|start|mach|lösche|stopp|verlängere)\b/).test(t) || re(/\b(?:minuten?|stunden?)\b/).test(t) && /^t/.test(t)) t = t.replace(re(/\bt(?:ei|ai|i|a|ie)(?:l|m|n|g)[a-z]{0,3}(?: mir| mal)?\b/), "timer"); return t;
   }
-  function aehnlich(a, b) { a = klang(a); b = klang(b); return 1 - Math.min(1, abstand(a, b, 99) / Math.max(a.length, b.length, 1)); }
+  function aehnlich(a, b) { a = a.replace(/^(?:hey )?kombüse\W+(?=.)/i, ""); b = b.replace(/^kombüse (?=.)/, ""); a = klang(a); b = klang(b); return 1 - Math.min(1, abstand(a, b, 99) / Math.max(a.length, b.length, 1)); }
   // „Salz“ → passende Zutat; auch „Tomaten“ bei „Gehackte Tomaten“ und „Mehl“ bei „Weizenmehl“
-  function stamm(x) { return String(x || "").toLowerCase().replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss").replace(/[^a-z ]/g, " ").split(/\s+/).filter(Boolean).map(function (w) { return w.length > 4 ? w.replace(/(en|er|es|n|e|s)$/, "") : w; }); }
+  function stamm(x) { return String(x || "").toLowerCase().replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss").replace(/[^a-z ]/g, " ").split(/\s+/).filter(Boolean).map(function (w) { return /^eier?n?$/.test(w) ? "ei" : w.length > 4 ? w.replace(/(en|er|es|n|e|s)$/, "") : w; }); }
   function zutatFinden(zutaten, wort) {
     var s = stamm(wort); if (!s.length) return []; return (zutaten || []).filter(function (i) { var n = stamm(i.name); return s.every(function (w) { return n.some(function (x) { return x === w || w.length > 3 && x.slice(-w.length) === w || x.length > 3 && w.slice(-x.length) === x; }); }); });
   }
