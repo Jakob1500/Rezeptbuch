@@ -1,28 +1,29 @@
   // ------------------------------------------------------------------ Zuhören im Kochmodus, nur auf dem Gerät (Jakob, 28.12.2026: nichts an Apple). Ersetzt die Spracherkennung des Browsers
-  // Mikrofon → Sprechpausen finden → Whisper vergleicht mit der Befehlsliste (StimmeKern.saetze). Ton liegt nur im Arbeitsspeicher und wird danach verworfen.
-  var HOER_GRENZE = -6.5; // so gut muss ein Befehl zum Ton passen, verglichen mit freiem Mitschreiben; darunter war es Gespräch oder Topfklappern
+  // Mikrofon → Sprechpausen finden → Whisper schreibt mit und vergleicht mit der Befehlsliste (StimmeKern.saetze); StimmeKern.deuten entscheidet, was gemeint war. Ton liegt nur im Arbeitsspeicher und wird danach verworfen.
   function hoerKlang() { // muss beim Antippen entstehen, sonst lässt das iPhone keinen Ton durch; bleibt bis zum Ende des Zuhörens
     var C = window.AudioContext || window.webkitAudioContext; if (!STIMME.klang) STIMME.klang = new C(); if (STIMME.klang.state === "suspended") STIMME.klang.resume().catch(function () { /* egal */ }); return STIMME.klang;
   }
   function hoerKlangWeg() { var c = STIMME.klang; STIMME.klang = null; if (c) try { c.close().catch(function () { /* egal */ }); } catch (e) { /* egal */ } }
-  function Zuhoerer(saetze) { // Meldungen: onbefehl(text), ondenkt(ja), onfehler(name)
-    var ich = this, aus = false, strom = null, knoten = [], puffer = [], vor = [], ruhe = 0.004, sprich = 0, still = 0, denkt = false;
-    ich.abort = function () { aus = true; knoten.forEach(function (k) { try { k.disconnect(); } catch (e) { /* egal */ } }); knoten = []; puffer = []; vor = []; if (strom) strom.getTracks().forEach(function (t) { t.stop(); }); strom = null; };
+  function Zuhoerer(saetze) { // Meldungen: onbereit(), onbefehl(Gehörtes), ondenkt(ja), onfehler(name)
+    var ich = this, aus = false, strom = null, knoten = [], puffer = [], vor = [], ruhe = 0.004, sprich = 0, still = 0, denkt = false, wartet = null;
+    ich.abort = function () { aus = true; knoten.forEach(function (k) { try { k.disconnect(); } catch (e) { /* egal */ } }); knoten = []; puffer = []; vor = []; wartet = null; if (strom) strom.getTracks().forEach(function (t) { t.stop(); }); strom = null; };
+    var hoer = function (ton, rate) { // wer weiterspricht, während die App noch überlegt, kommt danach dran
+      if (denkt) { wartet = ton; return; } denkt = true; ich.ondenkt(true); var fertig = function () { denkt = false; if (aus) return false; ich.ondenkt(false); return true; };
+      hoerTon(ton, rate).then(function (t) { return sprWerk().then(function () { return sprRuf("befehl", { ton: t, saetze: saetze }); }); }).then(function (r) { if (!fertig()) return; ich.onbefehl(r); var w = wartet; wartet = null; if (w && !aus) hoer(w, rate); }, function () { if (fertig()) ich.onfehler("werk"); });
+    };
     ich.start = function () {
       var klang = hoerKlang(); sprWerk().catch(function () { if (!aus) ich.onfehler("werk"); });
       navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, noiseSuppression: true, echoCancellation: true } }).then(function (s) {
         if (aus) { s.getTracks().forEach(function (t) { t.stop(); }); return; } strom = s; if (klang.state === "suspended") klang.resume().catch(function () { /* egal */ });
         s.getTracks()[0].onended = function () { if (!aus) ich.onfehler("weg"); };
-        var q = klang.createMediaStreamSource(s), p = klang.createScriptProcessor(2048, 1, 1), l = klang.createGain(), block = 2048 / klang.sampleRate; l.gain.value = 0; q.connect(p); p.connect(l); l.connect(klang.destination); knoten = [q, p, l];
+        var q = klang.createMediaStreamSource(s), p = klang.createScriptProcessor(2048, 1, 1), l = klang.createGain(), block = 2048 / klang.sampleRate; l.gain.value = 0; q.connect(p); p.connect(l); l.connect(klang.destination); knoten = [q, p, l]; ich.onbereit();
         p.onaudioprocess = function (ev) {
-          if (aus || denkt) return; var x = new Float32Array(ev.inputBuffer.getChannelData(0)), e = 0; for (var i = 0; i < x.length; i++) e += x[i] * x[i]; e = Math.sqrt(e / x.length);
+          if (aus) return; var x = new Float32Array(ev.inputBuffer.getChannelData(0)), e = 0; for (var i = 0; i < x.length; i++) e += x[i] * x[i]; e = Math.sqrt(e / x.length);
           var laut = e > Math.max(0.008, ruhe * 3); if (!laut) ruhe += (e - ruhe) * 0.05; else if (!puffer.length || sprich > 5) ruhe += (e - ruhe) * 0.004; // Dunstabzug und Kochen heben die Schwelle langsam an
           if (!puffer.length) { vor.push(x); if (vor.length * block > 0.35) vor.shift(); if (!laut) { sprich = 0; return; } sprich += block; if (sprich < 0.06) return; puffer = vor; vor = []; still = 0; return; }
           puffer.push(x); if (laut) { sprich += block; still = 0; } else still += block; var lang = puffer.length * block;
           if (still < 0.55 && lang < 6) return; var ton = puffer, kurz = sprich < 0.15; puffer = []; sprich = 0; if (kurz || lang >= 6) return; // Klopfen oder Dauergeräusch
-          denkt = true; ich.ondenkt(true); hoerTon(ton, klang.sampleRate).then(function (t) { return sprWerk().then(function () { return sprRuf("befehl", { ton: t, saetze: saetze }); }); }).then(function (r) {
-            denkt = false; if (aus) return; ich.ondenkt(false); if (r.text && r.wert - r.frei >= HOER_GRENZE) ich.onbefehl(r.text);
-          }, function () { denkt = false; if (!aus) { ich.ondenkt(false); ich.onfehler("werk"); } });
+          hoer(ton, klang.sampleRate);
         };
       }).catch(function (e) { if (!aus) ich.onfehler(/NotAllowed|Security/.test(e && e.name) ? "verboten" : "mikro"); });
     };

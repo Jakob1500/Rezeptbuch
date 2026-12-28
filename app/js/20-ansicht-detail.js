@@ -495,7 +495,7 @@
   }
   function timerZeigen() {
     var now = Date.now();
-    UI.timers.forEach(function (t) { if (!t.fertig && t.end <= now) { t.fertig = true; timerMerken(); piep(); if (!UI.cook) toast((now - t.end > 6e4 ? "Fertig um " + uhrzeit(t.end) : "Fertig") + ": " + t.text); else if (STIMME.liest || STIMME.hoert) setTimeout(function () { sagen("Der Timer ist fertig: " + t.text.replace(/ · .*/, "")); }, 1400); } });
+    UI.timers.forEach(function (t) { if (!t.fertig && t.end <= now) { t.fertig = true; timerMerken(); piep(); if (!UI.cook) toast((now - t.end > 6e4 ? "Fertig um " + uhrzeit(t.end) : "Fertig") + ": " + t.text); else if (STIMME.liest || STIMME.hoert) setTimeout(function () { dazuSagen("Der Timer ist fertig: " + t.text.replace(/ · .*/, "")); }, 1400); } });
     if (!UI.timers.length && timerTick) { clearInterval(timerTick); timerTick = null; }
     var box = $("#timers"); if (!box) return;
     box.innerHTML = UI.timers.map(function (t) {
