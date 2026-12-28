@@ -96,10 +96,16 @@
         setTimeout(function () { toast(mO); }, 300);
         return true;
       }
+      var bPr = A(isHtml ? { caption: "", blogHtml: text, blogUrl: url, url: url } : { caption: "", commentText: text, blogUrl: url, url: url }), bZahl = (bPr.recipe.elsewhere || {}).wo === "bezahlseite";
+      // Übersicht („25 Beilagen zu Weihnachten“) oder Seite ganz ohne Rezept: nichts Falsches anlegen, sagen was zu tun ist (28.12.2026)
+      var bViele = !bPr.completeness.enough && K.istSammelseite(text);
+      if (!bZahl && (bViele || !bPr.recipe.ingredients.length && !bPr.recipe.steps.length && !(bPr.recipe.elsewhere && bPr.recipe.elsewhere.url))) {
+        UI.tab = "rezepte"; UI.detail = null; setTimeout(function () { sheet(bViele ? '<h2>Hier stehen mehrere Rezepte</h2><p class="small">Öffne auf der Seite das Rezept, das du möchtest, und teile dann diese Seite.</p><button class="btn soft" data-a="close-sheet">Schließen</button>' : '<h2>Kein Rezept gefunden</h2><p class="small">Auf dieser Seite stehen keine Zutaten und keine Zubereitung.</p><button class="btn soft" data-a="close-sheet">Schließen</button>'); }, 300); return true;
+      }
       // Link noch keinem Rezept zugeordnet („Link in Bio“): fragen, zu welchem unvollständigen Rezept der Blog gehört
       var kandidaten = entries().filter(function (e) { return e.input && !e.example && !K.completeness(e.recipe).enough; }).sort(function (a, b) { return b.addedAt - a.addedAt; }).slice(0, 4);
       if (kandidaten.length) { // Vollständiges Rezept, dessen Name zu keinem offenen passt: das ist ein neues, keine Frage nötig
-        var bPr = A(isHtml ? { caption: "", blogHtml: text, blogUrl: url, url: url } : { caption: "", commentText: text, blogUrl: url, url: url }), bW = String(bPr.recipe.title || "").toLowerCase().match(/[a-zäöüß]{4,}/g) || [];
+        var bW = (String(bPr.recipe.title || "").toLowerCase().match(/[a-zäöüß]{4,}/g) || []).filter(function (w) { return !/^(?:vegan|vegetar|einfach|schnell|lecker|rezept|recipe|easy|best|quick|simple|healthy|gesund|minuten|minute|ohne|with|cremig|creamy|knusprig|crispy|herzhaft)/.test(w); }); // „Vegan“ allein verbindet zwei Rezepte nicht
         if (bPr.completeness.enough && bW.length && !kandidaten.some(function (e) { var t = (titleOf(e) + " " + (e.recipe.titleOriginal || "")).toLowerCase(); return !t.trim() || bW.some(function (w) { return t.indexOf(w.slice(0, 6)) !== -1; }); })) kandidaten = [];
       }
       if (kandidaten.length) { UI.blogPending = { url: url, text: text, isHtml: isHtml }; setTimeout(function () { blogWahlSheet(kandidaten); }, 250); UI.tab = "rezepte"; UI.detail = null; return true; }
