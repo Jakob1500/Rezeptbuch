@@ -1172,6 +1172,8 @@
   function parseIngredientLine(line) {
     var raw = clean(stripEmoji(String(line || "")).replace(/[\u200b-\u200f\u2060-\u2064\ufeff]/g, "").replace(BULLET_RE, "").replace(/[„“”"«»]/g, ""));
     if (!raw) return null;
+    var pz = raw.match(/^(\d+(?:[.,]\d+)?|eine?)\s+Portion(?:en)?\s+((?:[a-zäöüß]+e[rns]?\s+)?(?:[A-ZÄÖÜ][a-zäöüß]*[- ]?)?(?:nudeln|Nudeln|Ramen|Pasta|Spaghetti|Reis|Couscous|Bulgur|Quinoa)\b.*)$/); // „2 Portionen Ramennudeln“ ist eine Zutat, keine Portionsangabe (28.12.2026)
+    if (pz) { var pi = parseIngredientLine((/^e/i.test(pz[1]) ? "1" : pz[1]) + " " + pz[2]); if (pi && !pi.unit) { pi.unit = "Portion"; pi.raw = raw; } return pi; }
     raw = raw.replace(/\b(handful|pinch|bunch|clove|sprig)[’'](s)\b/gi, function (m0, w) { return w.toLowerCase() + "s"; }); // „Handful’s of Spinach“ (V5, Lern-Export 1)
     raw = zeilenGlatt(raw.replace(ZW_VOR, function (z, a, w) { return a + zahlwoerter(w); }).replace(/^(\d+\s*)(?:Eßl|Essl)\.?\s/i, "$1EL ").replace(/^(\d+\s*)Bd\.?\s/i, "$1Bund ").replace(/^ein(?:e[nr]?)? halbe[rns]? (?=Bund|Pfund|Netz|Flasche|Dose|Pck|Päckchen|Glas|Becher|Tasse|Liter|TL|EL|Teelöffel|Esslöffel)/i, "0,5 ")); if (/^(?:für|ergibt|reicht für|for|makes)\s+(?:ca\.?\s*)?\d{1,3}(?:\s*[-–]\s*\d{1,3})?\s+[A-Za-zÄÖÜäöüß-]+(?:\s+[A-Za-zÄÖÜäöüß-]+)?\s*:?$/i.test(raw) || /^\d+\s+(?:portion|person|serving)\w*\s*=/i.test(raw)) return null; // „Für 12 Muffins“, „1 Portion = 1 Blech“ sind keine Zutat
     raw = raw.replace(/^(\d+\s+)price\s+(?=(?:sea |black |white )?(?:salt|pepper|sugar|nutmeg|cinnamon|cayenne)\b)/i, "$1pinch ").replace(/\bunflavou?red\s+/gi, "").replace(/\b(pea|soy|rice|hemp|whey) (or|and\/or|\/) (pea|soy|rice|hemp|whey) protein\b/gi, "$1 protein $2 $3 protein"); // „1 Price Salt“ (falsch übersetzte „Prise“ auf Blogs), „pea or soy protein“
@@ -5951,7 +5953,7 @@
     if (!mehr && /en$/.test(l) && ZAHL_E.test(l.slice(0, -2))) return name.slice(0, -1);
     return name;
   }
-  var EINHEIT_MEHRZAHL = { Zehe: "Zehen", Scheibe: "Scheiben", Dose: "Dosen", Prise: "Prisen", Stange: "Stangen", Zweig: "Zweige", Kugel: "Kugeln", Schale: "Schalen", Tasse: "Tassen", Glas: "Gläser", Blatt: "Blätter", Knolle: "Knollen", Netz: "Netze", Flasche: "Flaschen" };
+  var EINHEIT_MEHRZAHL = { Portion: "Portionen", Zehe: "Zehen", Scheibe: "Scheiben", Dose: "Dosen", Prise: "Prisen", Stange: "Stangen", Zweig: "Zweige", Kugel: "Kugeln", Schale: "Schalen", Tasse: "Tassen", Glas: "Gläser", Blatt: "Blätter", Knolle: "Knollen", Netz: "Netze", Flasche: "Flaschen" };
   function einheitText(u, n) { return u === "Stk" ? "" : n > 1 && EINHEIT_MEHRZAHL[u] || u || ""; }
   // Einkaufen heißt aufrunden: Ganzes gibt es nur ganz, Gramm und Liter nie weniger als gebraucht (1e-6 = Rechenrest)
   function kaufZahl(q, u) {
@@ -6148,6 +6150,7 @@
       case "Zehe": return q * 4;
       case "Bund": return q * 25;
       case "Handvoll": return q * 30;
+      case "Portion": return q * (/reis$|couscous|bulgur|quinoa/.test(ing.key || "") ? 75 : 100); // trocken gewogen
       case "Scheibe": return q * (entry.stk ? Math.min(entry.stk, 50) : 30);
       case "Blatt": case "Zweig": return q * 1;
       case "Spritzer": return q * 5 * d;

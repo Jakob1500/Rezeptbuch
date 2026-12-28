@@ -156,8 +156,7 @@
   function mahlVorbei(x) {
     var e = S.recipes[x.id]; if (!e) return; var spur = e.kochSpur && (x.koch || tagKey(new Date(e.kochSpur)) === x.d) ? "koch" : e.viewedAt && (x.d ? tagKey(new Date(e.viewedAt)) === x.d : e.viewedAt > x.at + 6e5) ? "offen" : "", v = V.vermutlichGekocht(S.meta.tipp, spur); delete e.kochSpur;
     S.meta.tipp = V.tippMerken(S.meta.tipp, false, v.c); if (!(v.ja || x.sicher) || x.fest) return;
-    var g = mahlMengen(e.recipe, x.s), vor = {}, ab = {}; Object.keys(g).forEach(function (k) { if (S.pantry[k] && S.pantry[k].g != null) vor[k] = V.rest(S.pantry[k], k, Date.now()); });
-    var erg = V.kochen(S.pantry, Object.keys(g).map(function (k) { return { key: k, g: g[k] }; })); Object.keys(erg.vorher).forEach(function (k) { ab[k] = Math.max(0, Math.round(vor[k] - S.pantry[k].g)); });
+    var r = e.recipe, erg = KA.kochen(S.pantry, r.ingredients, r.servings ? (x.s || defaultServings(r)) / r.servings : 1, NW), ab = erg.ab;
     if (erg.namen.length) { S.meta.vermutet = (S.meta.vermutet || []).filter(function (y) { return y.id !== x.id; }).slice(-2).concat([{ id: x.id, s: x.s, d: x.d || "", at: Date.now(), ab: ab, c: v.c }]); save("pantry"); }
   }
   function mahlPruefen() {
@@ -172,6 +171,7 @@
   }
   function vermutetWeg(id, war) {
     var x = (S.meta.vermutet || []).filter(function (y) { return y.id === id; })[0]; if (!x) return false; S.meta.vermutet = S.meta.vermutet.filter(function (y) { return y !== x; });
+    if (war === "getippt" && Date.now() - x.at > 3 * 864e5) return false; // alte Vermutung, die Karte ist längst weg: Heute wurde neu gekocht, also wird auch abgezogen
     var t = S.meta.tipp; if (war === "getippt" && t) S.meta.tipp = { t: t.t + 1, u: Math.max(0, t.u - x.c), n: t.n };
     if (war === "nein") { // zurücklegen und noch drei Tage reservieren, danach nicht noch einmal vermuten
       if (t) S.meta.tipp = { t: t.t, u: Math.max(0, t.u - x.c), n: t.n };
@@ -180,11 +180,17 @@
     }
     planTermine.l = null; save("meta"); return true;
   }
+  function standAus(e, k, gramm, res) { var gb = typeof gramm === "function" ? gramm() : gramm, st = V.reicht(e, k, res ? (gb || 0) + res : gb, Date.now()); if (res && !st.da && V.reicht(e, k, gb, Date.now()).da) { st.verplant = true; st.wohlLeer = false; } return st; }
+  // „Ramen Nudeln“ im Vorrat, „Ramennudeln“ im Rezept: dieselbe Ware. Verzeichnis je Vorratsstand, wird beim Zeichnen für jede Zutat gefragt
+  function vorratGleich(x, k) {
+    var m = vorratGleich, n = Object.keys(S.pantry).length; if (m.p !== S.pantry || m.n !== n) { m.p = S.pantry; m.n = n; m.i = Object.create(null); Object.keys(S.pantry).forEach(function (y) { [y].concat(S.pantry[y].name && y !== "dosentomaten" ? S.pantry[y].name : []).forEach(function (t) { var f = KA.form(t)[0]; if (f && (m.i[f] = m.i[f] || []).indexOf(y) === -1) m.i[f].push(y); }); }); }
+    if (!m.i[KA.form(k)[0]] && !(x && x.name && m.i[KA.form(x.name)[0]])) return null; var z = KA.finden(S.pantry, x, true); return z && z !== k && S.pantry[z] ? z : null;
+  }
   // Ist eine Zutat da – und reicht sie? x = Zutat aus einem Rezept oder Schlüssel; gramm = benötigte Menge (null = unbekannt); res = für andere Gerichte reserviert
   function vorratStand(x, gramm, res) {
     var k = V.schluessel(x), e = S.pantry[k];
     var g0 = (S.shopping.gekauft || {}); if (vorratStand.einkauf && k in g0) e = g0[k]; // während des Einkaufs zählt der Stand davor, sonst springt die Liste
-    if (e) { var gb = typeof gramm === "function" ? gramm() : gramm, st = V.reicht(e, k, res ? (gb || 0) + res : gb, Date.now()); if (res && !st.da && V.reicht(e, k, gb, Date.now()).da) { st.verplant = true; st.wohlLeer = false; } return st; }
+    if (e && V.stufe(e, k, Date.now()) !== "leer") return standAus(e, k, gramm, res); var gl = vorratGleich(x, k), ge = gl && (vorratStand.einkauf && gl in g0 ? g0[gl] : S.pantry[gl]); if (ge && !(e && e.bestaetigt === 0 && e.at > (ge.at || 0))) return standAus(ge, gl, gramm, res); if (e) return standAus(e, k, gramm, res); // andere Schreibweise derselben Ware
     var std = K.standardVorrat()[k];
     return { da: std ? !!std.have : /^(wasser|eiswürfel|nudelwasser)$/.test(k), wohlLeer: false };
   }

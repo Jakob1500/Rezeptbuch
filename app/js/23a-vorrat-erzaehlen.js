@@ -59,6 +59,7 @@
     var l = UI.ve.l.filter(veFertig); if (!l.length) return; clearTimeout(UI.ve.uhr); var alt = standMerken(["pantry", "recipes", "meta", "kompass", "lernen", "shopping"]), jetzt = Date.now();
     l.sort(function (a, b) { return (a.art === "gekauft" ? 0 : a.art === "gekocht" ? 1 : 2) - (b.art === "gekauft" ? 0 : b.art === "gekocht" ? 1 : 2); }).forEach(function (x) { // erst einkaufen, dann kochen, dann was übrig ist
       if (x.art === "gekocht") { if (S.recipes[x.id]) gekochtEintragen(x.id, true); return; }
+      if (x.art !== "gekauft") { var da = KA.finden(S.pantry, { key: x.key, name: x.name }, true); if (da && da !== x.key) { x.key = da; x.name = S.pantry[da].name || V.anzeige(da); } }
       var o = { name: x.name, gang: gangFuer(x.name, (S.pantry[x.key] || {}).gang) };
       if (x.art === "gekauft") { if (x.g) o.g = x.g; V.kaufen(S.pantry, x.key, o); if (S.shopping.gekauft) delete S.shopping.gekauft[x.key]; }
       else if (x.art === "leer") { var vor = S.pantry[x.key]; if (vor) verschobenMerken(x.key, JSON.parse(JSON.stringify(vor)), "hand"); V.setzen(S.pantry, x.key, "leer", o); }
