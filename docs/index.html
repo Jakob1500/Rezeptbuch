@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-T1znylTO6JXY8ZAynCEJtga29nXxNn4Rigt/UHyt68Q=' 'sha256-25sfxKIcad8hJnK4Cm+p1pnOqHq5HI0UWSigobAWE8w=' 'sha256-WRoOVdLpfRbofK9kwSvWJCnqSCdHCx38+xE6niGd814=' 'sha256-/txZPPJludKRhEP+l2JBdXyRXiSiSf0ypOvYtfjuZuA=' 'sha256-wtURC22KhFsrmQXilRbSerLmeAUQkS2Kq659dLaXMxo=' 'sha256-9jbJ3oKGCgGO9XgB0YeG95XankFz0GrMUn2gpGKcLwg=' 'sha256-4i6yjhZfh4lfRO8Fot6aH0Pn/gMbKhR7wYzBw/WokMs=' 'sha256-ZmxdGwU0mAdVvw24Aq5KPAHYW0wCJFpUx3wGVhLfIQU=' 'sha256-hYW+TXzN4WnEdnzn091pBdTaqcuuCTLLcKe9iQfQ3/4=' 'sha256-HrSOwGe+rUNcklfKUM3M1G1DoLa5GTevLT30yP8MH1Q=' 'sha256-DKN0qG8H6G4dAiujz4xR0TkszO57+JblYr+hZXcJoj4=' 'sha256-q7tc9xmDEPJVTtbRXZ7tA57j+VQ5jkRKjFFUgB36EUQ=' 'sha256-CTfWnBBQN+Z7qK2E5zU2G4kmo/ycBeU0JwEK8Uak3Qs=' 'sha256-YQQa6Azylvuk5O5akSE3fJru7yBVI4D/AKVmNica3r4=' 'sha256-bVml1JoZIgHNxnCnc9lb9BYUkt9zqKNX8+ZPR2+ESVo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://de.openfoodfacts.org https://world.openfoodfacts.org; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-T1znylTO6JXY8ZAynCEJtga29nXxNn4Rigt/UHyt68Q=' 'sha256-aEIEqhFkvLc3qKSOphacUUFoNFgkyeZJtS1XWaIarpc=' 'sha256-WRoOVdLpfRbofK9kwSvWJCnqSCdHCx38+xE6niGd814=' 'sha256-tUMoF4stoP9tAzUjorTw7Kxrdfzze2h8vRXogLALGoI=' 'sha256-wtURC22KhFsrmQXilRbSerLmeAUQkS2Kq659dLaXMxo=' 'sha256-9jbJ3oKGCgGO9XgB0YeG95XankFz0GrMUn2gpGKcLwg=' 'sha256-4i6yjhZfh4lfRO8Fot6aH0Pn/gMbKhR7wYzBw/WokMs=' 'sha256-ZmxdGwU0mAdVvw24Aq5KPAHYW0wCJFpUx3wGVhLfIQU=' 'sha256-hYW+TXzN4WnEdnzn091pBdTaqcuuCTLLcKe9iQfQ3/4=' 'sha256-HrSOwGe+rUNcklfKUM3M1G1DoLa5GTevLT30yP8MH1Q=' 'sha256-DKN0qG8H6G4dAiujz4xR0TkszO57+JblYr+hZXcJoj4=' 'sha256-q7tc9xmDEPJVTtbRXZ7tA57j+VQ5jkRKjFFUgB36EUQ=' 'sha256-CTfWnBBQN+Z7qK2E5zU2G4kmo/ycBeU0JwEK8Uak3Qs=' 'sha256-YQQa6Azylvuk5O5akSE3fJru7yBVI4D/AKVmNica3r4=' 'sha256-jNV9OJKnCMCx84xcJRzxeEf8GJOgIw6bIAtx+CN9orI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://de.openfoodfacts.org https://world.openfoodfacts.org; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -2194,6 +2194,15 @@ function parseIngredientLine(line) {
 var raw = clean(stripEmoji(String(line || "")).replace(/[\u200b-\u200f\u2060-\u2064\ufeff]/g, "").replace(BULLET_RE, "").replace(/[„“”"«»]/g, ""));
 if (!raw)
 return null;
+var pz = raw.match(/^(\d+(?:[.,]\d+)?|eine?)\s+Portion(?:en)?\s+((?:[a-zäöüß]+e[rns]?\s+)?(?:[A-ZÄÖÜ][a-zäöüß]*[- ]?)?(?:nudeln|Nudeln|Ramen|Pasta|Spaghetti|Reis|Couscous|Bulgur|Quinoa)\b.*)$/);
+if (pz) {
+var pi = parseIngredientLine((/^e/i.test(pz[1]) ? "1" : pz[1]) + " " + pz[2]);
+if (pi && !pi.unit) {
+pi.unit = "Portion";
+pi.raw = raw;
+}
+return pi;
+}
 raw = raw.replace(/\b(handful|pinch|bunch|clove|sprig)[’'](s)\b/gi, function (m0, w) { return w.toLowerCase() + "s"; });
 raw = zeilenGlatt(raw.replace(ZW_VOR, function (z, a, w) { return a + zahlwoerter(w); }).replace(/^(\d+\s*)(?:Eßl|Essl)\.?\s/i, "$1EL ").replace(/^(\d+\s*)Bd\.?\s/i, "$1Bund ").replace(/^ein(?:e[nr]?)? halbe[rns]? (?=Bund|Pfund|Netz|Flasche|Dose|Pck|Päckchen|Glas|Becher|Tasse|Liter|TL|EL|Teelöffel|Esslöffel)/i, "0,5 "));
 if (/^(?:für|ergibt|reicht für|for|makes)\s+(?:ca\.?\s*)?\d{1,3}(?:\s*[-–]\s*\d{1,3})?\s+[A-Za-zÄÖÜäöüß-]+(?:\s+[A-Za-zÄÖÜäöüß-]+)?\s*:?$/i.test(raw) || /^\d+\s+(?:portion|person|serving)\w*\s*=/i.test(raw))
@@ -8313,7 +8322,7 @@ if (!mehr && /en$/.test(l) && ZAHL_E.test(l.slice(0, -2)))
 return name.slice(0, -1);
 return name;
 }
-var EINHEIT_MEHRZAHL = { Zehe: "Zehen", Scheibe: "Scheiben", Dose: "Dosen", Prise: "Prisen", Stange: "Stangen", Zweig: "Zweige", Kugel: "Kugeln", Schale: "Schalen", Tasse: "Tassen", Glas: "Gläser", Blatt: "Blätter", Knolle: "Knollen", Netz: "Netze", Flasche: "Flaschen" };
+var EINHEIT_MEHRZAHL = { Portion: "Portionen", Zehe: "Zehen", Scheibe: "Scheiben", Dose: "Dosen", Prise: "Prisen", Stange: "Stangen", Zweig: "Zweige", Kugel: "Kugeln", Schale: "Schalen", Tasse: "Tassen", Glas: "Gläser", Blatt: "Blätter", Knolle: "Knollen", Netz: "Netze", Flasche: "Flaschen" };
 function einheitText(u, n) { return u === "Stk" ? "" : n > 1 && EINHEIT_MEHRZAHL[u] || u || ""; }
 function kaufZahl(q, u) {
 if (/^(|Stk|Zehe|Dose|Glas|Bund|Pck|Netz|Flasche|Becher|Stange|Zweig|Blatt|Scheibe|Kugel|Schale|Würfel|Block|Knolle|Kopf)$/.test(u || ""))
@@ -8548,6 +8557,7 @@ case "Block": return q * (entry.stk && entry.stk > 100 ? entry.stk : 200);
 case "Zehe": return q * 4;
 case "Bund": return q * 25;
 case "Handvoll": return q * 30;
+case "Portion": return q * (/reis$|couscous|bulgur|quinoa/.test(ing.key || "") ? 75 : 100);
 case "Scheibe": return q * (entry.stk ? Math.min(entry.stk, 50) : 30);
 case "Blatt":
 case "Zweig": return q * 1;
@@ -10332,6 +10342,89 @@ root.RezeptKern = api;
   if (typeof module !== "undefined" && module.exports) { module.exports = api; try { mit(require("./rezept-kern.js")); } catch (e) { /* im Browser über mit() */ } }
   root.VorratKern = api; if (root.RezeptKern) mit(root.RezeptKern); if (root.BonKern) mitBon(root.BonKern);
 })(typeof globalThis !== "undefined" ? globalThis : this);
+
+;
+(function (root) {
+  "use strict";
+  var K = root.RezeptKern || null, V = root.VorratKern || null;
+  if (typeof module !== "undefined" && module.exports) { K = require("./rezept-kern.js"); V = require("./vorrat-kern.js"); if (V.mit) V.mit(K); }
+  var BEIWORT = /^(?:bio|frisch|groß|klein|mittelgroß|mittel|reif|weich|hart|wachsweich|festkochend|vorwiegend|mehligkochend|tk|tiefgekühlt|weichgekocht|hartgekocht|wachsweichgekocht|halbiert|instant|natur)(?:e[rnsm]?)?$/;
+  var FARBE = /^(?:rot|gelb|grün|weiß|braun|bunt)(?:e[rnsm]?)?$/;
+  var GLEICH = [
+    ["ramen", /^ramen?(?:nudeln?|noodles?|packung(?:en)?)?$/], ["udon", /^udon(?:nudeln?|noodles?)?$/], ["soba", /^soba(?:nudeln?|noodles?)?$/], ["mie", /^(?:mie|wok|asia|chinesischeeier)nudeln?$/],
+    ["reisnudel", /^(?:reis(?:band)?|pho)nudeln?$/], ["glasnudel", /^glasnudeln?$/], ["nudel", /^(?:nudeln?|pasta)(?:nachwahl)?$/],
+    ["ei", /^(?:(?:ramen|freiland|hühner|bio)?ei(?:er|ern)?|eigröße[ml])$/], ["nori", /^nori(?:blatt|blätter[n]?|algen?|algenblätter|algenblatt)?$/],
+    ["frühlingszwiebel", /^(?:frühlings|lauch|jung)zwiebeln?$/], ["möhre", /^(?:möhren?|karotten?|mohrrüben?)$/], ["lauch", /^(?:lauch(?:stangen?)?|porree)$/], ["pakchoi", /^(?:baby|mini)?(?:pakchoi|pakchoy|bokchoy|bokchoi|paksoi)$/],
+    ["hähnchenbrust", /^(?:hähnchen|hühnchen|hühner)(?:brust)?(?:filets?|brust)$/], ["lachs", /^lachs(?:filets?|steaks?)?$/], ["garnele", /^(?:riesen)?(?:garnelen?|shrimps?|prawns?)$/],
+    ["shiitake", /^shiitakes?(?:pilze?n?)?$/], ["champignon", /^champignons?$/], ["mungosprosse", /^(?:mung(?:o)?bohnen|soja(?:bohnen)?|mungo)?(?:sprossen?|keimlinge?)$/],
+    ["toast", /^toast(?:brot|scheiben?)?$/], ["gurke", /^(?:salat|schlangen)?gurken?$/], ["chili", /^chili(?:s|schoten?)?$/], ["limette", /^limetten?$/], ["zitrone", /^zitronen?$/], ["joghurt", /^(?:natur)?joghurt$/], ["mehl", /^(?:weizen)?mehl(?:typ\d+)?$/],
+    ["milch", /^(?:kuh|voll|h)?milch$/], ["tofu", /^(?:natur)?tofu(?:natur)?$/], ["knoblauch", /^knoblauch(?:zehen?|knollen?)?$/], ["brokkoli", /^brokkoli(?:röschen)?$/], ["blumenkohl", /^blumenkohl(?:röschen)?$/], ["feta", /^(?:feta(?:käse)?|schafskäse|hirtenkäse)$/]
+  ];
+  var SORTE = [
+    ["tomate", /^(?:(?:kirsch|cherry|cocktail|dattel|rispen|strauch|fleisch|roma|snack)?tomaten?)$/], ["spinat", /^(?:baby|blatt|rahm)?spinat$/], ["sahne", /^(?:koch|schlag|süße)?sahne$/],
+    ["hack", /^(?:rinder?|schweine?|gemischtes)?hack(?:fleisch)?$/], ["pilz", /^(?:pilze?n?|(?:stein)?champignons?|egerlinge?|shiitakes?(?:pilze?)?|kräuterseitlinge?|austernpilze?)$/],
+    ["limette", /^limetten?(?:saft)?$/], ["zitrone", /^zitronen?(?:saft|abrieb|schale)?$/], ["ei", /^(?:ei(?:er)?|eigelbe?|eiweiße?|eidotter)$/], ["tomatenstueck", /^(?:dosentomaten?|passiertetomaten?|passata|gehacktetomaten?|stückigetomaten?)$/],
+    ["zwiebel", /^(?:zwiebeln?|schalotten?)$/], ["nudel", /^(?:mie|wok|asia|chinesischeeier)?nudeln?$/], ["petersilie", /^(?:glatte|krause)?petersilie$/], ["salat", /^(?:kopf|eisberg|römer|romana|blatt|pflück)?salat(?:herzen)?$/]
+  ];
+  function platt(k) {
+    var w = String(k == null ? "" : k).slice(0, 120).toLowerCase().normalize("NFC").replace(/@.*$/, "").replace(/\([^)]*\)/g, " ").replace(/ae/g, "ä").replace(/oe/g, "ö").replace(/(^|[^aeäq])ue/g, "$1ü").replace(/weiss/g, "weiß").replace(/suess/g, "süß").split(/[^a-zäöüßéèêàâîôç0-9]+/).filter(Boolean);
+    var r = w.filter(function (x) { return !BEIWORT.test(x); }); if (!r.length) r = w;
+    if (r.length === 2 && FARBE.test(r[0]) && /^(?:paprika(?:schoten?)?|zwiebeln?|champignons?|chilis?|chilischoten?)$/.test(r[1])) r = [r[1].replace(/^paprikaschoten?$/, "paprika")];
+    return r.join("");
+  }
+  function gruppe(l, p) { for (var i = 0; i < l.length; i++) if (l[i][1].test(p)) return l[i][0]; return null; }
+  var merk = Object.create(null), zahl = 0;
+  function form(k) { // [dieselbe Ware, Sorte]
+    k = String(k == null ? "" : k); if (merk[k]) return merk[k]; if (++zahl > 3000) { merk = Object.create(null); zahl = 1; }
+    var p = platt(k); return merk[k] = [gruppe(GLEICH, p) || p, gruppe(SORTE, p)];
+  }
+  function voll(e, k, jetzt) { return !!e && V.stufe(e, k, jetzt) !== "leer"; }
+  function finden(pantry, i, streng, jetzt) {
+    var k = V.schluessel(i), e = pantry[k]; jetzt = jetzt || Date.now(); if (voll(e, k, jetzt)) return k;
+    var a = [form(k)]; if (typeof i === "object" && i.name && !/ getrocknet$/.test(k) && k !== "dosentomaten") a.push(form(i.name)); var best = null, wert = 0;
+    Object.keys(pantry).forEach(function (x) {
+      if (x === k || !voll(pantry[x], x, jetzt)) return; var b = [form(x)]; if (pantry[x].name && x !== "dosentomaten") b.push(form(pantry[x].name)); var w = 0;
+      a.forEach(function (p) { b.forEach(function (q) { w = Math.max(w, p[0] && p[0] === q[0] ? 2 : !streng && p[1] && p[1] === q[1] ? 1 : 0); }); });
+      if (w > wert) { best = x; wert = w; }
+    });
+    return best || (e ? k : null);
+  }
+  var EIN_STUECK = { ei: 55, zwiebel: 80, knoblauch: 4, limette: 60, zitrone: 80 };
+  var NUR_WENIG = /\b(?:etwas|bisschen|wenig|prise|schuss|spritzer|nach (?:geschmack|belieben|bedarf|wunsch)|zum (?:garnieren|bestreuen|servieren|anbraten|braten|dekorieren|abschmecken|würzen|toppen)|für die (?:deko|form|garnitur)|optional|to taste|to serve|for garnish|a little|some)\b/i;
+  function menge(i, ziel, e, NW) {
+    var g = K.zutatGramm(i, NW), z = form(ziel)[0], p = e && e.pack || V.packung(ziel, e && e.gang || i.aisle), q = i.qtyMax != null ? (i.qty + i.qtyMax) / 2 : i.qty, u = i.unit || "";
+    if (q != null && /^(?:Stk)?$/.test(u) && z === "ei") return { g: q * 55 }; // auch Eigelb: Es wird ein ganzes Ei aufgeschlagen
+    if (g != null && g > 0 && /saft/.test(V.schluessel(i)) && EIN_STUECK[z]) return { g: Math.max(1, Math.round(g / 30)) * EIN_STUECK[z], etwa: true }; // rund 30 ml Saft je Frucht
+    if (g != null && g > 0) return { g: g };
+    if (q != null && q > 0) {
+      var g2 = K.zutatGramm(Object.assign({}, i, { key: ziel, name: V.anzeige(ziel) }), NW); if (g2) return { g: g2, etwa: true };
+      if (/^(?:Pck|Netz|Glas|Dose|Becher|Beutel|Bund|Schale|Knolle|Flasche|Kopf|Block)$/.test(u)) return { g: q * p, etwa: true };
+      if (u === "Portion") return { g: q * 100, etwa: true };
+      if (/^(?:Prise|Msp|Spritzer|Schuss|TL|EL)$/.test(u)) return null;
+      return { g: Math.min(p, q * (EIN_STUECK[z] || p / 4)), etwa: true };
+    }
+    return NUR_WENIG.test((i.raw || "") + " " + (i.note || "")) ? null : { g: p / 2, etwa: true }; // „Nudeln“ ohne Zahl: eine halbe Packung
+  }
+  function zaehlt(i) { return !i.teilrezept && !i.optional && !i.weg; }
+  function kochen(pantry, zutaten, faktor, NW, jetzt) {
+    jetzt = jetzt || Date.now(); var vorher = {}, namen = [], ab = {};
+    zutaten.filter(zaehlt).forEach(function (i) {
+      var k = finden(pantry, i, false, jetzt), e = k && pantry[k]; if (!e || V.istDauer(k, e.gang || i.aisle)) return;
+      if (e.g == null) { // steht nur als „da“ oder „wenig“ drin (alte Sicherung): eine übliche Packung annehmen
+        var st = V.stufe(e, k, jetzt); if (st === "leer") return; if (!(k in vorher)) { vorher[k] = JSON.parse(JSON.stringify(e)); }
+        e.pack = e.pack || V.packung(k, e.gang || i.aisle); e.g = st === "wenig" ? e.pack * 0.25 : e.pack; delete e.stufe; e.stand = jetzt; e.kauf = e.kauf || e.at || jetzt;
+      }
+      var m = menge(i, k, e, NW), vor = V.rest(e, k, jetzt); // unter 1 g („1 Prise“) lohnt keine Buchung
+      if (!m || m.g * faktor < 1) { if (vorher[k] && !(k in ab)) { pantry[k] = vorher[k]; delete vorher[k]; } return; }
+      var r = V.kochen(pantry, [{ key: k, g: m.g * faktor, gang: e.gang || i.aisle }], jetzt); if (!r.namen.length) return;
+      if (!(k in vorher)) vorher[k] = r.vorher[k]; if (namen.indexOf(r.namen[0]) === -1) namen.push(r.namen[0]); ab[k] = (ab[k] || 0) + Math.max(0, Math.round(vor - pantry[k].g));
+    });
+    Object.keys(ab).forEach(function (k) { pantry[k].koch = { t: jetzt, g: ab[k] }; }); // für die Zeile im Vorrat
+    return { vorher: vorher, namen: namen, ab: ab };
+  }
+  var api = { finden: finden, menge: menge, kochen: kochen, form: form };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.KochabzugKern = api;
+})(typeof window !== "undefined" ? window : globalThis);
 </script>
 <script>
 (function (root) {
@@ -12708,13 +12801,13 @@ root.RezeptKern = api;
 <script>
 (function () {
   "use strict";
-  var K = window.RezeptKern, V = window.VorratKern, NW = NAEHRWERTE, ZENTRAL = (typeof GELERNT_ZENTRAL === "object" && GELERNT_ZENTRAL) || {};
+  var K = window.RezeptKern, V = window.VorratKern, KA = window.KochabzugKern, NW = NAEHRWERTE, ZENTRAL = (typeof GELERNT_ZENTRAL === "object" && GELERNT_ZENTRAL) || {};
   // Jede Auswertung nutzt die zentral geprüften Regeln und das auf diesem Gerät Gelernte
   function A(input) { return K.analyse(input, { lernen: [ZENTRAL, S.lernen] }); }
   V.mitProfil(function () { V.personen(haushaltPortionen()); return [ZENTRAL, S.lernen]; });
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.103";
+  var APP_VERSION = "0.20.106";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = false;
@@ -13179,8 +13272,7 @@ root.RezeptKern = api;
   function mahlVorbei(x) {
     var e = S.recipes[x.id]; if (!e) return; var spur = e.kochSpur && (x.koch || tagKey(new Date(e.kochSpur)) === x.d) ? "koch" : e.viewedAt && (x.d ? tagKey(new Date(e.viewedAt)) === x.d : e.viewedAt > x.at + 6e5) ? "offen" : "", v = V.vermutlichGekocht(S.meta.tipp, spur); delete e.kochSpur;
     S.meta.tipp = V.tippMerken(S.meta.tipp, false, v.c); if (!(v.ja || x.sicher) || x.fest) return;
-    var g = mahlMengen(e.recipe, x.s), vor = {}, ab = {}; Object.keys(g).forEach(function (k) { if (S.pantry[k] && S.pantry[k].g != null) vor[k] = V.rest(S.pantry[k], k, Date.now()); });
-    var erg = V.kochen(S.pantry, Object.keys(g).map(function (k) { return { key: k, g: g[k] }; })); Object.keys(erg.vorher).forEach(function (k) { ab[k] = Math.max(0, Math.round(vor[k] - S.pantry[k].g)); });
+    var r = e.recipe, erg = KA.kochen(S.pantry, r.ingredients, r.servings ? (x.s || defaultServings(r)) / r.servings : 1, NW), ab = erg.ab;
     if (erg.namen.length) { S.meta.vermutet = (S.meta.vermutet || []).filter(function (y) { return y.id !== x.id; }).slice(-2).concat([{ id: x.id, s: x.s, d: x.d || "", at: Date.now(), ab: ab, c: v.c }]); save("pantry"); }
   }
   function mahlPruefen() {
@@ -13195,6 +13287,7 @@ root.RezeptKern = api;
   }
   function vermutetWeg(id, war) {
     var x = (S.meta.vermutet || []).filter(function (y) { return y.id === id; })[0]; if (!x) return false; S.meta.vermutet = S.meta.vermutet.filter(function (y) { return y !== x; });
+    if (war === "getippt" && Date.now() - x.at > 3 * 864e5) return false; // alte Vermutung, die Karte ist längst weg: Heute wurde neu gekocht, also wird auch abgezogen
     var t = S.meta.tipp; if (war === "getippt" && t) S.meta.tipp = { t: t.t + 1, u: Math.max(0, t.u - x.c), n: t.n };
     if (war === "nein") { // zurücklegen und noch drei Tage reservieren, danach nicht noch einmal vermuten
       if (t) S.meta.tipp = { t: t.t, u: Math.max(0, t.u - x.c), n: t.n };
@@ -13203,11 +13296,17 @@ root.RezeptKern = api;
     }
     planTermine.l = null; save("meta"); return true;
   }
+  function standAus(e, k, gramm, res) { var gb = typeof gramm === "function" ? gramm() : gramm, st = V.reicht(e, k, res ? (gb || 0) + res : gb, Date.now()); if (res && !st.da && V.reicht(e, k, gb, Date.now()).da) { st.verplant = true; st.wohlLeer = false; } return st; }
+  // „Ramen Nudeln“ im Vorrat, „Ramennudeln“ im Rezept: dieselbe Ware. Verzeichnis je Vorratsstand, wird beim Zeichnen für jede Zutat gefragt
+  function vorratGleich(x, k) {
+    var m = vorratGleich, n = Object.keys(S.pantry).length; if (m.p !== S.pantry || m.n !== n) { m.p = S.pantry; m.n = n; m.i = Object.create(null); Object.keys(S.pantry).forEach(function (y) { [y].concat(S.pantry[y].name && y !== "dosentomaten" ? S.pantry[y].name : []).forEach(function (t) { var f = KA.form(t)[0]; if (f && (m.i[f] = m.i[f] || []).indexOf(y) === -1) m.i[f].push(y); }); }); }
+    if (!m.i[KA.form(k)[0]] && !(x && x.name && m.i[KA.form(x.name)[0]])) return null; var z = KA.finden(S.pantry, x, true); return z && z !== k && S.pantry[z] ? z : null;
+  }
   // Ist eine Zutat da – und reicht sie? x = Zutat aus einem Rezept oder Schlüssel; gramm = benötigte Menge (null = unbekannt); res = für andere Gerichte reserviert
   function vorratStand(x, gramm, res) {
     var k = V.schluessel(x), e = S.pantry[k];
     var g0 = (S.shopping.gekauft || {}); if (vorratStand.einkauf && k in g0) e = g0[k]; // während des Einkaufs zählt der Stand davor, sonst springt die Liste
-    if (e) { var gb = typeof gramm === "function" ? gramm() : gramm, st = V.reicht(e, k, res ? (gb || 0) + res : gb, Date.now()); if (res && !st.da && V.reicht(e, k, gb, Date.now()).da) { st.verplant = true; st.wohlLeer = false; } return st; }
+    if (e && V.stufe(e, k, Date.now()) !== "leer") return standAus(e, k, gramm, res); var gl = vorratGleich(x, k), ge = gl && (vorratStand.einkauf && gl in g0 ? g0[gl] : S.pantry[gl]); if (ge && !(e && e.bestaetigt === 0 && e.at > (ge.at || 0))) return standAus(ge, gl, gramm, res); if (e) return standAus(e, k, gramm, res); // andere Schreibweise derselben Ware
     var std = K.standardVorrat()[k];
     return { da: std ? !!std.have : /^(wasser|eiswürfel|nudelwasser)$/.test(k), wohlLeer: false };
   }
@@ -13612,7 +13711,7 @@ root.RezeptKern = api;
     var e = S.recipes[id], RF = ["cooked", "lastCooked", "kochSpur", "zeiten"], MF = ["tipp", "mahl", "planOk", "verschoben", "vermutet", "kindOk"], alt = JSON.stringify([RF.map(function (k) { return e[k]; }), MF.map(function (k) { return S.meta[k]; }), S.kompass, S.lernen && S.lernen.zeitFaktor, (S.meta.kochen || {}).id === id ? S.meta.kochen : null]);
     e.cooked = (e.cooked || 0) + 1; e.lastCooked = Date.now(); save("recipes"); if (!UI.cook && (S.meta.kochen || {}).id === id) delete S.meta.kochen; kpKochen(id); var erg = vorratKochen(id); kindNeueRunde(id); abgezogenMerken(id, erg, JSON.parse(alt)[1]);
     if (still) return; var n = erg ? erg.namen : [];
-    setTimeout(function () { toastZurueck(n.length ? "Vorrat angepasst: " + n.slice(0, 2).join(", ") + (n.length > 2 ? " +" + (n.length - 2) : "") : "Als gekocht eingetragen", function () {
+    setTimeout(function () { toastZurueck(n.length ? "Vom Vorrat abgezogen: " + n.slice(0, 2).join(", ") + (n.length > 2 ? " +" + (n.length - 2) : "") : "Als gekocht eingetragen" + warumNichts(id, erg), function () {
       var a = JSON.parse(alt), setzen = function (o, k, w) { if (w == null) delete o[k]; else o[k] = w; };
       RF.forEach(function (k, i) { setzen(e, k, a[0][i]); }); MF.forEach(function (k, i) { setzen(S.meta, k, a[1][i]); }); if (a[2]) S.kompass = a[2]; if (S.lernen) setzen(S.lernen, "zeitFaktor", a[3]); if (a[4] && !UI.cook && !S.meta.kochen) S.meta.kochen = a[4]; // Weiterkochen steht wieder da
       delete S.meta.abgezogen; if (erg) V.zurueck(S.pantry, erg.vorher); ["recipes", "meta", "kompass", "lernen", "pantry"].forEach(save);
@@ -13635,12 +13734,17 @@ root.RezeptKern = api;
     e.cooked = 0; e.lastCooked = 0; save("recipes"); kpEntkochen(id); closeSheet(); render();
     toastZurueck(n ? "Zurückgesetzt, Zutaten wieder im Vorrat" : "„Gekocht“ zurückgesetzt", function () { var a = JSON.parse(alt); e.cooked = a[0]; e.lastCooked = a[1]; MF.forEach(function (k, i) { if (a[2][i] == null) delete S.meta[k]; else S.meta[k] = a[2][i]; }); save("recipes"); save("meta"); stand(); });
   }
-  // Rezeptmenge still vom Vorrat abziehen (nur Zutaten mit Menge, nie Gewürze und Öle)
+  // Nichts abgezogen? Dann sagt die Meldung, warum
+  function warumNichts(id, erg) {
+    if (!erg) return ""; if (erg.schon) return ". Die Zutaten waren schon abgezogen";
+    var dauer = S.recipes[id].recipe.ingredients.some(function (i) { var k = V.schluessel(i); return S.pantry[k] && S.pantry[k].have && V.istDauer(k, S.pantry[k].gang || i.aisle); });
+    return dauer ? ". Gewürze und Saucen bleiben im Vorrat" : ". Im Vorrat war nichts davon";
+  }
+  // Rezeptmenge still vom Vorrat abziehen (nie Gewürze und Öle). Zuordnung und fehlende Mengen: kochabzug-kern.js
   function vorratKochen(id) {
-    if (!fnAn("vorrat")) return; var e = S.recipes[id]; if (!e) return; if (!planGekocht(id) && vermutetWeg(id, "getippt")) return; // war schon vermutet und abgezogen
+    if (!fnAn("vorrat")) return; var e = S.recipes[id]; if (!e) return; if (!planGekocht(id) && vermutetWeg(id, "getippt")) return { vorher: {}, namen: [], schon: true }; // war schon vermutet und abgezogen
     var r = e.recipe, f = r.servings ? kochPortionen(id) / r.servings : 1;
-    var z = r.ingredients.filter(function (i) { return !i.teilrezept && !i.optional && !i.weg; }).map(function (i) { var g = K.zutatGramm(i, NW); return { key: V.schluessel(i), g: g == null ? null : g * f, gang: i.aisle }; });
-    var erg = V.kochen(S.pantry, z); save("pantry");
+    var erg = KA.kochen(S.pantry, r.ingredients, f, NW); save("pantry");
     Object.keys(erg.vorher).forEach(function (k) { if (V.stufe(S.pantry[k], k, Date.now()) === "leer") verschobenMerken(k, erg.vorher[k], "koch"); });
     return erg;
   }
@@ -15350,7 +15454,7 @@ root.RezeptKern = api;
   // Übliche Menge je Portion, für den Abzug vom Vorrat. Nudeln, Reis und Linsen trocken gewogen
   function kpPortion(x) { return /nudel|spaghetti|reis|linse|couscous|bulgur|quinoa|haferflocken|müsli/i.test(x.n) ? 80 : x.g.indexOf("nuss") !== -1 ? 25 : x.g.indexOf("milch") !== -1 ? 100 : KP_PORTION[x.g[0]] || 100; }
   function kpVorratFrage(l) { // nur, wenn etwas davon mit Menge im Vorrat steht
-    var jetzt = Date.now(), da = {}, w = !fnAn("vorrat") ? [] : l.map(function (x) { var key = V.schluessel({ name: x.n }), e = S.pantry[key]; if (!e || da[key] || e.g == null || e.stufe || V.istDauer && V.istDauer(key, e.gang) || V.rest(e, key, jetzt) <= 0) return null; da[key] = 1; return { key: key, n: x.n, g: kpPortion(x), an: true }; }).filter(Boolean);
+    var jetzt = Date.now(), da = {}, w = !fnAn("vorrat") ? [] : l.map(function (x) { var key = KA.finden(S.pantry, { name: x.n }) || V.schluessel({ name: x.n }), e = S.pantry[key]; if (!e || da[key] || e.g == null || e.stufe || V.istDauer && V.istDauer(key, e.gang) || V.rest(e, key, jetzt) <= 0) return null; da[key] = 1; return { key: key, n: x.n, g: kpPortion(x), an: true }; }).filter(Boolean);
     if (!w.length) { closeSheet(); return; } UI.kpVorrat = w;
     sheet('<h2>Aus deinem Vorrat?</h2><p class="small muted">Was davon war von zu Hause?</p><div class="wrapchips">' + w.map(function (x, i) { return '<button class="chip on" data-a="kp-mahl-v" data-n="' + i + '" aria-pressed="true">' + esc(x.n) + ' · ' + x.g + ' g</button>'; }).join("") + '</div><button class="btn accent" data-a="kp-mahl-vorrat">Vom Vorrat abziehen</button><button class="btn soft" data-a="close-sheet">Nein, Vorrat so lassen</button>');
   }
@@ -16855,7 +16959,8 @@ root.RezeptKern = api;
   function vorratSchild(x) { return '<button class="schild" data-a="vorrat-stufe" data-k="' + esc(x.k) + '" data-v="' + x.st + '" aria-label="' + esc(x.name) + ': ' + STUFE_TEXT[x.st] + '. Tippen zum Ändern"' + (UI.ort ? ' data-ort="' + esc(x.k) + '"' : '') + '>' + halb(x.st) + esc(x.name) + vorratRest(x.k, x.st) + '</button>'; }
   // Restmenge nur, wenn die Packung wirklich bekannt ist (Barcode); „ca.“, weil Naschen und Verderb geschätzt sind
   function vorratRest(k, st) { var e = S.pantry[k]; if (!e || !e.packEcht || e.g == null || st === "leer") return ""; var r = V.rest(e, k, Date.now()); r = r >= 100 ? Math.round(r / 10) * 10 : Math.round(r / 5) * 5; return r > 0 ? ' <small class="vrest">ca. ' + esc(mengeKurz(r, e.gang, e.name || k)) + '</small>' : ""; }
-  function vorratZeile(x) { return '<div class="row"' + (UI.ort ? ' data-ort="' + esc(x.k) + '"' : '') + '><span class="main"><span>' + esc(x.name) + vorratRest(x.k, x.st) + '</span>' + (x.noch != null && x.noch <= 3 && x.st !== "leer" ? '<span class="sub">hält etwa noch ' + (x.noch <= 1 ? '1 Tag' : x.noch + ' Tage') + '</span>' : x.st !== "leer" && planNamen(x.k) ? '<span class="sub">eingeplant: ' + esc(planNamen(x.k)) + '</span>' : '') + '</span>' + stufeKnopf(x.k, x.st) + (UI.ort ? '<button class="sr" data-a="ort-aendern" data-k="' + esc(x.k) + '">Ort von ' + esc(x.name) + ' ändern</button>' : '') + '</div>'; }
+  function vorratKoch(k) { var c = (S.pantry[k] || {}).koch; return istObjekt(c) && c.g > 0 && Date.now() - c.t < 3 * 864e5 ? "beim Kochen: ca. " + mengeKurz(c.g >= 100 ? Math.round(c.g / 10) * 10 : Math.max(5, Math.round(c.g / 5) * 5), S.pantry[k].gang, S.pantry[k].name || k) + " weg" : ""; }
+  function vorratZeile(x) { return '<div class="row"' + (UI.ort ? ' data-ort="' + esc(x.k) + '"' : '') + '><span class="main"><span>' + esc(x.name) + vorratRest(x.k, x.st) + '</span>' + (x.noch != null && x.noch <= 3 && x.st !== "leer" ? '<span class="sub">hält etwa noch ' + (x.noch <= 1 ? '1 Tag' : x.noch + ' Tage') + '</span>' : x.st !== "leer" && vorratKoch(x.k) ? '<span class="sub">' + esc(vorratKoch(x.k)) + '</span>' : x.st !== "leer" && planNamen(x.k) ? '<span class="sub">eingeplant: ' + esc(planNamen(x.k)) + '</span>' : '') + '</span>' + stufeKnopf(x.k, x.st) + (UI.ort ? '<button class="sr" data-a="ort-aendern" data-k="' + esc(x.k) + '">Ort von ' + esc(x.name) + ' ändern</button>' : '') + '</div>'; }
   // Was zuletzt auf „leer“ gewandert ist (drei Tage, höchstens zehn), mit dem Stand davor zum Zurückholen (Jakob, 24.12.)
   function verschobenListe() { return (S.meta.verschoben || []).filter(function (v) { return Date.now() - v.at < 3 * 864e5; }); }
   function verschobenMerken(k, vorher, w) { S.meta.verschoben = [{ k: k, e: vorher || null, at: Date.now(), w: w }].concat(verschobenListe().filter(function (v) { return v.k !== k; })).slice(0, 10); save("meta"); }
@@ -16998,6 +17103,7 @@ root.RezeptKern = api;
     var l = UI.ve.l.filter(veFertig); if (!l.length) return; clearTimeout(UI.ve.uhr); var alt = standMerken(["pantry", "recipes", "meta", "kompass", "lernen", "shopping"]), jetzt = Date.now();
     l.sort(function (a, b) { return (a.art === "gekauft" ? 0 : a.art === "gekocht" ? 1 : 2) - (b.art === "gekauft" ? 0 : b.art === "gekocht" ? 1 : 2); }).forEach(function (x) { // erst einkaufen, dann kochen, dann was übrig ist
       if (x.art === "gekocht") { if (S.recipes[x.id]) gekochtEintragen(x.id, true); return; }
+      if (x.art !== "gekauft") { var da = KA.finden(S.pantry, { key: x.key, name: x.name }, true); if (da && da !== x.key) { x.key = da; x.name = S.pantry[da].name || V.anzeige(da); } }
       var o = { name: x.name, gang: gangFuer(x.name, (S.pantry[x.key] || {}).gang) };
       if (x.art === "gekauft") { if (x.g) o.g = x.g; V.kaufen(S.pantry, x.key, o); if (S.shopping.gekauft) delete S.shopping.gekauft[x.key]; }
       else if (x.art === "leer") { var vor = S.pantry[x.key]; if (vor) verschobenMerken(x.key, JSON.parse(JSON.stringify(vor)), "hand"); V.setzen(S.pantry, x.key, "leer", o); }
