@@ -447,7 +447,7 @@
       case "bon-stopp": UI.bonLauf = 0; if (UI.bonWorker) { UI.bonWorker.terminate(); UI.bonWorker = null; } closeSheet(); break;
       case "bon-lesen": bonAuswerten(); break;
       case "bon-weg": bonWeg(+el.dataset.n); break;
-      case "bon-ordnen": case "bon-auf": case "bon-nochmal": case "bon-zurliste": case "bon-posten": bonKlick(a, el); break;
+      case "bon-ordnen": case "bon-da": case "bon-auf": case "bon-nochmal": case "bon-zurliste": case "bon-posten": bonKlick(a, el); break;
       case "bon-ok": bonUebernehmen(); break;
       case "barcode": barcodeSheet(); break;
       case "barcode-nr": var bn = (($("#ean") || {}).value || "").replace(/\D/g, ""); if (/^(\d{8}|\d{12,13})$/.test(bn) && V.pruefziffer(bn.length === 12 ? "0" + bn : bn)) barcodeSuchen(bn.length === 12 ? "0" + bn : bn); else toast("Bitte alle Ziffern unter dem Strichcode eingeben"); break;

@@ -38,6 +38,7 @@ Gilt für jede neue Funktion. `tools/sicherheit-test.js` greift die App an (prä
 
 ## Bon und Einkaufsliste
 - `24e-bon-abgleich.js` merkt sich höchstens zwei geleerte Listen (`S.shopping.letzte`), sieben Tage lang: Schlüssel, Name, gebuchte Menge, abgehakt. Nie zusammen mit einem Laden.
+- Was heute vom Bon gebucht wurde, trägt den Zeitpunkt (`S.shopping.buch[…].b`), damit ein Barcode danach nicht doppelt zählt. Nach einem Tag bleibt nur „ja“.
 - Fingerabdruck eines Bons (`S.shopping.bons`, höchstens fünf): je Artikel eine Prüfzahl aus Ware, Anzahl und Betrag. Laden, Datum und Summe gehen nicht ein. Text und Foto vom Bon werden nicht gespeichert.
 - Aus einer Sicherung kommt beides nur durch `AbgleichKern.sauber`. Prüfung: `tests/abgleich.test.js`, `tools/bon-abgleich-test.js`.
 

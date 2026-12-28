@@ -20,6 +20,9 @@
   // Steht das hinter dem Lebensmittel, ist es ein anderes: „Milch Schokolade“, „Butter Keks“
   var FREMD = menge("schokolade schoko keks eis pudding suppe sauce soße chip chips riegel püree saft creme mark pulver drink getränk tee kuchen pizza brötchen stäbchen ketchup pesto dip aufstrich brotaufstrich bonbon waffel cracker brei kaffee essig öl likör shake");
   var EGAL = menge("bio frisch lose natur natürlich regional deutsch deutschland spanien italien holland niederlande klasse handelsklasse mild classic klassisch original premium fettarm haltbar halt länger länderfrisch und oder mit ohne von der die das aus art ca etwa packung packungen pack pck päckchen beutel netz bund schale becher tüte tetrapak stück stk st kg g gr ml cl l liter el tl prise fett groß klein mittelgroß reif fest neu ja rewe edeka penny lidl aldi milsani milbona gutbio alnatura dennree demeter bioland naturland weihenstephan bärenmarke landliebe barilla mutti dmbio taifun gut günstig beste wahl qs xl xxl m s");
+  // Güte und Herkunft ändern die Ware nicht: „Deutsche Markenbutter“ = „Butter“. „Griechischer Joghurt“, „Sauce holländisch“, „Italienische Kräuter“, „junge Zwiebeln“ schon
+  var GUETE = /^(?:dt|dtsch|irl|span|ital|franz|holl|österr|(?:deutsch|irisch|spanisch|italienisch|französisch|holländisch|niederländisch|österreichisch|dänisch|polnisch|belgisch|bayrisch|bayerisch|norddeutsch|süddeutsch|europäisch|marokkanisch|regional|heimisch|zart|kernig|fein|jung|rein|echt|edel|ausgesucht|ausgewählt|erlesen|traditionell|hochwertig|erntefrisch|marktfrisch|ofenfrisch)(?:e[rnsm]?)?|feinste[rnsm]?|beste[rnsm]?|schweizer|allgäuer|marken|qualität|qualitäts|markenqualität|güteklasse|spitzenqualität|land|bauern|hof|extra|herkunft)$/, NICHT = /sauce|soße|dressing|kräuter|joghurt|suppe|zwiebel|gewürz/;
+  function guete(l) { var eng = l.some(function (w) { return NICHT.test(w); }), o = l.map(function (w) { return w.replace(/^(?:bio|marken|qualitäts)(?=[a-zäöü]{4})/, "").replace(/^(?:land|bauern|edel|frisch)(?=(?:butter|milch|joghurt|brot|brötchen|eier|ei|schinken|leberwurst|salami|quark|sahne)$)/, ""); }), r = o.filter(function (w) { return !GUETE.test(w) || eng && !/^(?:dt|dtsch|deutsch|marken|qualität|land|bio)/.test(w); }); return r.length ? r : o; }
   var GRUPPE = je({ käse: "gouda emmentaler edamer cheddar tilsiter butterkäse bergkäse", pilz: "champignon pfifferling shiitake kräuterseitling", salat: "rucola lollo" });
   var TAG = 864e5;
 
@@ -34,8 +37,8 @@
   function worte(t) { t = String(t == null ? "" : t).slice(0, 120); if (merk[t]) return merk[t]; if (++merkZahl > 2000) { merk = Object.create(null); merkZahl = 1; } return merk[t] = zerlegen(t); }
   function zerlegen(t) {
     t = t.toLowerCase().normalize("NFC").replace(/@.*$/, "").replace(/suess/g, "süß").replace(/weiss/g, "weiß").replace(/ae/g, "ä").replace(/oe/g, "ö").replace(/(^|[^aeäq])ue/g, "$1ü").replace(/\(([^)]*)\)/g, function (_, x) { return /dose|getrocknet|glas/.test(x) ? " " + x + " " : " "; }).replace(/\d+(?:[.,]\d+)?\s*(?:x|kg|g|gr|ml|cl|l|liter|er|stk|stück|%)?(?![a-zäöüß])\.?/g, " ")
-      .replace(/kirschtom|cherry[\s-]?tom|cocktail[\s-]?tom/g, "kirschtom").replace(/tom\b\.?(?!aten)/g, "tomate").replace(/kart\b\.?/g, "kartoffel").replace(/\bgetr\b\.?/g, "getrocknet").replace(/\bh[\s-]?milch/g, "milch").replace(/\bhack\b/g, "hackfleisch").replace(/([a-zäöü]{3,})hack\b/g, "$1hackfleisch").replace(/\bspitz /g, "spitz");
-    return t.split(/[^a-zäöüßéèêàâîôç]+/).filter(Boolean).map(einzahl).filter(function (w) { return w.length > 1 && !EGAL[w]; });
+      .replace(/kirschtom|cherry[\s-]?tom|cocktail[\s-]?tom/g, "kirschtom").replace(/tom\b\.?(?!aten)/g, "tomate").replace(/kart\b\.?/g, "kartoffel").replace(/\bgetr\b\.?/g, "getrocknet").replace(/brustfilet/g, "brust").replace(/\bh[\s-]?milch/g, "milch").replace(/\bhack\b/g, "hackfleisch").replace(/([a-zäöü]{3,})hack\b/g, "$1hackfleisch").replace(/\bspitz /g, "spitz");
+    return guete(t.split(/[^a-zäöüßéèêàâîôç]+/).filter(Boolean)).map(einzahl).filter(function (w) { return w.length > 1 && !EGAL[w]; });
   }
   // „rispentomate“ → Grundwort tomate + rispen
   function vorne(w, kopf) { return w.length > kopf.length + 1 && w.slice(-kopf.length) === kopf ? w.slice(0, -kopf.length) : ""; }
@@ -60,7 +63,7 @@
   function wert(a, b) {
     var ka = schluessel(a.key), gleich = ka && ka === schluessel(b.key), zeile = a.zeile ? beziehung(a.zeile, b.name) : 0, max = 0, nie = false;
     if (!gleich && V && V.haushalt) { var ha = V.haushalt(a.name || a.key), hb = ha && V.haushalt(b.name || b.key); if (ha && hb && ha.key === hb.key) return 3; }
-    if (gleich) { var va = anders([a.zeile, a.name].join(" "), ka), vb = anders(b.name, ka); return va !== vb && !anders(ka, ka) ? 1 : 3; }
+    if (gleich) { var va = anders([a.zeile, a.name].join(" "), ka), vb = anders(b.name, ka); return va !== vb && !anders(ka, ka) || zeile === -1 ? 1 : 3; }
     if (ka && b.key && (ka === "dosentomaten") !== (schluessel(b.key) === "dosentomaten")) return 0; // Dose und frisch sind zwei Einkäufe
     var nn = a.name && b.name ? beziehung(a.name, b.name) : 0; if (nn > 1 && zeile !== -1) return nn;
     [[a.name, b.name], [a.key, b.key], [a.name, b.key], [a.key, b.name]].forEach(function (p) { var w = p[0] && p[1] ? beziehung(p[0], p[1]) : 0; if (w === -1) nie = true; max = Math.max(max, w); }); if (nie || zeile === -1) return 0;
@@ -95,7 +98,8 @@
   function bekannt(neu, alte) {
     var da = neu.map(function () { return false; }); (alte || []).forEach(function (p) {
       var g = neu.filter(function (h) { return p.indexOf(h) !== -1; }).length, lang = 0, n = Math.min(p.length, neu.length);
-      for (var l = 1; l <= n; l++) if (p.slice(-l).join() === neu.slice(0, l).join() || neu.slice(-l).join() === p.slice(0, l).join()) lang = l; // zweite Hälfte beginnt mit den letzten Zeilen der ersten
+      var passt = function (x, y) { var t = x.filter(function (h, i) { return h === y[i]; }).length; return t === x.length || x.length > 2 && t === x.length - 1; }; // eine Zeile darf anders gelesen sein
+      for (var l = 1; l <= n; l++) if (passt(p.slice(-l), neu.slice(0, l)) || passt(neu.slice(-l), p.slice(0, l))) lang = l; // zweite Hälfte beginnt mit den letzten Zeilen der ersten
       if (!(neu.length === 1 && p.length === 1 && g || g > 1 && (g >= neu.length * 0.7 || g >= p.length * 0.7) || lang && neu.length > 1 && p.length > 1)) return;
       neu.forEach(function (h, i) { if (p.indexOf(h) !== -1) da[i] = true; });
     }); return da;
@@ -104,7 +108,7 @@
   /** Gemerkte Listen, Buchungen und Fingerabdrücke aus Speicher oder Sicherung: nur bekannte Felder, höchstens zwei Listen, nach sieben Tagen vergessen. */
   function sauber(s, jetzt) {
     jetzt = jetzt || Date.now(); s = s && typeof s === "object" ? s : {}; var ob = function (x) { return x && typeof x === "object" && !Array.isArray(x); }, jung = function (t) { return t > jetzt - 7 * TAG && t < jetzt + TAG; }, text = function (x, n) { return typeof x === "string" ? x.replace(/\s+/g, " ").trim().slice(0, n) : ""; }, gramm = function (x) { return x > -1e5 && x < 1e5 ? Math.round(x) : 0; };
-    var o = { letzte: [], buch: {}, bons: [] }, eintrag = function (x) { var r = { n: text(x.n, 60), g: gramm(x.g), k: +x.k }; if (x.s) r.s = 1; if (x.b) r.b = 1; if (x.a) r.a = 1; if (x.o) r.o = 1; return r; };
+    var o = { letzte: [], buch: {}, bons: [] }, eintrag = function (x) { var r = { n: text(x.n, 60), g: gramm(x.g), k: +x.k }; if (x.s) r.s = 1; if (x.b) r.b = x.b > jetzt - TAG && x.b < jetzt + TAG ? +x.b : 1; if (x.a) r.a = 1; if (x.o) r.o = 1; return r; };
     (Array.isArray(s.letzte) ? s.letzte : []).filter(function (l) { return ob(l) && jung(l.at) && Array.isArray(l.p); }).slice(0, 2).forEach(function (l) {
       var p = l.p.slice(0, 200).filter(function (x) { return ob(x) && text(x.key, 80) && text(x.n, 60); }).map(function (x) { var r = eintrag(x); r.key = text(x.key, 80); r.ok = x.ok ? 1 : 0; if (!jung(r.k)) delete r.k; return r; }); if (p.length) o.letzte.push({ at: +l.at, p: p }); });
     if (ob(s.buch)) Object.keys(s.buch).slice(0, 500).forEach(function (k) { var x = s.buch[k]; if (k.length > 80 || k === "__proto__" || !ob(x) || !jung(x.k)) return; o.buch[k] = eintrag(x); if (ob(x.v) && jung(x.v.k)) o.buch[k].v = eintrag(x.v); });
