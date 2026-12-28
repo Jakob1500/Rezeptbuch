@@ -129,7 +129,7 @@
     }
     var looksIg = /Gefällt|Liked by|class="Caption"|Profil ansehen|View profile|Mehr auf Instagram ansehen|View more on Instagram/.test(text);
     var emb = looksIg ? K.parseInstagramEmbed(text) : null;
-    if (looksIg && !emb) {
+    if (looksIg && !emb && url) { // ohne Link ist es eine eingefügte Nachricht, in der nur „Gefällt“ steht
       // Instagram hat keine Beschreibung geliefert (privates Konto, Einbetten abgeschaltet, Anmeldeseite)
       setTimeout(function () { diagSheet("Instagram hat für diesen Beitrag keine Beschreibung herausgegeben (z. B. privates Konto oder Einbetten abgeschaltet). Tipp: Beschreibung in Instagram kopieren und unter „Hinzufügen“ einfügen.", text, "keine-beschreibung", { link: url }); }, 300);
       return true;

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Statische Prüfung einer Kurzbefehl-Datei (unsigniert): Variablen vor Gebrauch gesetzt, Ausgaben verweisen auf
 frühere Aktionen, Wenn/Ende-Paare vollständig, nur Aktionen aus dem erprobten Bestand."""
-import plistlib, sys
+import ctypes, ctypes.util, plistlib, sys
 ERPROBT = {"gettext", "setvariable", "text.match", "conditional", "url.expand", "getitemfromlist", "url", "downloadurl",
            "setclipboard", "notification", "getlastvideo", "date", "gettimebetweendates", "encodemedia", "deletephotos", "count"}
 # neu am 14.12.2026 (Blogweg), Feldnamen nach bestem Wissen – erst nach dem Test am iPhone zu ERPROBT verschieben
@@ -34,6 +34,18 @@ for i, a in enumerate(A):
             else: offen.pop()
     if k == "setvariable": gesetzt.add(p["WFVariableName"])
     if "UUID" in p: uuids[p["UUID"]] = i
+# Echte ICU (die Regex-Maschine des iPhones) übersetzt jedes Muster, wenn sie auf dem Rechner liegt
+lib = ctypes.util.find_library("icui18n"); icu = None
+if lib:
+    v = lib.split(".so.")[-1].split(".")[0]; icu = getattr(ctypes.CDLL(lib), "uregex_open_" + v, None)
+for i, a in enumerate(A):
+    for feld in ("WFMatchTextPattern", "WFReplaceTextFind"):
+        m = a["WFWorkflowActionParameters"].get(feld)
+        if not icu or not isinstance(m, str): continue
+        icu.restype = ctypes.c_void_p; roh = m.encode("utf-16-le"); st = ctypes.c_int(0); icu(ctypes.create_string_buffer(roh + b"\0\0"), len(roh) // 2, 2, None, ctypes.byref(st))
+        if st.value > 0: fehler.append(f"{i}: Muster gilt nicht in ICU (Fehler {st.value}): {m[:120]}")
+if "naechste" in sys.argv[1] and d.get("WFWorkflowName") != "In die Kombüse": fehler.append("WFWorkflowName fehlt oder passt nicht zum Namen in der App")
+if not icu: print("   (ICU nicht gefunden, Muster nur mit JavaScript geprüft)")
 if offen: fehler.append(f"{len(offen)} Wenn-Blöcke nicht geschlossen")
 print(f"{sys.argv[1]}: {len(A)} Aktionen, {len(fehler)} Fehler, {len(hinweise)} neue Aktionen"); [print("  ", f) for f in fehler]; [print("   (neu)", h) for h in hinweise]
 sys.exit(1 if fehler else 0)
