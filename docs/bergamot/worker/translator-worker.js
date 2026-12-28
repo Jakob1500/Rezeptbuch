@@ -1,3 +1,4 @@
+if (typeof WorkerGlobalScope !== "undefined") importScripts("werk-schutz.js"); // Kombüse: sperrt das Netz, siehe app/werk-schutz.js
 /**
  * Wrapper around the dirty bits of Bergamot's WASM bindings.
  */
