@@ -667,7 +667,7 @@ button, summary { -webkit-user-select: none; user-select: none; -webkit-touch-ca
 .stimme { max-width: 640px; width: 100%; min-width: 0; margin: 0 auto; display: grid; gap: 8px; padding-bottom: 10px; max-height: 46vh; overflow-y: auto; overscroll-behavior: contain; }
 .stimmeleiste { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-block: 4px; } .stimmeleiste::-webkit-scrollbar { display: none; }
 .stimmeleiste .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; } .stimmeleiste .chip svg { width: 18px; height: 18px; }
-.stimmeleiste [data-k="still"] { position: sticky; left: 0; z-index: 1; }
+.stimmeleiste [data-k="still"] { position: sticky; left: 0; z-index: 1; flex: none; box-shadow: 0 0 0 8px var(--bg), -12px 0 0 8px var(--bg); }
 .stimmestatus { margin: 0; color: var(--muted); max-height: 24vh; overflow-y: auto; } .stimmehilfe { display: grid; gap: 4px; max-height: 26vh; overflow-y: auto; } .stimmehilfe p { margin: 0; font-size: .95rem; }
 /* Laden-Modus */
 .laden .body { gap: 26px; } .laden section { display: grid; } .laden .stephead { margin: 0 0 4px; }
