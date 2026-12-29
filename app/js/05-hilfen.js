@@ -226,9 +226,9 @@
   var UNIT_TEXT = { "Stk": "", "Pck": "Pck.", "Msp": "Msp.", "Messlöffel": "Messl." };
   // Mehrzahl bei Stück-Einheiten: „2 Zehen“, „3 Scheiben“, „2 Dosen“ (12.12.2026)
   // „1.000“, „1,5“, „1/2“, „1½“, „200 g“ → Zahl; alles andere null, nie geraten
-  function zahlLesen(t) {
+  function zahlLesen(t, komma) { // komma: Feld in kg oder l, dort ist „1.250“ eins Komma zwei fünf
     t = String(t).trim().replace(/\s*(?:g|ml|gramm|milliliter|stück|stk\.?)$/i, ""); var B = { "½": 0.5, "¼": 0.25, "¾": 0.75, "⅓": 1 / 3, "⅔": 2 / 3 }, m;
-    if (/^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(t)) return parseFloat(t.replace(/\./g, "").replace(",", ".")); if (/^\d*[.,]?\d+$/.test(t)) return parseFloat(t.replace(",", "."));
+    if (!komma && /^[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?$/.test(t)) return parseFloat(t.replace(/\./g, "").replace(",", ".")); if (/^\d*[.,]?\d+$/.test(t)) return parseFloat(t.replace(",", "."));
     if ((m = t.match(/^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/)) && +m[3]) return (+m[1] || 0) + m[2] / m[3]; if ((m = t.match(/^(\d*)\s*([½¼¾⅓⅔])$/))) return (+m[1] || 0) + B[m[2]]; return null;
   }
   function unitText(u, q) { if (q != null && q > 1 && K.EINHEIT_MEHRZAHL[u]) return K.EINHEIT_MEHRZAHL[u]; return Object.prototype.hasOwnProperty.call(UNIT_TEXT, u) ? UNIT_TEXT[u] : (u || ""); }

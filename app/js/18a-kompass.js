@@ -27,7 +27,7 @@
   function kpDarf(id) { return kpAn() && !!S.recipes[id] && !(esser(id) === "kind" && !S.prefs.kindKompass); }
   function kpKochen(id, t) {
     if (!kpDarf(id)) return; var k = kpDaten(), grenze = Date.now() - 400 * 864e5, da = fnAn("vorrat") ? null : k.l.filter(function (x) { return !x.k && x.id === id && tagKey(new Date(x.t)) === tagKey(new Date(t)); })[0];
-    if (da) { da.k = 1; save("kompass"); return; } // ohne Vorrat: im Kompass schon gewählt und angepasst, „Gekocht“ meint dasselbe Mal
+    if (da) { da.k = 1; save("kompass"); return -1; } // ohne Vorrat: im Kompass schon gewählt und angepasst, „Gekocht“ meint dasselbe Mal
     k.l = k.l.filter(function (x) { return x.t > grenze; }); while (teEintrag(t)) t++; k.l.push(kpEintrag(id, t)); save("kompass"); return t;
   }
   function kpAuswertung() { return KP.auswertung(kpDaten().l, kpOpt()); }

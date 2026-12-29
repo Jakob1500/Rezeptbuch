@@ -62,13 +62,13 @@
     if (!x) return; z.sagt = "";
     if (a === "an-auf") z.auf = z.auf === n || x.aus ? null : n; if (a === "an-haken") { x.aus = !x.aus; z.auf = null; }
     if (a === "an-plus" || a === "an-minus") {
-      var u = (x.neuU != null ? x.neuU : x.i.unit) || "", ohne = x.q == null && !u, q = x.q || 0, s = ohne || /^(?:g|ml)$/.test(u) ? q > 100 || q === 100 && a === "an-plus" ? 50 : 10 : /^(?:kg|l)$/.test(u) ? 0.1 : /^(?:cl)$/.test(u) ? 1 : q > 1 || q === 1 && a === "an-plus" ? 1 : 0.5;
+      var u = (x.neuU != null ? x.neuU : x.i.unit) || "", ohne = x.q == null && !u, q = x.q || 0, s = ohne || /^(?:g|ml)$/.test(u) ? q > 100 || q === 100 && a === "an-plus" ? 50 : 10 : /^(?:kg|l)$/.test(u) ? 0.1 : /^(?:cl)$/.test(u) ? 1 : (a === "an-plus" ? q >= 1 : q >= 1.5) ? 1 : 0.5;
       if (a === "an-minus" && x.q0 == null && !x.dazu && q <= s) { x.q = null; x.neuU = null; } else anSetzen(x, Math.max(s, Math.round((a === "an-plus" ? q + s : q - s) * 100) / 100), ohne ? "g" : null);
     }
     anNeu(); var w = $('#layer [data-a="' + a + '"][data-n="' + n + '"]'); if (w) try { w.focus({ preventScroll: true }); } catch (e) { /* egal */ }
   }
   function anMengeLesen(feld) {
-    var x = UI.an && anAlle()[+feld.dataset.n], t = String(feld.value).trim(), w = zahlLesen(t); if (!x) return; if (w == null || w > 20000) { anNeu(); return; } if (x.q != null && fmtKomma(x.q) === fmtKomma(w)) return;
+    var x = UI.an && anAlle()[+feld.dataset.n], t = String(feld.value).trim(), w = zahlLesen(t, x && /^(?:kg|l)$/.test((x.neuU != null ? x.neuU : x.i.unit) || "")); if (!x) return; if (w == null || w > 20000) { anNeu(); return; } if (x.q != null && fmtKomma(x.q) === fmtKomma(w)) return;
     if (w === 0) x.aus = true; else anSetzen(x, w, x.q == null && !(x.neuU || x.i.unit) ? "g" : null); UI.an.sagt = ""; anNeu();
   }
   document.addEventListener("change", function (ev) { if (ev.target.id === "an-menge") anMengeLesen(ev.target); });

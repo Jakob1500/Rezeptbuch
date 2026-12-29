@@ -40,11 +40,13 @@
     if (x && x.kb) { if (!teEintrag(x.kb.t)) { x.kb.t = 0; teAufnehmen(x); } UI.kb = Object.assign(JSON.parse(JSON.stringify(x.kb)), { id: id, at: x.at, auf: null, sagt: "", weiter: function () { toast("Gespeichert"); } }); UI.kb.vorrat = UI.kb.vorrat && fnAn("vorrat"); if (!UI.kb.vorrat && !UI.kb.t) { UI.kb = null; return false; } kbZeigen(); return true; }
     var k = !t && kpAn() && kpHeuteListe(kpDaten()).filter(function (y) { return y.k && y.id === id; }).pop(); if (k) { teAnpassen(k.t); return true; } return false;
   }
+  function teNurGewaehlt(id, at) { kpDaten().l.forEach(function (y) { if (y.k && y.id === id && tagKey(new Date(y.t)) === tagKey(new Date(at))) delete y.k; }); save("kompass"); }
   function teHeute(id) { var e = S.recipes[id]; return !!(e && e.lastCooked && relDay(e.lastCooked) === "heute"); }
   // „Fertig gekocht“, aber heute steht es schon da: nicht still doppelt abziehen
   function teFertig(id, weiter) {
-    if (!teHeute(id) || !buFinden(id, S.recipes[id].lastCooked)) { var erg = gekochtEintragen(id); endCook(); render(); kochBilanz(id, erg, weiter); return true; }
-    UI.noch = { id: id, port: kochPortionen(id), weiter: weiter }; endCook(); render(); sheet('<h2>Heute schon eingetragen</h2><div class="group">' + teZeileKnopf("kp-mahl-alt", id, "check", "Das war dasselbe Mal", "Mengen ansehen und anpassen") + teZeileKnopf("kp-mahl-noch", id, "flame", "Noch einmal gekocht", "Zutaten gehen noch einmal vom Vorrat ab") + '</div>'); UI.beiZu = function () { UI.noch = null; }; return false;
+    if (!teHeute(id) && !(Date.now() - (S.recipes[id].lastCooked || 0) < 6 * 36e5)) { // auch über Mitternacht
+      var erg = gekochtEintragen(id); endCook(); render(); kochBilanz(id, erg, weiter); return true; }
+    UI.noch = { id: id, port: kochPortionen(id), weiter: weiter }; endCook(); render(); sheet('<h2>Schon eingetragen</h2><div class="group">' + teZeileKnopf("kp-mahl-alt", id, "check", "Das war dasselbe Mal", buFinden(id, S.recipes[id].lastCooked) ? "Mengen ansehen und anpassen" : "Nichts wird noch einmal abgezogen") + teZeileKnopf("kp-mahl-noch", id, "flame", "Noch einmal gekocht", "Zutaten gehen noch einmal vom Vorrat ab") + '</div>'); UI.beiZu = function () { UI.noch = null; }; return false;
   }
   function teNochmal(id) { var o = UI.noch || { weiter: function () {} }, erg = gekochtEintragen(id); UI.noch = null; render(); kochBilanz(id, erg, o.weiter); }
   // Nur der Kompass: Reste, auswärts gegessen, oder ein älterer Eintrag. Mengen für eine Portion

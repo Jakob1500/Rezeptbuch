@@ -2,7 +2,7 @@
   // UI.kb = { id, port, posten: aus kochabzug-kern.js (aus = nicht verwendet), rez: { gewürz: 1 } aus dem Rezept, erg: was gebucht ist, war, auf: offene Zeile, sagt, weiter }
   // Gelernt wird nur, womit gewürzt wurde, erst nach „Passt“ und nur in S.meta.wuerze: nie im Gelernten, nie im Protokoll, nie in geteilten Links
   function kbAnlegen(id, erg, t) { // gleich beim Eintragen, solange die Portionen vom Kochmodus noch gelten
-    var r = S.recipes[id].recipe, port = kochPortionen(id), vorrat = !!(erg && erg.posten && Object.keys(S.pantry).length), kb = { id: id, port: port, p: 1, t: t, vorrat: vorrat, schon: !!(erg && erg.schon), rez: {}, wuerz: [], basis: teBasis(r), posten: vorrat ? erg.posten : KA.planen({}, r.ingredients, r.servings ? port / r.servings : 1, NW, Date.now(), { port: port, alle: true }) };
+    var r = S.recipes[id].recipe, port = erg && erg.port || kochPortionen(id), vorrat = !!(erg && erg.posten && Object.keys(S.pantry).length), kb = { id: id, port: port, p: 1, t: t, vorrat: vorrat, schon: !!(erg && erg.schon), rez: {}, wuerz: [], basis: teBasis(r), posten: vorrat ? erg.posten : KA.planen({}, r.ingredients, r.servings ? port / r.servings : 1, NW, Date.now(), { port: port, alle: true }) };
     kb.posten.forEach(function (p) { p.g0 = p.g; if (p.dauer) kb.rez[p.key] = 1; }); return kb;
   }
   function kochBilanz(id, erg, weiter) {
@@ -13,10 +13,12 @@
     var vor = kb.wuerz.filter(function (w) { return w.an; }); vor.forEach(function (w) { kb.posten.push(kbDauer(w.key, w.name)); }); if (vor.length) kbBuchen(); else teMerken(kb, kb.at); kbZeigen();
   }
   function kbDauer(key, name) { var e = S.pantry[key] || {}; return { name: name, key: key, gang: e.gang || "Gewürze, Öle & Saucen", dauer: true, etwa: true, g: KA.dauerWert(key)[2] * UI.kb.port }; }
-  // Die alte Buchung zurück, dann die Posten neu abziehen: So stimmt es auch nach der fünften Änderung und wenn inzwischen eingekauft oder anderes gekocht wurde
+  // Nur was sich geändert hat: alter Abzug zurück, neuer ab. So stimmt es auch nach der fünften Änderung und wenn inzwischen eingekauft oder anderes gekocht wurde
   function kbBuchen() {
-    var kb = UI.kb, x = kb.vorrat && buFinden(kb.id, kb.at); teSchreiben(kb); if (!x) { teMerken(kb, kb.at); return; } buRueck(S.pantry, x); S.meta.verschoben = (S.meta.verschoben || []).filter(function (v) { return !(v.w === "koch" && v.k in x.vorher); });
-    var erg = KA.abziehen(S.pantry, kb.posten, Date.now()); kochLeer(erg); abgezogenMerken(kb.id, erg, null, x); teMerken(kb, kb.at); save("pantry"); save("meta");
+    var kb = UI.kb, x = kb.vorrat && buFinden(kb.id, kb.at); teSchreiben(kb); if (!x) { teMerken(kb, kb.at); return; }
+    var je = function (l) { var m = {}; l.forEach(function (p) { if (p.key && !p.aus) m[p.key] = (m[p.key] || 0) + (p.g || 0); }); return m; }, alt = je((x.kb || {}).posten || []), neu = je(kb.posten), l = Object.keys(Object.assign({}, alt, neu)).filter(function (k) { return alt[k] !== neu[k] && !buHand(S.pantry[k], x.at); });
+    buRueck(S.pantry, x, l); S.meta.verschoben = (S.meta.verschoben || []).filter(function (v) { return !(v.w === "koch" && l.indexOf(v.k) !== -1); }); l.forEach(function (k) { delete x.vorher[k]; delete x.nach[k]; delete x.ab[k]; delete x.an[k]; });
+    var erg = KA.abziehen(S.pantry, kb.posten.filter(function (p) { return l.indexOf(p.key) !== -1; }), Date.now()); kochLeer(erg); buNehmen(x, erg); teMerken(kb, kb.at); save("pantry"); save("meta");
   }
   function kbMenge(p, g) { // „2 Stück“, „250 g“, „ca. 125 g“
     var e = S.pantry[p.key] || {}; return V.stueckText(e, g) && Math.abs(g / e.stk * 4 % 1) < 0.02 ? V.stueckText(e, g) : (p.etwa ? "ca. " : "") + mengeKurz(p.etwa && g >= 100 ? Math.round(g / 10) * 10 : Math.max(1, Math.round(g)), p.gang, p.name);
