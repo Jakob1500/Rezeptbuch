@@ -46,11 +46,20 @@
     l.forEach(function (x) { if (!x.w || x.w[feld] == null) return; summe += x.w[feld]; if (nach === "gericht") { dazu(name(x), x.w[feld]); da += x.w[feld]; } else (x.z || []).forEach(function (y) { if (y[2] && y[2][n] > 0) { dazu(y[0], y[2][n] * (x.p || 1), y[1] * (x.p || 1)); da += y[2][n] * (x.p || 1); } }); });
     return { l: Object.keys(m).map(function (k) { return m[k]; }).filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.v - a.v; }), summe: Math.max(summe, da), offen: summe > da * 1.03 ? summe - da : 0 };
   }
+  /** Dasselbe Mal, Reste oder neu gekocht? Die App entscheidet, statt zu fragen (Jakob, 29.12.2026). o = { jetzt, zuletzt, beginn (Kochmodus seit) oder 0, minuten (laut Rezept),
+   *  gekocht (Kochmodus zu Ende), essen („Was gab es?“), heute, reste (vom letzten Mal müsste noch etwas da sein), reicht (Zutaten sind im Vorrat) } */
+  function malArt(o) {
+    var STD = 36e5, her = o.zuletzt ? o.jetzt - o.zuletzt : Infinity;
+    if (o.zuletzt && (o.beginn && o.zuletzt >= o.beginn || her < Math.max(3 * STD, 2 * (o.minuten || 0) * 6e4 + STD))) return "gleich";
+    if (o.gekocht) return "neu"; // Schritt für Schritt durchgekocht
+    if (o.essen) return o.heute || o.reste && her < 72 * STD || !o.reicht ? "rest" : "neu";
+    return o.reste && her < 72 * STD && !o.reicht ? "rest" : "neu";
+  }
   /** Von außen (Sicherung): nur Zeilen in der erwarteten Form */
   function sauber(z) {
     if (!Array.isArray(z)) return null; var zahl = function (v, max) { v = +v; return isFinite(v) && v >= 0 && v < max ? v : 0; };
     return z.slice(0, 80).filter(function (l) { return Array.isArray(l) && typeof l[0] === "string" && l[0]; }).map(function (l) { var x = [l[0].slice(0, 60), zahl(l[1], 1e5), Array.isArray(l[2]) ? FELDER.map(function (k, n) { return zahl(l[2][n], 1e5); }) : 0]; if (l[3]) x.push(1); return x; });
   }
-  var api = { FELDER: FELDER, teller: teller, zeile: zeile, ausZeilen: ausZeilen, voll: voll, summe: summe, zeitraum: zeitraum, stand: stand, quellen: quellen, sauber: sauber };
+  var api = { FELDER: FELDER, teller: teller, zeile: zeile, ausZeilen: ausZeilen, voll: voll, summe: summe, zeitraum: zeitraum, stand: stand, quellen: quellen, malArt: malArt, sauber: sauber };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.TellerKern = api;
 })(typeof window !== "undefined" ? window : globalThis);

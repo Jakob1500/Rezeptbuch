@@ -42,13 +42,24 @@
   }
   function teNurGewaehlt(id, at) { kpDaten().l.forEach(function (y) { if (y.k && y.id === id && tagKey(new Date(y.t)) === tagKey(new Date(at))) delete y.k; }); save("kompass"); }
   function teHeute(id) { var e = S.recipes[id]; return !!(e && e.lastCooked && relDay(e.lastCooked) === "heute"); }
-  // „Fertig gekocht“, aber heute steht es schon da: nicht still doppelt abziehen
-  function teFertig(id, weiter) {
-    if (!teHeute(id) && !(Date.now() - (S.recipes[id].lastCooked || 0) < 6 * 36e5)) { // auch über Mitternacht
-      var erg = gekochtEintragen(id); endCook(); render(); kochBilanz(id, erg, weiter); return true; }
-    UI.noch = { id: id, port: kochPortionen(id), weiter: weiter }; endCook(); render(); sheet('<h2>Schon eingetragen</h2><div class="group">' + teZeileKnopf("kp-mahl-alt", id, "check", "Das war dasselbe Mal", buFinden(id, S.recipes[id].lastCooked) ? "Mengen ansehen und anpassen" : "Nichts wird noch einmal abgezogen") + teZeileKnopf("kp-mahl-noch", id, "flame", "Noch einmal gekocht", "Zutaten gehen noch einmal vom Vorrat ab") + '</div>'); UI.beiZu = function () { UI.noch = null; }; return false;
+  // Dasselbe Mal, Reste oder neu? Aus Zeit, Kochmodus, Portionen und Vorrat (TE.malArt)
+  function teArt(id, o) {
+    var e = S.recipes[id], r = e.recipe, zu = e.lastCooked || 0, port = kochPortionen(id), x = buFinden(id, zu), topf = x && x.kb && x.kb.port || port, gegessen = kpAn() ? kpDaten().l.filter(function (y) { return y.id === id && y.t >= zu; }).length : 1;
+    return TE.malArt(Object.assign({ jetzt: Date.now(), zuletzt: zu, minuten: r.timeOvernight ? 0 : r.timeTotal || 0, heute: teHeute(id), reste: !!zu && topf > haushaltPortionen() * Math.max(1, gegessen), reicht: teReicht(id, port) }, o));
   }
-  function teNochmal(id) { var o = UI.noch || { weiter: function () {} }, erg = gekochtEintragen(id); UI.noch = null; render(); kochBilanz(id, erg, o.weiter); }
+  // Ist genug da, um es zu kochen? Ohne geführten Vorrat weiß die App es nicht, dann zählt es als ja
+  function teReicht(id, port) {
+    if (!fnAn("vorrat") || !Object.keys(S.pantry).some(function (k) { return S.pantry[k].have; })) return true;
+    var r = S.recipes[id].recipe, l = KA.planen(S.pantry, r.ingredients, r.servings ? port / r.servings : 1, NW, Date.now(), { port: port, alle: true }).filter(function (p) { return !p.dauer && !p.still && !p.aus && !teWasser(p.name); });
+    return !l.length || l.filter(function (p) { return p.key; }).length >= l.length / 2;
+  }
+  // Kochmodus zu Ende
+  function teFertig(id, weiter) {
+    var art = teArt(id, { gekocht: true, beginn: UI.cook && UI.cook.start || 0 }), port = kochPortionen(id); endCook();
+    if (art === "neu") { UI.noch = { id: id, port: port, weiter: weiter }; teNochmal(id); return; }
+    render(); weiter(); toastZurueck("Stand schon da, nichts doppelt abgezogen", function () { UI.noch = { id: id, port: port, weiter: weiter }; teNochmal(id); }, "Noch einmal gekocht");
+  }
+  function teNochmal(id) { var o = UI.noch, erg = gekochtEintragen(id); UI.noch = null; render(); kochBilanz(id, erg, o.weiter); }
   // Nur der Kompass: Reste, auswärts gegessen, oder ein älterer Eintrag. Mengen für eine Portion
   function teAnpassen(t, neu) {
     var x = teEintrag(t), r = x && x.id && S.recipes[x.id] && S.recipes[x.id].recipe, p = x && x.p || 1; if (!x) return;
@@ -59,18 +70,18 @@
     kbZeigen();
   }
   // ---- Kompass, „Was gab es?“, eigenes Rezept angetippt
-  function teZeileKnopf(a, id, i, t, s) { return '<button class="row" data-a="' + a + '" data-id="' + esc(id) + '">' + ic(i) + '<span class="main"><span class="title">' + t + '</span><span class="sub">' + s + '</span></span>' + ic("chev", "chev") + '</button>'; }
   function teWahl(id) {
-    var e = S.recipes[id], m = UI.kpMahl, heute = teHeute(id), zeile = function (a, i, t, s) { return teZeileKnopf(a, id, i, t, s); }; if (!e || !m) return;
-    if (!heute && (!fnAn("vorrat") || /\bgestern\b/i.test(m.q))) { teReste(id); return; }
-    sheet('<h2>' + esc(titleOf(e)) + '</h2><div class="group">' + (heute ? zeile("kp-mahl-alt", "edit", "Eintrag von heute anpassen", "Steht schon als gekocht drin") + zeile("kp-mahl-rest", "plus", "Noch einmal davon gegessen", "Der Vorrat bleibt, wie er ist") :
-      zeile("kp-mahl-frisch", "flame", "Frisch gekocht", "Zutaten gehen vom Vorrat ab") + zeile("kp-mahl-rest", "clock", "Reste oder woanders gegessen", "Der Vorrat bleibt, wie er ist")) + '</div><button class="btn soft" data-a="close-sheet">Abbrechen</button>');
+    var m = UI.kpMahl; if (!S.recipes[id] || !m) return; if (/\bgestern\b/i.test(m.q)) { teReste(id); return; }
+    var art = teArt(id, { essen: true });
+    if (art === "gleich" && teWieder(id)) { UI.kpMahl = null; toastZurueck("Steht schon da", function () { UI.kb = null; UI.kpMahl = m; teReste(id); }, "Noch einmal gegessen"); }
+    else if (art === "neu" && fnAn("vorrat")) teFrisch(id); else teReste(id);
   }
   function teFrisch(id) {
-    var m = UI.kpMahl, erg = gekochtEintragen(id), bu = buFinden(id, S.recipes[id].lastCooked), x = bu && bu.kb && teEintrag(bu.kb.t); UI.kpMahl = null; if (x && m) { x.m = m.m; save("kompass"); } render(); kochBilanz(id, erg, function () { fotoFrage(id); });
+    var m = UI.kpMahl, erg = gekochtEintragen(id, false, 0, { knopf: "Nur gegessen", fn: function () { UI.kpMahl = m; teReste(id); } }), bu = buFinden(id, S.recipes[id].lastCooked), x = bu && bu.kb && teEintrag(bu.kb.t); UI.kpMahl = null; if (x && m) { x.m = m.m; save("kompass"); } render(); kochBilanz(id, erg, function () { fotoFrage(id); });
   }
   function teReste(id) {
     var m = UI.kpMahl, k = kpDaten(), zur = standMerken(["kompass"]), t = Date.now(); if (!m) return; if (/\bgestern\b/i.test(m.q)) { var g = new Date(); g.setDate(g.getDate() - 1); t = g.getTime(); }
     while (teEintrag(t)) t++; var x = kpEintrag(id, t); delete x.k; x.m = m.m; k.l.push(x); save("kompass"); UI.kpMahl = null; render(); teAnpassen(t, true);
-    setTimeout(function () { toastZurueck(tagKey(new Date(t)) === tagKey(new Date()) ? "Eingetragen" : "Für gestern eingetragen", function () { if (UI.kb && UI.kb.t === t) { UI.kb = null; closeSheet(); } zur(); }); }, 400);
+    var weg = function () { if (UI.kb && UI.kb.t === t) { UI.kb = null; closeSheet(); } zur(); }, heute = tagKey(new Date(t)) === tagKey(new Date());
+    setTimeout(function () { if (heute && fnAn("vorrat")) toastZurueck("Eingetragen, Vorrat bleibt", function () { weg(); UI.kpMahl = m; teFrisch(id); }, "Frisch gekocht"); else toastZurueck(heute ? "Eingetragen" : "Für gestern eingetragen", weg); }, 400);
   }

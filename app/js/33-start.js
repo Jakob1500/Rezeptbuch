@@ -4,7 +4,7 @@
   if (fremdDrin) { document.body.textContent = "Bitte öffne die Kombüse direkt."; return; }
   dbOpen().then(function () {
     return Promise.all(["fotos", "recipes", "pantry", "shopping", "follow", "zuord", "meta", "prefs", "lernen", "plan", "listen", "konto", "kompass", "preise"].concat(TESTPROTOKOLL ? ["protokoll"] : []).map(function (k) { return dbGet(k).then(function (v) { if (v) S[k] = (k === "meta" || k === "prefs") ? Object.assign(S[k], v) : v; }); }));
-  }).then(function () {
+  }).then(safariWeiter).then(function () {
     speicherHeilen(); if (listeAufraeumen()) save("shopping");
     if (((S.lernen || {}).fehler || []).filter(fehlerSauber).length) save("lernen");
     if (Object.keys(S.pantry).filter(function (k) { var e = S.pantry[k]; if (!e || !("laden" in e)) return false; ladenVonMerken(k, e.laden); return delete e.laden; }).length) save("pantry"); // Der Laden steht getrennt vom Kaufzeitpunkt (28.12.2026)

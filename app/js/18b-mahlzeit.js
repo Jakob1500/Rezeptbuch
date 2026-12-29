@@ -10,8 +10,15 @@
     var m = UI.kpMahl = UI.kpMahl || kpMahlNeu();
     sheet('<h2>Was gab es?</h2><div class="seg" role="group" aria-label="Mahlzeit">' + KP_MAHL.map(function (x) { return '<button data-a="kp-mahl-m" data-v="' + x[0] + '" aria-pressed="' + (m.m === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>' +
       '<div class="kpwas"><input class="input" id="kp-was" aria-label="Was gab es?" value="' + esc(m.q) + '" placeholder="Zum Beispiel Haferflocken mit Apfel" maxlength="200" autocomplete="off" enterkeyhint="done"><button class="iconbtn" data-a="kp-mahl-ton" aria-label="Sprechen statt tippen">' + ic("mikro") + '</button></div><div id="kp-treffer">' + kpTreffer(m) + '</div>' +
-      '<section class="sec"><div class="sec-head"><h2>Oder antippen</h2></div><div class="wrapchips">' + KP_WAHL.map(function (g) { return '<button class="chip' + (m.g[g] ? " on" : "") + '" data-a="kp-mahl-g" data-g="' + g + '" aria-pressed="' + !!m.g[g] + '">' + esc(KP.GRUPPEN[g][0]) + '</button>'; }).join("") + '</div></section>' +
+      '' + kpKacheln(m) + 
       '<button class="btn accent" data-a="kp-mahl-ok">Eintragen</button><button class="btn soft" data-a="close-sheet">Abbrechen</button>');
+  }
+  // Kacheln nach Ernährung: Was man nicht isst, steht nicht da. Eintippen geht trotzdem
+  function kpKacheln(m) {
+    var ohne = { vegan: ["milch", "ei", "fisch", "fleisch", "wurst"], vegetarisch: ["fisch", "fleisch", "wurst"], pescetarisch: ["fleisch", "wurst"] }[S.prefs.diet] || [];
+    return KP_WAHL.map(function (b) {
+      return '<section class="sec kpwahl" role="group" aria-label="' + b[0] + '"><h3>' + b[0] + '</h3><div>' + b[1].filter(function (g) { return ohne.indexOf(g) === -1 || m.g[g]; }).map(function (g) { return '<button data-a="kp-mahl-g" data-g="' + g + '" aria-pressed="' + !!m.g[g] + '">' + kpGruppenBild(g) + '<span>' + KP_KURZ[g] + '</span>' + (m.g[g] ? '<i aria-hidden="true">' + ic("check") + '</i>' : '') + '</button>'; }).join("") + '</div></section>';
+    }).join("");
   }
   function kpTreffer(m) {
     var q = m.q.toLowerCase().replace(/(^|[^a-zäöüß])(?:gestern|heute)(?![a-zäöüß])/g, "$1").trim(), l = entries().filter(function (e) { return !e.example && (!q || titleOf(e).toLowerCase().indexOf(q) !== -1); }).sort(function (a, b) { return (b.lastCooked || 0) - (a.lastCooked || 0); }).slice(0, q ? 3 : 2), v = kpVerstehen(m);
@@ -22,13 +29,12 @@
   function kpTrefferNeu() { var z = $("#kp-treffer"); if (z && UI.kpMahl) z.innerHTML = kpTreffer(UI.kpMahl); }
   document.addEventListener("input", function (ev) { if (ev.target.id !== "kp-was" || !UI.kpMahl) return; UI.kpMahl.q = ev.target.value.slice(0, 200); kpTrefferNeu(); });
   function kpMahlKlick(a, el, k, id) {
-    if (a === "kp-mahl-alt") { UI.kpMahl = null; UI.noch = null; if (!teWieder(id)) closeSheet(); return; } if (a === "kp-mahl-noch") { teNochmal(id); return; }
     var m = UI.kpMahl, n = el.dataset.n; if (a === "kp-mahl") { UI.kpMahl = null; kpMahlSheet(); return; } if (a === "kp-mahl-vorrat") { kpVorratAb(); return; } if (a === "kp-mahl-v") { var v = UI.kpVorrat && UI.kpVorrat[+n]; if (v) { v.an = !v.an; el.setAttribute("aria-pressed", v.an); el.classList.toggle("on", v.an); } return; } if (!m) return;
     if (a === "kp-mahl-m") { m.m = el.dataset.v; m.fest = true; kpBleib(kpMahlSheet); }
     else if (a === "kp-mahl-g") { var g = el.dataset.g; if (m.g[g]) delete m.g[g]; else m.g[g] = 1; kpBleib(kpMahlSheet); }
     else if (a === "kp-mahl-x") { m.nein[n] = 1; kpTrefferNeu(); } else if (a === "kp-mahl-ja") { m.ja[n] = 1; kpTrefferNeu(); } else if (a === "kp-mahl-nein") { m.nein[n] = 2; kpTrefferNeu(); }
     else if (a === "kp-mahl-ton") sprStart(function (t) { if (UI.kpMahl !== m) return; m.q = t.slice(0, 200); m.nein = {}; m.ja = {}; var w = kpVerstehen(m); if (w.m) m.m = w.m; kpMahlSheet(); });
-    else if (a === "kp-mahl-r") teWahl(id); else if (a === "kp-mahl-rest") teReste(id); else if (a === "kp-mahl-frisch") teFrisch(id); 
+    else if (a === "kp-mahl-r") teWahl(id);
     else if (a === "kp-mahl-ok") {
       var e = kpVerstehen(m).an, gr = Object.keys(m.g), o = {}, dazu = function (y) { o[y] = Math.max(o[y] || 0, KP_PORTION[y] || KP.GRUPPEN[y][1]); if (y === "vollkorn") dazu("getreide"); }; if (!gr.length && !m.q.trim()) { toast("Schreib kurz, was es gab, oder tippe an, was drin war"); return; }
       var gesagt = kpVerstehen(m).m, t = Date.now(); if (gesagt && !m.fest) m.m = gesagt; if (/\bgestern\b/i.test(m.q)) t -= 864e5; gr.forEach(dazu); e.forEach(function (y) { y.g.forEach(dazu); }); kpFertig(k, { t: t, n: (m.q.trim() || gr.map(function (y) { return KP.GRUPPEN[y][0]; }).join(", ")).slice(0, 120), m: m.m, g: o }, e);

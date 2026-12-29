@@ -10,12 +10,8 @@
    "merkmal": "Änderungen gehen auch in den Kompass."
   },
   {
-   "name": "Kompass, „Zahlen“: Tag, Woche, vier Wochen, bis zur einzelnen Zutat (unten im Kompass einschalten)",
+   "name": "Kompass, „Statistik“: Tag, Woche, vier Wochen, bis zur einzelnen Zutat (unten im Kompass einschalten)",
    "merkmal": "Nach Tag, Gericht und Zutat"
-  },
-  {
-   "name": "Gericht fotografieren (Plus, „Gericht fotografieren“)",
-   "merkmal": "Welches Gericht ist das?"
   },
   {
    "name": "Nach „Gekocht“: genaue Mengen prüfen, ergänzen und Gewürze antippen (Rezept, „Gekocht“)",
@@ -48,6 +44,22 @@
   {
    "name": "Einkauf: Preise vergleichen, sparen und Prospekte als PDF einlesen (in der echten App gesperrt)",
    "merkmal": "var TESTPROTOKOLL = true;"
+  },
+  {
+   "name": "Kompass: „Was gab es?“ mit Bildern und klaren Gruppen",
+   "merkmal": "Frisch und knackig"
+  },
+  {
+   "name": "Kompass mit Zahlen: die Woche auf der ersten Seite",
+   "merkmal": "Woraus die Kalorien kommen"
+  },
+  {
+   "name": "Kompass: täglicher Tipp passend zur Ernährung, mit einem eigenen Rezept dazu",
+   "merkmal": "Passt dazu, aus deinen Rezepten"
+  },
+  {
+   "name": "Vorrat einsprechen: versteht viel mehr Sätze und Lebensmittel",
+   "merkmal": "VorratswoerterKern"
   }
  ]
 }

@@ -119,7 +119,7 @@
   // Vor dem Löschen Stand merken → Funktion, die ihn zurückholt
   function standMerken(keys) { var alt = {}; keys.forEach(function (k) { alt[k] = JSON.stringify(S[k]); }); return function () { keys.forEach(function (k) { S[k] = JSON.parse(alt[k]); save(k); }); }; }
   // „Gekocht“ und „Fertig gekocht“: ein Weg, und „Rückgängig“ holt alles zurück (Zähler, Vorrat, Woche, Kompass, gemessene Zeit)
-  function gekochtEintragen(id, still, wann) { // still: der Aufrufer zeigt selbst „Rückgängig“ (23a-vorrat-erzaehlen.js); wann: Zeitpunkt einer bestätigten Vermutung
+  function gekochtEintragen(id, still, wann, statt) { // still: der Aufrufer zeigt selbst „Rückgängig“ (23a-vorrat-erzaehlen.js); wann: Zeitpunkt einer bestätigten Vermutung; statt: { knopf, fn } macht nach dem Zurücknehmen anders weiter
     var e = S.recipes[id], RF = ["cooked", "lastCooked", "kochSpur", "zeiten"], MF = ["tipp", "mahl", "planOk", "verschoben", "vermutet", "kindOk"], alt = JSON.stringify([RF.map(function (k) { return e[k]; }), MF.map(function (k) { return S.meta[k]; }), S.lernen && S.lernen.zeitFaktor, (S.meta.kochen || {}).id === id ? S.meta.kochen : null]), at = wann || Date.now(); while (buFinden(id, at)) at++;
     e.cooked = (e.cooked || 0) + 1; e.lastCooked = Math.max(at, wann ? e.lastCooked || 0 : 0); save("recipes"); if (!UI.cook && (S.meta.kochen || {}).id === id) delete S.meta.kochen;
     var t = kpKochen(id, at) || 0, erg = vorratKochen(id, wann), kb = t === -1 ? null : kbAnlegen(id, erg, t), war = JSON.parse(alt)[1], ab0 = erg && erg.schon ? { ab: erg.ab, an: erg.anteil } : null; if (kb) teSchreiben(kb); kindNeueRunde(id); abgezogenMerken(id, erg, war, at, JSON.parse(alt)[0][1]); if (kb) teMerken(kb, at);
@@ -129,8 +129,8 @@
       var a = JSON.parse(alt), setzen = function (o, k, w) { if (w == null) delete o[k]; else o[k] = w; }, x = buFinden(id, at), kt = x && x.kb ? x.kb.t : t;
       if (x) { buRueck(S.pantry, x); if (ab0) buRueck(S.pantry, buUmkehr(ab0)); buWeg(x); } if (kt === -1) teNurGewaehlt(id, at); else if (kt) kpDaten().l = kpDaten().l.filter(function (y) { return y.t !== kt; }); // nur der eigene Eintrag: Was seitdem dazukam, bleibt
       RF.forEach(function (k, i) { setzen(e, k, a[0][i]); }); MF.forEach(function (k, i) { setzen(S.meta, k, a[1][i]); }); if (S.lernen) setzen(S.lernen, "zeitFaktor", a[2]); if (a[3] && !UI.cook && !S.meta.kochen) S.meta.kochen = a[3]; // Weiterkochen steht wieder da
-      ["recipes", "meta", "kompass", "lernen", "pantry"].forEach(save);
-    }); }, 400); return erg;
+      ["recipes", "meta", "kompass", "lernen", "pantry"].forEach(save); if (statt) { render(); statt.fn(); }
+    }, statt && statt.knopf); }, 400); return erg;
   }
   // ---- Buchungen: Was jedes „Gekocht“ vom Vorrat nahm, sieben Tage lang. S.meta.abgezogen ist die letzte, S.meta.buchungen die davor
   function buListe() { return [S.meta.abgezogen].concat(Array.isArray(S.meta.buchungen) ? S.meta.buchungen : []).filter(function (x) { return istObjekt(x) && istObjekt(x.vorher); }); }
