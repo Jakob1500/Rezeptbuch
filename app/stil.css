@@ -247,6 +247,7 @@ body.mitfab .app { padding-bottom: calc(var(--tabbar-h) + 92px + env(safe-area-i
 .neuwahl .gross { grid-column: 1 / -1; min-height: 168px; background: var(--brand); color: var(--brand-ink); } .neuwahl .gross svg { width: 36px; height: 36px; color: inherit; } .neuwahl .gross b { font-size: 1.4rem; } .neuwahl .gross b + span { color: inherit; font-size: 1rem; }
 .sheet .grab { position: sticky; top: -10px; z-index: 5; touch-action: none; height: 30px; margin: -10px -16px -12px; background: linear-gradient(var(--bg) 70%, transparent); display: grid; place-items: center; } /* bleibt beim Scrollen oben: immer greifbar */
 .sheet .grab::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--muted) 55%, var(--bg)); }
+.fensterzu { display: none; }
 .sheet.zieht { overflow-y: hidden; } .sheet { -webkit-overflow-scrolling: auto; }
 .sheet h2 { font-size: 1.4rem; } .sheet .sec-head h2 { font-size: 1.1rem; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom, 0px)); z-index: 40;
@@ -691,7 +692,7 @@ button, summary { -webkit-user-select: none; user-select: none; -webkit-touch-ca
 .einfkoch { display: grid; gap: 14px; background: var(--surface); border-radius: var(--r-karte, 16px); padding: 18px; } .einfkoch p { font-size: 1.4rem; line-height: 1.3; font-weight: 600; min-height: 3.9em; } .einfkoch .chip { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; } .einfkoch .chip svg { width: 16px; height: 16px; }
 /* Video-Seite: füllt den Bildschirm, immer dunkel wie das Video, damit kein Rand entsteht */
 .dstart.einf.film { background: #1a1815; color: #faf5ec; } .einf.film .einfwo .small { color: #cfc7ba; } .einf.film .einfkopf .link { color: #f3b48a; } .einf.film .dots i:not(.on) { background: #4a443c; } .einf.film .dots i.on { background: #ef9b62; }
-.dstart.einf.film > .einfbody { position: relative; display: block; max-width: none; padding: 0; overflow: hidden; } .einf.film .einfbody > h1, .einf.film .einfbody > p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.dstart.einf.film > .einfbody { position: relative; display: block; max-width: none; padding: 0; overflow: hidden; } .einf.film .einftitel > h1, .einf.film .einftitel > p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .einffilm, .einffilm video { display: block; width: 100%; height: 100%; } .einffilm { position: absolute; inset: 0; } .einffilm video { object-fit: contain; background: #1a1815; }
 .dstart.einf.film > .einffuss { padding-top: 12px; } .einf.film .einffuss .btn { flex: 1; } .einf.film .btn.soft { background: #35302a; color: #faf5ec; } .einf.film .btn.accent { background: #ef9b62; color: #1a1815; }
 /* Willkommen: ganze Seite in der Farbwelt, der Sanddorn wächst hinter dem Knopf hervor */
@@ -735,7 +736,7 @@ html:has(#layer > :is(.dstart, .kueche, .cook)) :is(#app, .tabbar, #fab) { visib
 .rffotos img { display: block; width: 100%; height: auto; } .rffotos button.gross { max-height: 72vh; } .rffotos button.gross img { width: 210%; max-width: none; }
 .note .tippliste { margin: 0; }
 /* Einführung: Schild über der Überschrift sagt, was die Seite will; Fortschritt auch in der Küche */
-.dstart.einf > .einfbody > .einfart { justify-self: start; margin: 0; width: max-content; max-width: 100%; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px 5px 9px; border-radius: 999px; background: var(--brand-soft); color: var(--auf-soft); font-size: .84rem; font-weight: 600; line-height: 1.3; } .einfart svg { width: 15px; height: 15px; flex: none; } .einf .einfbody > .muted:not(.small) { font-size: 1.05rem; line-height: 1.45; }
+.dstart.einf > .einfbody > .einftitel > .einfart { justify-self: start; margin: 0; width: max-content; max-width: 100%; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px 5px 9px; border-radius: 999px; background: var(--brand-soft); color: var(--auf-soft); font-size: .84rem; font-weight: 600; line-height: 1.3; } .einfart svg { width: 15px; height: 15px; flex: none; } .einf .einfbody > .einftitel > .muted:not(.small) { font-size: 1.05rem; line-height: 1.45; }
 .kueche .glas:has(.dots) { flex-direction: column; justify-content: center; align-items: stretch; gap: 5px; } .kueche .glas .dots { gap: 2px; min-width: 92px; } .kueche .glas .dots i { height: 3px; background: rgba(255,255,255,.35); } .kueche .glas .dots i.on { background: #fff; }
 .kueche .kvoll .einfwo { margin-bottom: 18px; } .kueche .kvoll .einfwo .dots { max-width: 220px; gap: 3px; } .kueche .kvoll .dots i.on { background: var(--accent); } .kueche .blatt .kwas { margin: 0 4px 12px; font-weight: 600; line-height: 1.4; }
 /* Datenseite der Einführung (26.12.2026) */
@@ -762,17 +763,18 @@ html:has(#layer > :is(.dstart, .kueche, .cook)) :is(#app, .tabbar, #fab) { visib
 /* Tablet (Jakob, 27.12.2026): entscheidet die Fensterbreite, nicht der Gerätename. So passt es auch in Split View und nach dem Drehen.
    Die Mindesthöhe hält quer gehaltene Handys draußen. Hoch: breitere Spalte, mehr Kacheln. Quer (ab 1024): Seitenleiste und zwei Spalten */
 .rteil { display: contents; }
-@media (min-width: 700px) and (min-height: 600px) {
+@media (min-width: 700px) and (min-height: 500px) {
   .app { max-width: 900px; padding-inline: max(32px, env(safe-area-inset-left, 0px)) max(32px, env(safe-area-inset-right, 0px)); gap: 24px; }
   .tabbar { left: calc(50vw - 260px); right: calc(50vw - 260px); } #fab { right: max(32px, calc(50vw - 418px)); }
   .kacheln { grid-template-columns: repeat(3, minmax(0, 1fr)); } .faecher, .catgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .neuwahl { grid-template-columns: repeat(3, minmax(0, 1fr)); } .neuwahl button.breit { grid-column: auto; flex-direction: column; justify-content: space-between; align-items: flex-start; min-height: 150px; }
   .hk .inhalt { min-height: 420px; } .hk.voll, .det-oben .titelbild { margin-inline: -32px; } .det-oben .titelbild { width: calc(100% + 64px); height: 420px; }
   .wkarten { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .scrim { align-items: center; padding: 24px; } .scrim > .sheet { max-width: 600px; border-radius: var(--r-group); padding: 14px 28px 28px; max-height: 84vh; max-height: 84dvh; } .sheet .grab { top: -14px; margin: -14px -28px -12px; }
+  .scrim { align-items: center; padding: 24px; } .scrim > .sheet { max-width: 600px; border-radius: var(--r-group); padding: 14px 28px 28px; max-height: 84vh; max-height: 84dvh; }
+  .sheet .grab { display: none; } .sheet { overscroll-behavior: none; } .sheet > .fensterzu { display: grid; position: sticky; top: 0; z-index: 6; justify-self: end; margin: 6px -10px -60px 0; } .sheet > .fensterzu + * { padding-right: 48px; margin-top: 10px; }
   .cook .bar, .cook .body, .cook .foot2, .stimme { max-width: 780px; } .cook .steptext { font-size: 2.6rem; } .cook .steptext.viel { font-size: 2.1rem; }
   .cook .kochzutaten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
 }
-@media (min-width: 1000px) and (min-height: 600px) {
+@media (min-width: 1000px) and (min-height: 500px) {
   :root, :root[data-menu="fest"], :root[data-menu="text"] { --tabbar-h: 0px; --rand: 104px; }
   body { padding-left: calc(var(--rand) + env(safe-area-inset-left, 0px)); } .app { max-width: 1120px; }
   .tabbar, [data-menu="fest"] .tabbar, [data-menu="text"] .tabbar { left: calc(12px + env(safe-area-inset-left, 0px)); right: auto; width: 84px; top: 0; bottom: var(--panel); margin-block: auto; height: max-content; border: 1px solid var(--glasrand); border-radius: var(--r-leiste); padding: 6px; }
@@ -809,3 +811,43 @@ html:has(#layer > :is(.dstart, .kueche, .cook)) :is(#app, .tabbar, #fab) { visib
 .kbschritt { width: 48px !important; flex: none; padding-inline: 0; font-size: 1.3rem; }
 #kb-menge { text-align: center; min-width: 0; } #kb-inhalt { display: grid; gap: 12px; } #kb-inhalt p { margin: 0; } #kb-sagt:empty { display: none; }
 .mengeleiste { display: grid; gap: 8px; margin-top: 10px; } .mengeleiste .input { width: 112px; min-height: 44px; }
+
+/* Kompass: Gegessenes und Zahlen (29.12.2026) */
+.kbport { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: baseline; } .kbport > span { font-weight: 600; } .kbport > b { font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; } .kbport > .seg { grid-column: 1 / -1; } #an-inhalt { display: grid; gap: 10px; } #an-inhalt p { margin: 0; } #an-sagt:empty { display: none; } #an-menge { text-align: center; min-width: 0; }
+/* Kompass: Bilder je Lebensmittelgruppe, Wochenkarte (29.12.2026) */
+.kpwahl { margin-top: 18px; } .kpwahl h3 { margin: 0 0 8px; font-size: .95rem; color: var(--muted); font-weight: 600; } .kpwahl > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.kpwahl button { position: relative; border: 0; padding: 0 0 9px; border-radius: 18px; overflow: hidden; background: var(--surface); color: var(--ink); font: inherit; font-size: .92rem; font-weight: 600; display: grid; gap: 7px; text-align: center; box-shadow: inset 0 0 0 1px var(--line); transition: transform .16s var(--raus, ease), box-shadow .16s var(--raus, ease); } .kpwahl button:active { transform: scale(.97); }
+.kpwahl img { width: 100%; height: auto; aspect-ratio: 7 / 5; object-fit: cover; display: block; } .kpwahl span { padding: 0 4px; line-height: 1.2; overflow-wrap: anywhere; } .kpwahl button[aria-pressed="true"] { box-shadow: 0 0 0 2.5px var(--brand); }
+.kpwahl i { position: absolute; top: 7px; right: 7px; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; } .kpwahl i svg { width: 16px; height: 16px; }
+.kpklein { flex: none; width: 48px; height: 48px; border-radius: 14px; overflow: hidden; background: var(--surface-2); display: grid; place-items: center; color: var(--muted); } .kpklein img { width: 100%; height: 100%; object-fit: cover; display: block; } .kpklein svg { width: 22px; height: 22px; } .vezeile:has(.kpklein) { display: flex; align-items: center; gap: 12px; }
+.kzkarte { border: 0; width: 100%; padding: 16px 18px; display: grid; gap: 14px; font: inherit; color: var(--ink); text-align: left; } .kzkarte .kopf { display: flex; justify-content: space-between; align-items: center; font-size: 1.05rem; } .kzkarte .sub { color: var(--muted); font-size: .92rem; } .kzkarte .wert { display: grid; gap: 2px; } .kzkarte .wert b { font: 600 1.9rem/1.1 var(--font-display, inherit); font-variant-numeric: tabular-nums; }
+.saeulen { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; height: 96px; } .saeulen > span { display: grid; grid-template-rows: minmax(0, 1fr) 20px; justify-items: center; align-items: end; } .saeulen i { width: min(26px, 70%); border-radius: 6px 6px 2px 2px; background: var(--brand); opacity: .45; } .saeulen .heute i { opacity: 1; } .saeulen small { font-size: .78rem; color: var(--muted); } .saeulen .heute small { color: var(--ink); font-weight: 700; }
+.kzmix { display: grid; gap: 10px; } .kzmix > div { display: flex; gap: 2px; height: 12px; } .kzmix i { background: var(--brand); } .kzmix > div i { flex-basis: 0; border-radius: 3px; } .kzmix i:nth-child(2) { opacity: .6; } .kzmix i:nth-child(3) { opacity: .28; } .kzmix p { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .92rem; color: var(--muted); } .kzmix p span { display: inline-flex; align-items: center; gap: 6px; } .kzmix p b { color: var(--ink); font-variant-numeric: tabular-nums; } .kzmix p i { width: 10px; height: 10px; border-radius: 3px; } .kzmix p span:nth-child(2) i { opacity: .6; } .kzmix p span:nth-child(3) i { opacity: .28; } .kzmixk { padding: 16px 18px; }
+.kzfeld { scrollbar-width: none; } .kzkopf { padding: 14px 16px 16px; display: grid; gap: 10px; } .kzkopf p { margin: 0; } .kzzeit { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin: 0 -10px; } .kzzeit h2 { margin: 0; text-align: center; font-size: 1rem; } .kzzeit .ibtn { width: 44px; height: 44px; } .kzzeit .rechts svg { transform: scaleX(-1); } .kzzeit .ibtn:disabled { opacity: .25; }
+.kzzahl { display: grid; gap: 2px; } .kzzahl b { font: 600 2.1rem/1.1 var(--font-display, inherit); font-variant-numeric: tabular-nums; } .kzzahl span { color: var(--muted); }
+.kzbild { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: 172px; margin: 6px -6px 0; } .kzbild button { border: 0; background: none; padding: 0; min-width: 0; font: inherit; color: var(--muted); display: grid; grid-template-rows: 20px minmax(0, 1fr) 26px; justify-items: center; }
+.kzbild .z { font-size: .8rem; font-weight: 600; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; } .kzbild .s { width: 100%; height: 100%; border-bottom: 1px solid var(--line); display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; } .kzbild i { width: min(24px, 62%); background: var(--brand); flex: 0 1 auto; min-height: 2px; opacity: .5; } .kzbild i:last-child { border-radius: 4px 4px 0 0; } .kzbild button[aria-pressed="true"] i, .kzbild button:only-child i { opacity: 1; }
+.kzbild .t { font-size: .82rem; align-self: end; padding: 2px 6px; border-radius: 999px; } .kzbild button[aria-pressed="true"] .t { color: var(--ink); font-weight: 700; } .kzbild button:disabled { opacity: .4; }
+.kzv { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; } .kzg + .kzg { border-top: 1px solid var(--line); } .kzg > .row { width: 100%; } .kzg > .row .chev { transition: transform .16s var(--raus, ease); } .kzg > .row[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.kzdrin { display: grid; gap: 12px; padding: 4px 16px 16px; } .kzdrin > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 12px; overflow-wrap: anywhere; } .kzdrin b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; } .kzdrin small { color: var(--muted); font-size: .88em; } .kzdrin p { margin: 0; } .kzq { padding-top: 16px; } .kzq .link { background: none; border: 0; padding: 0; min-height: 44px; color: var(--brand-text); font: inherit; font-weight: 600; justify-self: start; }
+.kzan { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden; } .kzan i { display: block; height: 100%; border-radius: 2px; background: var(--brand); }
+.safari-weiter { min-height: 80vh; max-width: 340px; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 12px; text-align: center; }
+.safari-weiter img { width: 96px; height: 96px; border-radius: 22px; align-self: center; }
+body:has(.safari-weiter) :is(.tabbar, #fab) { display: none; }
+/* Einführung auf dem iPad (29.12.2026): eigene Anordnung statt schmaler Handyspalte. Hoch: größer und mittig. Quer: links worum es geht, rechts zum Antippen, Knöpfe rechts unten */
+.einftitel, .einfrest { display: contents; }
+@media (min-width: 700px) and (min-height: 500px) {
+  .dstart.einf > .einfkopf > *, .dstart.einf > .einffuss > * { max-width: none; margin-inline: 0; } .dstart.einf > .einfbody > * { max-width: none; }
+  .dstart.einf > .einfkopf, .dstart.einf > .einffuss { max-width: 760px; padding-inline: 32px; } .dstart.einf:not(.film) > .einfbody { max-width: 760px; padding-inline: 32px; } .dstart.einf > .einffuss { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); justify-content: flex-end; }
+  .einf .einffuss .btn, .einf .einffuss .btn.accent { flex: 0 1 auto; width: auto; min-width: 170px; min-height: 54px; } .einf .einffuss .btn.accent { min-width: 240px; } .einf.film .einffuss { justify-content: center; } .einf.hallo .einffuss .btn.accent { flex: 1; }
+  .dstart.einf:not(.film):not(.hallo) > .einfbody { align-content: safe center; gap: 22px; } .einf .einfbody h1 { font-size: 2.3rem; } .einf .einfbody > .einftitel > .muted:not(.small) { font-size: 1.2rem; } .einf.hallo .einfbody h1 { font-size: 3.4rem; } .einf.hallo .einfbody .muted { font-size: 1.35rem; }
+}
+@media (min-width: 900px) and (min-height: 500px) and (orientation: landscape) {
+  .dstart.einf > .einfkopf, .dstart.einf > .einffuss, .dstart.einf:not(.film) > .einfbody { max-width: 1120px; padding-inline: 48px; }
+  .dstart.einf:not(.film):not(.hallo) > .einfbody { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); column-gap: 56px; align-content: safe center; align-items: center; }
+  .einf:not(.film):not(.hallo) :is(.einftitel, .einfrest) { display: grid; gap: 16px; min-width: 0; grid-template-columns: minmax(0, 1fr); } .einf:not(.film):not(.hallo) .einfrest:empty { display: none; }
+  .einf:not(.film):not(.hallo) .einftitel { align-self: start; position: sticky; top: 0; }
+  .einf.hallo .einffuss { justify-content: flex-start; } .einf.hallo .einffuss .btn.accent { flex: 0 1 auto; min-width: 300px; } .einf.hallo .einfbody .dornbuehne { position: absolute; inset: 0 0 0 42%; } .dstart.einf.hallo > .einfbody { position: relative; justify-content: center; }
+  .kueche:has(.buehne) { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } .kueche .buehne, .kueche.nah .buehne { height: 100vh; height: 100dvh; } .kueche .ktitel { padding: 90px 32px 32px; }
+  .kueche .blatt { margin: 0; border-radius: 0; min-height: 100vh; min-height: 100dvh; padding: 32px 32px calc(120px + var(--unten)); align-content: safe center; } .kueche:has(.buehne) .kleiste { left: auto; width: calc(100% / 2.25); }
+}

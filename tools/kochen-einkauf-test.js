@@ -54,7 +54,7 @@ const KART = "Kartoffeltopf B\n\nFür 2 Portionen\n\nZutaten\n1 kg Kartoffeln\n2
   const vor = await mengen(); await akt("mark-cooked", { id: B }, 1000); const nach = await mengen(); await zu(); await neustart(); await akt("uncook", { id: B }, 500);
   check("Zurücksetzen am selben Tag, auch nach Neustart: Vorrat und Woche wie vorher", nach === "300,1000,0" && await mengen() === vor && !Object.keys((await db("meta")).planOk || {}).length && !(await db("recipes"))[B].cooked, [vor, nach, await mengen()]);
   await rueck(); check("… und auch das geht rückgängig", await mengen() === nach && (await db("recipes"))[B].cooked === 1 && Object.keys((await db("meta")).planOk).length === 1, await mengen());
-  await tab("vorrat"); await p.fill("#vorrat-q", "1 kg Kartoffeln"); await akt("vorrat-add"); await akt("uncook", { id: B }, 500); check("Seitdem Geändertes bleibt, wie es ist", await mengen() === "500,2000,500", await mengen());
+  await tab("vorrat"); await p.fill("#vorrat-q", "1 kg Kartoffeln"); await akt("vorrat-add"); await akt("uncook", { id: B }, 500); check("Seitdem Gekauftes bleibt, nur der eigene Abzug kommt zurück", await mengen() === "500,3000,500", await mengen());
   await akt("mark-cooked", { id: B }, 1000); await zu(); await neustart(m => { m.abgezogen.at -= 26 * 36e5; }); await put("recipes", r => { r[B].lastCooked -= 26 * 36e5; }); await neustart(); const alt = await mengen(); await akt("uncook", { id: B }, 500); check("Gestern gekocht ist gegessen: Vorrat bleibt", await mengen() === alt && !(await db("recipes"))[B].cooked, [alt, await mengen()]);
 
   // ---- Abzeichen, Portionen auf der Liste, Rezept löschen

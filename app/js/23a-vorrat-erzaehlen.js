@@ -8,7 +8,7 @@
     KP_LEBENSMITTEL = KP_LEBENSMITTEL || Object.keys(NW.zutaten || NW);
     var rz = entries().filter(function (e) { return !e.example; }).map(function (e) { return { id: e.id, titel: titleOf(e) }; }), sig = JSON.stringify(rz);
     if (VE_REZEPTE.sig === sig) rz = VE_REZEPTE.l; else VE_REZEPTE = { sig: sig, l: rz }; // gleiche Liste weitergeben, sonst baut der Kern seinen Wortschatz jedes Mal neu
-    return VorratssatzKern.lesen(q, { K: K, V: V, MK: MahlzeitKern, NW: NW, woerter: KP_LEBENSMITTEL, rezepte: rz }).slice(0, 30).map(function (x) {
+    return VorratssatzKern.lesen(q, { K: K, V: V, MK: MahlzeitKern, NW: NW, woerter: KP_LEBENSMITTEL, rezepte: rz, vorrat: S.pantry }).slice(0, 30).map(function (x) {
       var o = { art: x.art, name: x.name, key: x.key, g: x.g, menge: x.menge, gehoert: x.gehoert, ja: !!x.sicher, rezepte: (x.rezepte || []).slice(0, 4), id: "" };
       if (o.art === "gekocht") { if (o.rezepte.length === 1) o.id = o.rezepte[0]; if (o.id && relDay((S.recipes[o.id] || {}).lastCooked || 0) === "heute") { o.ja = false; o.schon = true; } }
       return o;

@@ -158,7 +158,7 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   await klick('[data-a="liste-zeigen"]');
   check("Liste zeigt das Rezept", /Meal-Prep[\s\S]*Blechpizza/.test(await page.innerText("body")));
   // ---- Nochmal kochen?
-  await coachWeg(); await antippen('text=Blechpizza'); await page.waitForTimeout(400);
+  await coachWeg(); await antippen('[data-a="open"][aria-label="Blechpizza"], [data-a="open"]:has-text("Blechpizza")'); await page.waitForTimeout(400);
   await klick('[data-a="cook"]');
   for (let k = 0; k < 5; k++) { if (!(await klick('[data-a="cook-next"]'))) break; }
   await klick('[data-a="cook-done"]');
@@ -171,7 +171,7 @@ const check = (name, cond, info) => { if (cond) ok++; else { bad++; console.log(
   await page.keyboard.press("Escape");
   // ---- App-Vergleich (Pakete 2–4): Kochbegriffe, Ersatz, Herkunft, Teilen-Link, Gänge, Reste, Woche, Hinweis aufs Original
   await coachWeg(); await page.click('.tabbar [data-t="rezepte"]'); await page.waitForTimeout(300); await coachWeg();
-  await antippen('text=Blechpizza'); await page.waitForTimeout(400); await coachWeg();
+  await antippen('[data-a="open"][aria-label="Blechpizza"], [data-a="open"]:has-text("Blechpizza")'); await page.waitForTimeout(400); await coachWeg();
   check("Kochbegriff antippbar", !!(await page.$('.steps [data-a="begriff"]')));
   if (await klick('.steps [data-a="begriff"]')) { check("Kochbegriff erklärt", /Ofen|Hitze|kühlen|Teig|garen/i.test(await page.innerText(".sheet"))); await page.keyboard.press("Escape"); await page.waitForTimeout(200); }
   check("Ersetzen-Knopf bei Zutat", !!(await page.$('[data-a="ersatz"]')));

@@ -119,32 +119,52 @@
   // Vor dem Löschen Stand merken → Funktion, die ihn zurückholt
   function standMerken(keys) { var alt = {}; keys.forEach(function (k) { alt[k] = JSON.stringify(S[k]); }); return function () { keys.forEach(function (k) { S[k] = JSON.parse(alt[k]); save(k); }); }; }
   // „Gekocht“ und „Fertig gekocht“: ein Weg, und „Rückgängig“ holt alles zurück (Zähler, Vorrat, Woche, Kompass, gemessene Zeit)
-  function gekochtEintragen(id, still) { // still: der Aufrufer zeigt selbst „Rückgängig“ (23a-vorrat-erzaehlen.js)
-    var e = S.recipes[id], RF = ["cooked", "lastCooked", "kochSpur", "zeiten"], MF = ["tipp", "mahl", "planOk", "verschoben", "vermutet", "kindOk"], alt = JSON.stringify([RF.map(function (k) { return e[k]; }), MF.map(function (k) { return S.meta[k]; }), S.kompass, S.lernen && S.lernen.zeitFaktor, (S.meta.kochen || {}).id === id ? S.meta.kochen : null]);
-    e.cooked = (e.cooked || 0) + 1; e.lastCooked = Date.now(); save("recipes"); if (!UI.cook && (S.meta.kochen || {}).id === id) delete S.meta.kochen; kpKochen(id); var erg = vorratKochen(id); kindNeueRunde(id); abgezogenMerken(id, erg, JSON.parse(alt)[1]); if (erg) erg.war = JSON.parse(alt)[1];
+  function gekochtEintragen(id, still, wann, statt) { // still: der Aufrufer zeigt selbst „Rückgängig“ (23a-vorrat-erzaehlen.js); wann: Zeitpunkt einer bestätigten Vermutung; statt: { knopf, fn } macht nach dem Zurücknehmen anders weiter
+    var e = S.recipes[id], RF = ["cooked", "lastCooked", "kochSpur", "zeiten"], MF = ["tipp", "mahl", "planOk", "verschoben", "vermutet", "kindOk"], alt = JSON.stringify([RF.map(function (k) { return e[k]; }), MF.map(function (k) { return S.meta[k]; }), S.lernen && S.lernen.zeitFaktor, (S.meta.kochen || {}).id === id ? S.meta.kochen : (UI.noch || {}).id === id && UI.noch.stand || null]), at = wann || Date.now(); while (buFinden(id, at)) at++;
+    e.cooked = (e.cooked || 0) + 1; e.lastCooked = Math.max(at, wann ? e.lastCooked || 0 : 0); save("recipes"); if (!UI.cook && (S.meta.kochen || {}).id === id) delete S.meta.kochen;
+    var t = kpKochen(id, at) || 0, erg = vorratKochen(id, wann), kb = t === -1 ? null : kbAnlegen(id, erg, t), war = JSON.parse(alt)[1], ab0 = erg && erg.schon ? { ab: erg.ab, an: erg.anteil } : null; if (kb) teSchreiben(kb); kindNeueRunde(id); abgezogenMerken(id, erg, war, at, JSON.parse(alt)[0][1]); if (kb) teMerken(kb, at);
     if (still) return erg; var n = erg ? erg.namen : [];
     setTimeout(function () { toastZurueck(n.length ? "Vom Vorrat abgezogen: " + n.slice(0, 2).join(", ") + (n.length > 2 ? " +" + (n.length - 2) : "") : "Als gekocht eingetragen" + warumNichts(id, erg), function () {
       if (UI.kb && UI.kb.id === id) { UI.kb = null; closeSheet(); }
-      var a = JSON.parse(alt), setzen = function (o, k, w) { if (w == null) delete o[k]; else o[k] = w; };
-      RF.forEach(function (k, i) { setzen(e, k, a[0][i]); }); MF.forEach(function (k, i) { setzen(S.meta, k, a[1][i]); }); if (a[2]) S.kompass = a[2]; if (S.lernen) setzen(S.lernen, "zeitFaktor", a[3]); if (a[4] && !UI.cook && !S.meta.kochen) S.meta.kochen = a[4]; // Weiterkochen steht wieder da
-      delete S.meta.abgezogen; if (erg) V.zurueck(S.pantry, erg.vorher); ["recipes", "meta", "kompass", "lernen", "pantry"].forEach(save);
-    }); }, 400); return erg;
+      var a = JSON.parse(alt), setzen = function (o, k, w) { if (w == null) delete o[k]; else o[k] = w; }, x = buFinden(id, at), kt = x && x.kb ? x.kb.t : t;
+      if (x) { buRueck(S.pantry, x); if (ab0) buRueck(S.pantry, buUmkehr(ab0)); buWeg(x); } if (kt === -1) teNurGewaehlt(id, at); else if (kt) kpDaten().l = kpDaten().l.filter(function (y) { return y.t !== kt; }); // nur der eigene Eintrag: Was seitdem dazukam, bleibt
+      RF.forEach(function (k, i) { setzen(e, k, a[0][i]); }); MF.forEach(function (k, i) { setzen(S.meta, k, a[1][i]); }); if (S.lernen) setzen(S.lernen, "zeitFaktor", a[2]); if (a[3] && !UI.cook && !S.meta.kochen) S.meta.kochen = a[3]; // Weiterkochen steht wieder da
+      ["recipes", "meta", "kompass", "lernen", "pantry"].forEach(save); if (statt) { render(); statt.fn(); }
+    }, statt && statt.knopf); }, 400); return erg;
   }
-  // Merkt sich, was das letzte „Gekocht“ abgezogen hat, damit „zurücksetzen“ es am selben Tag wieder hinlegen kann
-  function abgezogenMerken(id, erg, war) {
-    var nach = {}; Object.keys(erg ? erg.vorher : {}).forEach(function (k) { nach[k] = JSON.stringify(S.pantry[k]); });
-    S.meta.abgezogen = { id: id, at: S.recipes[id].lastCooked, vorher: erg ? erg.vorher : {}, nach: nach, plan: Object.keys(S.meta.planOk || {}).filter(function (k) { return !(war[2] || {})[k]; }), mahl: (war[1] || []).filter(function (m) { return m.id === id; }) }; save("meta");
+  // ---- Buchungen: Was jedes „Gekocht“ vom Vorrat nahm, sieben Tage lang. S.meta.abgezogen ist die letzte, S.meta.buchungen die davor
+  function buListe() { return [S.meta.abgezogen].concat(Array.isArray(S.meta.buchungen) ? S.meta.buchungen : []).filter(function (x) { return istObjekt(x) && istObjekt(x.vorher); }); }
+  function buFinden(id, at) { return buListe().filter(function (x) { return x.id === id && x.at === at; })[0] || null; }
+  function buWeg(x) { S.meta.buchungen = buListe().filter(function (y) { return y !== x; }); S.meta.abgezogen = S.meta.buchungen.shift(); if (!S.meta.abgezogen) delete S.meta.abgezogen; if (!S.meta.buchungen.length) delete S.meta.buchungen; }
+  function buUmkehr(x) { var n = function (o) { var r = {}; Object.keys(o || {}).forEach(function (k) { r[k] = -o[k]; }); return r; }; return { vorher: {}, nach: {}, ab: n(x.ab), an: n(x.an) }; }
+  function buHand(e, at) { return !!e && (e.bestaetigt > at || e.bestaetigt === 0 && e.at > at); } // seitdem von Hand auf „da“, „wenig“ oder „leer“ gestellt: Das weiß der Mensch besser
+  // Eine Buchung zurücknehmen. Unberührt seitdem: genau der alte Stand. Sonst kommt nur die abgezogene Menge zurück, Einkäufe und andere Gerichte bleiben
+  function buRueck(pantry, x, nur) { // nur: Liste von Schlüsseln
+    var n = 0, k, l = nur || Object.keys(Object.assign({}, x.vorher, x.ab, x.an)); for (var i = 0; i < l.length; i++) {
+      k = l[i]; var e = pantry[k], ab = (x.ab || {})[k], an = (x.an || {})[k]; if (!e) continue;
+      if (k in (x.vorher || {}) && (x.nach || {})[k] && JSON.stringify(e) === x.nach[k]) { if (x.vorher[k]) pantry[k] = JSON.parse(JSON.stringify(x.vorher[k])); else delete pantry[k]; n++; }
+      else if (buHand(e, x.at)) continue;
+      else if (ab && e.g != null) { e.g = Math.max(0, Math.round(V.rest(e, k, Date.now()) + ab)); e.stand = Date.now(); if (e.g) { e.have = true; delete e.stufe; } n++; }
+      else if (an && V.stufe(e, k, Date.now()) !== "leer") { e.ant = Math.max(0, Math.min(1, KA.anteil(e) + an)); e.stufe = e.ant < 0.2 ? "wenig" : "da"; n++; }
+    } return n;
   }
-  // „Gekocht“ zurücksetzen: Heute abgezogene Zutaten kommen zurück, aber nur die, an denen seitdem nichts geändert wurde. Älteres ist gegessen
+  function abgezogenMerken(id, erg, war, at, davor) {
+    var alt = buListe().filter(function (y) { return y.at > Date.now() - 7 * 864e5; }).slice(0, 15); if (alt.length) S.meta.buchungen = alt; else delete S.meta.buchungen;
+    var x = S.meta.abgezogen = { id: id, at: at, davor: davor || 0, vorher: {}, nach: {}, ab: {}, an: {}, plan: Object.keys(S.meta.planOk || {}).filter(function (k) { return !(war[2] || {})[k]; }), mahl: (war[1] || []).filter(function (m) { return m.id === id; }) }; if (erg) buNehmen(x, erg); save("meta");
+  }
+  function buNehmen(x, erg) { Object.keys(erg.vorher).forEach(function (k) { x.vorher[k] = erg.vorher[k]; x.nach[k] = JSON.stringify(S.pantry[k]); }); Object.assign(x.ab, erg.ab); Object.assign(x.an, erg.anteil); }
+  // „Gekocht“ zurücksetzen: Heute abgezogene Zutaten kommen zurück. Älteres ist gegessen, frühere Kochtage bleiben im Kompass
   function entkochen(id) {
-    var e = S.recipes[id], x = S.meta.abgezogen, n = 0; if (!e) return;
-    var MF = ["abgezogen", "verschoben", "planOk", "mahl"], alt = JSON.stringify([e.cooked, e.lastCooked, MF.map(function (k) { return S.meta[k]; })]), stand = standMerken(["pantry", "kompass"]);
-    if (istObjekt(x) && x.id === id && x.at === e.lastCooked && relDay(x.at) === "heute") {
-      Object.keys(x.vorher).forEach(function (k) { if (JSON.stringify(S.pantry[k]) !== x.nach[k]) return; if (x.vorher[k]) S.pantry[k] = x.vorher[k]; else delete S.pantry[k]; S.meta.verschoben = (S.meta.verschoben || []).filter(function (v) { return !(v.k === k && v.w === "koch"); }); n++; });
+    var e = S.recipes[id], n = 0; if (!e) return; var x = buFinden(id, e.lastCooked), kt = x && x.kb && x.kb.t, tag = tagKey(new Date(e.lastCooked));
+    var MF = ["abgezogen", "buchungen", "verschoben", "planOk", "mahl"], alt = JSON.stringify([e.cooked, e.lastCooked, MF.map(function (k) { return S.meta[k]; })]), stand = standMerken(["pantry", "kompass"]);
+    if (x && relDay(x.at) === "heute") {
+      n = buRueck(S.pantry, x); S.meta.verschoben = (S.meta.verschoben || []).filter(function (v) { return !(v.w === "koch" && v.k in x.vorher); });
       x.plan.forEach(function (k) { delete (S.meta.planOk || {})[k]; }); if (x.mahl.length) S.meta.mahl = (S.meta.mahl || []).filter(function (m) { return m.id !== id; }).concat(x.mahl);
-      delete S.meta.abgezogen; save("pantry"); save("meta");
+      buWeg(x); save("pantry"); save("meta");
     }
-    e.cooked = 0; e.lastCooked = 0; save("recipes"); kpEntkochen(id); closeSheet(); render();
+    if (x && !x.kb) teNurGewaehlt(id, x.at); // im Kompass selbst gewählt: bleibt dort stehen
+    kpDaten().l = kpDaten().l.filter(function (y) { return !(kt ? y.t === kt : y.k && y.id === id && tagKey(new Date(y.t)) === tag); }); save("kompass");
+    e.cooked = x ? Math.max(0, (e.cooked || 0) - 1) : 0; e.lastCooked = x && e.cooked ? x.davor || 0 : 0; save("recipes"); closeSheet(); render();
     toastZurueck(n ? "Zurückgesetzt, Zutaten wieder im Vorrat" : "„Gekocht“ zurückgesetzt", function () { var a = JSON.parse(alt); e.cooked = a[0]; e.lastCooked = a[1]; MF.forEach(function (k, i) { if (a[2][i] == null) delete S.meta[k]; else S.meta[k] = a[2][i]; }); save("recipes"); save("meta"); stand(); });
   }
   // Nichts abgezogen? Dann sagt die Meldung, warum
@@ -153,10 +173,12 @@
     return ". Im Vorrat war nichts davon";
   }
   // Rezeptmenge still vom Vorrat abziehen (Gewürze, Öle und Soßen als Anteil der Packung). Zuordnung und fehlende Mengen: kochabzug-kern.js
-  function vorratKochen(id) {
-    if (!fnAn("vorrat")) return; var e = S.recipes[id]; if (!e) return; if (!planGekocht(id) && vermutetWeg(id, "getippt")) return { vorher: {}, namen: [], schon: true }; // war schon vermutet und abgezogen
-    var r = e.recipe, f = r.servings ? kochPortionen(id) / r.servings : 1;
-    var erg = KA.kochen(S.pantry, r.ingredients, f, NW, Date.now(), { port: kochPortionen(id), standard: Object.keys(S.pantry).length ? K.standardVorrat() : null }); save("pantry"); kochLeer(erg);
+  function vorratKochen(id, wann) {
+    if (!fnAn("vorrat")) return; var e = S.recipes[id]; if (!e) return; var v = wann ? vermutetWeg(id, "ja") : !planGekocht(id) && vermutetWeg(id, "getippt"), r = e.recipe, port = v && v.s || kochPortionen(id), f = r.servings ? port / r.servings : 1;
+    if (v) { // war schon vermutet und abgezogen: Mengen aus dem Vorrat, wie er davor war, und mit denselben Portionen
+      var davor = JSON.parse(JSON.stringify(S.pantry)); buRueck(davor, { vorher: {}, nach: {}, ab: v.ab, an: v.an }); return { vorher: {}, namen: [], schon: true, port: port, ab: v.ab || {}, anteil: v.an || {}, posten: KA.planen(davor, r.ingredients, f, NW, Date.now(), { port: port, standard: K.standardVorrat(), alle: true }) };
+    }
+    var erg = KA.kochen(S.pantry, r.ingredients, f, NW, Date.now(), { port: kochPortionen(id), standard: Object.keys(S.pantry).length ? K.standardVorrat() : null, alle: true }); save("pantry"); kochLeer(erg);
     return erg;
   }
   function kochLeer(erg) { Object.keys(erg.vorher).forEach(function (k) { if (S.pantry[k] && V.stufe(S.pantry[k], k, Date.now()) === "leer") verschobenMerken(k, erg.vorher[k], "koch"); }); }

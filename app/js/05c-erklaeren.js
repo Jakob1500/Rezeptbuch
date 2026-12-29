@@ -7,7 +7,7 @@
   var TIPP = { von: null };
   function tippAuf(titel, h, von) {
     var T = $("#tipp"); TIPP.von = von || null;
-    T.innerHTML = '<div class="scrim" data-a="tipp-zu"><span class="schleier" aria-hidden="true"></span><div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(titel) + '" tabindex="-1" data-stop="1"><span class="grab" aria-hidden="true"></span><h2>' + esc(titel) + '</h2><div class="erkltext">' + geraetWort(h) + '</div><button class="btn soft" data-a="tipp-zu">Schließen</button></div></div>';
+    T.innerHTML = '<div class="scrim" data-a="tipp-zu"><span class="schleier" aria-hidden="true"></span><div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(titel) + '" tabindex="-1" data-stop="1">' + fensterKopf("tipp-zu") + '<h2>' + esc(titel) + '</h2><div class="erkltext">' + geraetWort(h) + '</div><button class="btn soft" data-a="tipp-zu">Schließen</button></div></div>';
     var sh = T.querySelector(".sheet"), sl = T.querySelector(".schleier"); try { sh.focus({ preventScroll: true }); } catch (e) { /* egal */ }
     rein(sh, "translateY(100%)", 400, KURVE.fenster); lauf(sl, { opacity: 0 }, { opacity: 1 }, 300, "ease");
     ziehbar(sh, { flaeche: sh.closest(".scrim"), schleier: sl, zu: function (v) { tippZu(false, v); } });

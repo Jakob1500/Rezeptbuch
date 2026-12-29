@@ -110,7 +110,7 @@
     if (a === "tipp-auf") { tippAuf(el.dataset.t, el.dataset.h, el); return; }
     if (a === "tipp-zu") { tippZu(); return; }
     if (/^einf-/.test(a)) { einfKlick(a, el); return; }
-    if (/^kp-|^nw-auf$/.test(a)) { kpKlick(a, el); return; } if (/^spr-/.test(a)) { sprKlick(a, el); return; } if (/^ve-/.test(a)) { veKlick(a, el); return; }
+    if (/^kp-|^nw-auf$/.test(a)) { kpKlick(a, el); return; } if (/^kz-/.test(a)) { kzKlick(a, el); return; } if (/^an-/.test(a)) { anKlick(a, el, id); return; } if (/^spr-/.test(a)) { sprKlick(a, el); return; } if (/^ve-/.test(a)) { veKlick(a, el); return; }
     if (/^kind-/.test(a)) { kindKlick(a, el); return; }
     if (/^spar-/.test(a)) { sparKlick(a, el); return; }
     if (/^rf-/.test(a)) { rfKlick(a, el); return; }
@@ -208,7 +208,7 @@
         if (at && ae && ae.input) toast(ergaenzen(ae, { commentText: (ae.input.commentText ? ae.input.commentText + "\n\n" : "") + at }, "Rezept ergänzt"));
         closeSheet(); render(); break;
       case "cook-next": if (!UI.cook || UI.cook.step >= cookList(S.recipes[UI.cook.id].recipe).length - 1) break; UI.cook.step++; renderCook(); kochSpur(); break;
-      case "vermutet-ja": vermutetWeg(id, "ja"); render(); toast("Danke"); break;
+      case "vermutet-ja": var vj = (S.meta.vermutet || []).filter(function (x) { return x.id === id; })[0]; if (vj && S.recipes[id]) gekochtEintragen(id, true, vj.d ? Math.min(vj.at, new Date(vj.d + "T19:00").getTime() || vj.at) : vj.at); render(); toast("Eingetragen"); break;
       case "vermutet-nein": vermutetWeg(id, "nein"); render(); toast("Zurück im Vorrat, noch 3 Tage reserviert"); break;
       case "vermutet-test": var vtN = (S.meta.mahl || []).length; (S.meta.mahl || []).forEach(function (m) { m.bis = 0; m.sicher = 1; }); mahlPruefen(); closeSheet(); UI.detail = null; UI.tab = "vorrat"; render(); toast(vtN ? "So sieht es aus, wenn „Gekocht“ nie getippt wird" : "Erst einen Einkauf abschließen"); break;
       case "cook-prev": if (UI.cook.step > 0) { UI.cook.step--; renderCook(); } break;
@@ -218,9 +218,8 @@
         var cmin = Math.round((Date.now() - (UI.cook.start || Date.now())) / 60000), cr = ce.recipe;
         var cpr = K.zeitAusreisser({ min: cmin, geschaetzt: cr.timeTotal && !cr.timeOvernight ? cr.timeTotal : null, schritte: cookList(cr).length, besucht: Object.keys(UI.cook.besucht || {}).length,
           aktionen: [UI.cook.start].concat(UI.cook.aktionen || []), ende: Date.now(), laengsterSchritt: Math.max.apply(null, [0].concat((cr.steps || []).map(function (st) { return K.schrittMinutenAngabe(st) || 0; }))) });
-        var cErg = gekochtEintragen(cid); endCook(); render(); if (cpr.ok) zeitMerken(ce, cmin, "kochmodus");
-        kochBilanz(cid, cErg, function () { if (cpr.ok || cpr.grund === "kurz") fotoFrage(cid); else zeitFrageSheet(cid, cmin, cpr); }); break;
-      case "kb-ok": case "kb-dazu": case "kb-ton": case "kb-auf": case "kb-an": case "kb-wuerz": case "kb-minus": case "kb-plus": kbKlick(a, el); break;
+        teFertig(cid, function () { if (cpr.ok || cpr.grund === "kurz") fotoFrage(cid); else zeitFrageSheet(cid, cmin, cpr); }); if (cpr.ok) zeitMerken(ce, cmin, "kochmodus"); break;
+      case "kb-ok": case "kb-dazu": case "kb-ton": case "kb-auf": case "kb-an": case "kb-wuerz": case "kb-minus": case "kb-plus": case "kb-port": kbKlick(a, el); break;
       case "bon-kein": delete S.shopping.bonOffen; save("shopping"); closeSheet(); break;
       case "zeit-ja": zeitMerken(S.recipes[id], +el.dataset.min, "kochmodus-bestaetigt"); save("recipes"); closeSheet(); if (S.recipes[id].nochmal == null) nochmalSheet(id); else toast("Gemerkt: " + el.dataset.min + " Minuten"); break;
       case "zeit-nein": closeSheet(); if (S.recipes[id].nochmal == null) nochmalSheet(id); else toast("Okay, diese Zeit zählt nicht"); break;
@@ -304,7 +303,8 @@
       case "kb-tipp-weg": S.meta.kbTippWeg = true; save("meta"); render(); break;
       case "mark-cooked":
         var mc = S.recipes[id];
-        if (mc.lastCooked && relDay(mc.lastCooked) === "heute") { toast("Für heute schon eingetragen"); break; }
+        if (mc.lastCooked && relDay(mc.lastCooked) === "heute") { if (!teWieder(id)) toast("Für heute schon eingetragen"); break; }
+        if (kpAn() && teArt(id, {}) === "rest") { UI.kpMahl = kpMahlNeu(); teReste(id); break; } // vom letzten Mal ist noch etwas da und zum Kochen fehlt das meiste
         var mcE = gekochtEintragen(id); render(); setTimeout(function () { kochBilanz(id, mcE, function () { fotoFrage(id); }); }, 300); break;
       case "abhaken": // Zutat durchstreichen = „lasse ich weg“: bleibt gespeichert, gilt für Einkaufsliste, Vorrat und Nährwerte (Jakob, 25.12.2026)
         var abE = S.recipes[id], abI = abE && abE.recipe.ingredients[+el.dataset.n]; if (!abI) break;

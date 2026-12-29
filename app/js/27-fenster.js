@@ -1,12 +1,15 @@
   // ------------------------------------------------------------------ Blätter (Dialoge)
   function sheet(html) {
-    ebeneMerken();
-    $("#layer").innerHTML = '<div class="scrim" data-a="close-sheet"><span class="schleier" aria-hidden="true"></span><div class="sheet" role="dialog" aria-modal="true" tabindex="-1" data-stop="1"><span class="grab" aria-hidden="true"></span>' + geraetWort(html) + '</div></div>';
+    ebeneMerken(); UI.beiZu = null; // was beim Schließen ohne Knopf noch zu sagen ist, setzt das Fenster selbst
+    $("#layer").innerHTML = '<div class="scrim" data-a="close-sheet"><span class="schleier" aria-hidden="true"></span><div class="sheet" role="dialog" aria-modal="true" tabindex="-1" data-stop="1">' + fensterKopf("close-sheet") + geraetWort(html) + '</div></div>';
     // Fokus auf den Dialog (für VoiceOver), nicht auf ein Eingabefeld: sonst öffnet sich die Tastatur von selbst
     var dlg = $("#layer .sheet"); if (dlg) try { dlg.focus({ preventScroll: true }); } catch (e) { /* egal */ }
     ebeneRein(); fensterZug(dlg);
   }
-  function closeSheet(sofort, schwung) { if (UI.laden && $("#layer .sheet")) { ladenMalen(true); return; } ebeneWeg(sofort === true, schwung); if (UI.einwilligungSpaeter && einwilligungFehlt()) { UI.einwilligungSpaeter = false; setTimeout(ersterStart, 400); } }
+  // Auf dem iPad steht das Fenster fest in der Mitte: kein Verschieben mit dem Finger, dafür ein Knopf zum Schließen (Jakob, 29.12.2026)
+  var FEST = window.matchMedia("(min-width: 700px) and (min-height: 500px)");
+  function fensterKopf(a) { return '<span class="grab" aria-hidden="true"></span><button class="iconbtn fensterzu" data-a="' + a + '" aria-label="Schließen">' + ic("x") + '</button>'; }
+  function closeSheet(sofort, schwung) { if (UI.laden && $("#layer .sheet")) { ladenMalen(true); return; } var bz = UI.beiZu; UI.beiZu = null; if (bz) setTimeout(bz, 350); ebeneWeg(sofort === true, schwung); if (UI.einwilligungSpaeter && einwilligungFehlt()) { UI.einwilligungSpaeter = false; setTimeout(ersterStart, 400); } }
   // Herunterziehen geht überall: im Fenster (sobald der Inhalt oben steht), am Griff immer, auf dem Abgedunkelten darüber,
   // im Kochmodus, in der Küche und bei den Einführungskarten (Jakob, 25.12.2026). Folgt dem Finger 1:1, auch mitten im Gleiten greifbar.
   // Zu ab einem Fünftel der Höhe (höchstens o.weg px) oder bei Schwung. o: flaeche = wo der Finger ansetzen darf, zu(v) = schließen
@@ -15,7 +18,7 @@
     var setzen = function (y) { el.style.transform = "translateY(" + y + "px)"; if (sl) { stopp(sl); sl.style.opacity = Math.max(0, 1 - y / z.h); } };
     var zurueck = function () { var y = hoeheJetzt(el), a = sl ? getComputedStyle(sl).opacity : 1; el.style.transform = ""; if (sl) sl.style.opacity = ""; if (y > 0 && !ruhig.matches) { lauf(el, { transform: "translateY(" + y + "px)" }, { transform: "translateY(0)" }, 300, KURVE.fenster); if (sl) lauf(sl, { opacity: a }, { opacity: 1 }, 300, KURVE.fenster); } };
     fl.addEventListener("touchstart", function (ev) {
-      if (z) return; var t = ev.touches[0], jetzt = hoeheJetzt(el); if (ev.touches.length !== 1 || o.darf && !o.darf()) return;
+      if (z || FEST.matches) return; var t = ev.touches[0], jetzt = hoeheJetzt(el); if (ev.touches.length !== 1 || o.darf && !o.darf()) return;
       var griff = !el.contains(ev.target) || t.clientY - el.getBoundingClientRect().top < GRIFF, feld = ev.target.closest("input, textarea, select");
       if (!griff && jetzt < 1) { // Inhalt steht nicht oben, eigener Rollbereich oder Regler: dort gehört der Finger dem Inhalt
         if (feld && (feld.type === "range" || feld.tagName === "TEXTAREA" && feld.scrollTop > 0)) return;
@@ -43,7 +46,7 @@
   // Neue Option? Erst fragen: Ändert sie die Person oder die App? Dann in die passende Seite, nicht in die Übersicht.
   var EINSTELL = {
     aussehen: { t: "Aussehen", i: "bild", s: "Dein Design, hell oder dunkel, Rezepte ohne Foto", h: function () { var p = S.prefs; return designZeilen() +
-      '<div class="field"><label>Darstellung</label><div class="seg" role="group" aria-label="Darstellung">' + [["system", "Wie iPhone"], ["hell", "Hell"], ["dunkel", "Dunkel"]].map(function (x) {
+      '<div class="field"><label>Darstellung</label><div class="seg" role="group" aria-label="Darstellung">' + [["system", "Automatisch"], ["hell", "Hell"], ["dunkel", "Dunkel"]].map(function (x) {
         return '<button data-a="pref-theme" data-v="' + x[0] + '" aria-pressed="' + (p.theme === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
       '<div class="field"><label class="mitinfo">Rezepte ohne Foto' + erklaer("Beispielbilder", '<p>Beispielbilder sind mit KI erstellt und erscheinen, wenn eines zum Gericht passt.</p>') + '</label><div class="seg" role="group" aria-label="Rezepte ohne Foto">' + [["bild", "Beispielbild"], ["farbe", "Farbfläche"], ["symbol", "Symbol"]].map(function (x) {
         return '<button data-a="pref-ohnefoto" data-v="' + x[0] + '" aria-pressed="' + ((p.ohneFoto || "bild") === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>'; } },
@@ -110,7 +113,7 @@
   var NIVEAUS = [["einsteiger", "Einsteiger", "einfache Rezepte, mehr Hinweise"], ["geuebt", "Geübt", "koche regelmäßig"], ["profi", "Profi", "darf gern aufwendig sein"]];
   var FUNKTIONEN = [["einkauf", "Einkaufsliste", "bag", "Was dir für Rezepte fehlt"], ["vorrat", "Vorrat", "jar", "Was du zu Hause hast"], ["woche", "Wochenplan", "clock", "Was du wann kochst"], ["kompass", "Kompass", "compass", "Was in deinen Gerichten selten vorkam"]];
   var FUNKTIONEN_EXTRA = [["erzaehlen", "Einsprechen statt eintippen", "mikro", "Deine Stimme bleibt auf dem Gerät"], ["bon", "Kassenbon einlesen", "file", "Foto genügt. Bleibt auf dem Gerät"], ["barcode", "Barcode scannen", "camera", "Nur die Nummer geht an Open Food Facts"]]; var FUNKTIONEN_SPAREN = TESTPROTOKOLL ? [["sparen", "Preise vergleichen", "bag", "Aus deinen Bons. Bleibt auf dem Gerät"]] : []; /* Geldsparen noch nicht in der echten App (Jakob, 27.12.2026) */ // erst einschalten (Jakob, 24.12.); in der Test-App von Anfang an da (Jakob, 25.12.)
-  function fnAn(k) { if (k === "kompass") return kpAn(); var f = S.prefs.funktionen || {}; if (k === "bon" || k === "barcode") return (f[k] == null ? TESTPROTOKOLL : f[k] === true) && f.vorrat !== false; if (k === "erzaehlen") return f[k] !== false && f.vorrat !== false; if (k === "sparen") return TESTPROTOKOLL && f[k] !== false && f.einkauf !== false; return f[k] !== false; }
+  function fnAn(k) { if (k === "kompass") return kpAn(); var f = S.prefs.funktionen || {}; if (k === "bon" || k === "barcode" || k === "erzaehlen") return f[k] !== false && f.vorrat !== false; if (k === "sparen") return TESTPROTOKOLL && f[k] !== false && f.einkauf !== false; return f[k] !== false; }
   // Küchen-Rundgang: eigene 3D-Küche, sechs Bereiche, 54 Geräte. Beim Einrichten und unter „Ich & Haushalt“ → „Deine Küche“ (Jakob, 25.12.2026)
   var KUECHE = [
 ["Arbeitsplatte","Mixen, rühren, zerkleinern",["Pürierstab","Handrührgerät","Küchenmaschine","Standmixer","Zerkleinerer","Thermomix","Mörser","Gewürzmühle","Passiermühle"]],
@@ -178,7 +181,7 @@
   // Kamera: verschiebt und vergrößert das Bild, bis der Bereich die Bühne füllt
   function kuecheBlick(sofort) {
     var Q = UI.kueche, d = $("#layer .kueche"), b = d && d.querySelector(".buehne"); if (!b) return;
-    var w = b.querySelector(".welt"), nah = Q.st >= 0, B = b.clientWidth, H = nah ? Math.min(window.innerHeight * .38, 330) : Math.min(window.innerHeight * .74, 700), W = 1000, h = W / KUECHE_FORM, s = Math.max(B / W, H / h), x, y;
+    var w = b.querySelector(".welt"), nah = Q.st >= 0, B = b.clientWidth, H = window.matchMedia("(min-width: 900px) and (min-height: 500px) and (orientation: landscape)").matches ? window.innerHeight /* iPad quer: Bild links über die ganze Höhe, stil.css */ : nah ? Math.min(window.innerHeight * .38, 330) : Math.min(window.innerHeight * .74, 700), W = 1000, h = W / KUECHE_FORM, s = Math.max(B / W, H / h), x, y;
     w.style.width = W + "px"; w.style.height = h + "px";
     if (nah) { var r = KUECHE_SICHT[Q.st]; s = Math.max(s, B / (r[2] * W)); x = B / 2 - r[0] * W * s; y = (H - 20) / 2 - r[1] * h * s; } else { x = (B - W * s) * Q.pan; y = (H - h * s) / 2; }
     x = Math.min(0, Math.max(B - W * s, x)); y = Math.min(0, Math.max(H - h * s, y));
@@ -373,7 +376,7 @@
           return '<li>' + q[0] + (q[1] ? ' <a href="' + esc(q[1]) + '" target="_blank" rel="noopener">' + esc(q[1]) + '</a>' : '') + '</li>';
         }).join("") + '</ol>' +
         '<p class="small muted"><b>Wofür:</b> Auswahl der Küchengeräte: Statistisches Bundesamt (EVS 2023), Universität Wien &amp; Arbeiterkammer Wien, Kalmer (2026). Verbrauch im Vorrat: Statistisches Bundesamt (EVS 2013). Übliche Portionsgrößen: Portionsplaner Baden-Württemberg.</p>' +
-        '<p class="small muted"><b>Bilder:</b> Die Küche im Rundgang ist ein eigenes, selbst berechnetes 3D-Bild. Beispielbilder der Gerichte und Fotos der Küchengeräte sind mit KI erstellt (Canva). Geräte ohne Foto sind selbst gezeichnet.</p>' +
+        '<p class="small muted"><b>Bilder:</b> Die Küche im Rundgang ist ein eigenes, selbst berechnetes 3D-Bild. Beispielbilder der Gerichte und Fotos der Küchengeräte sind mit KI erstellt (Canva). Bilder der Lebensmittelgruppen: Adobe Stock. Geräte ohne Foto sind selbst gezeichnet.</p>' +
         '<p class="small muted">Zutatennamen in anderen Sprachen: Open Food Facts (ODbL 1.0). Rezeptsprache gelernt aus skoenig/kochbuch und based.cooking (beide gemeinfrei). Nährwerte seltener Zutaten: Anses, Ciqual 2025 (Licence Ouverte 2.0). Texterkennung für Kassenbons: Tesseract (Apache-Lizenz 2.0).</p>' +
         '<p class="small muted">Nährwerte von Produkten, die du ausdrücklich aus Open Food Facts übernimmst: Enthält Daten von Open Food Facts, verfügbar unter der Open Database License (ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/). Nur zur Information, nicht für medizinische Zwecke.</p>' +
         '<p class="small muted">Die Nährwertdaten stehen unter der Lizenz CC BY 4.0. Übersetzer: Bergamot-Translator (Mozilla u. a., Mozilla Public License 2.0); Sprachmodelle Englisch→Deutsch sowie Niederländisch, Französisch und Spanisch→Englisch, Version 2 (diese drei werden über Englisch übersetzt): Bergamot-Projekt und Mozilla, Creative Commons BY-SA 4.0.</p>') +

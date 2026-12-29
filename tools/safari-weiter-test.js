@@ -1,0 +1,21 @@
+// Fremder Browser auf dem iPhone: weiter in Safari, einmal von selbst, sonst per Knopf; Safari, Home-Bildschirm und Nutzer mit eigenen Rezepten bleiben unberührt. node tools/safari-weiter-test.js <docs> [Bild]
+const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path"), root = path.resolve(process.argv[2] || path.join(__dirname, "../docs"));
+let ok = 0, bad = 0; const check = (n, c, i) => { c ? ok++ : bad++; console.log((c ? "✓ " : "✗ ") + n + (c || i === undefined ? "" : "  → " + JSON.stringify(i).slice(0, 500))); };
+const KOPF = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ";
+(async () => {
+  const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split("?")[0]); if (p.endsWith("/")) p += "index.html"; fs.readFile(root + p, (e, d) => { if (e) { s.statusCode = 404; return s.end(); } s.setHeader("content-type", { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png" }[path.extname(p)] || "text/plain"); s.end(d); }); });
+  await new Promise(r => srv.listen(9093, r)); const U = "http://127.0.0.1:9093/index.html", b = await chromium.launch();
+  const auf = async (ua, standalone) => {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: KOPF + ua, serviceWorkers: "block" }); await c.route(u => !/127\.0\.0\.1/.test(u.host), r => r.abort());
+    await c.addInitScript(s => { Object.defineProperty(navigator, "standalone", { get: () => s }); }, standalone); const p = await c.newPage(), ziele = [], cdp = await c.newCDPSession(p); await cdp.send("Page.enable"); cdp.on("Page.frameRequestedNavigation", e => ziele.push(e.url)); p.setDefaultTimeout(8000);
+    p.fehler = []; p.on("pageerror", e => p.fehler.push(String(e))); p.ziele = ziele; p.auf = async h => { await p.goto("about:blank"); await p.goto(U + (h || "")); await p.waitForTimeout(900); }; p.da = () => p.$(".safari-weiter"); await p.auf(); return p;
+  };
+  const safari = "Version/18.1 Mobile/15E148 Safari/604.1", x = p => p.ziele.filter(z => /^x-safari/.test(z));
+  for (const [n, ua] of [["Ecosia", safari + " (Ecosia ios@11.0.0.1)"], ["Chrome", "CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1"], ["Firefox", "FxiOS/133.0 Mobile/15E148 Safari/605.1.15"]]) { const p = await auf(ua, false); check(n + ": von selbst weiter zu Safari", x(p)[0] === "x-safari-" + U, p.ziele); check(n + ": Seite mit Knopf bleibt stehen", await p.da() && await p.getAttribute(".safari-weiter a", "href") === "x-safari-" + U && !p.fehler.length, p.fehler); await p.context().close(); }
+  let p = await auf(safari + " (Ecosia ios@11.0.0.1)", false); if (process.argv[3]) await p.screenshot({ path: process.argv[3] });
+  await p.auf("#u=https%3A%2F%2Fexample.org%2Fa"); check("Zweites Mal nicht mehr von selbst, geteilter Link bleibt am Knopf", x(p).length === 1 && /^x-safari-http.*#u=https%3A%2F%2Fexample\.org%2Fa$/.test(await p.getAttribute(".safari-weiter a", "href")), x(p));
+  await p.auf(); await p.click("#safari-hier"); await p.waitForTimeout(900); check("Hier bleiben: Die App startet", !(await p.da()) && (await p.$$('[data-a="tab"]')).length > 2 && !p.fehler.length, p.fehler); await p.auf(); check("Und bleibt dabei", !(await p.da()));
+  await p.evaluate(() => new Promise(r => { sessionStorage.clear(); const o = indexedDB.open("rezeptbuch", 1); o.onsuccess = () => { const t = o.result.transaction("kv", "readwrite"); t.objectStore("kv").put({ mehl: { have: true, g: 1000, at: Date.now(), name: "Mehl" } }, "pantry"); t.oncomplete = () => { o.result.close(); r(); }; }; })); await p.auf(); check("Wer hier schon Eigenes hat, bleibt in seinem Browser", !(await p.da()) && x(p).length === 1, x(p)); await p.context().close();
+  for (const [n, ua, s] of [["Safari", safari, false], ["Home-Bildschirm", "Mobile/15E148", true], ["Computer", safari, undefined]]) { p = await auf(ua, s); check(n + ": keine Umleitung", !(await p.da()) && !x(p).length, p.ziele); await p.context().close(); }
+  await b.close(); srv.close(); console.log("Safari-Weiterleitung: " + ok + " bestanden, " + bad + " fehlgeschlagen"); process.exit(bad ? 1 : 0);
+})();

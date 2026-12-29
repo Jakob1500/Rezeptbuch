@@ -2,7 +2,7 @@
  *  Grundsatz: Die App sieht nur, was hier gekocht oder eingetragen wurde. Sie sagt „kam selten vor“, nie „dir fehlt“ oder „Mangel“.
  *  Jede Regel nennt ihre Quelle. Alle Seiten gelesen am 26.12.2026 (STAND). */
 (function (root) {
-  "use strict";
+  "use strict"; var T = typeof module !== "undefined" && module.exports ? require("./teller-kern.js") : root.TellerKern;
   var STAND = "Dezember 2026", TAG = 864e5, WOCHEN4 = 28 * TAG, MIN_GERICHTE = 6;
   var DGE = "https://www.dge.de/", BZFE = "https://www.bzfe.de/", BFR = "https://www.bfr.bund.de/", QUELLEN = {
     kreis: ["DGE, Ernährungskreis", DGE + "gesunde-ernaehrung/gut-essen-und-trinken/dge-ernaehrungskreis/"],
@@ -17,6 +17,11 @@
     protein: ["DGE, Referenzwert Protein", DGE + "wissenschaft/referenzwerte/protein/"],
     ballast: ["DGE, Fragen zu Ballaststoffen", DGE + "gesunde-ernaehrung/faq/ausgewaehlte-fragen-und-antworten-zu-ballaststoffen/"],
     pflanze: ["DGE, Antientzündliche Ernährung", DGE + "gesunde-ernaehrung/diaetetik-und-kostformen/antientzuendliche-ernaehrung/"],
+    ballastwert: ["DGE, Richtwert Ballaststoffe", DGE + "wissenschaft/referenzwerte/ballaststoffe/"],
+    jod: ["DGE, Referenzwert Jod", DGE + "wissenschaft/referenzwerte/jod/"],
+    zink: ["DGE, Referenzwert Zink", DGE + "wissenschaft/referenzwerte/zink/"],
+    selen: ["DGE, Referenzwert Selen", DGE + "wissenschaft/referenzwerte/selen/"],
+    vitd: ["DGE, Referenzwert Vitamin D", DGE + "wissenschaft/referenzwerte/vitamin-d/"],
     vegan: ["DGE, Fragen zur veganen Ernährung", DGE + "gesunde-ernaehrung/faq/faqs-vegane-ernaehrung/"],
     schwanger: ["DGE, Schwangerschaft und Stillzeit", DGE + "gesunde-ernaehrung/gezielte-ernaehrung/ernaehrung-in-schwangerschaft-und-stillzeit/"],
     roh: ["BfR, Schutz vor Listerien (PDF)", BFR + "cm/350/verbrauchertipps-schutz-vor-lebensmittelinfektionen-mit-listerien.pdf"],
@@ -135,23 +140,63 @@
   }
   var B12 = { titel: "Vegan: an Vitamin B12 denken", text: "Pflanzen liefern kein verlässliches Vitamin B12. Die DGE rät allen, die vegan leben, dauerhaft zu einem Präparat und dazu, die Versorgung ärztlich prüfen zu lassen.", q: "vegan" };
 
-  // Wissen in kleinen Stücken, jede Woche eins. nur = Ernährungsform oder Wunsch, zu dem es passt
+  // Tipps fürs Fenster im Kompass, jeden Tag einer. o.nur / o.ohne = Ernährungsform; o.zu = Gruppen oder Wünsche, zu denen er passt (dann kommt er früher).
+  // Jede Aussage steht auf der verlinkten Seite der DGE (nachgelesen am 29.12.2026). Neuer Tipp? Erst dort nachlesen
   var HAPPEN = [
+    // für alle
     ["Ein Tag entscheidet nichts", "Mal ein Tag ohne Gemüse ist nicht schlimm. Wichtig ist die Bilanz über die Woche.", "kreis"],
-    ["Einmal Linsen in der Woche", "Mindestens einmal in der Woche Hülsenfrüchte: Linsen, Bohnen, Erbsen oder Kichererbsen. Eine Portion sind etwa 125 Gramm, fertig gekocht.", "kreis"],
-    ["Eine kleine Handvoll Nüsse", "Etwa 25 Gramm am Tag. Auch Kerne und Samen zählen.", "kreis"],
-    ["Ein Drittel Vollkorn", "Mindestens ein Drittel von Brot, Nudeln, Reis und Mehl darf Vollkorn sein. Besser ist mehr. Fang mit einer Sorte an, die dir schmeckt.", "kreis"],
-    ["Öl statt Butter", "Pflanzliche Öle liefern ungesättigte Fettsäuren und Vitamin E. Rapsöl ist für die DGE das Öl der Wahl. Als Maß genügt etwa ein Esslöffel am Tag.", "oel"],
-    ["Fisch, ein- bis zweimal", "Fettreicher Fisch wie Lachs, Hering, Makrele oder Forelle bringt Omega-3 mit.", "fisch", { ohne: ["vegetarisch", "vegan"] }],
-    ["Fleisch in Maßen", "Höchstens 300 Gramm Fleisch und Wurst in der Woche. Weniger oder gar keins geht auch.", "fleisch", { ohne: ["vegetarisch", "vegan", "pescetarisch"] }],
-    ["Eisen und Vitamin C", "Paprika, Brokkoli oder ein Spritzer Zitrone zu Linsen und Vollkorn: So nimmt der Körper pflanzliches Eisen besser auf.", "eisen"],
-    ["Ballaststoffe: langsam mehr", "Steig nach und nach um und trink genug dazu. Dann macht der Bauch gut mit.", "ballast"],
-    ["Eiweiß: meist reicht es schon", "Wer sich etwa vier- bis fünfmal in der Woche eine halbe Stunde bewegt, braucht nicht mehr Eiweiß als andere.", "sport"],
-    ["Jod nicht vergessen", "Jodiertes Salz in der Küche ist eine einfache Quelle, gerade ohne Fisch und Milch.", "vegan", { nur: ["vegetarisch", "vegan"] }],
-    ["Vegan: worauf achten", "Neben Vitamin B12 lohnt ein Blick auf Eiweiß, Omega-3, Calcium, Eisen, Zink, Selen und Jod.", "vegan", { nur: ["vegan"] }]
+    ["Einmal Linsen in der Woche", "Mindestens einmal in der Woche Hülsenfrüchte: Linsen, Bohnen, Erbsen oder Kichererbsen. Eine Portion sind etwa 125 Gramm, fertig gekocht.", "kreis", { zu: ["huelse", "eiweiss"] }],
+    ["Eine kleine Handvoll Nüsse", "Etwa 25 Gramm am Tag. Auch Kerne und Samen zählen.", "kreis", { zu: ["nuss"] }],
+    ["Ein Drittel Vollkorn", "Mindestens ein Drittel von Brot, Nudeln, Reis und Mehl darf Vollkorn sein. Besser ist mehr. Fang mit einer Sorte an, die dir schmeckt.", "kreis", { zu: ["vollkorn", "ballast"] }],
+    ["Vollkorn hält länger satt", "Es bringt auch mehr Vitamine und Mineralstoffe mit als Weißmehl.", "empfehlungen", { zu: ["vollkorn", "darm"] }],
+    ["Fünfmal am Tag bunt", "Fünf Portionen Obst und Gemüse am Tag, je etwa 110 Gramm. Eine Portion passt meist noch in die Soße.", "kreis", { zu: ["gemuese"] }],
+    ["Öl statt Butter", "Pflanzliche Öle liefern ungesättigte Fettsäuren und Vitamin E. Rapsöl ist für die DGE das Öl der Wahl. Als Maß genügt etwa ein Esslöffel am Tag.", "oel", { zu: ["omega", "omega3"] }],
+    ["Mehr als nur ein Öl", "Neben Rapsöl empfiehlt die DGE auch Walnuss-, Lein-, Soja- und Olivenöl.", "empfehlungen", { zu: ["omega", "omega3", "pflanze"] }],
+    ["Eineinhalb Liter", "Etwa so viel am Tag trinken, am besten Wasser oder ungesüßten Tee.", "empfehlungen", { zu: ["darm", "ballast"] }],
+    ["Eisen und Vitamin C", "Paprika, Brokkoli oder ein Spritzer Zitrone zu Linsen und Vollkorn: So nimmt der Körper pflanzliches Eisen besser auf.", "eisen", { zu: ["eisen", "huelse"] }],
+    ["Kaffee und schwarzer Tee", "Sie bremsen die Aufnahme von Eisen. Wer darauf achtet, trinkt sie lieber mit Abstand zum Essen.", "eisen", { zu: ["eisen"] }],
+    ["Woher Ballaststoffe kommen", "Aus Hülsenfrüchten, Vollkorn, Nüssen, Samen, Gemüse und Obst. Ziel sind mindestens 30 Gramm am Tag.", "ballastwert", { zu: ["ballast", "darm", "huelse", "vollkorn"] }],
+    ["Ballaststoffe: langsam mehr", "Steig nach und nach um und trink genug dazu. Dann macht der Bauch gut mit.", "ballast", { zu: ["ballast", "darm"] }],
+    ["Eiweiß: meist reicht es schon", "Wer sich etwa vier- bis fünfmal in der Woche eine halbe Stunde bewegt, braucht nicht mehr Eiweiß als andere.", "sport", { zu: ["eiweiss"] }],
+    ["Calcium steckt auch in Grünem", "Brokkoli, Grünkohl und Rucola liefern es, Samen und Nüsse ebenfalls.", "calcium", { zu: ["calcium", "blatt", "nuss"] }],
+    ["Ein Blick aufs Wasser", "Mineralwasser mit mehr als 150 Milligramm Calcium je Liter hilft spürbar mit. Die Zahl steht auf dem Etikett.", "calcium", { zu: ["calcium"] }],
+    ["Jodsalz in der Küche", "Jodiertes Salz ist eine einfache Quelle. Auch Brot gibt es damit gebacken.", "jod"],
+    ["Vitamin D kommt vom Licht", "Der größte Teil entsteht mit Sonnenlicht in der Haut. Nur wenige Lebensmittel enthalten es.", "vitd"],
+    ["Paranüsse: zwei genügen", "Mehr als zwei am Tag sollten es nicht sein, denn sie reichern Radium an.", "selen", { zu: ["nuss"] }],
+    // alles
+    ["Fleisch in Maßen", "Höchstens 300 Gramm Fleisch und Wurst in der Woche. Weniger oder gar keins geht auch.", "fleisch", { nur: ["alles"], zu: ["fleisch", "wfleisch"] }],
+    ["Halb Fleisch, halb Linsen", "In Bolognese und Chili ersetzen Linsen leicht die Hälfte vom Hack. So kommt auch gleich die Portion Hülsenfrüchte zusammen.", "empfehlungen", { nur: ["alles"], zu: ["fleisch", "wfleisch", "huelse"] }],
+    ["Was Fleisch gut kann", "Es liefert Eisen, das der Körper gut verwertet, dazu Selen und Zink. Dafür genügt wenig.", "empfehlungen", { nur: ["alles"], zu: ["eisen"] }],
+    ["Aufs Brot statt Wurst", "Hummus oder ein Bohnenaufstrich zählen als Hülsenfrüchte, und die Wurst wird weniger.", "empfehlungen", { nur: ["alles"], zu: ["fleisch", "wfleisch", "huelse"] }],
+    // mit Fisch
+    ["Fisch, ein- bis zweimal", "Fettreicher Fisch wie Lachs, Hering, Makrele oder Forelle bringt Omega-3 mit.", "fisch", { nur: ["alles", "pescetarisch"], zu: ["fisch", "omega3"] }],
+    ["Jod aus dem Meer", "Seefisch gehört zu den besten Jodquellen.", "jod", { nur: ["alles", "pescetarisch"], zu: ["fisch"] }],
+    ["Fetter Fisch und Vitamin D", "Er gehört zu den wenigen Lebensmitteln, die Vitamin D enthalten. Eier und manche Pilze auch.", "vitd", { nur: ["alles", "pescetarisch"], zu: ["fisch", "fettfisch"] }],
+    ["Fisch mit gutem Gewissen", "Am besten aus nachhaltigen Quellen. Ein- bis zweimal in der Woche genügt.", "empfehlungen", { nur: ["alles", "pescetarisch"], zu: ["fisch"] }],
+    ["Pescetarisch: Eisen mitdenken", "Ohne Fleisch kommt Eisen vor allem aus Vollkorn, Hülsenfrüchten und Gemüse. Zitrone oder Paprika dazu hilft.", "eisen", { nur: ["pescetarisch"], zu: ["eisen", "huelse"] }],
+    ["Fisch ist nicht jeden Tag nötig", "An den anderen Tagen bringen Linsen, Bohnen, Eier und Nüsse Zink mit.", "zink", { nur: ["pescetarisch"], zu: ["huelse"] }],
+    // vegetarisch
+    ["Vegetarisch: Eisen im Blick", "Vollkorn, Hülsenfrüchte und Gemüse liefern es. Aus Pflanzen nimmt der Körper Eisen schlechter auf, mit Vitamin C klappt es besser.", "eisen", { nur: ["vegetarisch"], zu: ["eisen", "huelse", "blatt"] }],
+    ["Vegetarisch: Jod ohne Fisch", "Milch und Eier können viel Jod enthalten, je nach Futter der Tiere. Jodsalz ergänzt das.", "jod", { nur: ["vegetarisch"] }],
+    ["Vegetarisch: Zink", "Es steckt in Eiern, Milchprodukten, Hülsenfrüchten, Vollkorn und Nüssen.", "zink", { nur: ["vegetarisch"], zu: ["huelse", "nuss", "vollkorn"] }],
+    ["Käse muss nicht jedes Mal sein", "Auch vegetarisch gilt: einmal in der Woche Hülsenfrüchte, jeden Tag eine Handvoll Nüsse.", "empfehlungen", { nur: ["vegetarisch"], zu: ["huelse", "nuss"] }],
+    ["Vegetarisch: Omega-3", "Lein-, Walnuss- und Rapsöl liefern es pflanzlich. Leinöl passt gut in Quark.", "fisch", { nur: ["vegetarisch"], zu: ["omega", "omega3"] }],
+    // vegan
+    [B12.titel, B12.text, B12.q, { nur: ["vegan"], zu: ["omega", "blatt"] }],
+    ["Vegan: worauf achten", "Neben Vitamin B12 lohnt ein Blick auf Eiweiß, Omega-3, Calcium, Eisen, Zink, Selen und Jod.", "vegan", { nur: ["vegan"] }],
+    ["Vegan: Calcium", "Brokkoli, Grünkohl, Rucola, Samen und Nüsse. Dazu ein Mineralwasser mit mehr als 150 Milligramm Calcium je Liter.", "calcium", { nur: ["vegan"], zu: ["calcium", "blatt"] }],
+    ["Pflanzendrink: Etikett lesen", "Als Ersatz für Milch zählt, ob Calcium, Jod, Vitamin B2 und B12 zugesetzt sind.", "empfehlungen", { nur: ["vegan"], zu: ["calcium"] }],
+    ["Vegan: Selen", "Kohl, Zwiebeln, Pilze, Spargel und Hülsenfrüchte liefern es.", "selen", { nur: ["vegan"], zu: ["gemuese", "huelse"] }],
+    ["Vegan: Jod", "Jodiertes Salz in der Küche ist die einfachste Quelle, denn Fisch, Milch und Eier fallen weg.", "vegan", { nur: ["vegan"] }],
+    ["Vegan: Omega-3", "Leinöl, Walnussöl und Rapsöl gehören regelmäßig dazu. Leinöl passt gut über Kartoffeln.", "vegan", { nur: ["vegan"], zu: ["omega", "omega3"] }],
+    ["Einweichen lohnt sich", "Eingeweichte Hülsenfrüchte, Gekeimtes und Sauerteig: Dabei wird Phytat abgebaut, und Zink wird besser verfügbar.", "zink", { nur: ["vegetarisch", "vegan"], zu: ["huelse", "vollkorn"] }]
   ];
-  function wissen(diet) { return HAPPEN.filter(function (h) { var f = h[3] || {}; return !(f.nur && f.nur.indexOf(diet) === -1) && !(f.ohne && f.ohne.indexOf(diet) !== -1); }); }
-  function happen(jetzt, diet) { var l = wissen(diet), h = l[Math.floor(jetzt / (7 * TAG)) % l.length]; return { titel: h[0], text: h[1], q: h[2] }; }
+  function wissen(diet) { diet = diet || "alles"; return HAPPEN.filter(function (h) { var f = h[3] || {}; return !(f.nur && f.nur.indexOf(diet) === -1); }); }
+  /** Der Tipp für heute. offen = worauf es gerade ankommt (Hinweise des Kompasses und eigene Wünsche): jeden zweiten Tag daraus, sonst der Reihe nach */
+  function happen(jetzt, diet, offen) {
+    var l = wissen(diet), d = Math.floor(jetzt / TAG), nah = l.filter(function (h) { return h[3] && (h[3].zu || []).some(function (z) { return (offen || []).indexOf(z) !== -1; }); }), rest = l.filter(function (h) { return nah.indexOf(h) === -1; });
+    var h = nah.length && (d % 2 || !rest.length) ? nah[Math.floor(d / 2) % nah.length] : nah.length ? rest[Math.floor(d / 2) % rest.length] : l[d % l.length]; return { titel: h[0], text: h[1], q: h[2], zu: (h[3] || {}).zu || [] };
+  }
 
   /** eintraege: [{t: Zeit, g: {gruppe: Gramm je Portion}, m: "frueh|mittag|abend|snack"}]
    *  Ergebnis: n Gerichte, genug, zahl je Gruppe, hinweise (sortiert, stark = darf auf die Startseite), gut */
@@ -220,7 +265,7 @@
   /** Von außen (Sicherungsdatei): nur bekannte Felder in der erwarteten Form */
   function sauber(l) {
     return (Array.isArray(l) ? l : []).filter(function (e) { return e && typeof e === "object" && e.t > 1e12 && e.t < 1e13; }).slice(-3000).map(function (e) {
-      var x = { t: +e.t, g: {} }; if (typeof e.id === "string") x.id = e.id.slice(0, 80); if (typeof e.n === "string") x.n = e.n.slice(0, 120); if (/^(frueh|mittag|abend|snack)$/.test(e.m)) x.m = e.m; if (e.k === 1) x.k = 1;
+      var x = { t: +e.t, g: {} }; if (typeof e.id === "string") x.id = e.id.slice(0, 80); if (typeof e.n === "string") x.n = e.n.slice(0, 120); if (/^(frueh|mittag|abend|snack)$/.test(e.m)) x.m = e.m; if (e.k === 1) x.k = 1; if (+e.p > 0 && +e.p <= 10 && +e.p !== 1) x.p = +e.p; if (T && e.z) x.z = T.sauber(e.z); if (T && Array.isArray(e.o)) x.o = e.o.filter(function (n) { return typeof n === "string"; }).map(function (n) { return n.slice(0, 60); }).slice(0, 8);
       Object.keys(GRUPPEN).forEach(function (k) { var v = e.g && +e.g[k]; if (v > 0 && v < 5000) x.g[k] = v; });
       if (e.w && typeof e.w === "object") { x.w = {}; ["kcal", "protein", "carbs", "fat", "fiber", "iron", "calcium", "omega3"].forEach(function (k) { var v = +e.w[k]; if (e.w[k] != null && isFinite(v) && v >= 0 && v < 1e5) x.w[k] = v; }); } return x;
     });
@@ -228,8 +273,8 @@
   /** Tabelle zum Herunterladen. Felder, die eine Tabellen-App als Formel lesen würde, bekommen ein Hochkomma */
   function tabelle(l) {
     var f = function (x) { x = String(x == null ? "" : x).replace(/[\r\n]+/g, " "); if (/^[=+\-@\t]/.test(x)) x = "'" + x; return '"' + x.replace(/"/g, '""') + '"'; }, z = function (x) { return x == null ? "" : String(x).replace(".", ","); }, mm = { frueh: "Frühstück", mittag: "Mittag", abend: "Abend", snack: "Snack" };
-    return "\ufeff" + ["Datum;Mahlzeit;Gericht;Gruppen;kcal;Eiweiß g;Kohlenhydrate g;Fett g;Ballaststoffe g;Eisen mg;Calcium mg;Omega-3 g"].concat(l.slice().sort(function (a, b) { return a.t - b.t; }).map(function (e) {
-      var d = new Date(e.t), w = e.w || {}, p = function (n) { return (n < 10 ? "0" : "") + n; }; return [p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear(), mm[e.m] || "", f(e.n), f(gruppen(e.g).map(function (k) { return GRUPPEN[k][0]; }).join(", ")), z(w.kcal), z(w.protein), z(w.carbs), z(w.fat), z(w.fiber), z(w.iron), z(w.calcium), z(w.omega3)].join(";"); })).join("\r\n") + "\r\n";
+    return "\ufeff" + ["Datum;Mahlzeit;Gericht;Gruppen;kcal;Eiweiß g;Kohlenhydrate g;Fett g;Ballaststoffe g;Eisen mg;Calcium mg;Omega-3 g;Portionen"].concat(l.slice().sort(function (a, b) { return a.t - b.t; }).map(function (e) {
+      var d = new Date(e.t), w = e.w || {}, p = function (n) { return (n < 10 ? "0" : "") + n; }; return [p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear(), mm[e.m] || "", f(e.n), f(gruppen(e.g).map(function (k) { return GRUPPEN[k][0]; }).join(", ")), z(w.kcal), z(w.protein), z(w.carbs), z(w.fat), z(w.fiber), z(w.iron), z(w.calcium), z(w.omega3), z(e.p || 1)].join(";"); })).join("\r\n") + "\r\n";
   }
   var api = { STAND: STAND, QUELLEN: QUELLEN, GRUPPEN: GRUPPEN, ZIELE: ZIELE, ZIEL: ZIEL, SCHWANGER: SCHWANGER, warnungen: warnungen, alkohol: alkohol, GAR: GAR, B12: B12, HAPPEN: HAPPEN, MIN_GERICHTE: MIN_GERICHTE, gruppeVon: gruppeVon, gramm: gramm, gruppen: gruppen, anzeige: anzeige, auswertung: auswertung, punkte: punkte, passend: passend, karte: karte, happen: happen, wissen: wissen, sauber: sauber, tabelle: tabelle, rose: rose, zielStand: zielStand, ZIEL_BLATT: ZIEL_BLATT };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.AusgewogenKern = api;

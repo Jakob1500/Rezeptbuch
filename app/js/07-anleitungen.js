@@ -28,7 +28,7 @@
       ["copy", "Zurück in der Kombüse tippst du unten auf + und dann auf „Geteiltes einfügen“.", "6 · In der Kombüse einfügen", "einfuegen"],
       ["check", "Dein iPhone fragt, ob die Kombüse einsetzen darf: „Einsetzen erlauben“. Fertig – das Rezept ist gespeichert.", "7 · Einsetzen erlauben", "einsetzen"]] },
     installieren: { t: "Kombüse als App", s: [
-      ["share", "Die Kombüse läuft als App auf deinem Home-Bildschirm. Tippe dazu unten in Safari auf Teilen – bei neueren iPhones erst auf „•••“.", "Auf den Home-Bildschirm legen", "safari"],
+      ["share", function () { return "Die Kombüse läuft als App auf deinem Home-Bildschirm. Tippe dazu " + (istIpad() ? "oben rechts in Safari auf Teilen." : "unten in Safari auf Teilen – bei neueren iPhones erst auf „•••“."); }, "Auf den Home-Bildschirm legen", "safari"],
       ["plus", "Im Menü nach unten wischen und „Zum Home-Bildschirm“ tippen.", "„Zum Home-Bildschirm“", "safarimenue"],
       ["check", "„Als Web-App öffnen“ eingeschaltet lassen und oben rechts auf „Hinzufügen“ tippen.", "„Hinzufügen“", "hinzufuegen"],
       ["home", "Öffne die Kombüse ab jetzt immer über dieses Symbol. Safari und App speichern getrennt: Was du in Safari einträgst, siehst du in der App nicht.", "Immer über das Symbol öffnen", "home"]] }
@@ -79,7 +79,7 @@
   function imSafari() { return window.navigator.standalone === false; } // nur iOS-Safari kennt standalone; im Home-Bildschirm-Modus ist es true
   // Andere Browser auf dem iPhone (Ecosia, Chrome, Firefox …): Dort malt iOS beim Hinzufügen nur ein „K“ statt des Logos (Jakob, 25.12.2026)
   function fremderBrowser() { var u = navigator.userAgent || ""; return imSafari() && (/Ecosia|FxiOS|CriOS|EdgiOS|OPiOS|OPT\/|OPX\/|DuckDuckGo|GSA\/|YaBrowser|Focus\/|Brave|Vivaldi/i.test(u) || !!navigator.brave || !/Version\/[\d.]+.*Safari\//.test(u)); }
-  if (fremderBrowser()) GUIDES.installieren.s.unshift(["link", "Mit Logo klappt das Hinzufügen sicher in Safari. Andere Browser legen oft nur ein „K“ auf den Home-Bildschirm. Kopiere die Adresse, öffne Safari und setze sie dort oben ein.", "Dafür kurz in Safari öffnen", null, "adresse"]);
+  if (fremderBrowser()) GUIDES.installieren.s.unshift(["link", "In Safari läuft die Kombüse am besten: alles an seinem Platz, nichts brennt an. Kopiere die Adresse, öffne Safari und setze sie dort oben ein.", "Ab in die Kombüse", null, "adresse"]);
   function scLink() { return (window.KURZBEFEHL_LINKS || {})[scVersion() || "einfach"] || ""; }
 
   // Kleine Handy-Bilder für die Anleitungen. Die leuchtende Stelle ist antippbar (= Weiter), ein Pfeil zeigt darauf.
@@ -104,7 +104,7 @@
     erlauben: function () { return tel("oben", '<div class="m-dim"><div class="m-alert">' + scKachel() + '<b>Darf „' + SC_NAME + '“ auf „instagram.com“ zugreifen?</b><span class="m-btn">Einmal erlauben</span>' + ziel("m-btn", "Immer erlauben", "in") + '<span class="m-btn">Nicht erlauben</span></div></div>', "#c7c9cc"); },
     einfuegen: function () { return tel("oben", kombueseSchirm('<div class="m-banner">' + ic("copy") + ziel("m-orange", "Geteiltes einfügen", "u") + '</div>')); },
     einsetzen: function () { return tel("oben", '<div class="m-dim leicht">' + kombueseSchirm("") + '<div class="m-alert m-quer"><b>„Kombüse“ möchte aus „Kurzbefehle“ einsetzen</b><div class="m-zwei"><span class="m-btn">Nicht erlauben</span>' + ziel("m-btn", "Einsetzen erlauben", "u") + '</div></div></div>'); },
-    safari: function () { return tel("unten", '<div class="m-pad"><b class="m-h1">Kombüse</b><span class="m-zeile"></span><span class="m-zeile kurz"></span></div><div class="m-safari"><span class="m-grau">‹</span><span class="m-adresse">jakob1500.github.io</span>' + ziel("m-icon", ic("share"), "o") + '<span class="m-grau">•••</span></div>'); },
+    safari: function () { if (istIpad()) return tel("oben", '<div class="m-safari"><span class="m-grau">‹</span><span class="m-adresse">jakob1500.github.io</span>' + ziel("m-icon", ic("share"), "u") + '</div><div class="m-pad"><b class="m-h1">Kombüse</b><span class="m-zeile"></span><span class="m-zeile kurz"></span></div>'); return tel("unten", '<div class="m-pad"><b class="m-h1">Kombüse</b><span class="m-zeile"></span><span class="m-zeile kurz"></span></div><div class="m-safari"><span class="m-grau">‹</span><span class="m-adresse">jakob1500.github.io</span>' + ziel("m-icon", ic("share"), "o") + '<span class="m-grau">•••</span></div>'); },
     safarimenue: function () { return tel("unten", '<div class="m-blatt"><span class="m-griff"></span><div class="m-liste"><span class="m-li">Kopieren<i>' + ic("copy") + '</i></span><span class="m-li">Zur Leseliste hinzufügen<i>' + svgL('<circle cx="7" cy="12" r="3"/><circle cx="17" cy="12" r="3"/>') + '</i></span>' + ziel("m-li", 'Zum Home-Bildschirm<i>' + MK.plusq + '</i>', "in") + '<span class="m-li">Lesezeichen hinzufügen<i>' + ic("book") + '</i></span></div></div>', "#8a8f98"); },
     hinzufuegen: function () { return tel("oben", '<div class="m-nav"><span class="m-blau">Abbrechen</span><b>Zum Home-Bildschirm</b>' + ziel("m-blau m-fett", "Hinzufügen", "u") + '</div><div class="m-liste"><span class="m-li m-icon-li"><img src="logo-k-180.png" alt=""><span><b>Kombüse</b><span class="m-grau">jakob1500.github.io</span></span></span><span class="m-li">Als Web-App öffnen<span class="m-schalter"></span></span></div>', "#f2f2f7"); },
     home: function () { var k = []; for (var i = 0; i < 11; i++) k.push(i === 5 ? ziel("m-homeicon", '<img src="logo-k-180.png" alt=""><span>Kombüse</span>', "r") : '<span class="m-homeicon"><i style="background:hsl(' + (i * 37 % 360) + ',55%,70%)"></i><span class="m-zeile kurz"></span></span>'); return tel("oben", '<div class="m-home">' + k.join("") + '</div>', "linear-gradient(160deg,#9ec5e8,#e7b3c5)"); }
@@ -144,7 +144,7 @@
       '<div class="card' + (bild ? ' mitbild' : '') + '" tabindex="-1">' +
       (bild || (zEl ? '' : '<span class="gi">' + ic(st[0] === "dot" ? "check" : st[0]) + '</span>')) +
       (st[2] ? '<p class="kopf">' + esc(g.t) + '</p>' : '') +
-      '<h2 id="coach-t">' + esc(titel) + '</h2><p>' + esc(text) + '</p>' +
+      '<h2 id="coach-t">' + esc(titel) + '</h2><p>' + esc(geraetWort(text)) + '</p>' +
       (bild && COACH.i === 0 ? '<p class="small muted">Tipp: Im Bild kannst du auf die leuchtende Stelle tippen.</p>' : '') + knopf +
       (n > 1 ? '<div class="dots" role="img" aria-label="Schritt ' + (COACH.i + 1) + ' von ' + n + '">' + g.s.map(function (x, k) { return '<i' + (k === COACH.i ? ' class="on"' : '') + '></i>'; }).join("") + '</div>' : '') +
       '<div class="act">' + (last ? '<span></span>' : '<button class="btn ghost" data-a="coach-skip">Überspringen</button>') +
