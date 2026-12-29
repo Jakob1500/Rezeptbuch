@@ -4925,5 +4925,6626 @@
     ]
    }
   }
+ ],
+ "Import 30.12.: Video Ton": [
+  {
+   "n": "Versprecher ach ne",
+   "text": "Rezept im Video 🎥",
+   "ton": "Heute machen wir einen schnellen Rührkuchen dafür braucht ihr 250 Gramm Mehl ach ne 200 Gramm Mehl 150 Gramm Zucker 3 Eier und 125 Gramm Butter zuerst die Butter mit dem Zucker schaumig rühren dann die Eier dazugeben danach das Mehl unterrühren und bei 180 Grad 40 Minuten backen",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      200,
+      "g"
+     ],
+     [
+      "zucker",
+      150,
+      "g"
+     ],
+     [
+      "ei",
+      3
+     ],
+     [
+      "butter",
+      125,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "mehr": 1,
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Versprecher ohne Wiederholung der Zutat",
+   "text": "Rezept im Video 🎥",
+   "ton": "Für den Teig nehmt ihr 300 Gramm Mehl nein Quatsch 400 Gramm dazu 7 Gramm Trockenhefe 250 Milliliter Wasser und 1 Teelöffel Salz alles verkneten und eine Stunde gehen lassen dann den Teig ausrollen und 15 Minuten backen",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      400,
+      "g"
+     ],
+     [
+      "hefe",
+      7,
+      "g"
+     ],
+     [
+      "wasser",
+      250,
+      "ml"
+     ],
+     [
+      "salz",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 2,
+    "mehr": 2
+   }
+  },
+  {
+   "n": "Versprecher Entschuldigung",
+   "text": "Rezept im Video",
+   "ton": "Ihr braucht drei Eier, Entschuldigung, vier Eier, 100 Gramm Parmesan und 400 Gramm Spaghetti. Die Spaghetti in Salzwasser kochen. Eier und Parmesan verquirlen. Alles in der Pfanne vermengen.",
+   "soll": {
+    "zut": [
+     [
+      "ei",
+      4
+     ],
+     [
+      "parmesan",
+      100,
+      "g"
+     ],
+     [
+      "spaghetti",
+      400,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "auch": "salz"
+   }
+  },
+  {
+   "n": "Versprecher ich meine",
+   "text": "",
+   "ton": "Du nimmst zwei Esslöffel ich meine zwei Teelöffel Backpulver 300 Gramm Mehl 200 Milliliter Milch und 2 Eier. Alles zu einem Teig verrühren. In der Pfanne kleine Pancakes ausbacken.",
+   "soll": {
+    "zut": [
+     [
+      "backpulver",
+      2,
+      "TL"
+     ],
+     [
+      "mehl",
+      300,
+      "g"
+     ],
+     [
+      "milch",
+      200,
+      "ml"
+     ],
+     [
+      "ei",
+      2
+     ]
+    ],
+    "schritte": 2,
+    "mehr": 1
+   }
+  },
+  {
+   "n": "Versprecher Zutat korrigiert",
+   "text": "",
+   "ton": "Wir brauchen 200 Gramm Sahne äh Quatsch 200 Gramm Schmand, 500 Gramm Kartoffeln und eine Zwiebel. Kartoffeln in Scheiben schneiden. Schmand darüber verteilen und 45 Minuten backen.",
+   "soll": {
+    "zut": [
+     [
+      "schmand",
+      200,
+      "g"
+     ],
+     [
+      "kartoffel",
+      500,
+      "g"
+     ],
+     [
+      "zwiebel",
+      1
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Verhörer Kreuzkümmel und Tahin",
+   "text": "Hummus selbst gemacht",
+   "ton": "Ihr braucht eine Dose Kichererbsen zwei Esslöffel Tahin einen halben Teelöffel Kreuz Kümmel eine Knoblauchzehe und den Saft von einer Zitrone alles in den Mixer geben und cremig pürieren dann mit Olivenöl beträufeln",
+   "soll": {
+    "zut": [
+     [
+      "kichererbsen",
+      1,
+      "Dose"
+     ],
+     [
+      "tahin",
+      2,
+      "EL"
+     ],
+     [
+      "kreuzkümmel|kreuz kümmel",
+      0.5,
+      "TL"
+     ],
+     [
+      "knoblauch",
+      1
+     ],
+     [
+      "zitrone",
+      1
+     ]
+    ],
+    "schritte": 2,
+    "mehr": 1,
+    "auch": "öl",
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Dreiviertel und eineinhalb",
+   "text": "",
+   "ton": "Dafür brauchst du dreiviertel Liter Gemüsebrühe, eineinhalb Tassen Reis, zwei Paprika und zweieinhalb Esslöffel Sojasoße. Den Reis anbraten. Brühe dazugeben und 20 Minuten köcheln lassen.",
+   "soll": {
+    "zut": [
+     [
+      "gemüsebrühe",
+      [
+       0.75,
+       750
+      ]
+     ],
+     [
+      "reis",
+      [
+       1.5,
+       290
+      ]
+     ],
+     [
+      "paprika",
+      2
+     ],
+     [
+      "sojas",
+      2.5,
+      "EL"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Spanne gesprochen",
+   "text": "",
+   "ton": "Ihr braucht zwei bis drei Knoblauchzehen, vier bis fünf Tomaten, 200 Gramm Feta und drei Esslöffel Olivenöl. Tomaten halbieren. Alles in eine Form geben und 25 Minuten im Ofen backen.",
+   "soll": {
+    "zut": [
+     [
+      "knoblauch",
+      2,
+      null,
+      3
+     ],
+     [
+      "tomate",
+      4,
+      null,
+      5
+     ],
+     [
+      "feta",
+      200,
+      "g"
+     ],
+     [
+      "olivenöl",
+      3,
+      "EL"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Menge erst im Schritt",
+   "text": "Schnelle Tomatensoße",
+   "ton": "Zuerst eine Zwiebel hacken und in 2 Esslöffel Olivenöl glasig dünsten. Dann 800 Gramm Dosentomaten dazugeben. Danach 100 Milliliter Sahne einrühren und 15 Minuten köcheln lassen.",
+   "soll": {
+    "zut": [
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "olivenöl",
+      2,
+      "EL"
+     ],
+     [
+      "tomaten",
+      800,
+      "g"
+     ],
+     [
+      "sahne",
+      100,
+      "ml"
+     ]
+    ],
+    "schritte": 3,
+    "titel": "omatenso"
+   }
+  },
+  {
+   "n": "Gleiche Zutat zweimal je eine Hälfte",
+   "text": "",
+   "ton": "Ihr braucht 200 Gramm Butter, 300 Gramm Mehl und 100 Gramm Zucker. 100 Gramm Butter mit dem Mehl verkneten. Die anderen 100 Gramm Butter schmelzen und darüber gießen. 30 Minuten backen.",
+   "soll": {
+    "zut": [
+     [
+      "butter",
+      200,
+      "g"
+     ],
+     [
+      "mehl",
+      300,
+      "g"
+     ],
+     [
+      "zucker",
+      100,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "mehr": 1
+   }
+  },
+  {
+   "n": "Menge ändert sich beim Aufteilen",
+   "text": "",
+   "ton": "Du brauchst 400 Gramm Quark und 4 Eier und 80 Gramm Zucker. Erst zwei Eier trennen. Dann den Quark mit dem Zucker verrühren. Alles in die Form geben und 35 Minuten backen.",
+   "soll": {
+    "zut": [
+     [
+      "quark",
+      400,
+      "g"
+     ],
+     [
+      "ei",
+      4
+     ],
+     [
+      "zucker",
+      80,
+      "g"
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "Rezept am Ende Portionen",
+   "text": "",
+   "ton": "Das reicht für vier Personen. Ihr braucht 500 Gramm Penne, 250 Gramm Pilze, 200 Milliliter Sahne. Penne kochen. Pilze anbraten und mit Sahne ablöschen. Penne unterheben.",
+   "soll": {
+    "zut": [
+     [
+      "penne",
+      500,
+      "g"
+     ],
+     [
+      "pilz",
+      250,
+      "g"
+     ],
+     [
+      "sahne",
+      200,
+      "ml"
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 4
+   }
+  },
+  {
+   "n": "Verneinung kein Ei",
+   "text": "",
+   "ton": "Ihr braucht kein Ei und keine Butter nur 250 Gramm Mehl 200 Milliliter Haferdrink 80 Gramm Zucker und 80 Milliliter Rapsöl. Alles verrühren. In die Form füllen und 40 Minuten backen.",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      250,
+      "g"
+     ],
+     [
+      "haferdrink|hafer",
+      200,
+      "ml"
+     ],
+     [
+      "zucker",
+      80,
+      "g"
+     ],
+     [
+      "rapsöl",
+      80,
+      "ml"
+     ]
+    ],
+    "schritte": 2,
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Werbung im Ton",
+   "text": "",
+   "ton": "Dieses Video ist gesponsert von Knusperglück. Mit dem Code Knusper zwanzig spart ihr zwanzig Prozent. Ihr braucht 200 Gramm Haferflocken, 100 Gramm Nüsse und 3 Esslöffel Honig. Alles vermischen. Auf dem Blech 20 Minuten backen und zwischendurch wenden.",
+   "soll": {
+    "zut": [
+     [
+      "haferflocken",
+      200,
+      "g"
+     ],
+     [
+      "nüsse",
+      100,
+      "g"
+     ],
+     [
+      "honig",
+      3,
+      "EL"
+     ]
+    ],
+    "schritte": 2,
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Preise im Ton",
+   "text": "",
+   "ton": "Das ganze Essen kostet nur drei Euro. Ihr braucht 500 Gramm Kartoffeln für 60 Cent, 200 Gramm Quark und ein Bund Schnittlauch. Kartoffeln kochen. Schnittlauch hacken und unter den Quark rühren.",
+   "soll": {
+    "zut": [
+     [
+      "kartoffel",
+      500,
+      "g"
+     ],
+     [
+      "quark",
+      200,
+      "g"
+     ],
+     [
+      "schnittlauch",
+      1,
+      "Bund"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Nährwerte im Ton",
+   "text": "",
+   "ton": "Diese Bowl hat 45 Gramm Protein und nur 500 Kalorien. Du brauchst 200 Gramm Hähnchenbrust, 100 Gramm Reis und eine halbe Gurke. Reis kochen. Hähnchen anbraten. Alles in einer Schüssel anrichten.",
+   "soll": {
+    "zut": [
+     [
+      "hähnchen",
+      200,
+      "g"
+     ],
+     [
+      "reis",
+      100,
+      "g"
+     ],
+     [
+      "gurke",
+      0.5
+     ]
+    ],
+    "schritte": 3,
+    "diet": "fleisch"
+   }
+  },
+  {
+   "n": "Kein Rezept im Ton",
+   "text": "Mein Tag 🌞",
+   "ton": "Guten Morgen ihr Lieben heute nehme ich euch mit in meinen Tag zuerst gehe ich mit dem Hund raus dann trinke ich einen Kaffee und danach fahren wir zu meiner Schwester",
+   "soll": {
+    "keins": 1
+   }
+  },
+  {
+   "n": "Restaurantbesuch im Ton",
+   "text": "Beste Pizza der Stadt!",
+   "ton": "Wir waren heute in einer kleinen Pizzeria und haben zwei Pizzen und einen Salat bestellt die Pizza kommt aus dem Steinofen und kostet zwölf Euro unbedingt hingehen",
+   "soll": {
+    "keins": 1
+   }
+  },
+  {
+   "n": "Etwas und Schuss",
+   "text": "",
+   "ton": "Ihr braucht 300 Gramm Brokkoli, eine Handvoll Mandeln, einen Schuss Sahne und eine Prise Muskat. Den Brokkoli in Röschen teilen und dämpfen. Mandeln rösten. Mit Sahne und Muskat verfeinern.",
+   "soll": {
+    "zut": [
+     [
+      "brokkoli",
+      300,
+      "g"
+     ],
+     [
+      "mandel",
+      1,
+      "Handvoll"
+     ],
+     [
+      "sahne",
+      1
+     ],
+     [
+      "muskat",
+      1,
+      "Prise"
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "Hundertfünfundzwanzig getrennt",
+   "text": "",
+   "ton": "Ihr braucht hundert fünfundzwanzig Gramm Butter zwei hundert Gramm Zucker und drei hundert Gramm Mehl. Alles verkneten. Kekse formen und zwölf Minuten backen.",
+   "soll": {
+    "zut": [
+     [
+      "butter",
+      125,
+      "g"
+     ],
+     [
+      "zucker",
+      200,
+      "g"
+     ],
+     [
+      "mehl",
+      300,
+      "g"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Tausend und eintausend",
+   "text": "",
+   "ton": "Ihr braucht tausend Gramm Mehl, sechshundertfünfzig Milliliter Wasser, zwanzig Gramm Salz und einundzwanzig Gramm Hefe. Alles zehn Minuten kneten. Zwei Stunden gehen lassen. Fünfundvierzig Minuten bei zweihundertdreißig Grad backen.",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      1000,
+      "g"
+     ],
+     [
+      "wasser",
+      650,
+      "ml"
+     ],
+     [
+      "salz",
+      20,
+      "g"
+     ],
+     [
+      "hefe",
+      21,
+      "g"
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "Komma gesprochen",
+   "text": "",
+   "ton": "Ihr braucht eins Komma fünf Liter Wasser, null Komma fünf Liter Milch, 300 Gramm Grieß und 2 Eier. Wasser und Milch aufkochen. Grieß einrühren und 10 Minuten quellen lassen.",
+   "soll": {
+    "zut": [
+     [
+      "wasser",
+      1.5,
+      "l"
+     ],
+     [
+      "milch",
+      0.5,
+      "l"
+     ],
+     [
+      "grieß",
+      300,
+      "g"
+     ],
+     [
+      "ei",
+      2
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Eine Dose, ein Becher, eine Packung",
+   "text": "",
+   "ton": "ihr braucht eine dose kokosmilch eine packung blätterteig einen becher schmand und zwei dosen thunfisch den thunfisch abtropfen lassen dann mit schmand verrühren danach auf dem blätterteig verteilen und fünfundzwanzig minuten backen",
+   "soll": {
+    "zut": [
+     [
+      "kokosmilch",
+      1,
+      "Dose"
+     ],
+     [
+      "blätterteig",
+      1
+     ],
+     [
+      "schmand",
+      1,
+      "Becher"
+     ],
+     [
+      "thunfisch",
+      2,
+      "Dose"
+     ]
+    ],
+    "schritte": 3,
+    "mehr": 1,
+    "diet": "fisch"
+   }
+  },
+  {
+   "n": "Stück und Scheiben",
+   "text": "",
+   "ton": "Ihr braucht vier Scheiben Toast, zwei Scheiben Käse, zwei Scheiben Schinken und einen Esslöffel Butter. Toast mit Butter bestreichen. Mit Käse und Schinken belegen. In der Pfanne goldbraun braten.",
+   "soll": {
+    "zut": [
+     [
+      "toast",
+      4,
+      "Scheibe"
+     ],
+     [
+      "käse",
+      2,
+      "Scheibe"
+     ],
+     [
+      "schinken",
+      2,
+      "Scheibe"
+     ],
+     [
+      "butter",
+      1,
+      "EL"
+     ]
+    ],
+    "schritte": 3,
+    "diet": "fleisch"
+   }
+  }
+ ],
+ "Import 30.12.: Video Widerspruch": [
+  {
+   "n": "Mehl 250 gegen 300",
+   "text": "Waffeln wie bei Oma 🧇\n\nZutaten:\n250 g Mehl\n2 Eier\n300 ml Milch\n100 g Butter\n\nZubereitung im Video",
+   "ton": "Ihr braucht 300 Gramm Mehl, 2 Eier, 300 Milliliter Milch und 100 Gramm Butter. Butter schmelzen. Alles zu einem glatten Teig verrühren. Im Waffeleisen ausbacken.",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      250,
+      "g"
+     ],
+     [
+      "ei",
+      2
+     ],
+     [
+      "milch",
+      300,
+      "ml"
+     ],
+     [
+      "butter",
+      100,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "titel": "affel",
+    "hinweis": "mehl"
+   }
+  },
+  {
+   "n": "Vollständige Beschreibung, Ton anders",
+   "text": "Karottensuppe\n\nZutaten für 4 Personen:\n800 g Karotten\n1 Zwiebel\n1 l Gemüsebrühe\n200 ml Kokosmilch\n\nZubereitung:\n1. Karotten und Zwiebel schneiden und anbraten.\n2. Mit Brühe ablöschen und 20 Minuten köcheln.\n3. Kokosmilch dazugeben und pürieren.",
+   "ton": "Ihr braucht 500 Gramm Karotten, eine Zwiebel, einen Liter Gemüsebrühe und 400 Milliliter Kokosmilch. Alles kochen und pürieren.",
+   "soll": {
+    "zut": [
+     [
+      "karotte",
+      800,
+      "g"
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "gemüsebrühe",
+      1,
+      "l"
+     ],
+     [
+      "kokosmilch",
+      200,
+      "ml"
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 4,
+    "hinweis": "karotte"
+   }
+  },
+  {
+   "n": "Zutaten ohne Menge, Mengen im Ton",
+   "text": "Gnocchi mit Spinat\n\nZutaten:\nGnocchi\nBlattspinat\nSahne\nParmesan\nKnoblauch",
+   "ton": "500 Gramm Gnocchi, 300 Gramm Blattspinat, 200 Milliliter Sahne, 50 Gramm Parmesan und zwei Knoblauchzehen. Knoblauch anbraten. Spinat und Sahne dazugeben. Gnocchi unterheben und mit Parmesan bestreuen.",
+   "soll": {
+    "zut": [
+     [
+      "gnocchi",
+      500,
+      "g"
+     ],
+     [
+      "blattspinat",
+      300,
+      "g"
+     ],
+     [
+      "sahne",
+      200,
+      "ml"
+     ],
+     [
+      "parmesan",
+      50,
+      "g"
+     ],
+     [
+      "knoblauch",
+      2
+     ]
+    ],
+    "schritte": 3,
+    "titel": "nocchi"
+   }
+  },
+  {
+   "n": "Teilweise Mengen, Rest im Ton",
+   "text": "Kichererbsen-Curry 🍛\n\n1 Dose Kichererbsen\n400 ml Kokosmilch\nCurrypaste\nReis",
+   "ton": "Zuerst zwei Esslöffel Currypaste anrösten. Dann die Kichererbsen und die Kokosmilch dazugeben und 15 Minuten köcheln lassen. Dazu 250 Gramm Reis kochen.",
+   "soll": {
+    "zut": [
+     [
+      "kichererbsen",
+      1,
+      "Dose"
+     ],
+     [
+      "kokosmilch",
+      400,
+      "ml"
+     ],
+     [
+      "currypaste",
+      2,
+      "EL"
+     ],
+     [
+      "reis",
+      250,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "titel": "urry"
+   }
+  },
+  {
+   "n": "Zutat fehlt in der Beschreibung",
+   "text": "Bananenbrot\n\n3 Bananen\n250 g Mehl\n80 g Zucker\n1 Pck. Backpulver",
+   "ton": "Bananen zerdrücken. Zwei Eier und 100 Gramm Butter dazugeben. Mehl, Zucker und Backpulver unterrühren. Bei 180 Grad 50 Minuten backen.",
+   "soll": {
+    "zut": [
+     [
+      "banane",
+      3
+     ],
+     [
+      "mehl",
+      250,
+      "g"
+     ],
+     [
+      "zucker",
+      80,
+      "g"
+     ],
+     [
+      "backpulver",
+      1
+     ],
+     [
+      "ei",
+      2
+     ],
+     [
+      "butter",
+      100,
+      "g"
+     ]
+    ],
+    "schritte": 4,
+    "titel": "ananenbrot"
+   }
+  },
+  {
+   "n": "Synonym Sahne und Schlagobers",
+   "text": "Pilzrahm\n\n500 g Champignons\n200 ml Schlagobers\n1 Zwiebel",
+   "ton": "Zwiebel anschwitzen. Champignons dazugeben. 200 Milliliter Sahne angießen und 10 Minuten köcheln lassen.",
+   "soll": {
+    "zut": [
+     [
+      "champignon",
+      500,
+      "g"
+     ],
+     [
+      "sahne|obers",
+      200,
+      "ml"
+     ],
+     [
+      "zwiebel",
+      1
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "Oberbegriff Nudeln und Penne",
+   "text": "One-Pot-Pasta\n\n400 g Penne\n500 g passierte Tomaten\n150 g Mascarpone",
+   "ton": "Die 400 Gramm Nudeln mit 500 Gramm Tomaten und 500 Milliliter Wasser in den Topf geben. 12 Minuten kochen. Zum Schluss 150 Gramm Mascarpone einrühren.",
+   "soll": {
+    "zut": [
+     [
+      "penne",
+      400,
+      "g"
+     ],
+     [
+      "tomaten",
+      500,
+      "g"
+     ],
+     [
+      "mascarpone",
+      150,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "auch": "wasser"
+   }
+  },
+  {
+   "n": "Einheit anders ml und Becher",
+   "text": "Käsesuppe\n\n500 g Hackfleisch\n3 Stangen Lauch\n200 g Schmelzkäse\n1 Becher Sahne",
+   "ton": "Hackfleisch krümelig braten. Lauch dazugeben. Mit 200 Milliliter Sahne und einem Liter Brühe aufgießen und Schmelzkäse einrühren.",
+   "soll": {
+    "zut": [
+     [
+      "hackfleisch",
+      500,
+      "g"
+     ],
+     [
+      "lauch",
+      3
+     ],
+     [
+      "schmelzkäse",
+      200,
+      "g"
+     ],
+     [
+      "sahne",
+      1,
+      "Becher"
+     ]
+    ],
+    "schritte": 3,
+    "auch": "brühe",
+    "diet": "fleisch"
+   }
+  },
+  {
+   "n": "Ton für doppelte Menge",
+   "text": "Hefezopf\n\nFür 1 Zopf:\n500 g Mehl\n250 ml Milch\n1 Würfel Hefe\n80 g Zucker\n1 Ei",
+   "ton": "Ich mache heute gleich zwei Zöpfe, also bei mir sind es 1000 Gramm Mehl und 500 Milliliter Milch. Hefe in der Milch auflösen. Alles zu einem Teig verkneten und eine Stunde gehen lassen. Flechten und 30 Minuten backen.",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      500,
+      "g"
+     ],
+     [
+      "milch",
+      250,
+      "ml"
+     ],
+     [
+      "hefe",
+      1
+     ],
+     [
+      "zucker",
+      80,
+      "g"
+     ],
+     [
+      "ei",
+      1
+     ]
+    ],
+    "schritte": 3,
+    "titel": "efezopf"
+   }
+  },
+  {
+   "n": "Ton korrigiert die Beschreibung",
+   "text": "Zimtschnecken\n\n500 g Mehl\n1 EL Salz\n250 ml Milch\n7 g Trockenhefe\n80 g Butter",
+   "ton": "In der Beschreibung steht ein Esslöffel Salz, das ist falsch, es ist ein Teelöffel Salz. Alles verkneten. Eine Stunde gehen lassen. Ausrollen und bei 180 Grad 25 Minuten backen.",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      500,
+      "g"
+     ],
+     [
+      "salz",
+      1
+     ],
+     [
+      "milch",
+      250,
+      "ml"
+     ],
+     [
+      "trockenhefe",
+      7,
+      "g"
+     ],
+     [
+      "butter",
+      80,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "hinweis": "salz"
+   }
+  },
+  {
+   "n": "Portionen widersprechen",
+   "text": "Ofengemüse für 2 Personen\n\n1 Zucchini\n2 Paprika\n300 g Kartoffeln\n3 EL Öl",
+   "ton": "Das reicht locker für 4 Personen. Gemüse klein schneiden. Mit Öl mischen und 35 Minuten im Ofen rösten.",
+   "soll": {
+    "zut": [
+     [
+      "zucchini",
+      1
+     ],
+     [
+      "paprika",
+      2
+     ],
+     [
+      "kartoffel",
+      300,
+      "g"
+     ],
+     [
+      "öl",
+      3,
+      "EL"
+     ]
+    ],
+    "schritte": 2,
+    "portionen": 2
+   }
+  },
+  {
+   "n": "Zwei Zutaten, Ton nennt mehr",
+   "text": "Omelett\n\n4 Eier\n50 g Feta",
+   "ton": "Vier Eier mit 3 Esslöffeln Milch verquirlen. In einem Teelöffel Butter stocken lassen. 50 Gramm Feta und 100 Gramm Spinat darauf verteilen und zusammenklappen.",
+   "soll": {
+    "zut": [
+     [
+      "ei",
+      4
+     ],
+     [
+      "feta",
+      50,
+      "g"
+     ],
+     [
+      "milch",
+      3,
+      "EL"
+     ],
+     [
+      "butter",
+      1,
+      "TL"
+     ],
+     [
+      "spinat",
+      100,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Mehrzahl und Teil: Zitronensaft und Zitrone",
+   "text": "Zitronen-Hähnchen\n\n600 g Hähnchenbrust\n1 Zitrone\n3 Knoblauchzehen\n2 EL Olivenöl",
+   "ton": "Hähnchen mit Olivenöl, dem Saft einer Zitrone und Knoblauch marinieren. 30 Minuten ziehen lassen. In der Pfanne goldbraun braten.",
+   "soll": {
+    "zut": [
+     [
+      "hähnchen",
+      600,
+      "g"
+     ],
+     [
+      "zitrone",
+      1
+     ],
+     [
+      "knoblauch",
+      3
+     ],
+     [
+      "olivenöl",
+      2,
+      "EL"
+     ]
+    ],
+    "schritte": 3,
+    "diet": "fleisch"
+   }
+  },
+  {
+   "n": "Speck nur im Ton",
+   "text": "Schneller Flammkuchen\n\n1 Flammkuchenteig\n200 g Crème fraîche\n2 Zwiebeln",
+   "ton": "Teig mit Crème fraîche bestreichen. Zwiebeln in Ringe schneiden und mit 125 Gramm Speck darauf verteilen. 12 Minuten bei 220 Grad backen.",
+   "soll": {
+    "zut": [
+     [
+      "flammkuchenteig",
+      1
+     ],
+     [
+      "crème fraîche",
+      200,
+      "g"
+     ],
+     [
+      "zwiebel",
+      2
+     ],
+     [
+      "speck",
+      125,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "dietNicht": [
+     "vegan",
+     "vegetarisch"
+    ]
+   }
+  }
+ ],
+ "Import 30.12.: Video Beschreibung": [
+  {
+   "n": "Emojis als Aufzählung",
+   "text": "Feta-Pasta aus dem Ofen 🔥\n\n🍅 500 g Kirschtomaten\n🧀 200 g Feta\n🍝 400 g Nudeln\n🧄 3 Zehen Knoblauch\n🫒 4 EL Olivenöl\n\n👉 Tomaten, Feta und Öl in eine Form geben.\n👉 30 Minuten bei 200 °C backen.\n👉 Mit den gekochten Nudeln vermengen.",
+   "soll": {
+    "zut": [
+     [
+      "kirschtomate",
+      500,
+      "g"
+     ],
+     [
+      "feta",
+      200,
+      "g"
+     ],
+     [
+      "nudeln",
+      400,
+      "g"
+     ],
+     [
+      "knoblauch",
+      3,
+      "Zehe"
+     ],
+     [
+      "olivenöl",
+      4,
+      "EL"
+     ]
+    ],
+    "schritte": 3,
+    "titel": "Pasta"
+   }
+  },
+  {
+   "n": "Keycap-Ziffern als Schritte",
+   "text": "Joghurt-Bowl\n\n250 g Joghurt\n1 Apfel\n2 EL Honig\n\n1️⃣ Apfel würfeln.\n2️⃣ Joghurt und Honig verrühren.\n3️⃣ Apfel darüber geben.",
+   "soll": {
+    "zut": [
+     [
+      "joghurt",
+      250,
+      "g"
+     ],
+     [
+      "apfel",
+      1
+     ],
+     [
+      "honig",
+      2,
+      "EL"
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "Rezept in den Kommentaren",
+   "text": "Der saftigste Apfelkuchen aller Zeiten 😍🍎\nRezept in den Kommentaren 👇\n#apfelkuchen #backen",
+   "soll": {
+    "keins": 1,
+    "titel": "pfelkuchen"
+   }
+  },
+  {
+   "n": "Kommentiere REZEPT",
+   "text": "Kommentiere REZEPT und ich schicke dir das Rezept für diese 3 Zutaten Kekse per DM 💌\nNur 10 Minuten und 5 Euro!",
+   "soll": {
+    "keins": 1
+   }
+  },
+  {
+   "n": "Mal 4: Menge für 1 Portion",
+   "text": "Chicken Bowl (Mengen für 1 Portion, ich mache alles mal 4 zum Vorkochen)\n\n150 g Hähnchenbrust\n60 g Reis\n100 g Brokkoli\n1 EL Sojasoße\n\nReis kochen.\nHähnchen und Brokkoli anbraten.\nMit Sojasoße abschmecken.",
+   "soll": {
+    "zut": [
+     [
+      "hähnchen",
+      150,
+      "g"
+     ],
+     [
+      "reis",
+      60,
+      "g"
+     ],
+     [
+      "brokkoli",
+      100,
+      "g"
+     ],
+     [
+      "sojas",
+      1,
+      "EL"
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 1,
+    "diet": "fleisch"
+   }
+  },
+  {
+   "n": "x4 hinter der Menge",
+   "text": "Frühstücks-Wraps zum Einfrieren\nAngaben pro Wrap (x4):\n1 Tortilla\n2 Eier\n30 g Käse\n\nEier verquirlen und stocken lassen.\nTortilla mit Ei und Käse füllen.\nEinrollen und einfrieren.",
+   "soll": {
+    "zut": [
+     [
+      "tortilla",
+      1
+     ],
+     [
+      "ei",
+      2
+     ],
+     [
+      "käse",
+      30,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "portionenNicht": 4
+   }
+  },
+  {
+   "n": "4x und 2x als Menge",
+   "text": "Halloumi-Burger\n\n4x Burgerbrötchen\n2x Halloumi\n1x Tomate\n4 EL Mayo\n\nHalloumi grillen.\nBrötchen toasten.\nAlles belegen.",
+   "soll": {
+    "zut": [
+     [
+      "brötchen",
+      4
+     ],
+     [
+      "halloumi",
+      2
+     ],
+     [
+      "tomate",
+      1
+     ],
+     [
+      "mayo",
+      4,
+      "EL"
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "2 x 400 g Dosen",
+   "text": "Bohneneintopf\n\n2 x 400 g Dose weiße Bohnen\n1 Zwiebel\n500 ml Brühe\n\nZwiebel anbraten.\nBohnen und Brühe dazugeben und 20 Minuten köcheln.",
+   "soll": {
+    "zut": [
+     [
+      "bohnen",
+      [
+       2,
+       800
+      ]
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "brühe",
+      500,
+      "ml"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Protein-Angaben im Text",
+   "text": "High Protein Quarkkuchen 💪 32 g Protein pro Stück!\n\n500 g Magerquark\n3 Eier\n60 g Proteinpulver\n1 Pck. Puddingpulver\n\nAlles verrühren.\n40 Min bei 170 °C backen.\n\n210 kcal | 32 g Protein | 4 g Fett | 9 g KH",
+   "soll": {
+    "zut": [
+     [
+      "quark",
+      500,
+      "g"
+     ],
+     [
+      "ei",
+      3
+     ],
+     [
+      "proteinpulver",
+      60,
+      "g"
+     ],
+     [
+      "puddingpulver",
+      1
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Werbung Code zwischen Zutaten",
+   "text": "Overnight Oats\n\n50 g Haferflocken\n1 Scoop Whey (mit LISA10 spart ihr 10 % bei @proteinshop)\n150 ml Milch\n1 EL Chiasamen\n\nAlles verrühren und über Nacht in den Kühlschrank stellen.",
+   "soll": {
+    "zut": [
+     [
+      "haferflocken",
+      50,
+      "g"
+     ],
+     [
+      "whey|protein",
+      1
+     ],
+     [
+      "milch",
+      150,
+      "ml"
+     ],
+     [
+      "chia",
+      1,
+      "EL"
+     ]
+    ],
+    "schritte": 1
+   }
+  },
+  {
+   "n": "Hashtags mit Zutaten",
+   "text": "Lachs aus dem Ofen\n4 Lachsfilets\n1 Zitrone\n1 Bund Dill\n2 EL Butter\n\nLachs mit Butter und Zitrone belegen.\n15 Minuten bei 180 Grad garen.\n#lachs #dill #kartoffeln #ohnegluten #2zutaten",
+   "soll": {
+    "zut": [
+     [
+      "lachs",
+      4
+     ],
+     [
+      "zitrone",
+      1
+     ],
+     [
+      "dill",
+      1,
+      "Bund"
+     ],
+     [
+      "butter",
+      2,
+      "EL"
+     ]
+    ],
+    "schritte": 2,
+    "diet": "fisch"
+   }
+  },
+  {
+   "n": "Edit Korrektur unten",
+   "text": "Mohnkuchen\n\n200 g Mehl\n150 g Zucker\n100 g Mohn\n4 Eier\n\nAlles verrühren.\n45 Minuten backen.\n\nEDIT: Es sind 250 g Mehl, nicht 200 g!",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      250,
+      "g"
+     ],
+     [
+      "zucker",
+      150,
+      "g"
+     ],
+     [
+      "mohn",
+      100,
+      "g"
+     ],
+     [
+      "ei",
+      4
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Mengen in Klammern dahinter",
+   "text": "Pesto-Nudeln\n\nNudeln (250 g)\nBasilikum (1 Bund)\nPinienkerne (40 g)\nParmesan (50 g)\n\nNudeln kochen.\nRest mixen und unterheben.",
+   "soll": {
+    "zut": [
+     [
+      "nudeln",
+      250,
+      "g"
+     ],
+     [
+      "basilikum",
+      1,
+      "Bund"
+     ],
+     [
+      "pinienkerne",
+      40,
+      "g"
+     ],
+     [
+      "parmesan",
+      50,
+      "g"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Kein Rezept mit Zahlen",
+   "text": "30 Tage Challenge 💪 Tag 12: 2 Liter Wasser, 10.000 Schritte und kein Zucker. Wer ist dabei?",
+   "soll": {
+    "keins": 1
+   }
+  },
+  {
+   "n": "Restetipp mit eigener Menge",
+   "text": "Kartoffelpüree\n\n1 kg Kartoffeln\n200 ml Milch\n50 g Butter\n\nKartoffeln kochen und stampfen.\nMilch und Butter einrühren.\n\nTipp: Aus 300 g Resten und 1 Ei werden prima Kroketten.",
+   "soll": {
+    "zut": [
+     [
+      "kartoffel",
+      1,
+      "kg"
+     ],
+     [
+      "milch",
+      200,
+      "ml"
+     ],
+     [
+      "butter",
+      50,
+      "g"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Fließtext mit Mengen",
+   "text": "Unser Abendessen: 300 g Orzo in 1 EL Butter anrösten, mit 700 ml Brühe ablöschen, 12 Minuten köcheln lassen und dann 100 g Erbsen und 60 g Parmesan unterrühren. Fertig!",
+   "soll": {
+    "zut": [
+     [
+      "orzo",
+      300,
+      "g"
+     ],
+     [
+      "butter",
+      1,
+      "EL"
+     ],
+     [
+      "brühe",
+      700,
+      "ml"
+     ],
+     [
+      "erbsen",
+      100,
+      "g"
+     ],
+     [
+      "parmesan",
+      60,
+      "g"
+     ]
+    ],
+    "schritte": 1,
+    "mehr": 4
+   }
+  },
+  {
+   "n": "Komma-Liste mit Mengen",
+   "text": "Gurkensalat: 2 Gurken, 150 g Schmand, 1 EL Essig, 1 TL Zucker, 1/2 Bund Dill. Gurken hobeln, salzen und 10 Minuten ziehen lassen. Rest verrühren und untermischen.",
+   "soll": {
+    "zut": [
+     [
+      "gurke",
+      2
+     ],
+     [
+      "schmand",
+      150,
+      "g"
+     ],
+     [
+      "essig",
+      1,
+      "EL"
+     ],
+     [
+      "zucker",
+      1,
+      "TL"
+     ],
+     [
+      "dill",
+      0.5,
+      "Bund"
+     ]
+    ],
+    "schritte": 2,
+    "mehr": 1,
+    "titel": "urkensalat",
+    "auch": "salz"
+   }
+  }
+ ],
+ "Import 30.12.: Video Dialekt AT/CH": [
+  {
+   "n": "Österreich Topfenknödel",
+   "text": "Topfenknödel\n\n500 g Topfen\n2 Eier\n120 g Grieß\n50 g Butter\n100 g Semmelbrösel\n1 Pkg. Vanillezucker\n\nTopfen, Eier und Grieß verrühren und 30 Minuten rasten lassen.\nKnödel formen und 12 Minuten in Salzwasser ziehen lassen.\nIn Butterbröseln wälzen.",
+   "soll": {
+    "zut": [
+     [
+      "topfen|quark",
+      500,
+      "g"
+     ],
+     [
+      "ei",
+      2
+     ],
+     [
+      "grieß",
+      120,
+      "g"
+     ],
+     [
+      "butter",
+      50,
+      "g"
+     ],
+     [
+      "semmelbrösel",
+      100,
+      "g"
+     ],
+     [
+      "vanillezucker",
+      1
+     ]
+    ],
+    "schritte": 3,
+    "titel": "nödel",
+    "diet": "vegetarisch",
+    "auch": "salz"
+   }
+  },
+  {
+   "n": "Österreich dag und Obers",
+   "text": "Erdäpfelgratin\n\n1 kg Erdäpfel\n1/4 l Schlagobers\n1/8 l Milch\n10 dag Bergkäse\n1 Knofelzehe\n\nErdäpfel schälen und hobeln.\nMit Obers und Milch übergießen.\nKäse drüber und 50 Minuten bei 180 Grad ins Rohr.",
+   "soll": {
+    "zut": [
+     [
+      "erdäpfel|kartoffel",
+      1,
+      "kg"
+     ],
+     [
+      "obers|sahne",
+      [
+       0.25,
+       250
+      ]
+     ],
+     [
+      "milch",
+      [
+       0.125,
+       125
+      ]
+     ],
+     [
+      "käse",
+      100,
+      "g"
+     ],
+     [
+      "knofel|knoblauch",
+      1
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "Österreich Paradeiser Fisolen",
+   "text": "Fisolensalat\n\n50 dag Fisolen\n3 Paradeiser\n1 roter Zwiebel\n3 EL Kernöl\n2 EL Essig\n\nFisolen 8 Minuten kochen.\nParadeiser und Zwiebel schneiden.\nMit Kernöl und Essig marinieren.",
+   "soll": {
+    "zut": [
+     [
+      "fisolen|bohnen",
+      500,
+      "g"
+     ],
+     [
+      "paradeiser|tomate",
+      3
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "kernöl|kürbiskernöl",
+      3,
+      "EL"
+     ],
+     [
+      "essig",
+      2,
+      "EL"
+     ]
+    ],
+    "schritte": 3,
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Schweiz Rüeblitorte",
+   "text": "Rüeblitorte\n\n300 g Rüebli\n300 g gemahlene Mandeln\n5 Eier\n250 g Zucker\n80 g Mehl\n1 Päckli Backpulver\n1 Prise Salz\n\nRüebli fein raffeln.\nEigelb und Zucker schaumig schlagen.\nEiweiss steif schlagen und alles unterheben.\n55 Minuten bei 180 Grad backen.",
+   "soll": {
+    "zut": [
+     [
+      "rüebli|karotte|möhre",
+      300,
+      "g"
+     ],
+     [
+      "mandel",
+      300,
+      "g"
+     ],
+     [
+      "ei",
+      5
+     ],
+     [
+      "zucker",
+      250,
+      "g"
+     ],
+     [
+      "mehl",
+      80,
+      "g"
+     ],
+     [
+      "backpulver",
+      1
+     ],
+     [
+      "salz",
+      1,
+      "Prise"
+     ]
+    ],
+    "schritte": 4,
+    "titel": "torte",
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Schweiz dl und Rahm",
+   "text": "Älplermagronen\n\n300 g Magronen\n300 g Gschwellti\n2 dl Rahm\n200 g Gruyère\n2 Zwiebeln\n1 dl Bouillon\n\nMagronen und Kartoffeln kochen.\nRahm und Bouillon aufkochen und Käse darin schmelzen.\nZwiebeln rösten und darüber geben.",
+   "soll": {
+    "zut": [
+     [
+      "magronen|nudeln",
+      300,
+      "g"
+     ],
+     [
+      "gschwellti|kartoffel",
+      300,
+      "g"
+     ],
+     [
+      "rahm|sahne",
+      [
+       2,
+       200
+      ]
+     ],
+     [
+      "gruyère|gruyere",
+      200,
+      "g"
+     ],
+     [
+      "zwiebel",
+      2
+     ],
+     [
+      "bouillon|brühe",
+      [
+       1,
+       100
+      ]
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "Schweiz Nüsslisalat Peperoni",
+   "text": "Znacht-Salat\n\n150 g Nüsslisalat\n2 Peperoni\n1 Büchse Mais\n3 EL Rapsöl\n1 Handvoll Baumnüsse\n\nPeperoni würfeln.\nAlles mischen und mit Öl anmachen.",
+   "soll": {
+    "zut": [
+     [
+      "nüsslisalat|feldsalat",
+      150,
+      "g"
+     ],
+     [
+      "peperoni|paprika",
+      2
+     ],
+     [
+      "mais",
+      1
+     ],
+     [
+      "rapsöl",
+      3,
+      "EL"
+     ],
+     [
+      "baumnüsse|walnüsse",
+      1,
+      "Handvoll"
+     ]
+    ],
+    "schritte": 2,
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Österreich Karfiol Germ",
+   "text": "Karfiolpuffer\n\n1 Karfiol\n2 Eier\n5 EL Mehl\n1 Pkg. Germ\n1 Becher Sauerrahm\n\nKarfiol kochen und zerdrücken.\nMit Eiern, Mehl und Germ verrühren.\nPuffer herausbacken und mit Sauerrahm servieren.",
+   "soll": {
+    "zut": [
+     [
+      "karfiol|blumenkohl",
+      1
+     ],
+     [
+      "ei",
+      2
+     ],
+     [
+      "mehl",
+      5,
+      "EL"
+     ],
+     [
+      "germ|hefe",
+      1
+     ],
+     [
+      "sauerrahm|saure sahne",
+      1,
+      "Becher"
+     ]
+    ],
+    "schritte": 3
+   }
+  }
+ ],
+ "Import 30.12.: Video Notizen": [
+  {
+   "n": "Notiz mit Pfeil",
+   "text": "Kürbissuppe\n1 Hokkaido, 1 Zwiebel, 500ml Brühe, Kokosmilch\nanbraten -> Brühe -> 20 min -> pürieren",
+   "soll": {
+    "zut": [
+     [
+      "hokkaido",
+      1
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "brühe",
+      500,
+      "ml"
+     ],
+     [
+      "kokosmilch",
+      null
+     ]
+    ],
+    "schritte": 1,
+    "mehr": 3,
+    "titel": "ürbissuppe"
+   }
+  },
+  {
+   "n": "Notiz ohne Leerzeichen",
+   "text": "Pfannkuchen\n250g Mehl\n500ml Milch\n4Eier\nPrise Salz\nverrühren, 10min ruhen, ausbacken",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      250,
+      "g"
+     ],
+     [
+      "milch",
+      500,
+      "ml"
+     ],
+     [
+      "ei",
+      4
+     ],
+     [
+      "salz",
+      null
+     ]
+    ],
+    "schritte": 1,
+    "mehr": 2,
+    "titel": "fannkuchen"
+   }
+  },
+  {
+   "n": "WhatsApp-Export mit Uhrzeit",
+   "text": "[12.10.26, 18:03] Mama: Gulasch\n[12.10.26, 18:03] Mama: 1 kg Rindfleisch\n[12.10.26, 18:04] Mama: 1 kg Zwiebeln\n[12.10.26, 18:04] Mama: 3 EL Paprikapulver\n[12.10.26, 18:05] Mama: Zwiebeln und Fleisch anbraten, Paprika dazu, 2 Stunden schmoren",
+   "soll": {
+    "zut": [
+     [
+      "rindfleisch",
+      1,
+      "kg"
+     ],
+     [
+      "zwiebel",
+      1,
+      "kg"
+     ],
+     [
+      "paprika",
+      3,
+      "EL"
+     ]
+    ],
+    "schritte": 1,
+    "mehr": 2,
+    "titel": "ulasch",
+    "diet": "fleisch"
+   }
+  },
+  {
+   "n": "Einkaufszettel mit Haken",
+   "text": "Tacos heute Abend\n✅ 8 Tacoschalen\n✅ 400 g Hack\n☑️ 1 Dose Mais\n⬜ 1 Eisbergsalat\nHack anbraten, Schalen füllen, fertig",
+   "soll": {
+    "zut": [
+     [
+      "taco",
+      8
+     ],
+     [
+      "hack",
+      400,
+      "g"
+     ],
+     [
+      "mais",
+      1,
+      "Dose"
+     ],
+     [
+      "eisberg",
+      1
+     ]
+    ],
+    "schritte": 1,
+    "mehr": 2,
+    "diet": "fleisch"
+   }
+  }
+ ],
+ "Import 30.12.: Video Mehrere": [
+  {
+   "n": "Hauptgericht und Dip ein Rezept",
+   "text": "Süßkartoffel-Wedges mit Dip\n\nWedges:\n800 g Süßkartoffeln\n2 EL Öl\n1 TL Paprikapulver\n\nDip:\n200 g Joghurt\n1 Knoblauchzehe\n1 EL Zitronensaft\n\nSüßkartoffeln schneiden, mit Öl und Paprika mischen und 30 Minuten backen.\nJoghurt, Knoblauch und Zitronensaft verrühren.",
+   "soll": {
+    "mehrere": 1
+   }
+  }
+ ],
+ "Import 30.12.: Video Bildtext und Kommentar": [
+  {
+   "n": "Bildtext allein",
+   "text": "Lecker!!",
+   "ocr": "Blitz-Pizza\n200 g Mehl\n150 g Joghurt\n1 TL Backpulver\n100 g Käse\nTeig kneten\n15 Min backen",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      200,
+      "g"
+     ],
+     [
+      "joghurt",
+      150,
+      "g"
+     ],
+     [
+      "backpulver",
+      1,
+      "TL"
+     ],
+     [
+      "käse",
+      100,
+      "g"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Bildtext wiederholt sich und baut sich auf",
+   "text": "",
+   "ocr": "Käsespätzle\n500 g\n500 g Spätzle\n500 g Spätzle\n250 g Käse\n250 g Käse\n2 Zwiebeln\nZwiebeln rösten\nSpätzle und Käse schichten\nSpätzle und Käse schichten\n10 Minuten backen",
+   "soll": {
+    "zut": [
+     [
+      "spätzle",
+      500,
+      "g"
+     ],
+     [
+      "käse",
+      250,
+      "g"
+     ],
+     [
+      "zwiebel",
+      2
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "Bildtext gegen Ton",
+   "text": "Rezept im Video",
+   "ocr": "300 g Reis\n2 Eier\n150 g Erbsen",
+   "ton": "Ihr braucht 200 Gramm Reis, zwei Eier, 150 Gramm Erbsen. Reis kochen. Eier in der Pfanne stocken lassen. Reis und Erbsen dazugeben und braten.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      300,
+      "g"
+     ],
+     [
+      "ei",
+      2
+     ],
+     [
+      "erbsen",
+      150,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "hinweis": "reis"
+   }
+  },
+  {
+   "n": "Kommentar mit Rezept",
+   "text": "Der saftigste Apfelkuchen 😍 Rezept in den Kommentaren 👇",
+   "kommentar": "Hier das Rezept:\n4 Äpfel\n200 g Mehl\n150 g Zucker\n3 Eier\n1. Äpfel schälen und schneiden.\n2. Rest verrühren und Äpfel unterheben.\n3. 45 Minuten bei 180 Grad backen.",
+   "soll": {
+    "zut": [
+     [
+      "äpfel|apfel",
+      4
+     ],
+     [
+      "mehl",
+      200,
+      "g"
+     ],
+     [
+      "zucker",
+      150,
+      "g"
+     ],
+     [
+      "ei",
+      3
+     ]
+    ],
+    "schritte": 3,
+    "titel": "pfelkuchen"
+   }
+  },
+  {
+   "n": "Beschreibung, Bildtext, Ton zusammen",
+   "text": "Lachs-Nudeln\n\n400 g Nudeln\n250 g Lachs",
+   "ocr": "200 ml Sahne\n1 Bund Dill",
+   "ton": "Nudeln kochen. Lachs würfeln und anbraten. Mit 200 Milliliter Sahne ablöschen und Dill unterrühren.",
+   "soll": {
+    "zut": [
+     [
+      "nudeln",
+      400,
+      "g"
+     ],
+     [
+      "lachs",
+      250,
+      "g"
+     ],
+     [
+      "sahne",
+      200,
+      "ml"
+     ],
+     [
+      "dill",
+      1,
+      "Bund"
+     ]
+    ],
+    "schritte": 3,
+    "diet": "fisch"
+   }
+  }
+ ],
+ "Import 30.12.: Video Kleinste Beispiele": [
+  {
+   "n": "Portionen: für 60 Cent",
+   "text": "",
+   "ton": "Ihr braucht 500 Gramm Kartoffeln für 60 Cent, 200 Gramm Quark und ein Bund Schnittlauch. Kartoffeln kochen. Schnittlauch hacken.",
+   "soll": {
+    "zut": [
+     [
+      "kartoffel",
+      500,
+      "g"
+     ],
+     [
+      "quark",
+      200,
+      "g"
+     ],
+     [
+      "schnittlauch",
+      1,
+      "Bund"
+     ]
+    ],
+    "schritte": 2,
+    "portionenNicht": 60
+   }
+  },
+  {
+   "n": "Gegenfall Portionen: für 2 Euro",
+   "text": "Ofenkartoffeln für 2 Euro\n\n500 g Kartoffeln\n200 g Quark\n1 Bund Schnittlauch\n\nAlles verrühren.\n30 Minuten backen.",
+   "soll": {
+    "zut": [
+     [
+      "kartoffel",
+      500,
+      "g"
+     ],
+     [
+      "quark",
+      200,
+      "g"
+     ],
+     [
+      "schnittlauch",
+      1,
+      "Bund"
+     ]
+    ],
+    "schritte": 2,
+    "portionenNicht": 2
+   }
+  },
+  {
+   "n": "Ton hat eine Zutat mehr: Mengen der Beschreibung bleiben",
+   "text": "Suppe\n\n800 g Karotten\n1 Zwiebel\n1 l Gemüsebrühe\n200 ml Kokosmilch",
+   "ton": "Ihr braucht 500 Gramm Karotten, eine Zwiebel, einen Liter Gemüsebrühe, 400 Milliliter Kokosmilch und 2 Esslöffel Currypaste. Alles kochen. Danach pürieren.",
+   "soll": {
+    "zut": [
+     [
+      "karotte",
+      800,
+      "g"
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "gemüsebrühe",
+      1,
+      "l"
+     ],
+     [
+      "kokosmilch",
+      200,
+      "ml"
+     ],
+     [
+      "currypaste",
+      2,
+      "EL"
+     ]
+    ],
+    "schritte": 2,
+    "hinweis": "karotte"
+   }
+  },
+  {
+   "n": "Gegenfall Ton nennt dieselben Zutaten",
+   "text": "Suppe\n\n800 g Karotten\n1 Zwiebel\n1 l Gemüsebrühe\n200 ml Kokosmilch",
+   "ton": "Ihr braucht 500 Gramm Karotten, eine Zwiebel, einen Liter Gemüsebrühe und 400 Milliliter Kokosmilch. Alles kochen. Danach pürieren.",
+   "soll": {
+    "zut": [
+     [
+      "karotte",
+      800,
+      "g"
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "gemüsebrühe",
+      1,
+      "l"
+     ],
+     [
+      "kokosmilch",
+      200,
+      "ml"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Doppelt: Champignons und Pilze",
+   "text": "Pilzrahm\n\n500 g Champignons\n200 ml Schlagobers\n1 Zwiebel",
+   "ton": "Ihr braucht 500 Gramm Pilze, 200 Milliliter Sahne, eine Zwiebel, 2 Esslöffel Butter und 50 Gramm Parmesan. Alles anbraten. 10 Minuten köcheln lassen.",
+   "soll": {
+    "zut": [
+     [
+      "champignon|pilz",
+      500,
+      "g"
+     ],
+     [
+      "obers|sahne",
+      200,
+      "ml"
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "butter",
+      2,
+      "EL"
+     ],
+     [
+      "parmesan",
+      50,
+      "g"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Doppelt: Hackfleisch und Rinderhack",
+   "text": "Chili\n\n500 g Hackfleisch\n1 Dose Mais\n1 Dose Bohnen",
+   "ton": "500 Gramm Rinderhack anbraten. Eine Dose Mais, eine Dose Kidneybohnen, 400 Gramm Tomaten und eine Zwiebel dazugeben. 30 Minuten köcheln lassen.",
+   "soll": {
+    "zut": [
+     [
+      "hack",
+      500,
+      "g"
+     ],
+     [
+      "mais",
+      1,
+      "Dose"
+     ],
+     [
+      "bohnen",
+      1,
+      "Dose"
+     ],
+     [
+      "tomate",
+      400,
+      "g"
+     ],
+     [
+      "zwiebel",
+      1
+     ]
+    ],
+    "schritte": 3,
+    "diet": "fleisch"
+   }
+  },
+  {
+   "n": "Gegenfall Menge im Schritt, Zutat nicht gelistet",
+   "text": "Granola\n\n200 g Haferflocken\n100 g Nüsse\n80 g Datteln\n\nZubereitung:\nAlles klein hacken.\nMit 3 EL Honig verrühren.\n20 Minuten backen.",
+   "soll": {
+    "zut": [
+     [
+      "haferflocken",
+      200,
+      "g"
+     ],
+     [
+      "nüsse",
+      100,
+      "g"
+     ],
+     [
+      "datteln",
+      80,
+      "g"
+     ],
+     [
+      "honig",
+      3,
+      "EL"
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "Allergene nur im Schritt der Beschreibung",
+   "text": "Curry\n\n1 Dose Kichererbsen\n400 ml Kokosmilch\n2 Zwiebeln\n\nZubereitung:\nZwiebeln anbraten.\nRest dazugeben.\nMit Sojasoße, Erdnüssen und Sesam verfeinern.",
+   "soll": {
+    "zut": [
+     [
+      "kichererbsen",
+      1,
+      "Dose"
+     ],
+     [
+      "kokosmilch",
+      400,
+      "ml"
+     ],
+     [
+      "zwiebel",
+      2
+     ]
+    ],
+    "schritte": 3,
+    "allergene": [
+     "Soja",
+     "Erdnüsse",
+     "Sesam"
+    ]
+   }
+  },
+  {
+   "n": "Allergene nur im Ton",
+   "text": "Curry\n\n1 Dose Kichererbsen\n400 ml Kokosmilch\n2 Zwiebeln",
+   "ton": "Zwiebeln anbraten. Rest dazugeben. 50 Gramm Erdnüsse und 3 Esslöffel Sojasoße unterrühren.",
+   "soll": {
+    "zut": [
+     [
+      "kichererbsen",
+      1,
+      "Dose"
+     ],
+     [
+      "kokosmilch",
+      400,
+      "ml"
+     ],
+     [
+      "zwiebel",
+      2
+     ],
+     [
+      "erdnüsse",
+      50,
+      "g"
+     ],
+     [
+      "sojas",
+      3,
+      "EL"
+     ]
+    ],
+    "schritte": 3,
+    "allergene": [
+     "Soja",
+     "Erdnüsse"
+    ]
+   }
+  },
+  {
+   "n": "Gegenfall Allergen Milch im Schritt",
+   "text": "Curry\n\n1 Dose Kichererbsen\n400 ml Kokosmilch\n2 Zwiebeln\n\nZubereitung:\nZwiebeln in Butter anbraten.\nRest dazugeben und 20 Minuten köcheln.",
+   "soll": {
+    "zut": [
+     [
+      "kichererbsen",
+      1,
+      "Dose"
+     ],
+     [
+      "kokosmilch",
+      400,
+      "ml"
+     ],
+     [
+      "zwiebel",
+      2
+     ]
+    ],
+    "schritte": 2,
+    "allergene": [
+     "Milch"
+    ],
+    "dietNicht": "vegan",
+    "auch": "butter"
+   }
+  },
+  {
+   "n": "Ton ohne Kommas",
+   "text": "",
+   "ton": "Du brauchst 500 Gramm Hackfleisch ein Ei eine Zwiebel zwei Karotten eine Dose Tomaten einen Esslöffel Senf und einen Teelöffel Salz dann alles gut verkneten danach in der Pfanne braten",
+   "soll": {
+    "zut": [
+     [
+      "hackfleisch",
+      500,
+      "g"
+     ],
+     [
+      "ei",
+      1
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "karotte",
+      2
+     ],
+     [
+      "tomate",
+      1,
+      "Dose"
+     ],
+     [
+      "senf",
+      1,
+      "EL"
+     ],
+     [
+      "salz",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 2,
+    "mehr": 1,
+    "diet": "fleisch"
+   }
+  },
+  {
+   "n": "Gegenfall Ton mit Kommas",
+   "text": "",
+   "ton": "Du brauchst 500 Gramm Hackfleisch, ein Ei, eine Zwiebel, zwei Karotten, eine Dose Tomaten, einen Esslöffel Senf und einen Teelöffel Salz. Dann alles gut verkneten. Danach in der Pfanne braten.",
+   "soll": {
+    "zut": [
+     [
+      "hackfleisch",
+      500,
+      "g"
+     ],
+     [
+      "ei",
+      1
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "karotte",
+      2
+     ],
+     [
+      "tomate",
+      1,
+      "Dose"
+     ],
+     [
+      "senf",
+      1,
+      "EL"
+     ],
+     [
+      "salz",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 2,
+    "diet": "fleisch"
+   }
+  },
+  {
+   "n": "Gegenfall Korrektur mit Kommas",
+   "text": "",
+   "ton": "Ihr braucht 250 Gramm, nein, 200 Gramm Mehl, 3 Eier und 100 Gramm Zucker. Alles verrühren. 30 Minuten backen.",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      200,
+      "g"
+     ],
+     [
+      "ei",
+      3
+     ],
+     [
+      "zucker",
+      100,
+      "g"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Gegenfall hundertfünfzig zusammen",
+   "text": "",
+   "ton": "Ihr braucht hundertfünfzig Gramm Zucker, zweihundert Gramm Mehl und drei Eier. Alles verrühren. 30 Minuten backen.",
+   "soll": {
+    "zut": [
+     [
+      "zucker",
+      150,
+      "g"
+     ],
+     [
+      "mehl",
+      200,
+      "g"
+     ],
+     [
+      "ei",
+      3
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Gegenfall 1,5 als Ziffer",
+   "text": "",
+   "ton": "Ihr braucht 1,5 Liter Wasser, 0,5 Liter Milch, 300 Gramm Grieß. Alles aufkochen. 10 Minuten quellen lassen.",
+   "soll": {
+    "zut": [
+     [
+      "wasser",
+      1.5,
+      "l"
+     ],
+     [
+      "milch",
+      0.5,
+      "l"
+     ],
+     [
+      "grieß",
+      300,
+      "g"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Gegenfall Titel in eigener Zeile",
+   "text": "Nudeln mit Speck\n200 g Nudeln, 100 g Speck, 2 Eier, 50 g Käse\nNudeln kochen. Speck anbraten. Alles vermengen.",
+   "soll": {
+    "zut": [
+     [
+      "nudeln",
+      200,
+      "g"
+     ],
+     [
+      "speck",
+      100,
+      "g"
+     ],
+     [
+      "ei",
+      2
+     ],
+     [
+      "käse",
+      50,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "schritteMin": 1,
+    "diet": "fleisch"
+   }
+  },
+  {
+   "n": "Menge in Klammern mit Überschriften",
+   "text": "Tomatenreis\n\nZutaten:\nReis (250 g)\nTomaten (400 g)\nZwiebel (1)\nÖl (2 EL)\n\nZubereitung:\nZwiebel in Öl anbraten.\nReis und Tomaten dazugeben.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      250,
+      "g"
+     ],
+     [
+      "tomaten",
+      400,
+      "g"
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "öl",
+      2,
+      "EL"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Gegenfall Menge hinten ohne Klammer",
+   "text": "Pesto-Nudeln\n\nNudeln 250 g\nBasilikum 1 Bund\nPinienkerne 40 g\n\nNudeln kochen.\nRest mixen und unterheben.",
+   "soll": {
+    "zut": [
+     [
+      "nudeln",
+      250,
+      "g"
+     ],
+     [
+      "basilikum",
+      1,
+      "Bund"
+     ],
+     [
+      "pinienkerne",
+      40,
+      "g"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Gegenfall Titel ohne Zahl",
+   "text": "Joghurtbrötchen\n\n250 g Joghurt\n250 g Mehl\n1 TL Salz\n\nAlles verkneten.\n20 Minuten backen.",
+   "soll": {
+    "zut": [
+     [
+      "joghurt",
+      250,
+      "g"
+     ],
+     [
+      "mehl",
+      250,
+      "g"
+     ],
+     [
+      "salz",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 2,
+    "titel": "Joghurtbrötchen"
+   }
+  },
+  {
+   "n": "Tierisches mit statt in der Beschreibung",
+   "text": "Räuchertofu-Nudeln\n\n200 g Räuchertofu statt 200 g Speck\n400 g Nudeln\n200 ml Hafersahne\n\nTofu knusprig braten.\nNudeln kochen und vermengen.",
+   "soll": {
+    "zut": [
+     [
+      "räuchertofu",
+      200,
+      "g"
+     ],
+     [
+      "nudeln",
+      400,
+      "g"
+     ],
+     [
+      "hafersahne",
+      200,
+      "ml"
+     ]
+    ],
+    "schritte": 2,
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Gegenfall zwei Rezepte mit Überschriften",
+   "text": "1️⃣ Bananen-Porridge\nZutaten:\n60 g Haferflocken\n1 Banane\nZubereitung:\nAlles aufkochen.\n\n2️⃣ Rührei-Toast\nZutaten:\n2 Eier\n2 Scheiben Toast\nZubereitung:\nEier stocken lassen.",
+   "soll": {
+    "mehrere": 2
+   }
+  },
+  {
+   "n": "dkg und Deka",
+   "text": "Gratin\n\n25 dkg Butter\n10 Deka Schinken\n1 kg Erdäpfel\n\nErdäpfel hobeln.\nAlles schichten und 50 Minuten backen.",
+   "soll": {
+    "zut": [
+     [
+      "butter",
+      250,
+      "g"
+     ],
+     [
+      "schinken",
+      100,
+      "g"
+     ],
+     [
+      "erdäpfel|kartoffel",
+      1,
+      "kg"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Gegenfall Zubereitung im ersten Kommentar",
+   "text": "Brownies\n\n200 g Schokolade\n150 g Butter\n3 Eier\n\nDie Zubereitung findet ihr im ersten Kommentar!",
+   "soll": {
+    "zut": [
+     [
+      "schokolade",
+      200,
+      "g"
+     ],
+     [
+      "butter",
+      150,
+      "g"
+     ],
+     [
+      "ei",
+      3
+     ]
+    ],
+    "schritte": 0,
+    "fehlt": "Zubereitung"
+   }
+  }
+ ],
+ "Import 30.12.: Kochbuch": [
+  {
+   "n": "gemischte Zahl mit Bindestrich, deutsch",
+   "text": "Kürbisbrot\n\nZutaten:\n1-1/2 Pfund Mehl\n300 g Kürbis\n2-1/2 TL Salz\n\nZubereitung:\n1. Alles in einer Schüssel verrühren.\n2. 25 Minuten im Ofen backen.",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      750,
+      "g"
+     ],
+     [
+      "kürbis",
+      300,
+      "g"
+     ],
+     [
+      "salz",
+      2.5,
+      "TL"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "gemischte Zahl mit Bindestrich, englisch",
+   "text": "Pear Loaf\n\nIngredients:\n1-1/2 cups flour\n2-1/2 teaspoons baking powder\n1-1/4 lbs pears\n2 eggs\n\nInstructions:\n1. Mix everything in a bowl.\n2. Bake for 40 minutes.",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      [
+       187.5,
+       188,
+       190
+      ],
+      "g"
+     ],
+     [
+      "backpulver",
+      2.5,
+      "TL"
+     ],
+     [
+      "birne",
+      [
+       565,
+       567,
+       570
+      ],
+      "g"
+     ],
+     [
+      "ei",
+      2
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Viertelpfund und Dreiviertelpfund",
+   "text": "Mandelkranz\n\nZutaten:\n1 Viertelpfund Butter\nein Viertelpfund Zucker\n1 Dreiviertelpfund Mehl\n3 Eier\n\nZubereitung:\n1. Alles in einer Schüssel verrühren.\n2. 25 Minuten im Ofen backen.",
+   "soll": {
+    "zut": [
+     [
+      "butter",
+      125,
+      "g"
+     ],
+     [
+      "zucker",
+      125,
+      "g"
+     ],
+     [
+      "mehl",
+      375,
+      "g"
+     ],
+     [
+      "ei",
+      3
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Pfd. abgekürzt",
+   "text": "Linsentopf mit Rübchen\n\nZutaten:\n2 Pfd. Linsen\n1/2 Pfd. Rübchen\n1 Zwiebel\n1 EL Essig\n\nZubereitung:\n1. Alles in einer Schüssel verrühren.\n2. 25 Minuten im Ofen backen.",
+   "soll": {
+    "zut": [
+     [
+      "linse",
+      1000,
+      "g"
+     ],
+     [
+      "rübchen",
+      250,
+      "g"
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "essig",
+      1,
+      "EL"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Lot bleibt stehen, keine Stückzahl",
+   "text": "Zimtplätzchen von früher\n\nZutaten:\n6 Lot Butter\n4 Lot Zucker\n250 g Mehl\n1 Ei\n\nZubereitung:\n1. Alles in einer Schüssel verrühren.\n2. 25 Minuten im Ofen backen.",
+   "soll": {
+    "zut": [
+     [
+      "butter",
+      6,
+      "Lot"
+     ],
+     [
+      "zucker",
+      4,
+      "Lot"
+     ],
+     [
+      "mehl",
+      250,
+      "g"
+     ],
+     [
+      "ei",
+      1
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Eßlöffel, Teelöffel, Kaffeelöffel alte Schreibung",
+   "text": "Senfgurken\n\nZutaten:\n1 kg Gurken\n3 Eßlöffel Senfkörner\n2 Eßlöffel voll Zucker\n1 Theelöffel Salz\n1 Kaffeelöffel Dill\n\nZubereitung:\n1. Alles in einer Schüssel verrühren.\n2. 25 Minuten im Ofen backen.",
+   "soll": {
+    "zut": [
+     [
+      "gurke",
+      1,
+      "kg"
+     ],
+     [
+      "senf",
+      3,
+      "EL"
+     ],
+     [
+      "zucker",
+      2,
+      "EL"
+     ],
+     [
+      "salz",
+      1,
+      "TL"
+     ],
+     [
+      "dill",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "englische Einheiten mit Punkt: qts., pts.",
+   "text": "Barley Broth\n\nIngredients:\n2 qts. water\n1 pt. milk\n200 g barley\n1 onion\n\nInstructions:\n1. Bring water and barley to a boil.\n2. Add milk and onion and simmer for 30 minutes.",
+   "soll": {
+    "zut": [
+     [
+      "wasser",
+      [
+       1890,
+       1892
+      ],
+      "ml"
+     ],
+     [
+      "milch",
+      [
+       473,
+       475
+      ],
+      "ml"
+     ],
+     [
+      "graupen|gerste",
+      200,
+      "g"
+     ],
+     [
+      "zwiebel",
+      1
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "cupful, tablespoonful, teaspoonful",
+   "text": "Ginger Slices\n\nIngredients:\n2 cupfuls flour\n1 cupful sugar\n2 tablespoonfuls butter\n1 teaspoonful of ginger\n\nInstructions:\n1. Mix everything in a bowl.\n2. Bake for 20 minutes.",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      250,
+      "g"
+     ],
+     [
+      "zucker",
+      200,
+      "g"
+     ],
+     [
+      "butter",
+      2,
+      "EL"
+     ],
+     [
+      "ingwer",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Dutzend und dozen Eier",
+   "text": "Big Egg Salad\n\nIngredients:\n1 dozen eggs\n3 tbsp mayonnaise\n1 bunch chives\n\nInstructions:\n1. Boil the eggs for 10 minutes and peel them.\n2. Mix with mayonnaise and chives.",
+   "soll": {
+    "zut": [
+     [
+      "ei",
+      12
+     ],
+     [
+      "mayonnaise",
+      3,
+      "EL"
+     ],
+     [
+      "schnittlauch",
+      1,
+      "Bund"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "stick cinnamon ist kein Butterstück",
+   "text": "Spiced Pears\n\nIngredients:\n4 pears\n1 stick cinnamon\n100 g sugar\n500 ml water\n\nInstructions:\n1. Bring water, sugar and cinnamon to a boil.\n2. Add the pears and simmer for 20 minutes.",
+   "soll": {
+    "zut": [
+     [
+      "birne",
+      4
+     ],
+     [
+      "zimtstange|zimt",
+      1
+     ],
+     [
+      "zucker",
+      100,
+      "g"
+     ],
+     [
+      "wasser",
+      500,
+      "ml"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Gramm in Klammern gelten vor der Tassen-Umrechnung",
+   "text": "Rice Bowl with Pumpkin\n\nIngredients:\n1 cup (80 g / 2.8 oz) uncooked rice\n2 cups (450 g) cooked pumpkin\n1 onion\n\nInstructions:\n1. Cook the rice for 20 minutes.\n2. Mix with pumpkin and onion.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      80,
+      "g"
+     ],
+     [
+      "kürbis",
+      450,
+      "g"
+     ],
+     [
+      "zwiebel",
+      1
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "butter the size of a walnut",
+   "text": "Pea Mash\n\nIngredients:\n500 g peas\nbutter size of a walnut\n1 tsp salt\n\nInstructions:\n1. Cook the peas for 15 minutes.\n2. Mash with butter and salt.",
+   "soll": {
+    "zut": [
+     [
+      "erbse",
+      500,
+      "g"
+     ],
+     [
+      "butter",
+      null
+     ],
+     [
+      "salz",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 2,
+    "diet": "vegetarisch",
+    "dietNicht": "vegan",
+    "allergene": [
+     "Milch"
+    ]
+   }
+  },
+  {
+   "n": "grated rind of a lemon ist kein Rindfleisch",
+   "text": "Lemon Rice\n\nIngredients:\n200 g rice\ngrated rind 1 lemon\n1 tsp sugar\n400 ml water\n\nInstructions:\n1. Cook the rice in the water for 15 minutes.\n2. Stir in lemon rind and sugar.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "zitrone",
+      1
+     ],
+     [
+      "zucker",
+      1,
+      "TL"
+     ],
+     [
+      "wasser",
+      400,
+      "ml"
+     ]
+    ],
+    "schritte": 2,
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "cloves als Gewürz und Eigelb mit Zahl hinten",
+   "text": "Spice Custard\n\nIngredients:\n500 ml milk\n6 cloves\nyolks of 3 eggs\n50 g sugar\n\nInstructions:\n1. Heat the milk with the cloves for 5 minutes.\n2. Stir in egg yolks and sugar.",
+   "soll": {
+    "zut": [
+     [
+      "milch",
+      500,
+      "ml"
+     ],
+     [
+      "nelke",
+      6
+     ],
+     [
+      "ei",
+      3
+     ],
+     [
+      "zucker",
+      50,
+      "g"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Italienisch: Menge hinter dem Komma mit grammi",
+   "text": "Crema di zucca\n\nZucca, grammi 600.\nPatate, grammi 200.\nLatte, decilitri 3.\nBurro, grammi 30.\nUova, N. 2.\n\nPreparazione:\n1. Lessate la zucca e le patate per 20 minuti.\n2. Frullate tutto con latte, burro e uova.",
+   "soll": {
+    "zut": [
+     [
+      "kürbis",
+      600,
+      "g"
+     ],
+     [
+      "kartoffel",
+      200,
+      "g"
+     ],
+     [
+      "milch",
+      300,
+      "ml"
+     ],
+     [
+      "butter",
+      30,
+      "g"
+     ],
+     [
+      "ei",
+      2
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "3 Finger voll Mehl ist kein Ingwer",
+   "text": "Schmorgurken\n\nMan schält 3 Gurken und schneidet sie klein, dünstet sie mit 50 g Butter eine Viertelstunde, streut 3 Finger voll Mehl darüber und gibt 2 EL Essig dazu.",
+   "soll": {
+    "zut": [
+     [
+      "gurke",
+      3
+     ],
+     [
+      "butter",
+      50,
+      "g"
+     ],
+     [
+      "mehl",
+      3
+     ],
+     [
+      "essig",
+      2,
+      "EL"
+     ]
+    ],
+    "schritte": 1,
+    "mehr": 2
+   }
+  },
+  {
+   "n": "Silbentrennung am Zeilenende in den Schritten",
+   "text": "Bohnensuppe mit Majoran\n\nZutaten:\n500 g weiße Boh-\nnen\n2 Karotten\n1 Zwiebel\n1 TL Majoran\n\nZubereitung:\n1. Die Bohnen über Nacht einwei-\nchen und abgießen.\n2. Zwiebel und Karotten fein wür-\nfeln und in Öl anschwitzen.\n3. Bohnen dazugeben und 60 Minu-\nten kochen.",
+   "soll": {
+    "zut": [
+     [
+      "bohnen",
+      500,
+      "g"
+     ],
+     [
+      "karotte",
+      2
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "majoran",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "Kopf in Unterstrichen (kopierter E-Book-Text)",
+   "text": "Reisring\n\n200 g Reis\n40 g Butter\n2 Eier\n\n_Zubereitung_: Den Reis weich kochen, Butter und Eier unterrühren, in eine Form drücken und 20 Minuten backen.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "butter",
+      40,
+      "g"
+     ],
+     [
+      "ei",
+      2
+     ]
+    ],
+    "schritte": 1,
+    "mehr": 1
+   }
+  },
+  {
+   "n": "Fließtext mit Mengen: Text zwischen den Zahlen fehlt, Fleischbrühe wird vegetarisch",
+   "text": "Mangoldtopf.\n\nZuerst putzt man 2 bis 3 Mangoldstauden, wäscht sie gründlich, schält 12 Schalotten, lässt beides in einem Stück Butter zusammenfallen, verquirlt 3 Eiergelb mit 1 Kochlöffel voll Mehl und etwas Wasser, gibt das samt 1 Löffel voll Fleischbrühe zum Mangold und lässt alles kurz ziehen.",
+   "soll": {
+    "zut": [
+     [
+      "mangold",
+      2,
+      null,
+      3
+     ],
+     [
+      "schalotte",
+      12
+     ],
+     [
+      "eiergelb|eigelb",
+      3
+     ]
+    ],
+    "auch": "mehl",
+    "schritte": 1,
+    "mehr": 4,
+    "dietNicht": [
+     "vegetarisch",
+     "vegan"
+    ],
+    "allergene": [
+     "Ei",
+     "Gluten",
+     "Milch"
+    ]
+   }
+  },
+  {
+   "n": "Nummer vor dem Titel",
+   "text": "84. Rübenauflauf\n\nZutaten:\n6 Rüben\n3 Eier\n200 ml Sahne\n\nZubereitung:\nRüben kochen und in Scheiben schneiden.\nEier und Sahne verrühren und darübergießen.\n30 Minuten backen.",
+   "soll": {
+    "zut": [
+     [
+      "rübe",
+      6
+     ],
+     [
+      "ei",
+      3
+     ],
+     [
+      "sahne",
+      200,
+      "ml"
+     ]
+    ],
+    "schritte": 3,
+    "titelNicht": "84"
+   }
+  },
+  {
+   "n": "Kochbuch: Zutaten je Portion",
+   "text": "Joghurt mit Beeren\n\nZutaten pro Portion:\n150 g Joghurt\n80 g Beeren\n1 EL Haferflocken\n1 TL Honig\n\nZubereitung:\n1. Joghurt in ein Glas füllen.\n2. Beeren und Haferflocken darübergeben und mit Honig beträufeln.",
+   "soll": {
+    "zut": [
+     [
+      "joghurt",
+      150,
+      "g"
+     ],
+     [
+      "beeren",
+      80,
+      "g"
+     ],
+     [
+      "haferflocken",
+      1,
+      "EL"
+     ],
+     [
+      "honig",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 2,
+    "portionen": 1
+   }
+  },
+  {
+   "n": "Englisch: Überschrift Procedure",
+   "text": "Lentil Soup\n\nIngredients\n200 g lentils\n2 carrots\n1 onion\n1 l water\n\nProcedure\nChop the carrots and the onion.\nAdd lentils and water and simmer for 25 minutes.\nSeason with salt and serve.",
+   "soll": {
+    "zut": [
+     [
+      "linsen",
+      200,
+      "g"
+     ],
+     [
+      "möhre|karotte",
+      2
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "wasser",
+      1,
+      "l"
+     ]
+    ],
+    "auch": "salz",
+    "schritte": 3
+   }
+  },
+  {
+   "n": "Gegenfall: gemischte Zahl mit Leerzeichen, echte Spanne",
+   "text": "Pear Loaf\n\nIngredients:\n1 1/2 cups flour\n2 1/2 teaspoons baking powder\n1-2 tbsp honey\n2 eggs\n\nInstructions:\n1. Mix everything in a bowl.\n2. Bake for 40 minutes.",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      190,
+      "g"
+     ],
+     [
+      "backpulver",
+      2.5,
+      "TL"
+     ],
+     [
+      "honig",
+      1,
+      "EL",
+      2
+     ],
+     [
+      "ei",
+      2
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Gegenfall: Pfund ausgeschrieben",
+   "text": "Linsentopf mit Rübchen\n\nZutaten:\n2 Pfund Linsen\nein halbes Pfund Rübchen\n1 Zwiebel\n1 EL Essig\n\nZubereitung:\n1. Alles in einer Schüssel verrühren.\n2. 25 Minuten im Ofen backen.",
+   "soll": {
+    "zut": [
+     [
+      "linse",
+      1000,
+      "g"
+     ],
+     [
+      "rübchen",
+      250,
+      "g"
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "essig",
+      1,
+      "EL"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Gegenfall: Eßl. und Esslöffel",
+   "text": "Senfgurken\n\nZutaten:\n1 kg Gurken\n3 Eßl. Senfkörner\n2 Esslöffel Zucker\n1 Teel. Salz\n\nZubereitung:\n1. Alles in einer Schüssel verrühren.\n2. 25 Minuten im Ofen backen.",
+   "soll": {
+    "zut": [
+     [
+      "gurke",
+      1,
+      "kg"
+     ],
+     [
+      "senf",
+      3,
+      "EL"
+     ],
+     [
+      "zucker",
+      2,
+      "EL"
+     ],
+     [
+      "salz",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Gegenfall: quarts, pint ausgeschrieben",
+   "text": "Barley Broth\n\nIngredients:\n2 quarts water\n1 pint milk\n200 g barley\n1 onion\n\nInstructions:\n1. Bring water and barley to a boil.\n2. Add milk and onion and simmer for 30 minutes.",
+   "soll": {
+    "zut": [
+     [
+      "wasser",
+      [
+       1890,
+       1892
+      ],
+      "ml"
+     ],
+     [
+      "milch",
+      [
+       473,
+       475
+      ],
+      "ml"
+     ],
+     [
+      "graupen|gerste",
+      200,
+      "g"
+     ],
+     [
+      "zwiebel",
+      1
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Gegenfall: stick butter",
+   "text": "Spiced Pears\n\nIngredients:\n4 pears\n1 stick butter\n1 cinnamon stick\n100 g sugar\n\nInstructions:\n1. Melt butter with sugar and cinnamon.\n2. Add the pears and simmer for 20 minutes.",
+   "soll": {
+    "zut": [
+     [
+      "birne",
+      4
+     ],
+     [
+      "butter",
+      [
+       113,
+       115
+      ],
+      "g"
+     ],
+     [
+      "zimtstange|zimt",
+      1
+     ],
+     [
+      "zucker",
+      100,
+      "g"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Gegenfall: ml in Klammern stimmt",
+   "text": "Oat Drink Porridge\n\nIngredients:\n2 cups (480 ml) oat milk\n100 g oats\n1 banana\n\nInstructions:\n1. Cook oats in the oat milk for 10 minutes.\n2. Top with sliced banana.",
+   "soll": {
+    "zut": [
+     [
+      "hafer",
+      480,
+      "ml"
+     ],
+     [
+      "haferflocken",
+      100,
+      "g"
+     ],
+     [
+      "banane",
+      1
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Gegenfall: Italienisch, Menge vorn",
+   "text": "Crema di zucca\n\nIngredienti:\n600 g di zucca\n200 g di patate\n300 ml di latte\n30 g di burro\n2 uova\n\nPreparazione:\n1. Lessate la zucca e le patate per 20 minuti.\n2. Frullate tutto con latte, burro e uova.",
+   "soll": {
+    "zut": [
+     [
+      "kürbis",
+      600,
+      "g"
+     ],
+     [
+      "kartoffel",
+      200,
+      "g"
+     ],
+     [
+      "milch",
+      300,
+      "ml"
+     ],
+     [
+      "butter",
+      30,
+      "g"
+     ],
+     [
+      "ei",
+      2
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Gegenfall: derselbe Text ohne Umbruch",
+   "text": "Rindsragout\n\nZutaten:\n400 g Rindfleisch\n20 g Fett\n2 Zwiebeln\n\nZubereitung:\nDas gewaschene Fleisch wird in große Würfel geschnitten. Die Zwiebeln hackt man und dünstet sie in Fett weich. Dann gibt man das Fleisch dazu und schmort es zwei Stunden bei kleiner Hitze.",
+   "soll": {
+    "zut": [
+     [
+      "rind",
+      400,
+      "g"
+     ],
+     [
+      "fett",
+      20,
+      "g"
+     ],
+     [
+      "zwiebel",
+      2
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "Gegenfall: Kochbuch: Teilrezepte mit eigener Zubereitung",
+   "text": "Zwiebelkuchen vom Blech\nErgibt 8 Stücke\n\nFür den Teig\n400 g Mehl\n20 g Hefe\n200 ml Wasser\n\nFür den Belag\n1 kg Zwiebeln\n200 g Schmand\n3 Eier\n\nTeig: Mehl, Hefe und Wasser verkneten und 45 Minuten gehen lassen.\nBelag: Zwiebeln in Ringe schneiden und dünsten. Schmand und Eier unterrühren.\nTeig ausrollen, Belag darauf verteilen und 35 Minuten backen.",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      400,
+      "g"
+     ],
+     [
+      "hefe",
+      20,
+      "g"
+     ],
+     [
+      "wasser",
+      200,
+      "ml"
+     ],
+     [
+      "zwiebel",
+      1,
+      "kg"
+     ],
+     [
+      "schmand",
+      200,
+      "g"
+     ],
+     [
+      "ei",
+      3
+     ]
+    ],
+    "schritte": 3,
+    "mehr": 1,
+    "titel": "Zwiebelkuchen"
+   }
+  },
+  {
+   "n": "Gegenfall: Kochbuch, Für den Teig mit Kopf Zubereitung",
+   "text": "Zwiebelkuchen vom Blech\nFür 8 Stücke\n\nFür den Teig:\n400 g Mehl\n20 g Hefe\n200 ml Wasser\n\nFür den Belag:\n1 kg Zwiebeln\n200 g Schmand\n3 Eier\n\nZubereitung:\n1. Mehl, Hefe und Wasser verkneten und 45 Minuten gehen lassen.\n2. Zwiebeln dünsten, Schmand und Eier unterrühren.\n3. Teig ausrollen, Belag darauf verteilen und 35 Minuten backen.",
+   "soll": {
+    "zut": [
+     [
+      "mehl",
+      400,
+      "g"
+     ],
+     [
+      "hefe",
+      20,
+      "g"
+     ],
+     [
+      "wasser",
+      200,
+      "ml"
+     ],
+     [
+      "zwiebel",
+      1,
+      "kg"
+     ],
+     [
+      "schmand",
+      200,
+      "g"
+     ],
+     [
+      "ei",
+      3
+     ]
+    ],
+    "schritte": 3,
+    "titel": "Zwiebelkuchen"
+   }
+  },
+  {
+   "n": "Gegenfall: Englisch, Überschrift Method",
+   "text": "Lentil Soup\n\nIngredients\n200 g lentils\n2 carrots\n1 onion\n1 l water\n\nMethod\nChop the carrots and the onion.\nAdd lentils and water and simmer for 25 minutes.\nSeason with salt and serve.",
+   "soll": {
+    "zut": [
+     [
+      "linsen",
+      200,
+      "g"
+     ],
+     [
+      "möhre|karotte",
+      2
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "wasser",
+      1,
+      "l"
+     ]
+    ],
+    "auch": "salz",
+    "schritte": 3
+   }
+  }
+ ],
+ "Import 30.12.: Sprachen belegt": [
+  {
+   "n": "EN vegan nur als Tauschtipp, Eier im Rezept",
+   "text": "Honey Egg Rice\n\nServes 4\n\nIngredients:\n- 200 g rice\n- 2 eggs\n- 1 tablespoon honey (sub maple if vegan)\n\nInstructions:\n1. Heat a large pan over medium heat.\n2. Cook everything for 10 minutes, stirring often.\n3. Serve warm.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "ei",
+      2
+     ],
+     [
+      "honig",
+      1,
+      "EL"
+     ]
+    ],
+    "schritte": 3,
+    "diet": "vegetarisch",
+    "allergene": [
+     "Ei"
+    ]
+   }
+  },
+  {
+   "n": "EN Lachs mit veganem Tausch",
+   "text": "Salmon Rice\n\nServes 4\n\nIngredients:\n- 200 g rice\n- 300 g salmon (vegan: tofu)\n\nInstructions:\n1. Heat a large pan over medium heat.\n2. Cook everything for 10 minutes, stirring often.\n3. Serve warm.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "lachs",
+      300,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "diet": "fisch",
+    "allergene": [
+     "Fisch"
+    ]
+   }
+  },
+  {
+   "n": "EN Gegenfall Eier ohne Tauschtipp",
+   "text": "Honey Egg Rice\n\nServes 4\n\nIngredients:\n- 200 g rice\n- 2 eggs\n- 1 tablespoon honey\n\nInstructions:\n1. Heat a large pan over medium heat.\n2. Cook everything for 10 minutes, stirring often.\n3. Serve warm.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "ei",
+      2
+     ],
+     [
+      "honig",
+      1,
+      "EL"
+     ]
+    ],
+    "schritte": 3,
+    "diet": "vegetarisch",
+    "allergene": [
+     "Ei"
+    ]
+   }
+  },
+  {
+   "n": "FR Jakobsmuscheln",
+   "text": "Riz de la mer\n\nPour 4 personnes\n\nIngrédients :\n- 200 g de riz\n- 8 noix de Saint-Jacques\n- 20 g de beurre\n\nPréparation :\n1. Préchauffez le four à 180°C.\n2. Mélangez le tout dans un plat avec le riz.\n3. Faites cuire pendant 20 minutes puis servez.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "jakobsmuschel",
+      8
+     ],
+     [
+      "butter",
+      20,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "diet": "fisch",
+    "allergene": [
+     "Weichtiere",
+     "Milch"
+    ]
+   }
+  },
+  {
+   "n": "FR Gegenfall Miesmuscheln",
+   "text": "Riz de la mer\n\nPour 4 personnes\n\nIngrédients :\n- 200 g de riz\n- 500 g de moules\n- 20 g de beurre\n\nPréparation :\n1. Préchauffez le four à 180°C.\n2. Mélangez le tout dans un plat avec le riz.\n3. Faites cuire pendant 20 minutes puis servez.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "miesmuschel",
+      500,
+      "g"
+     ],
+     [
+      "butter",
+      20,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "diet": "fisch",
+    "allergene": [
+     "Weichtiere",
+     "Milch"
+    ]
+   }
+  },
+  {
+   "n": "IT Krabbenfleisch",
+   "text": "Riso di mare\n\nIngredienti per 4 persone:\n- 200 g di riso\n- 200 g di polpa di granchio\n\nPreparazione:\n1. Preriscalda il forno a 180 °C.\n2. Mescola tutto in una pirofila con il riso.\n3. Cuoci per 20 minuti e servi.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "krabbe|krebs|granchio",
+      200,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "diet": "fisch",
+    "allergene": [
+     "Krebstiere"
+    ]
+   }
+  },
+  {
+   "n": "IT Gegenfall Garnelen",
+   "text": "Riso di mare\n\nIngredienti per 4 persone:\n- 200 g di riso\n- 200 g di gamberi\n\nPreparazione:\n1. Preriscalda il forno a 180 °C.\n2. Mescola tutto in una pirofila con il riso.\n3. Cuoci per 20 minuti e servi.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "garnele",
+      200,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "diet": "fisch",
+    "allergene": [
+     "Krebstiere"
+    ]
+   }
+  },
+  {
+   "n": "EN Kalbsbries",
+   "text": "Pan Rice\n\nServes 4\n\nIngredients:\n- 200 g rice\n- 300 g sweetbreads\n\nInstructions:\n1. Heat a large pan over medium heat.\n2. Cook everything for 10 minutes, stirring often.\n3. Serve warm.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "bries|sweetbreads",
+      300,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "dietNicht": [
+     "vegan",
+     "vegetarisch"
+    ]
+   }
+  },
+  {
+   "n": "EN Blutwurst",
+   "text": "Pan Rice\n\nServes 4\n\nIngredients:\n- 200 g rice\n- 100 g black pudding\n\nInstructions:\n1. Heat a large pan over medium heat.\n2. Cook everything for 10 minutes, stirring often.\n3. Serve warm.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "blutwurst|black pudding",
+      100,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "dietNicht": [
+     "vegan",
+     "vegetarisch"
+    ]
+   }
+  },
+  {
+   "n": "EN Gegenfall Speck",
+   "text": "Pan Rice\n\nServes 4\n\nIngredients:\n- 200 g rice\n- 100 g streaky bacon\n\nInstructions:\n1. Heat a large pan over medium heat.\n2. Cook everything for 10 minutes, stirring often.\n3. Serve warm.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "speck",
+      100,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "diet": "fleisch"
+   }
+  },
+  {
+   "n": "EN Cashewcreme und Cashewmilch",
+   "text": "Creamy Rice\n\nServes 4\n\nIngredients:\n- 200 g rice\n- 1 cup cashew cream\n- 1 cup cashew milk\n\nInstructions:\n1. Heat a large pan over medium heat.\n2. Cook everything for 10 minutes, stirring often.\n3. Serve warm.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "cashewcreme|cashewsahne|cashew cream",
+      240,
+      "ml"
+     ],
+     [
+      "cashewmilch|cashewdrink|cashew milk",
+      240,
+      "ml"
+     ]
+    ],
+    "schritte": 3,
+    "diet": "vegan",
+    "allergene": [
+     "Schalenfrüchte"
+    ]
+   }
+  },
+  {
+   "n": "EN Gegenfall Hafermilch",
+   "text": "Creamy Rice\n\nServes 4\n\nIngredients:\n- 200 g rice\n- 1 cup oat milk\n\nInstructions:\n1. Heat a large pan over medium heat.\n2. Cook everything for 10 minutes, stirring often.\n3. Serve warm.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "hafer",
+      240,
+      "ml"
+     ]
+    ],
+    "schritte": 3,
+    "diet": "vegan",
+    "allergene": [
+     "Gluten"
+    ]
+   }
+  },
+  {
+   "n": "EN Kakaobutter und Apfelmus-Aufstrich",
+   "text": "Sweet Rice\n\nServes 4\n\nIngredients:\n- 200 g rice\n- 50 g cocoa butter\n- 2 tablespoons apple butter\n\nInstructions:\n1. Heat a large pan over medium heat.\n2. Cook everything for 10 minutes, stirring often.\n3. Serve warm.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "kakaobutter|cocoa butter",
+      50,
+      "g"
+     ],
+     [
+      "apfel|apple butter",
+      2,
+      "EL"
+     ]
+    ],
+    "schritte": 3,
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "EN Gegenfall Erdnussbutter",
+   "text": "Sweet Rice\n\nServes 4\n\nIngredients:\n- 200 g rice\n- 2 tablespoons peanut butter\n\nInstructions:\n1. Heat a large pan over medium heat.\n2. Cook everything for 10 minutes, stirring often.\n3. Serve warm.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "erdnussbutter",
+      2,
+      "EL"
+     ]
+    ],
+    "schritte": 3,
+    "diet": "vegan",
+    "allergene": [
+     "Erdnüsse"
+    ]
+   }
+  },
+  {
+   "n": "EN Wassermelonenrettich",
+   "text": "Crunchy Rice\n\nServes 4\n\nIngredients:\n- 200 g rice\n- 1 watermelon radish, thinly sliced\n- 1 cup mustard greens\n\nInstructions:\n1. Heat a large pan over medium heat.\n2. Cook everything for 10 minutes, stirring often.\n3. Serve warm.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "rettich|radies|radish",
+      1
+     ],
+     [
+      "senfblätter|senfkohl|blattsenf|mustard greens",
+      240,
+      "ml"
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "EN Gegenfall Wassermelone",
+   "text": "Crunchy Rice\n\nServes 4\n\nIngredients:\n- 200 g rice\n- 1 watermelon\n- 2 radishes\n\nInstructions:\n1. Heat a large pan over medium heat.\n2. Cook everything for 10 minutes, stirring often.\n3. Serve warm.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "wassermelone",
+      1
+     ],
+     [
+      "radies",
+      2
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "EN eine Paprika",
+   "text": "Pepper Rice\n\nServes 4\n\nIngredients:\n- 200 g rice\n- 1 pepper, diced\n- 1 tsp pepper\n\nInstructions:\n1. Heat a large pan over medium heat.\n2. Cook everything for 10 minutes, stirring often.\n3. Serve warm.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "paprika",
+      1
+     ],
+     [
+      "pfeffer",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "EN Gegenfall rote Paprika",
+   "text": "Pepper Rice\n\nServes 4\n\nIngredients:\n- 200 g rice\n- 1 red pepper, diced\n- 1 tsp black pepper\n\nInstructions:\n1. Heat a large pan over medium heat.\n2. Cook everything for 10 minutes, stirring often.\n3. Serve warm.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "paprika",
+      1
+     ],
+     [
+      "pfeffer",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "IT Süßkartoffeln",
+   "text": "Riso e patate\n\nIngredienti per 4 persone:\n- 200 g di riso\n- 2 patate dolci\n\nPreparazione:\n1. Preriscalda il forno a 180 °C.\n2. Mescola tutto in una pirofila con il riso.\n3. Cuoci per 20 minuti e servi.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "süßkartoffel",
+      2
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "IT Gegenfall Kartoffeln",
+   "text": "Riso e patate\n\nIngredienti per 4 persone:\n- 200 g di riso\n- 2 patate\n\nPreparazione:\n1. Preriscalda il forno a 180 °C.\n2. Mescola tutto in una pirofila con il riso.\n3. Cuoci per 20 minuti e servi.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "kartoffel",
+      2
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "IT Sojamilch und Mandelmilch",
+   "text": "Riso dolce\n\nIngredienti per 4 persone:\n- 200 g di riso\n- 200 ml di latte di soia\n- 200 ml di latte di mandorla\n\nPreparazione:\n1. Preriscalda il forno a 180 °C.\n2. Mescola tutto in una pirofila con il riso.\n3. Cuoci per 20 minuti e servi.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "soja",
+      200,
+      "ml"
+     ],
+     [
+      "mandel",
+      200,
+      "ml"
+     ]
+    ],
+    "schritte": 3,
+    "diet": "vegan",
+    "allergene": [
+     "Soja",
+     "Schalenfrüchte"
+    ]
+   }
+  },
+  {
+   "n": "IT Gegenfall Kuhmilch",
+   "text": "Riso dolce\n\nIngredienti per 4 persone:\n- 200 g di riso\n- 200 ml di latte\n\nPreparazione:\n1. Preriscalda il forno a 180 °C.\n2. Mescola tutto in una pirofila con il riso.\n3. Cuoci per 20 minuti e servi.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "milch",
+      200,
+      "ml"
+     ]
+    ],
+    "schritte": 3,
+    "diet": "vegetarisch",
+    "allergene": [
+     "Milch"
+    ]
+   }
+  },
+  {
+   "n": "IT Blätterteig ist keine Nudel",
+   "text": "Torta di riso\n\nIngredienti per 4 persone:\n- 200 g di riso\n- 1 rotolo di pasta sfoglia\n- 170 g di latte condensato\n\nPreparazione:\n1. Preriscalda il forno a 180 °C.\n2. Mescola tutto in una pirofila con il riso.\n3. Cuoci per 20 minuti e servi.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "blätterteig",
+      1
+     ],
+     [
+      "kondensmilch",
+      170,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "allergene": [
+     "Gluten",
+     "Milch"
+    ]
+   }
+  },
+  {
+   "n": "IT Gegenfall Pasta corta",
+   "text": "Riso e pasta\n\nIngredienti per 4 persone:\n- 200 g di riso\n- 250 g di pasta corta\n\nPreparazione:\n1. Preriscalda il forno a 180 °C.\n2. Mescola tutto in una pirofila con il riso.\n3. Cuoci per 20 minuti e servi.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "nudel",
+      250,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "allergene": [
+     "Gluten"
+    ]
+   }
+  },
+  {
+   "n": "FR Mandelmilch und Mandelmus",
+   "text": "Riz doux\n\nPour 4 personnes\n\nIngrédients :\n- 200 g de riz\n- 20 cl de lait d'amandes\n- 2 c. à soupe de beurre d'amande\n\nPréparation :\n1. Préchauffez le four à 180°C.\n2. Mélangez le tout dans un plat avec le riz.\n3. Faites cuire pendant 20 minutes puis servez.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "mandel",
+      [
+       20,
+       200
+      ]
+     ],
+     [
+      "mandel",
+      2,
+      "EL"
+     ]
+    ],
+    "schritte": 3,
+    "diet": "vegan",
+    "allergene": [
+     "Schalenfrüchte"
+    ]
+   }
+  },
+  {
+   "n": "ES Palta ist Avocado",
+   "text": "Arroz verde\n\nPara 4 personas\n\nIngredientes:\n- 200 g de arroz\n- 1 palta\n\nPreparación:\n1. Precalienta el horno a 180 °C.\n2. Mezcla todo en una fuente con el arroz.\n3. Hornea durante 20 minutos y sirve.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "avocado",
+      1
+     ]
+    ],
+    "schritte": 3,
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "ES Gegenfall aguacate",
+   "text": "Arroz verde\n\nPara 4 personas\n\nIngredientes:\n- 200 g de arroz\n- 1 aguacate\n\nPreparación:\n1. Precalienta el horno a 180 °C.\n2. Mezcla todo en una fuente con el arroz.\n3. Hornea durante 20 minutos y sirve.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "avocado",
+      1
+     ]
+    ],
+    "schritte": 3,
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "ES cc sind Milliliter",
+   "text": "Arroz con leche\n\nPara 4 personas\n\nIngredientes:\n- 200 g de arroz\n- 250 cc de leche\n\nPreparación:\n1. Precalienta el horno a 180 °C.\n2. Mezcla todo en una fuente con el arroz.\n3. Hornea durante 20 minutos y sirve.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "milch",
+      250,
+      "ml"
+     ]
+    ],
+    "schritte": 3,
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "ES Gegenfall cc als Teelöffel",
+   "text": "Arroz con leche\n\nPara 4 personas\n\nIngredientes:\n- 200 g de arroz\n- 1 cc de canela\n\nPreparación:\n1. Precalienta el horno a 180 °C.\n2. Mezcla todo en una fuente con el arroz.\n3. Hornea durante 20 minutos y sirve.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "zimt",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "ES láminas sind keine Liter",
+   "text": "Arroz dulce\n\nPara 4 personas\n\nIngredientes:\n- 200 g de arroz\n- 2 láminas de gelatina\n- 1 lámina de hojaldre\n\nPreparación:\n1. Precalienta el horno a 180 °C.\n2. Mezcla todo en una fuente con el arroz.\n3. Hornea durante 20 minutos y sirve.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "gelatin",
+      2
+     ],
+     [
+      "blätterteig",
+      1
+     ]
+    ],
+    "schritte": 3,
+    "diet": "fleisch",
+    "allergene": [
+     "Gluten"
+    ]
+   }
+  },
+  {
+   "n": "ES Gegenfall Liter",
+   "text": "Arroz dulce\n\nPara 4 personas\n\nIngredientes:\n- 200 g de arroz\n- 1 l de caldo de verduras\n\nPreparación:\n1. Precalienta el horno a 180 °C.\n2. Mezcla todo en una fuente con el arroz.\n3. Hornea durante 20 minutos y sirve.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "gemüsebrühe",
+      [
+       1,
+       1000
+      ]
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "ES anderthalb hinter der Einheit",
+   "text": "Arroz dulce\n\nPara 4 personas\n\nIngredientes:\n- 200 g de arroz\n- 1 litro y medio de agua\n- media docena de huevos\n\nPreparación:\n1. Precalienta el horno a 180 °C.\n2. Mezcla todo en una fuente con el arroz.\n3. Hornea durante 20 minutos y sirve.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "wasser",
+      [
+       1.5,
+       1500
+      ]
+     ],
+     [
+      "ei",
+      6
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "ES Gegenfall 1 1/2",
+   "text": "Arroz dulce\n\nPara 4 personas\n\nIngredientes:\n- 200 g de arroz\n- 1 1/2 litros de agua\n- 6 huevos\n\nPreparación:\n1. Precalienta el horno a 180 °C.\n2. Mezcla todo en una fuente con el arroz.\n3. Hornea durante 20 minutos y sirve.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "wasser",
+      [
+       1.5,
+       1500
+      ]
+     ],
+     [
+      "ei",
+      6
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "IT anderthalb hinter der Einheit",
+   "text": "Riso saltato\n\nIngredienti per 4 persone:\n- 200 g di riso\n- 1 cucchiaio e mezzo di olio\n\nPreparazione:\n1. Preriscalda il forno a 180 °C.\n2. Mescola tutto in una pirofila con il riso.\n3. Cuoci per 20 minuti e servi.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "öl",
+      1.5,
+      "EL"
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "IT Gegenfall 1 1/2",
+   "text": "Riso saltato\n\nIngredienti per 4 persone:\n- 200 g di riso\n- 1 1/2 cucchiai di olio\n\nPreparazione:\n1. Preriscalda il forno a 180 °C.\n2. Mescola tutto in una pirofila con il riso.\n3. Cuoci per 20 minuti e servi.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "öl",
+      1.5,
+      "EL"
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "DE EL plus TL im Beitragstext",
+   "text": "Süßer Reis\n\nFür 4 Personen\n\nZutaten:\n- 200 g Reis\n- 1 EL + 1 TL Zucker\n\nZubereitung:\n1. Reis kochen.\n2. Zucker unterrühren.\n3. Warm servieren.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "zucker",
+      4,
+      "TL"
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "EN cup plus tablespoons",
+   "text": "Sweet Rice\n\nServes 4\n\nIngredients:\n- 200 g rice\n- 1/4 cup plus 2 tablespoons sugar\n\nInstructions:\n1. Heat a large pan over medium heat.\n2. Cook everything for 10 minutes, stirring often.\n3. Serve warm.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "zucker",
+      75,
+      "g"
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "EN Gegenfall nur cup",
+   "text": "Sweet Rice\n\nServes 4\n\nIngredients:\n- 200 g rice\n- 1/2 cup sugar\n\nInstructions:\n1. Heat a large pan over medium heat.\n2. Cook everything for 10 minutes, stirring often.\n3. Serve warm.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "zucker",
+      100,
+      "g"
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "EN Vollmilchjoghurt griechisch",
+   "text": "Yogurt Rice\n\nServes 4\n\nIngredients:\n- 200 g rice\n- 1 cup whole milk Greek yogurt\n\nInstructions:\n1. Heat a large pan over medium heat.\n2. Cook everything for 10 minutes, stirring often.\n3. Serve warm.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "joghurt",
+      [
+       240,
+       245
+      ]
+     ]
+    ],
+    "schritte": 3,
+    "allergene": [
+     "Milch"
+    ]
+   }
+  },
+  {
+   "n": "EN Gegenfall Vollmilchjoghurt",
+   "text": "Yogurt Rice\n\nServes 4\n\nIngredients:\n- 200 g rice\n- 1 cup whole milk yogurt\n\nInstructions:\n1. Heat a large pan over medium heat.\n2. Cook everything for 10 minutes, stirring often.\n3. Serve warm.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "joghurt",
+      [
+       240,
+       245
+      ]
+     ]
+    ],
+    "schritte": 3,
+    "allergene": [
+     "Milch"
+    ]
+   }
+  },
+  {
+   "n": "FR kurzer Text ohne Füllwörter",
+   "text": "Houmous maison\n\nPour 6 personnes\n\nIngrédients :\n- 400 g de pois chiches\n- 2 c. à s. de tahini\n- 1 citron\n\nPréparation :\n1. Égouttez les pois chiches.\n2. Mixez tous les ingrédients.\n3. Servez frais.",
+   "soll": {
+    "zut": [
+     [
+      "kichererbse",
+      400,
+      "g"
+     ],
+     [
+      "tahin",
+      2,
+      "EL"
+     ],
+     [
+      "zitrone",
+      1
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 6
+   }
+  },
+  {
+   "n": "ES kurzer Text ohne Füllwörter",
+   "text": "Granola casero\n\nIngredientes:\n- 300 g de avena\n- 2 cucharadas de miel\n- 50 g de nueces\n\nPreparación:\n1. Mezcla todo.\n2. Hornea 25 minutos.",
+   "soll": {
+    "zut": [
+     [
+      "hafer",
+      300,
+      "g"
+     ],
+     [
+      "honig",
+      2,
+      "EL"
+     ],
+     [
+      "walnüsse",
+      50,
+      "g"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "IT Gegenfall kurzer Text",
+   "text": "Pesto veloce\n\nIngredienti:\n- 50 g di basilico\n- 30 g di pinoli\n- 100 ml di olio\n\nPreparazione:\n1. Frulla tutto.\n2. Conserva in frigo.",
+   "soll": {
+    "zut": [
+     [
+      "basilikum",
+      50,
+      "g"
+     ],
+     [
+      "pinienkerne",
+      30,
+      "g"
+     ],
+     [
+      "öl",
+      100,
+      "ml"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "EN Meersalz und Pfeffer in einer Zeile",
+   "text": "Plain Rice\n\nServes 4\n\nIngredients:\n- 200 g rice\n- Sea salt and freshly ground black pepper\n\nInstructions:\n1. Heat a large pan over medium heat.\n2. Cook everything for 10 minutes, stirring often.\n3. Serve warm.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "salz",
+      null
+     ],
+     [
+      "pfeffer",
+      null
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "EN Gegenfall Salz und Pfeffer",
+   "text": "Plain Rice\n\nServes 4\n\nIngredients:\n- 200 g rice\n- Sea salt and fresh black pepper\n\nInstructions:\n1. Heat a large pan over medium heat.\n2. Cook everything for 10 minutes, stirring often.\n3. Serve warm.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "salz",
+      null
+     ],
+     [
+      "pfeffer",
+      null
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "EN Zest of 1 medium lemon",
+   "text": "Lemon Rice\n\nServes 4\n\nIngredients:\n- 200 g rice\n- Zest of 1 medium lemon\n- Juice of 1/2 small lemon\n\nInstructions:\n1. Heat a large pan over medium heat.\n2. Cook everything for 10 minutes, stirring often.\n3. Serve warm.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "zitronenschale|zitronenabrieb",
+      1
+     ],
+     [
+      "zitronensaft",
+      0.5
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "EN Gegenfall Zest of 1 lemon",
+   "text": "Lemon Rice\n\nServes 4\n\nIngredients:\n- 200 g rice\n- Zest of 1 lemon\n- Juice of 1/2 lemon\n\nInstructions:\n1. Heat a large pan over medium heat.\n2. Cook everything for 10 minutes, stirring often.\n3. Serve warm.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "zitronenschale|zitronenabrieb",
+      1
+     ],
+     [
+      "zitronensaft",
+      0.5
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "EN Gegenfall Titel ohne Komma",
+   "text": "Zucchini & Feta Salad\n\nServes 4\n\nIngredients:\n- 200 g rice\n- 1 zucchini\n\nInstructions:\n1. Heat a large pan over medium heat.\n2. Cook everything for 10 minutes, stirring often.\n3. Serve warm.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "zucchini",
+      1
+     ]
+    ],
+    "schritte": 3,
+    "titel": "Zucchini"
+   }
+  },
+  {
+   "n": "FR Vanilleschote ist keine Zehe",
+   "text": "Riz au four\n\nPour 4 personnes\n\nIngrédients :\n- 200 g de riz\n- 1 gousse de vanille\n- 1 gousse d'ail\n\nPréparation :\n1. Préchauffez le four à 180°C.\n2. Mélangez le tout dans un plat avec le riz.\n3. Faites cuire pendant 20 minutes puis servez.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "vanilleschote",
+      1
+     ],
+     [
+      "knoblauch",
+      1,
+      "Zehe"
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "EN Kürbiskerne ohne Gluten",
+   "text": "Seed Rice\n\nServes 4\n\nIngredients:\n- 200 g rice\n- 50 g pepitas\n\nInstructions:\n1. Heat a large pan over medium heat.\n2. Cook everything for 10 minutes, stirring often.\n3. Serve warm.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "kürbiskerne",
+      50,
+      "g"
+     ]
+    ],
+    "schritte": 3,
+    "diet": "vegan"
+   }
+  }
+ ],
+ "Import 30.12.: Links deutsch": [
+  {
+   "n": "Falscher Blog: Beschreibung mit Zutaten, ohne Zubereitung",
+   "text": "Linsensuppe mit Möhren\n\nZutaten:\n250 g Tellerlinsen\n3 Möhren\n1 Zwiebel\n1 l Gemüsebrühe\n\nZubereitung auf dem Blog (Link in Bio)",
+   "blog": {
+    "url": "https://blog.example.com/r/",
+    "titel": "Birnen-Streusel-Kuchen",
+    "ld": true,
+    "zeit": "PT40M",
+    "zut": [
+     "300 g Mehl",
+     "150 g Butter",
+     "120 g Zucker",
+     "5 Birnen",
+     "1 Ei"
+    ],
+    "schr": [
+     "Mehl, Butter, Zucker und Ei verkneten.",
+     "Birnen schälen und auf dem Teig verteilen.",
+     "45 Minuten bei 180 Grad backen."
+    ]
+   },
+   "soll": {
+    "schritte": 0,
+    "zut": [
+     [
+      "linsen",
+      250,
+      "g"
+     ],
+     [
+      "möhre",
+      3
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "brühe",
+      1,
+      "l"
+     ]
+    ],
+    "titel": "Linsensuppe",
+    "titelNicht": "Birnen"
+   }
+  },
+  {
+   "n": "Rezeptkarte ohne Rezeptdaten: Kästchen vor der Menge",
+   "text": "Paprikabrot. Rezept auf dem Blog.",
+   "blog": {
+    "url": "https://blog.example.com/paprikabrot/",
+    "titel": "Paprikabrot",
+    "ld": false,
+    "zut": [
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-checkbox-container\"><label><span class=\"sr-only\">&#x25a2; </span></label></span><span class=\"wprm-recipe-ingredient-amount\">60</span> <span class=\"wprm-recipe-ingredient-unit\">g</span> <span class=\"wprm-recipe-ingredient-name\">Butter</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-checkbox-container\"><label><span class=\"sr-only\">&#x25a2; </span></label></span><span class=\"wprm-recipe-ingredient-amount\">1</span> <span class=\"wprm-recipe-ingredient-name\">Ei</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-checkbox-container\"><label><span class=\"sr-only\">&#x25a2; </span></label></span><span class=\"wprm-recipe-ingredient-amount\">220</span> <span class=\"wprm-recipe-ingredient-unit\">g</span> <span class=\"wprm-recipe-ingredient-name\">Weizenmehl Type 550</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-checkbox-container\"><label><span class=\"sr-only\">&#x25a2; </span></label></span><span class=\"wprm-recipe-ingredient-amount\">2</span> <span class=\"wprm-recipe-ingredient-name\">Knoblauchzehen</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-checkbox-container\"><label><span class=\"sr-only\">&#x25a2; </span></label></span><span class=\"wprm-recipe-ingredient-amount\">1</span> <span class=\"wprm-recipe-ingredient-unit\">Glas</span> <span class=\"wprm-recipe-ingredient-name\">Paprika</span> <span class=\"wprm-recipe-ingredient-notes\">(Abtropfgewicht 350 g)</span>"
+    ],
+    "schr": [
+     "</li><li class=\"wprm-recipe-instruction-text\">Butter, Ei und Mehl verkneten.",
+     "</li><li class=\"wprm-recipe-instruction-text\">Knoblauch und Paprika hacken und unterheben.",
+     "</li><li class=\"wprm-recipe-instruction-text\">30 Minuten bei 180 Grad backen."
+    ]
+   },
+   "soll": {
+    "zut": [
+     [
+      "butter",
+      60,
+      "g"
+     ],
+     [
+      "ei",
+      1
+     ],
+     [
+      "mehl",
+      220,
+      "g"
+     ],
+     [
+      "knoblauch",
+      2
+     ],
+     [
+      "paprika",
+      1,
+      "Glas"
+     ]
+    ],
+    "schritte": 3,
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Rezeptkarte steht zweimal auf der Seite (erste Liste mit Kästchen, zweite ohne)",
+   "text": "Paprikabrot. Rezept auf dem Blog.",
+   "blog": {
+    "url": "https://blog.example.com/paprikabrot/",
+    "titel": "Paprikabrot",
+    "ld": false,
+    "zut": [
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-checkbox-container\"><label><span class=\"sr-only\">&#x25a2; </span></label></span><span class=\"wprm-recipe-ingredient-amount\">60</span> <span class=\"wprm-recipe-ingredient-unit\">g</span> <span class=\"wprm-recipe-ingredient-name\">Butter</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-checkbox-container\"><label><span class=\"sr-only\">&#x25a2; </span></label></span><span class=\"wprm-recipe-ingredient-amount\">1</span> <span class=\"wprm-recipe-ingredient-name\">Ei</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-checkbox-container\"><label><span class=\"sr-only\">&#x25a2; </span></label></span><span class=\"wprm-recipe-ingredient-amount\">220</span> <span class=\"wprm-recipe-ingredient-unit\">g</span> <span class=\"wprm-recipe-ingredient-name\">Weizenmehl Type 550</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-checkbox-container\"><label><span class=\"sr-only\">&#x25a2; </span></label></span><span class=\"wprm-recipe-ingredient-amount\">2</span> <span class=\"wprm-recipe-ingredient-name\">Knoblauchzehen</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-checkbox-container\"><label><span class=\"sr-only\">&#x25a2; </span></label></span><span class=\"wprm-recipe-ingredient-amount\">1</span> <span class=\"wprm-recipe-ingredient-unit\">Glas</span> <span class=\"wprm-recipe-ingredient-name\">Paprika</span> <span class=\"wprm-recipe-ingredient-notes\">(Abtropfgewicht 350 g)</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-recipe-ingredient-amount\">60</span> <span class=\"wprm-recipe-ingredient-unit\">g</span> <span class=\"wprm-recipe-ingredient-name\">Butter</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-recipe-ingredient-amount\">1</span> <span class=\"wprm-recipe-ingredient-name\">Ei</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-recipe-ingredient-amount\">220</span> <span class=\"wprm-recipe-ingredient-unit\">g</span> <span class=\"wprm-recipe-ingredient-name\">Weizenmehl Type 550</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-recipe-ingredient-amount\">2</span> <span class=\"wprm-recipe-ingredient-name\">Knoblauchzehen</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-recipe-ingredient-amount\">1</span> <span class=\"wprm-recipe-ingredient-unit\">Glas</span> <span class=\"wprm-recipe-ingredient-name\">Paprika</span> <span class=\"wprm-recipe-ingredient-notes\">(Abtropfgewicht 350 g)</span>"
+    ],
+    "schr": [
+     "</li><li class=\"wprm-recipe-instruction-text\">Butter, Ei und Mehl verkneten.",
+     "</li><li class=\"wprm-recipe-instruction-text\">Knoblauch und Paprika hacken und unterheben.",
+     "</li><li class=\"wprm-recipe-instruction-text\">30 Minuten bei 180 Grad backen."
+    ]
+   },
+   "soll": {
+    "zut": [
+     [
+      "butter",
+      60,
+      "g"
+     ],
+     [
+      "ei",
+      1
+     ],
+     [
+      "mehl",
+      220,
+      "g"
+     ],
+     [
+      "knoblauch",
+      2
+     ],
+     [
+      "paprika",
+      1,
+      "Glas"
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "Schritt mit „Wer keinen … hat“ bleibt",
+   "text": "Dinkelbrot. Das Rezept steht auf dem Blog, Link in Bio.",
+   "blog": {
+    "url": "https://blog.example.com/r/",
+    "titel": "Dinkelbrot",
+    "ld": true,
+    "zeit": "PT40M",
+    "zut": [
+     "500 g Dinkelmehl",
+     "20 g Hefe",
+     "300 ml Wasser"
+    ],
+    "schr": [
+     "Alles verkneten.",
+     "Kastenform fetten. Gärkorb mit Mehl ausstäuben. Wer keinen Gärkorb hat, nimmt eine Schüssel. Backblech mit Backpapier auslegen.",
+     "Brot 40 Minuten backen."
+    ]
+   },
+   "soll": {
+    "schritte": 3,
+    "portionen": 4,
+    "zut": [
+     [
+      "mehl",
+      500,
+      "g"
+     ],
+     [
+      "hefe",
+      20,
+      "g"
+     ],
+     [
+      "wasser",
+      300,
+      "ml"
+     ]
+    ]
+   }
+  },
+  {
+   "n": "Titel endet auf „Rezept“",
+   "text": "Neu auf dem Blog, Link in Bio!",
+   "blog": {
+    "url": "https://blog.example.com/r/",
+    "titel": "Friesentorte mit Pflaumen Rezept",
+    "ld": true,
+    "zeit": "PT40M",
+    "zut": [
+     "4 Scheiben Blätterteig",
+     "1 Eigelb",
+     "300 g Pflaumenmus",
+     "500 g Schlagsahne"
+    ],
+    "schr": [
+     "Blätterteig mit Eigelb bestreichen und 20 Minuten backen.",
+     "Sahne steif schlagen.",
+     "Mit Pflaumenmus und Sahne füllen."
+    ]
+   },
+   "soll": {
+    "schritte": 3,
+    "portionen": 4,
+    "zut": [
+     [
+      "blätterteig",
+      4
+     ],
+     [
+      "eigelb",
+      1
+     ],
+     [
+      "pflaumenmus",
+      300,
+      "g"
+     ],
+     [
+      "sahne",
+      500,
+      "g"
+     ]
+    ],
+    "titel": "Friesentorte mit Pflaumen",
+    "titelNicht": "Eigelb"
+   }
+  },
+  {
+   "n": "Titel mit „– Omas Rezept“",
+   "text": "Neu auf dem Blog, Link in Bio!",
+   "blog": {
+    "url": "https://blog.example.com/r/",
+    "titel": "Schmand-Torte – Omas Rezept",
+    "ld": true,
+    "zeit": "PT40M",
+    "zut": [
+     "500 g Schmand",
+     "200 g Zucker",
+     "1 Bio-Zitrone",
+     "4 Eier",
+     "150 g Mehl"
+    ],
+    "schr": [
+     "Eier, Zucker und Mehl verrühren und 25 Minuten backen.",
+     "Schmand mit Zitronensaft verrühren und darauf streichen."
+    ]
+   },
+   "soll": {
+    "schritte": 2,
+    "portionen": 4,
+    "zut": [
+     [
+      "schmand",
+      500,
+      "g"
+     ],
+     [
+      "zucker",
+      200,
+      "g"
+     ],
+     [
+      "zitrone",
+      1
+     ],
+     [
+      "ei",
+      4
+     ],
+     [
+      "mehl",
+      150,
+      "g"
+     ]
+    ],
+    "titel": "Schmand-Torte",
+    "titelNicht": "Gebäck"
+   }
+  },
+  {
+   "n": "Pfeil „=>“ in einem HTML-Attribut ist kein Text",
+   "text": "Kartoffelauflauf. Das Rezept steht auf dem Blog, Link in Bio.",
+   "blog": {
+    "url": "https://blog.example.com/r/",
+    "titel": "Kartoffelauflauf",
+    "ld": false,
+    "zeit": "PT40M",
+    "zut": [
+     "500 g Kartoffeln",
+     "200 ml Sahne",
+     "1 Ei</li></ul><div x-data=\"{ n: 4 }\" @klick=\"laden().then((r) => gemerkt = r.ok)\"></div><ul><li>1 Prise Salz"
+    ],
+    "schr": [
+     "Kartoffeln kochen und mit der Sahne mischen.",
+     "30 Minuten bei 180 Grad backen."
+    ]
+   },
+   "soll": {
+    "schritte": 2,
+    "portionen": 4,
+    "zut": [
+     [
+      "kartoffel",
+      500,
+      "g"
+     ],
+     [
+      "sahne",
+      200,
+      "ml"
+     ],
+     [
+      "ei",
+      1
+     ],
+     [
+      "salz",
+      1,
+      "Prise"
+     ]
+    ]
+   }
+  },
+  {
+   "n": "„Stücke“ und „Utensilien: Backpapier“ sind keine Zutaten",
+   "text": "Kartoffelauflauf. Das Rezept steht auf dem Blog, Link in Bio.",
+   "blog": {
+    "url": "https://blog.example.com/r/",
+    "titel": "Kartoffelauflauf",
+    "ld": false,
+    "zeit": "PT40M",
+    "zut": [
+     "Stücke",
+     "500 g Kartoffeln",
+     "200 ml Sahne",
+     "1 Ei",
+     "Utensilien",
+     "Backpapier"
+    ],
+    "schr": [
+     "Kartoffeln kochen und mit der Sahne mischen.",
+     "30 Minuten bei 180 Grad backen."
+    ]
+   },
+   "soll": {
+    "schritte": 2,
+    "portionen": 4,
+    "zut": [
+     [
+      "kartoffel",
+      500,
+      "g"
+     ],
+     [
+      "sahne",
+      200,
+      "ml"
+     ],
+     [
+      "ei",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "n": "Menge im Schritt mit Verb danach ist keine neue Zutat",
+   "text": "Paprikagulasch\n\nZutaten:\n600 g Rindfleisch\n150 g durchwachsener Speck\n1 TL Majoran\n500 ml Brühe\n\nZubereitung:\nDas Rindfleisch schneidest du in Würfel. Die 150 g Speck würfelst du ebenfalls.\nAlles anbraten, den 1 TL Majoran zu der Fleischmischung geben.\nLangsam mit 500 ml Brühe auf dem Herd 60 Minuten schmoren.",
+   "soll": {
+    "zut": [
+     [
+      "rindfleisch",
+      600,
+      "g"
+     ],
+     [
+      "speck",
+      150,
+      "g"
+     ],
+     [
+      "majoran",
+      1,
+      "TL"
+     ],
+     [
+      "brühe",
+      500,
+      "ml"
+     ]
+    ],
+    "schritte": 3,
+    "mehr": 1,
+    "titel": "Paprikagulasch"
+   }
+  },
+  {
+   "n": "„auf 4-6 Tassen verteilen“ ist keine Zutat",
+   "text": "Birnenpunsch\n\nZutaten:\n700 ml Apfelsaft\n2 Birnen\n1 Zimtstange\n\nZubereitung:\nAlles 10 Minuten sieden lassen.\nDen Punsch auf 4-6 Tassen oder Teegläser verteilen.",
+   "soll": {
+    "zut": [
+     [
+      "apfelsaft",
+      700,
+      "ml"
+     ],
+     [
+      "birne",
+      2
+     ],
+     [
+      "zimt",
+      1
+     ]
+    ],
+    "schritte": 2,
+    "titel": "Birnenpunsch"
+   }
+  },
+  {
+   "n": "Richtiger Blog: Beschreibung mit Zutaten, ohne Zubereitung",
+   "text": "Linsensuppe mit Möhren\n\nZutaten:\n250 g Tellerlinsen\n3 Möhren\n1 Zwiebel\n1 l Gemüsebrühe\n\nZubereitung auf dem Blog (Link in Bio)",
+   "blog": {
+    "url": "https://blog.example.com/r/",
+    "titel": "Linsensuppe mit Möhren",
+    "ld": true,
+    "zeit": "PT40M",
+    "zut": [
+     "250 g Tellerlinsen",
+     "3 Möhren",
+     "1 Zwiebel",
+     "1 l Gemüsebrühe"
+    ],
+    "schr": [
+     "Zwiebel und Möhren würfeln und anbraten.",
+     "Linsen und Brühe zugeben, 35 Minuten kochen."
+    ]
+   },
+   "soll": {
+    "schritte": 2,
+    "portionen": 4,
+    "zut": [
+     [
+      "linsen",
+      250,
+      "g"
+     ],
+     [
+      "möhre",
+      3
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "brühe",
+      1,
+      "l"
+     ]
+    ],
+    "titel": "Linsensuppe"
+   }
+  },
+  {
+   "n": "Falscher Blog: Beschreibung vollständig",
+   "text": "Linsensuppe mit Möhren\n\nZutaten:\n250 g Tellerlinsen\n3 Möhren\n1 Zwiebel\n1 l Gemüsebrühe\n\nZubereitung:\nZwiebel und Möhren anbraten.\nLinsen und Brühe zugeben und 35 Minuten kochen.",
+   "blog": {
+    "url": "https://blog.example.com/r/",
+    "titel": "Birnen-Streusel-Kuchen",
+    "ld": true,
+    "zeit": "PT40M",
+    "zut": [
+     "300 g Mehl",
+     "150 g Butter",
+     "120 g Zucker",
+     "5 Birnen",
+     "1 Ei"
+    ],
+    "schr": [
+     "Mehl, Butter, Zucker und Ei verkneten.",
+     "Birnen schälen und auf dem Teig verteilen.",
+     "45 Minuten bei 180 Grad backen."
+    ]
+   },
+   "soll": {
+    "schritte": 2,
+    "zut": [
+     [
+      "linsen",
+      250,
+      "g"
+     ],
+     [
+      "möhre",
+      3
+     ],
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "brühe",
+      1,
+      "l"
+     ]
+    ],
+    "titel": "Linsensuppe"
+   }
+  },
+  {
+   "n": "Rezeptkarte ohne Rezeptdaten: ohne Kästchen",
+   "text": "Paprikabrot. Rezept auf dem Blog.",
+   "blog": {
+    "url": "https://blog.example.com/paprikabrot/",
+    "titel": "Paprikabrot",
+    "ld": false,
+    "zut": [
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-recipe-ingredient-amount\">60</span> <span class=\"wprm-recipe-ingredient-unit\">g</span> <span class=\"wprm-recipe-ingredient-name\">Butter</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-recipe-ingredient-amount\">1</span> <span class=\"wprm-recipe-ingredient-name\">Ei</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-recipe-ingredient-amount\">220</span> <span class=\"wprm-recipe-ingredient-unit\">g</span> <span class=\"wprm-recipe-ingredient-name\">Weizenmehl Type 550</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-recipe-ingredient-amount\">2</span> <span class=\"wprm-recipe-ingredient-name\">Knoblauchzehen</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-recipe-ingredient-amount\">1</span> <span class=\"wprm-recipe-ingredient-unit\">Glas</span> <span class=\"wprm-recipe-ingredient-name\">Paprika</span> <span class=\"wprm-recipe-ingredient-notes\">(Abtropfgewicht 350 g)</span>"
+    ],
+    "schr": [
+     "</li><li class=\"wprm-recipe-instruction-text\">Butter, Ei und Mehl verkneten.",
+     "</li><li class=\"wprm-recipe-instruction-text\">Knoblauch und Paprika hacken und unterheben.",
+     "</li><li class=\"wprm-recipe-instruction-text\">30 Minuten bei 180 Grad backen."
+    ]
+   },
+   "soll": {
+    "zut": [
+     [
+      "butter",
+      60,
+      "g"
+     ],
+     [
+      "ei",
+      1
+     ],
+     [
+      "mehl",
+      220,
+      "g"
+     ],
+     [
+      "knoblauch",
+      2
+     ],
+     [
+      "paprika",
+      1,
+      "Glas"
+     ]
+    ],
+    "schritte": 3,
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "Rezeptkarte steht zweimal auf der Seite (beide Listen ohne Kästchen)",
+   "text": "Paprikabrot. Rezept auf dem Blog.",
+   "blog": {
+    "url": "https://blog.example.com/paprikabrot/",
+    "titel": "Paprikabrot",
+    "ld": false,
+    "zut": [
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-recipe-ingredient-amount\">60</span> <span class=\"wprm-recipe-ingredient-unit\">g</span> <span class=\"wprm-recipe-ingredient-name\">Butter</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-recipe-ingredient-amount\">1</span> <span class=\"wprm-recipe-ingredient-name\">Ei</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-recipe-ingredient-amount\">220</span> <span class=\"wprm-recipe-ingredient-unit\">g</span> <span class=\"wprm-recipe-ingredient-name\">Weizenmehl Type 550</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-recipe-ingredient-amount\">2</span> <span class=\"wprm-recipe-ingredient-name\">Knoblauchzehen</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-recipe-ingredient-amount\">1</span> <span class=\"wprm-recipe-ingredient-unit\">Glas</span> <span class=\"wprm-recipe-ingredient-name\">Paprika</span> <span class=\"wprm-recipe-ingredient-notes\">(Abtropfgewicht 350 g)</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-recipe-ingredient-amount\">60</span> <span class=\"wprm-recipe-ingredient-unit\">g</span> <span class=\"wprm-recipe-ingredient-name\">Butter</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-recipe-ingredient-amount\">1</span> <span class=\"wprm-recipe-ingredient-name\">Ei</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-recipe-ingredient-amount\">220</span> <span class=\"wprm-recipe-ingredient-unit\">g</span> <span class=\"wprm-recipe-ingredient-name\">Weizenmehl Type 550</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-recipe-ingredient-amount\">2</span> <span class=\"wprm-recipe-ingredient-name\">Knoblauchzehen</span>",
+     "</li><li class=\"wprm-recipe-ingredient\"><span class=\"wprm-recipe-ingredient-amount\">1</span> <span class=\"wprm-recipe-ingredient-unit\">Glas</span> <span class=\"wprm-recipe-ingredient-name\">Paprika</span> <span class=\"wprm-recipe-ingredient-notes\">(Abtropfgewicht 350 g)</span>"
+    ],
+    "schr": [
+     "</li><li class=\"wprm-recipe-instruction-text\">Butter, Ei und Mehl verkneten.",
+     "</li><li class=\"wprm-recipe-instruction-text\">Knoblauch und Paprika hacken und unterheben.",
+     "</li><li class=\"wprm-recipe-instruction-text\">30 Minuten bei 180 Grad backen."
+    ]
+   },
+   "soll": {
+    "zut": [
+     [
+      "butter",
+      60,
+      "g"
+     ],
+     [
+      "ei",
+      1
+     ],
+     [
+      "mehl",
+      220,
+      "g"
+     ],
+     [
+      "knoblauch",
+      2
+     ],
+     [
+      "paprika",
+      1,
+      "Glas"
+     ]
+    ],
+    "schritte": 3
+   }
+  },
+  {
+   "n": "Apfelsaft, Süßungsmittel und Butterschmalz mit Menge",
+   "text": "Birnenauflauf. Das Rezept steht auf dem Blog, Link in Bio.",
+   "blog": {
+    "url": "https://blog.example.com/r/",
+    "titel": "Birnenauflauf",
+    "ld": true,
+    "zeit": "PT40M",
+    "zut": [
+     "400 g Seidentofu",
+     "250 ml Apfelsaft",
+     "120 g Süßungsmittel",
+     "20 g Butterschmalz",
+     "2 TL Zimt"
+    ],
+    "schr": [
+     "Tofu, Apfelsaft, Süßungsmittel und Zimt pürieren.",
+     "Form mit Butterschmalz einstreichen, 40 Minuten bei 170 Grad backen."
+    ]
+   },
+   "soll": {
+    "schritte": 2,
+    "portionen": 4,
+    "zut": [
+     [
+      "tofu",
+      400,
+      "g"
+     ],
+     [
+      "saft",
+      250,
+      "ml"
+     ],
+     [
+      "süßungsmittel",
+      120,
+      "g"
+     ],
+     [
+      "schmalz",
+      20,
+      "g"
+     ],
+     [
+      "zimt",
+      2,
+      "TL"
+     ]
+    ],
+    "titel": "Birnenauflauf"
+   }
+  },
+  {
+   "n": "Koriander frisch und gemahlen, beide mit Zahl",
+   "text": "Möhrensuppe. Das Rezept steht auf dem Blog, Link in Bio.",
+   "blog": {
+    "url": "https://blog.example.com/r/",
+    "titel": "Möhrensuppe",
+    "ld": true,
+    "zeit": "PT40M",
+    "zut": [
+     "500 g Möhren",
+     "1 l Gemüsebrühe",
+     "3 Stiele Koriander",
+     "1 TL gemahlener Koriander",
+     "Salz"
+    ],
+    "schr": [
+     "Möhren in der Brühe 20 Minuten kochen und pürieren.",
+     "Mit gemahlenem Koriander und Salz abschmecken, Blättchen darüber streuen."
+    ]
+   },
+   "soll": {
+    "schritte": 2,
+    "portionen": 4,
+    "zut": [
+     [
+      "möhre",
+      500,
+      "g"
+     ],
+     [
+      "brühe",
+      1,
+      "l"
+     ],
+     [
+      "gemahlener koriander",
+      1,
+      "TL"
+     ],
+     [
+      "koriander",
+      3
+     ],
+     [
+      "salz",
+      null
+     ]
+    ],
+    "titel": "Möhrensuppe"
+   }
+  },
+  {
+   "n": "Derselbe Schritt ohne „Wer keinen … hat“",
+   "text": "Dinkelbrot. Das Rezept steht auf dem Blog, Link in Bio.",
+   "blog": {
+    "url": "https://blog.example.com/r/",
+    "titel": "Dinkelbrot",
+    "ld": true,
+    "zeit": "PT40M",
+    "zut": [
+     "500 g Dinkelmehl",
+     "20 g Hefe",
+     "300 ml Wasser"
+    ],
+    "schr": [
+     "Alles verkneten.",
+     "Kastenform fetten. Gärkorb mit Mehl ausstäuben. Backblech mit Backpapier auslegen.",
+     "Brot 40 Minuten backen."
+    ]
+   },
+   "soll": {
+    "schritte": 3,
+    "portionen": 4,
+    "zut": [
+     [
+      "mehl",
+      500,
+      "g"
+     ],
+     [
+      "hefe",
+      20,
+      "g"
+     ],
+     [
+      "wasser",
+      300,
+      "ml"
+     ]
+    ]
+   }
+  },
+  {
+   "n": "Derselbe Titel ohne „Rezept“",
+   "text": "Neu auf dem Blog, Link in Bio!",
+   "blog": {
+    "url": "https://blog.example.com/r/",
+    "titel": "Friesentorte mit Pflaumen",
+    "ld": true,
+    "zeit": "PT40M",
+    "zut": [
+     "4 Scheiben Blätterteig",
+     "1 Eigelb",
+     "300 g Pflaumenmus",
+     "500 g Schlagsahne"
+    ],
+    "schr": [
+     "Blätterteig mit Eigelb bestreichen und 20 Minuten backen.",
+     "Sahne steif schlagen.",
+     "Mit Pflaumenmus und Sahne füllen."
+    ]
+   },
+   "soll": {
+    "schritte": 3,
+    "portionen": 4,
+    "zut": [
+     [
+      "blätterteig",
+      4
+     ],
+     [
+      "eigelb",
+      1
+     ],
+     [
+      "pflaumenmus",
+      300,
+      "g"
+     ],
+     [
+      "sahne",
+      500,
+      "g"
+     ]
+    ],
+    "titel": "Friesentorte mit Pflaumen"
+   }
+  },
+  {
+   "n": "Portionsschalter „2 Portionen“",
+   "text": "Kartoffelauflauf. Das Rezept steht auf dem Blog, Link in Bio.",
+   "blog": {
+    "url": "https://blog.example.com/r/",
+    "titel": "Kartoffelauflauf",
+    "ld": false,
+    "zeit": "PT40M",
+    "zut": [
+     "2 Portionen",
+     "500 g Kartoffeln",
+     "200 ml Sahne",
+     "1 Ei"
+    ],
+    "schr": [
+     "Kartoffeln kochen und mit der Sahne mischen.",
+     "30 Minuten bei 180 Grad backen."
+    ]
+   },
+   "soll": {
+    "schritte": 2,
+    "zut": [
+     [
+      "kartoffel",
+      500,
+      "g"
+     ],
+     [
+      "sahne",
+      200,
+      "ml"
+     ],
+     [
+      "ei",
+      1
+     ]
+    ],
+    "diet": "vegetarisch"
+   }
+  },
+  {
+   "n": "HTML-Attribut ohne Pfeil",
+   "text": "Kartoffelauflauf. Das Rezept steht auf dem Blog, Link in Bio.",
+   "blog": {
+    "url": "https://blog.example.com/r/",
+    "titel": "Kartoffelauflauf",
+    "ld": false,
+    "zeit": "PT40M",
+    "zut": [
+     "500 g Kartoffeln",
+     "200 ml Sahne",
+     "1 Ei</li></ul><div x-data=\"{ n: 4 }\" @klick=\"laden()\"></div><ul><li>1 Prise Salz"
+    ],
+    "schr": [
+     "Kartoffeln kochen und mit der Sahne mischen.",
+     "30 Minuten bei 180 Grad backen."
+    ]
+   },
+   "soll": {
+    "schritte": 2,
+    "portionen": 4,
+    "zut": [
+     [
+      "kartoffel",
+      500,
+      "g"
+     ],
+     [
+      "sahne",
+      200,
+      "ml"
+     ],
+     [
+      "ei",
+      1
+     ],
+     [
+      "salz",
+      1,
+      "Prise"
+     ]
+    ]
+   }
+  },
+  {
+   "n": "Kurze Klammer ohne Zahl",
+   "text": "Bohnencreme. Das Rezept steht auf dem Blog, Link in Bio.",
+   "blog": {
+    "url": "https://blog.example.com/r/",
+    "titel": "Bohnencreme",
+    "ld": false,
+    "zeit": "PT40M",
+    "zut": [
+     "150 ml Sud (aus der Dose)",
+     "100 g Zucker"
+    ],
+    "schr": [
+     "Sud 10 Minuten steif schlagen.",
+     "Zucker einrieseln lassen und weiter schlagen."
+    ]
+   },
+   "soll": {
+    "schritte": 2,
+    "portionen": 4,
+    "zut": [
+     [
+      "sud",
+      150,
+      "ml"
+     ],
+     [
+      "zucker",
+      100,
+      "g"
+     ]
+    ]
+   }
+  },
+  {
+   "n": "Zwischenüberschrift „Für die Hacksoße:“",
+   "text": "Vegane Lasagnerollen. Das Rezept steht auf dem Blog, Link in Bio.",
+   "blog": {
+    "url": "https://blog.example.com/r/",
+    "titel": "Vegane Lasagnerollen",
+    "ld": false,
+    "zeit": "PT40M",
+    "zut": [
+     "Für die Hacksoße:",
+     "400 g veganes Sojahack",
+     "400 g gehackte Tomaten",
+     "Außerdem:",
+     "8 Lasagneplatten"
+    ],
+    "schr": [
+     "Das vegane Hack anbraten und Tomaten zugeben.",
+     "Platten füllen und 20 Minuten backen."
+    ]
+   },
+   "soll": {
+    "schritte": 2,
+    "portionen": 4,
+    "zut": [
+     [
+      "hack",
+      400,
+      "g"
+     ],
+     [
+      "tomate",
+      400,
+      "g"
+     ],
+     [
+      "lasagneplatte",
+      8
+     ]
+    ],
+    "dietNicht": "fleisch"
+   }
+  },
+  {
+   "n": "Dieselben Schritte ohne Mengen",
+   "text": "Paprikagulasch\n\nZutaten:\n600 g Rindfleisch\n150 g durchwachsener Speck\n1 TL Majoran\n500 ml Brühe\n\nZubereitung:\nDas Rindfleisch schneidest du in Würfel. Den Speck würfelst du ebenfalls.\nAlles anbraten, den Majoran zu der Fleischmischung geben.\nLangsam mit der Brühe auf dem Herd 60 Minuten schmoren.",
+   "soll": {
+    "zut": [
+     [
+      "rindfleisch",
+      600,
+      "g"
+     ],
+     [
+      "speck",
+      150,
+      "g"
+     ],
+     [
+      "majoran",
+      1,
+      "TL"
+     ],
+     [
+      "brühe",
+      500,
+      "ml"
+     ]
+    ],
+    "schritte": 3,
+    "mehr": 1,
+    "titel": "Paprikagulasch"
+   }
+  }
+ ],
+ "Import 30.12.: Niederländisch": [
+  {
+   "n": "Fisch und Ei ohne Menge gehen verloren, dann vegan",
+   "text": "Romige stoofpot\n\nVoor 2 personen\n\nIngrediënten:\n1 ui\n200 g tomaten\ngarnalen\neieren\n\nBereiding:\n1. Snijd de ui en bak ze glazig.\n2. Voeg de rest toe en kook alles 10 minuten.",
+   "soll": {
+    "zut": [
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "tomate",
+      200,
+      "g"
+     ],
+     [
+      "garnele",
+      null
+     ],
+     [
+      "ei",
+      null
+     ]
+    ],
+    "schritte": 2,
+    "portionen": 2,
+    "diet": "fisch",
+    "allergene": [
+     "Krebstiere",
+     "Ei"
+    ]
+   }
+  },
+  {
+   "n": "Butter zum Braten fällt weg, dann vegan",
+   "text": "Linzenpan\n\nVoor 2 personen\n\nIngrediënten:\n1 ui\n250 g linzen\nboter om in te bakken\n\nBereiding:\n1. Snijd de ui en bak ze glazig.\n2. Voeg de rest toe en kook alles 10 minuten.",
+   "soll": {
+    "zut": [
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "linsen",
+      250,
+      "g"
+     ],
+     [
+      "butter",
+      null
+     ]
+    ],
+    "schritte": 2,
+    "diet": "vegetarisch",
+    "allergene": [
+     "Milch"
+    ]
+   }
+  },
+  {
+   "n": "Walnüsse ohne Menge, Allergen fehlt",
+   "text": "Bietensoep\n\nVoor 2 personen\n\nIngrediënten:\n1 ui\n400 g rode biet\nwalnoten\n\nBereiding:\n1. Snijd de ui en bak ze glazig.\n2. Voeg de rest toe en kook alles 10 minuten.",
+   "soll": {
+    "zut": [
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "bete|biet",
+      400,
+      "g"
+     ],
+     [
+      "walnüsse",
+      null
+     ]
+    ],
+    "schritte": 2,
+    "allergene": [
+     "Schalenfrüchte"
+    ]
+   }
+  },
+  {
+   "n": "handjes, handen, snuf, grote eetlepels",
+   "text": "Spinaziepan\n\nVoor 2 personen\n\nIngrediënten:\n1 ui\n2 handen spinazie\n3 handjes basilicum\n1 snuf tijm\n2 grote eetlepels bloem\n\nBereiding:\n1. Snijd de ui en bak ze glazig.\n2. Voeg de rest toe en kook alles 10 minuten.",
+   "soll": {
+    "zut": [
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "spinat",
+      2,
+      "Handvoll"
+     ],
+     [
+      "basilikum",
+      3,
+      "Handvoll"
+     ],
+     [
+      "thymian",
+      1,
+      "Prise"
+     ],
+     [
+      "mehl",
+      2,
+      "EL"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Backblech met bakpapier gilt als Honigwein (Met)",
+   "text": "Geroosterde prei\n\nVoor 2 personen\n\nIngrediënten:\n1 ui\n400 g prei\n2 eetlepels olijfolie\nBakplaat met bakpapier\n\nBereiding:\n1. Snijd de ui en bak ze glazig.\n2. Voeg de rest toe en kook alles 10 minuten.",
+   "soll": {
+    "zut": [
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "lauch",
+      400,
+      "g"
+     ],
+     [
+      "olivenöl",
+      2,
+      "EL"
+     ]
+    ],
+    "schritte": 2,
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Speculoos pasta ist keine Nudel",
+   "text": "Zoete mousse\n\nVoor 2 personen\n\nIngrediënten:\n200 g speculoos pasta\n200 ml slagroom\n2 eetlepels suiker\n\nBereiding:\n1. Klop de slagroom met de suiker stijf.\n2. Meng de pasta erdoor en zet 2 minuten koud.",
+   "soll": {
+    "zut": [
+     [
+      "spekulatius|speculoos",
+      200,
+      "g"
+     ],
+     [
+      "sahne",
+      200,
+      "ml"
+     ],
+     [
+      "zucker",
+      2,
+      "EL"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "plantaardige slagroom ist pflanzlich",
+   "text": "Koude koffie\n\nVoor 2 personen\n\nIngrediënten:\n150 ml koffie\n1 banaan\n100 ml plantaardige slagroom\n\nBereiding:\n1. Meng de koffie met de banaan.\n2. Voeg de slagroom toe en meng 1 minuut.",
+   "soll": {
+    "zut": [
+     [
+      "kaffee|koffie",
+      150,
+      "ml"
+     ],
+     [
+      "banane",
+      1
+     ],
+     [
+      "pflanz",
+      100,
+      "ml"
+     ]
+    ],
+    "schritte": 2,
+    "dietNicht": "vegetarisch"
+   }
+  },
+  {
+   "n": "Fisch und Ei mit Menge",
+   "text": "Romige stoofpot\n\nVoor 2 personen\n\nIngrediënten:\n1 ui\n200 g tomaten\n150 g garnalen\n2 eieren\n\nBereiding:\n1. Snijd de ui en bak ze glazig.\n2. Voeg de rest toe en kook alles 10 minuten.",
+   "soll": {
+    "zut": [
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "tomate",
+      200,
+      "g"
+     ],
+     [
+      "garnele",
+      150,
+      "g"
+     ],
+     [
+      "ei",
+      2
+     ]
+    ],
+    "schritte": 2,
+    "portionen": 2,
+    "diet": "fisch",
+    "allergene": [
+     "Krebstiere",
+     "Ei"
+    ]
+   }
+  },
+  {
+   "n": "Butter mit Menge",
+   "text": "Linzenpan\n\nVoor 2 personen\n\nIngrediënten:\n1 ui\n250 g linzen\n1 eetlepel boter\n\nBereiding:\n1. Snijd de ui en bak ze glazig.\n2. Voeg de rest toe en kook alles 10 minuten.",
+   "soll": {
+    "zut": [
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "linsen",
+      250,
+      "g"
+     ],
+     [
+      "butter",
+      1,
+      "EL"
+     ]
+    ],
+    "schritte": 2,
+    "diet": "vegetarisch",
+    "allergene": [
+     "Milch"
+    ]
+   }
+  },
+  {
+   "n": "Walnüsse mit Handvoll",
+   "text": "Bietensoep\n\nVoor 2 personen\n\nIngrediënten:\n1 ui\n400 g prei\n1 handje walnoten\n\nBereiding:\n1. Snijd de ui en bak ze glazig.\n2. Voeg de rest toe en kook alles 10 minuten.",
+   "soll": {
+    "zut": [
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "lauch",
+      400,
+      "g"
+     ],
+     [
+      "walnüsse",
+      1,
+      "Handvoll"
+     ]
+    ],
+    "schritte": 2,
+    "allergene": [
+     "Schalenfrüchte"
+    ]
+   }
+  },
+  {
+   "n": "handje, snufje, eetlepels",
+   "text": "Spinaziepan\n\nVoor 2 personen\n\nIngrediënten:\n1 ui\n1 handje spinazie\n1 snufje tijm\n2 eetlepels bloem\n\nBereiding:\n1. Snijd de ui en bak ze glazig.\n2. Voeg de rest toe en kook alles 10 minuten.",
+   "soll": {
+    "zut": [
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "spinat",
+      1,
+      "Handvoll"
+     ],
+     [
+      "thymian",
+      1,
+      "Prise"
+     ],
+     [
+      "mehl",
+      2,
+      "EL"
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "ohne Backblech",
+   "text": "Geroosterde prei\n\nVoor 2 personen\n\nIngrediënten:\n1 ui\n400 g prei\n2 eetlepels olijfolie\n\nBereiding:\n1. Snijd de ui en bak ze glazig.\n2. Voeg de rest toe en kook alles 10 minuten.",
+   "soll": {
+    "zut": [
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "lauch",
+      400,
+      "g"
+     ],
+     [
+      "olivenöl",
+      2,
+      "EL"
+     ]
+    ],
+    "schritte": 2,
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "40 minuten wird gelesen",
+   "text": "Winterstoof\n\nVoor 2 personen\n\nIngrediënten:\n2 uien\n600 g wortels\n1 eetlepel olijfolie\n\nBereiding:\n1. Bak de uien glazig.\n2. Voeg de wortels toe en laat 40 minuten sudderen.",
+   "soll": {
+    "zut": [
+     [
+      "zwiebel",
+      2
+     ],
+     [
+      "möhre",
+      600,
+      "g"
+     ],
+     [
+      "olivenöl",
+      1,
+      "EL"
+     ]
+    ],
+    "schritte": 2,
+    "zeit": 45
+   }
+  },
+  {
+   "n": "pasta ist Nudel",
+   "text": "Romige pasta\n\nVoor 2 personen\n\nIngrediënten:\n200 g pasta\n200 ml slagroom\n1 ui\n\nBereiding:\n1. Snijd de ui en bak ze glazig.\n2. Voeg de rest toe en kook alles 10 minuten.",
+   "soll": {
+    "zut": [
+     [
+      "nudeln|pasta",
+      200,
+      "g"
+     ],
+     [
+      "sahne",
+      200,
+      "ml"
+     ],
+     [
+      "zwiebel",
+      1
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "plantaardige room ist pflanzlich",
+   "text": "Prei met room\n\nVoor 2 personen\n\nIngrediënten:\n1 ui\n300 g prei\n100 ml plantaardige room\n\nBereiding:\n1. Snijd de ui en bak ze glazig.\n2. Voeg de rest toe en kook alles 10 minuten.",
+   "soll": {
+    "zut": [
+     [
+      "zwiebel",
+      1
+     ],
+     [
+      "lauch",
+      300,
+      "g"
+     ],
+     [
+      "pflanz",
+      100,
+      "ml"
+     ]
+    ],
+    "schritte": 2,
+    "diet": "vegan"
+   }
+  }
+ ],
+ "Import 30.12.: Unbekannte Sprache": [
+  {
+   "n": "Polnisch: 6 EL Mangomark werden 6 Mangos",
+   "text": "Ryżowa miska\n\nSkładniki:\n200 g ryżu\n6 łyżek pulpy mango\n1 cebula\n\nPrzygotowanie:\n1. Ugotuj ryż.\n2. Dodaj cebulę i mango, gotuj 5 minut.",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "mango",
+      6,
+      "EL"
+     ],
+     [
+      "zwiebel",
+      1
+     ]
+    ],
+    "schritte": 2
+   }
+  },
+  {
+   "n": "Polnisch: Suppe, Mengen und Schritte",
+   "text": "Zupa z marchewki\n\nPorcje: 4\n\nSkładniki:\n500 g marchewki\n2 ząbki czosnku\n1 łyżka oliwy\n1 łyżeczka soli\n1 szklanka mleka\n\nPrzygotowanie:\n1. Pokrój marchewkę i podsmaż na oliwie.\n2. Dodaj czosnek, sól i mleko.\n3. Gotuj 20 minut i zblenduj.",
+   "soll": {
+    "zut": [
+     [
+      "möhre|karotte",
+      500,
+      "g"
+     ],
+     [
+      "knoblauch",
+      2,
+      "Zehe"
+     ],
+     [
+      "olivenöl",
+      1,
+      "EL"
+     ],
+     [
+      "salz",
+      1,
+      "TL"
+     ],
+     [
+      "milch",
+      250,
+      "ml"
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 4,
+    "diet": "vegetarisch",
+    "allergene": [
+     "Milch"
+    ]
+   }
+  },
+  {
+   "n": "Türkisch: Hackfleisch, Löffel, Glas",
+   "text": "Kıymalı Nohut\n\n4 kişilik\n\nMalzemeler:\n300 gr kıyma\n1 su bardağı nohut\n2 diş sarımsak\n1 yemek kaşığı domates salçası\n1 çay kaşığı pul biber\n\nYapılışı:\n1. Kıymayı kavurun.\n2. Nohut, sarımsak ve salçayı ekleyin.\n3. 30 dakika pişirin.",
+   "soll": {
+    "zut": [
+     [
+      "hackfleisch",
+      300,
+      "g"
+     ],
+     [
+      "kichererbse",
+      200,
+      "ml"
+     ],
+     [
+      "knoblauch",
+      2,
+      "Zehe"
+     ],
+     [
+      "tomatenmark",
+      1,
+      "EL"
+     ],
+     [
+      "pul biber",
+      1,
+      "TL"
+     ]
+    ],
+    "schritte": 3,
+    "portionen": 4,
+    "diet": "fleisch"
+   }
+  },
+  {
+   "n": "Türkische Seite: Schritte verschwinden still",
+   "text": "",
+   "soll": {
+    "zut": [
+     [
+      "pirinç|reis",
+      1
+     ],
+     [
+      "soğan|zwiebel",
+      2
+     ],
+     [
+      "tereyağ|butter",
+      1
+     ]
+    ],
+    "schritte": 4
+   },
+   "blog": {
+    "titel": "Soğanlı Pilav",
+    "ld": true,
+    "zeit": "PT30M",
+    "url": "https://beispiel.example/pilav",
+    "zut": [
+     "1 su bardağı pirinç",
+     "2 adet soğan",
+     "1 yemek kaşığı tereyağı"
+    ],
+    "schr": [
+     "Soğanları ince ince doğrayın.",
+     "Tereyağında kavurun.",
+     "Pirinci ekleyip karıştırın.",
+     "Kısık ateşte 20 dakika pişirin."
+    ]
+   }
+  },
+  {
+   "n": "Deutsche Seite gleicher Bau",
+   "text": "",
+   "soll": {
+    "zut": [
+     [
+      "reis",
+      200,
+      "g"
+     ],
+     [
+      "zwiebel",
+      2
+     ],
+     [
+      "butter",
+      1,
+      "EL"
+     ]
+    ],
+    "schritte": 4
+   },
+   "blog": {
+    "titel": "Zwiebelreis",
+    "ld": true,
+    "zeit": "PT30M",
+    "url": "https://beispiel.example/reis",
+    "zut": [
+     "200 g Reis",
+     "2 Zwiebeln",
+     "1 EL Butter"
+    ],
+    "schr": [
+     "Die Zwiebeln fein schneiden.",
+     "In der Butter anbraten.",
+     "Den Reis zugeben und umrühren.",
+     "Bei kleiner Hitze 20 Minuten kochen."
+    ]
+   }
+  },
+  {
+   "n": "Polnisch mit Fleisch: nie vegan oder vegetarisch",
+   "text": "Gulasz\n\nSkładniki:\n600 g wołowiny\n2 cebule\n\nPrzygotowanie:\nMięso dusić 90 minut.",
+   "soll": {
+    "zut": [
+     [
+      "wołowin|rind",
+      600,
+      "g"
+     ],
+     [
+      "cebul|zwiebel",
+      2
+     ]
+    ],
+    "schritte": 0,
+    "dietNicht": [
+     "vegan",
+     "vegetarisch"
+    ]
+   }
+  },
+  {
+   "n": "Zweisprachig Türkisch und Deutsch",
+   "text": "Menemen\n\nZutaten:\n3 Eier (yumurta)\n2 Tomaten (domates)\n1 EL Butter (tereyağı)\n\nZubereitung:\n1. Tomaten in der Butter anbraten.\n2. Eier unterrühren und 3 Minuten stocken lassen.",
+   "soll": {
+    "zut": [
+     [
+      "ei",
+      3
+     ],
+     [
+      "tomate",
+      2
+     ],
+     [
+      "butter",
+      1,
+      "EL"
+     ]
+    ],
+    "schritte": 2,
+    "diet": "vegetarisch",
+    "allergene": [
+     "Ei",
+     "Milch"
+    ]
+   }
+  }
+ ],
+ "Import 30.12.: Deutsch": [
+  {
+   "n": "Salbei, Estragon, Kerbel mit Menge",
+   "text": "Kräuternudeln\n\nZutaten:\n250 g Spaghetti\n4 Blätter Salbei\n1 Zweig Estragon\n1 Bund Kerbel\n\nZubereitung:\n1. Spaghetti 10 Minuten kochen.\n2. Kräuter hacken und unterrühren.",
+   "soll": {
+    "zut": [
+     [
+      "spaghetti",
+      250,
+      "g"
+     ],
+     [
+      "salbei",
+      4
+     ],
+     [
+      "estragon",
+      1
+     ],
+     [
+      "kerbel",
+      1
+     ]
+    ],
+    "schritte": 2,
+    "diet": "vegan"
+   }
+  },
+  {
+   "n": "Petersilie, Dill, Rosmarin mit Menge",
+   "text": "Kräuternudeln\n\nZutaten:\n250 g Spaghetti\n4 Zweige Dill\n1 Zweig Rosmarin\n1 Bund Petersilie\n\nZubereitung:\n1. Spaghetti 10 Minuten kochen.\n2. Kräuter hacken und unterrühren.",
+   "soll": {
+    "zut": [
+     [
+      "spaghetti",
+      250,
+      "g"
+     ],
+     [
+      "dill",
+      4
+     ],
+     [
+      "rosmarin",
+      1
+     ],
+     [
+      "petersilie",
+      1
+     ]
+    ],
+    "schritte": 2,
+    "diet": "vegan"
+   }
+  }
+ ],
+ "Import 30.12.: Foto": [
+  {
+   "n": "Lesefehler 3/41 = 3/4 l, nicht 0,07",
+   "text": "Lauchsuppe\n\nZutaten für 4 Personen:\n3/41 Fleischbrühe\n2 Stangen Lauch\n1 EL Butter\n\nZubereitung:\n1. Zwiebel in der Butter andünsten.\n2. Alles zugeben und 20 Minuten köcheln lassen.",
+   "soll": {
+    "zut": [
+     [
+      "fleischbrühe",
+      0.75,
+      "l"
+     ],
+     [
+      "lauch",
+      2,
+      "Stange"
+     ],
+     [
+      "butter",
+      1,
+      "EL"
+     ]
+    ],
+    "schritte": 2,
+    "portionen": 4,
+    "titel": "Lauchsuppe"
+   }
+  },
+  {
+   "n": "Gegenfall 3/4 l richtig gelesen",
+   "text": "Lauchsuppe\n\nZutaten für 4 Personen:\n3/4 l Fleischbrühe\n2 Stangen Lauch\n1 EL Butter\n\nZubereitung:\n1. Zwiebel in der Butter andünsten.\n2. Alles zugeben und 20 Minuten köcheln lassen.",
+   "soll": {
+    "zut": [
+     [
+      "fleischbrühe",
+      0.75,
+      "l"
+     ],
+     [
+      "lauch",
+      2,
+      "Stange"
+     ],
+     [
+      "butter",
+      1,
+      "EL"
+     ]
+    ],
+    "schritte": 2,
+    "portionen": 4,
+    "titel": "Lauchsuppe"
+   }
+  },
+  {
+   "n": "Lesefehler 1/4 | = 1/4 l",
+   "text": "Tomatensoße\n\nZutaten für 2 Personen:\n1/4 | Sahne\n400 g Tomaten\n\nZubereitung:\n1. Zwiebel in der Butter andünsten.\n2. Alles zugeben und 20 Minuten köcheln lassen.",
+   "soll": {
+    "zut": [
+     [
+      "sahne",
+      0.25,
+      "l"
+     ],
+     [
+      "tomate",
+      400,
+      "g"
+     ]
+    ],
+    "schritte": 2,
+    "titel": "Tomatensoße"
+   }
+  },
+  {
+   "n": "Gegenfall 1/4 l Sahne",
+   "text": "Tomatensoße\n\nZutaten für 2 Personen:\n1/4 l Sahne\n400 g Tomaten\n\nZubereitung:\n1. Zwiebel in der Butter andünsten.\n2. Alles zugeben und 20 Minuten köcheln lassen.",
+   "soll": {
+    "zut": [
+     [
+      "sahne",
+      0.25,
+      "l"
+     ],
+     [
+      "tomate",
+      400,
+      "g"
+     ]
+    ],
+    "schritte": 2,
+    "titel": "Tomatensoße"
+   }
+  },
+  {
+   "n": "Gegenfall Französisch ohne Lesefehler",
+   "text": "Soupe de courgettes\n\nZutaten für 4 personnes:\n1 kg de courgettes\n2 oignons\n½ bouquet de basilic\n150 g de chèvre frais\n\nZubereitung:\n1. Laver les courgettes et les couper en rondelles.\n2. Mixer avec le basilic et servir bien chaud.",
+   "soll": {
+    "zut": [
+     [
+      "zucchini",
+      1,
+      "kg"
+     ],
+     [
+      "zwiebel",
+      2
+     ],
+     [
+      "basili",
+      0.5,
+      "Bund"
+     ],
+     [
+      "ziegenkäse",
+      150,
+      "g"
+     ]
+    ],
+    "schritte": 2,
+    "dietNicht": "vegan",
+    "diet": "vegetarisch"
+   }
+  }
  ]
 }

@@ -17,7 +17,8 @@
     // die rechte Spalte beginnt überall an derselben Kante, sonst ist es nur eine Tabelle mit Mengen
     var kante = mitte(beste.da.map(function (q) { return q.bis; })), wort = function (w) { return w.filter(function (a) { return /[A-Za-zÄÖÜäöüß]{3}/.test(a.t); }).length; };
     var da = beste.da.filter(function (q) { return Math.abs(q.bis - kante) < h * 1.6; }), rechts = da.reduce(function (s, q) { return s + wort(q.z.w.filter(function (a) { return a.x >= q.bis; })); }, 0), links = da.reduce(function (s, q) { return s + wort(q.z.w.filter(function (a) { return a.x < q.bis; })); }, 0);
-    if (da.length < 2 || rechts < da.length * 1.5 || links < da.length * 0.7) return l;
+    var mengeRechts = da.filter(function (q) { return MENGE.test(menge(q.z.w.filter(function (a) { return a.x >= q.bis; }).map(function (a) { return a.t; }).join(" ")).t); }).length >= 2 && da.filter(function (q) { return MENGE.test(menge(q.z.w.filter(function (a) { return a.x < q.bis; }).map(function (a) { return a.t; }).join(" ")).t); }).length >= 2; // Zutaten in zwei Spalten
+    if (da.length < 2 || rechts < da.length * 1.5 && !mengeRechts || links < da.length * 0.7) return l;
     var x = kante - h * 0.4, oben = Math.min.apply(null, da.map(function (q) { return q.z.y; })), vor = [], L = [], R = [], nach = [], quer = false;
     l.slice().sort(function (a, b) { return a.y - b.y; }).forEach(function (z) {
       var a = z.w.filter(function (w) { return w.x + w.w / 2 < x; }), b = z.w.filter(function (w) { return w.x + w.w / 2 >= x; }), geteilt = da.some(function (q) { return q.z === z; });
@@ -44,12 +45,22 @@
   // Typische Lesefehler in Mengen. unsicher = geraten, die App bittet dann ums Nachsehen
   function menge(t) {
     var u = false, s = t.replace(/^[•·*°»>\-–—]+ */, "").replace(/^[I|l!](?= ?(EL|TL|kg|g|ml|l|Bund|Prise|Dose|Pck|Päckchen|Zwiebel|Ei|Zehe|Scheibe)\b)/, "1").replace(/(\d|[½¼¾]) ?(E[LlI1]|T[LlI1])(?=[\s.]|$)/g, function (x, a, b) { return a + " " + b.charAt(0) + "L"; });
+    // „1/4 | Rotwein“, „3/41 Brühe“: Der Strich ist ein l. „7508 Zwiebeln“, „250 8 Ricotta“: Die 8 ist ein g
+    s = s.replace(/^((?:\d+ )?[1-7]\/[2348]|\d{1,2}) ?[|\]!I] ?(?=[A-ZÄÖÜ])/, function (x, a) { u = true; return a + " l "; }).replace(/^((?:\d+ )?[1-7]\/[2348]) ?1 ?(?=[A-ZÄÖÜ])/, function (x, a) { u = true; return a + " l "; })
+      .replace(/^(\d{1,3}[05]) ?8 ?(?=[A-ZÄÖÜ][a-zäöü]{2})/, function (x, a) { if (+a < 50) return x; u = true; return a + " g "; });
     s = s.replace(/^(\d{2,4}) ?[9q] ?(?=[A-Za-zÄÖÜäöü]{3})/, function (x, a) { u = true; return a + " g "; }).replace(/\((.*\d) 9\)/, "($1 g)").replace(/^(\d{1,4}) ?m[iI1](?= )/, "$1 ml");
     s = s.replace(/^(\d+(?:[.,]\d+)?) ?(kg|g|ml)(?=[A-ZÄÖÜ][a-zäöüß])/, "$1 $2 ").replace(/^(\d{2,}) ?(g|ml)(?!roß|rün|elb|anz|estr|ehäu|rob|latt|etro|ekoch|emah|eschä|esalz|eräuch|ehack|erieb)(?=[a-zäöüß]{3,})/, "$1 $2 "); // „50 ggehackte“, „250 grote“, „80 gZucker“
     s = s.replace(/^(\d)1? ?[%'’]\/? ?(?=(EL|TL|l|kg|Bund|Tasse|Dose|[A-ZÄÖÜ]))/, function (x, a) { u = true; return a + "½ "; }).replace(/^[%'’] ?\/? ?(?=(EL|TL|l|kg|Bund|Tasse|Dose|[A-ZÄÖÜ]))/, function () { u = true; return "½ "; }).replace(/^(Y|V|Ys|Ya|Va)[.,:;]? (?=[A-ZÄÖÜ])/, function () { u = true; return "½ "; });
     s = s.replace(/^(1\/[248])1 (?=[A-ZÄÖÜ])/, function (x, a) { u = true; return a + " l "; }).replace(/^(\d)1 (?=(\w+e )?(Milch|Wasser|[\wäöüß]*[Bb]rühe|Sahne|Buttermilch|[\wäöüß]*[Ss]aft|Wein|Weißwein|Rotwein|[\wäöüß]*[Ff]ond)(\s|$))/, function (x, a) { u = true; return a + " l "; });
     s = s.replace(/^(\d+)(?=[A-ZÄÖÜa-zäöü][a-zäöüß]{1,})(?!g\b)/, "$1 ").replace(/^(\d+(?:[.,]\d+)?|[½¼¾]) ?(EL|TL)(?=\S)/, "$1 $2 ").replace(/^(\d+) ?([½¼¾⅓⅔⅛])/, "$1$2").replace(/\s+([,.;:)])/g, "$1").replace(/\s+/g, " ").trim();
-    return { t: s, unsicher: u };
+    return { t: s, unsicher: u || verdacht(s) };
+  }
+  // Mengen, die so kaum im Buch stehen: „12 TL Salz“ (gedruckt ½), „%4 TL“, „00 g“, „3/41“. Nicht raten, sondern ums Nachsehen bitten (30.12.2026)
+  function verdacht(t) {
+    var m; if (/^[|\]!%&/\\]|^\D{0,3}%|^(?:Y|V|Ys|Ya|Va)\d?[ %|]|^\d+(?:[.,/]\d+)? ?[|\]!%]|^0\d|^(?:EL|TL|kg|ml|Bund|Dose) [A-ZÄÖÜ]/.test(t)) return true;
+    if ((m = /^\d*\s*\d+\/(\d+)/.exec(t)) && ["2", "3", "4", "5", "6", "8", "10"].indexOf(m[1]) < 0) return true;
+    if ((m = /^(\d+) ?(EL|TL|l|kg|Bund|Dosen?|Tassen?)\b/.exec(t)) && (/^(?:12|14|18|34|44|112|114|212|214)$/.test(m[1]) || +m[1] > 24)) return true;
+    return /^(?:112|114|212|14|34) (?!g\b|ml\b)[A-ZÄÖÜ]/.test(t) || /^12 (?=\S*(?:knolle|kopf|bund|würfel|zitrone|gurke|sellerie))/i.test(t);
   }
   var hatMenge = function (t) { return MENGE.test(t) && !/^\d{1,2}[.)] /.test(t); };
   function satz(t) { return !hatMenge(t) && t.length > 34 && (/[a-zäöüß]{3,}(en|ern|eln)\b/.test(t.replace(/^\S+ /, "")) || /[a-zäöüß]{3}\. [A-ZÄÖÜ]/.test(t)) || /^\d{1,2}[.)] ?[A-ZÄÖÜ][a-zäöüß]+/.test(t); }
