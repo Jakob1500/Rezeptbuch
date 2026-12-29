@@ -5,6 +5,8 @@
   "use strict"; var T = typeof module !== "undefined" && module.exports ? require("./teller-kern.js") : root.TellerKern;
   var STAND = "Dezember 2026", TAG = 864e5, WOCHEN4 = 28 * TAG, MIN_GERICHTE = 6;
   var DGE = "https://www.dge.de/", BZFE = "https://www.bzfe.de/", BFR = "https://www.bfr.bund.de/", QUELLEN = {
+    abnehmen: ["IQWiG, Programme zum Abnehmen", "https://www.gesundheitsinformation.de/programme-und-medikamente-zum-abnehmen.html"],
+    adipositas: ["DGE, Übergewicht und Adipositas", DGE + "gesunde-ernaehrung/diaetetik-und-kostformen/uebergewicht-und-adipositas/"],
     kreis: ["DGE, Ernährungskreis", DGE + "gesunde-ernaehrung/gut-essen-und-trinken/dge-ernaehrungskreis/"],
     empfehlungen: ["DGE, Gut essen und trinken", DGE + "gesunde-ernaehrung/gut-essen-und-trinken/dge-empfehlungen/"],
     fisch: ["DGE, Fisch jede Woche", DGE + "gesunde-ernaehrung/gut-essen-und-trinken/dge-empfehlungen/fisch/"],
@@ -91,8 +93,11 @@
     ["wfleisch", "Weniger Fleisch", { ohne: ["fleisch", "wurst"], g: ["huelse"], text: "Höchstens 300 Gramm Fleisch und Wurst in der Woche.", q: "fleisch" }],
     ["darm", "Gut für den Darm", { w: "fiber", g: ["vollkorn", "huelse", "gemuese", "nuss"], text: "Ballaststoffe aus Vollkorn, Hülsenfrüchten, Gemüse und Nüssen. Langsam steigern und genug trinken.", q: "ballast" }],
     ["pflanze", "Antientzündlich essen", { g: ["gemuese", "blatt", "huelse", "nuss", "vollkorn", "omega", "fettfisch"], text: "Damit ist gemeint: viel Pflanzliches mit Ballaststoffen und ungesättigten Fetten, also Gemüse, Hülsenfrüchte, Nüsse, Vollkorn und pflanzliche Öle. Seltener stark Verarbeitetes wie Fast Food, Fertigprodukte und süße Getränke. Die DGE nennt die Studien dazu vielversprechend. Eine Behandlung ersetzt das nicht.", q: "pflanze" }],
+    ["abnehmen", "Abnehmen bei Adipositas", { g: ["gemuese", "huelse", "vollkorn"], zwei: 1, leicht: 1, text: "Beim Abnehmen zählt, auf Dauer weniger Energie zu essen, als du verbrauchst. Ob wenig Fett oder wenig Kohlenhydrate, spielt keine große Rolle. Am besten ist, was zu deinem Alltag passt und was du durchhältst. Von einseitigen Diäten raten Fachleute ab.", q: "abnehmen" }],
     ["schwanger", "Schwangerschaft", { text: "Zeigt offizielle Hinweise und warnt am Rezept vor Zutaten, die Fachstellen in der Schwangerschaft nicht empfehlen.", q: "schwanger" }]
   ];
+  // Der Fokus (Jakob, 29.12.2026): genau einer, „ausgewogen“ heißt keiner davon. Gespeichert wie ein Wunsch, damit Vorschläge, Bild und Tipps ihm von selbst folgen
+  var FOKUS = ["eiweiss", "ballast", "abnehmen"];
   var ZIEL = {}; ZIELE.forEach(function (z) { ZIEL[z[0]] = z[2]; });
   var SCHWANGER = ["Kein Alkohol, Kaffee nur in Maßen, nichts mit Chinin.", "Nichts Rohes vom Tier: kein rohes Fleisch, kein roher Fisch, keine Rohmilch, keine rohen Eier.", "Folsäure (400 µg am Tag) schon ab dem Kinderwunsch und bis zum Ende der 12. Woche. Erst in der Schwangerschaft damit begonnen? Dann rät die DGE zu 800 µg am Tag, besprich das mit deiner Praxis. Jod (100 bis 150 µg am Tag), bei Schilddrüsenkrankheit erst nach Rücksprache.",
     "Ein- bis zweimal in der Woche fettreicher Fisch. Ohne Fisch: DHA als Präparat (200 mg am Tag).", "Eisen zusätzlich nur, wenn ein Laborwert einen Mangel zeigt.", "Bei veganer Ernährung zusätzlich Vitamin B12 und DHA, ärztlich begleitet."];
@@ -143,6 +148,11 @@
   // Tipps fürs Fenster im Kompass, jeden Tag einer. o.nur / o.ohne = Ernährungsform; o.zu = Gruppen oder Wünsche, zu denen er passt (dann kommt er früher).
   // Jede Aussage steht auf der verlinkten Seite der DGE (nachgelesen am 29.12.2026). Neuer Tipp? Erst dort nachlesen
   var HAPPEN = [
+    // nur mit dem Fokus „Abnehmen“
+    ["Es muss zu dir passen", "Keine Kostform ist beim Abnehmen klar überlegen. Entscheidend ist, dass du sie im Alltag durchhältst.", "abnehmen", { zu: ["abnehmen"], fuer: "abnehmen" }],
+    ["Nichts ist ganz verboten", "Ganz auf Lieblingsessen zu verzichten, klappt im Alltag oft nicht. Plane es lieber bewusst ein.", "abnehmen", { zu: ["abnehmen"], fuer: "abnehmen" }],
+    ["Bewegung hilft mit", "In Studien nahmen Menschen in einem Jahr knapp zwei Kilo mehr ab, wenn sie sich 3- bis 5-mal pro Woche 30 bis 45 Minuten bewegten, zum Beispiel zügig gingen.", "abnehmen", { zu: ["abnehmen"], fuer: "abnehmen" }],
+    ["Vorsicht bei Diätversprechen", "Einseitige Diäten können zu Mangelernährung führen und wirken langfristig nicht. Für Nahrungsergänzung zum Abnehmen fehlen Belege.", "abnehmen", { zu: ["abnehmen"], fuer: "abnehmen" }],
     // für alle
     ["Ein Tag entscheidet nichts", "Mal ein Tag ohne Gemüse ist nicht schlimm. Wichtig ist die Bilanz über die Woche.", "kreis"],
     ["Einmal Linsen in der Woche", "Mindestens einmal in der Woche Hülsenfrüchte: Linsen, Bohnen, Erbsen oder Kichererbsen. Eine Portion sind etwa 125 Gramm, fertig gekocht.", "kreis", { zu: ["huelse", "eiweiss"] }],
@@ -191,10 +201,11 @@
     ["Vegan: Omega-3", "Leinöl, Walnussöl und Rapsöl gehören regelmäßig dazu. Leinöl passt gut über Kartoffeln.", "vegan", { nur: ["vegan"], zu: ["omega", "omega3"] }],
     ["Einweichen lohnt sich", "Eingeweichte Hülsenfrüchte, Gekeimtes und Sauerteig: Dabei wird Phytat abgebaut, und Zink wird besser verfügbar.", "zink", { nur: ["vegetarisch", "vegan"], zu: ["huelse", "vollkorn"] }]
   ];
-  function wissen(diet) { diet = diet || "alles"; return HAPPEN.filter(function (h) { var f = h[3] || {}; return !(f.nur && f.nur.indexOf(diet) === -1); }); }
+  // fuer: Tipps, die nur sieht, wer diesen Fokus gewählt hat
+  function wissen(diet, offen) { diet = diet || "alles"; return HAPPEN.filter(function (h) { var f = h[3] || {}; return !(f.nur && f.nur.indexOf(diet) === -1) && !(f.fuer && (offen || []).indexOf(f.fuer) === -1); }); }
   /** Der Tipp für heute. offen = worauf es gerade ankommt (Hinweise des Kompasses und eigene Wünsche): jeden zweiten Tag daraus, sonst der Reihe nach */
   function happen(jetzt, diet, offen) {
-    var l = wissen(diet), d = Math.floor(jetzt / TAG), nah = l.filter(function (h) { return h[3] && (h[3].zu || []).some(function (z) { return (offen || []).indexOf(z) !== -1; }); }), rest = l.filter(function (h) { return nah.indexOf(h) === -1; });
+    var l = wissen(diet, offen), d = Math.floor(jetzt / TAG), nah = l.filter(function (h) { return h[3] && (h[3].zu || []).some(function (z) { return (offen || []).indexOf(z) !== -1; }); }), rest = l.filter(function (h) { return nah.indexOf(h) === -1; });
     var h = nah.length && (d % 2 || !rest.length) ? nah[Math.floor(d / 2) % nah.length] : nah.length ? rest[Math.floor(d / 2) % rest.length] : l[d % l.length]; return { titel: h[0], text: h[1], q: h[2], zu: (h[3] || {}).zu || [] };
   }
 
@@ -239,11 +250,12 @@
   var AB = { protein: 15, fiber: 8, iron: 3.5, calcium: 250, omega3: 0.3 };
   function passend(liste, ziel) {
     var x = ZIEL[ziel]; if (!x || !(x.g || x.w)) return [];
+    if (x.leicht) { var pas = liste.filter(function (r) { return x.g.filter(function (k) { return gruppen(r.g).indexOf(k) !== -1; }).length >= 2; }), kc = function (r) { return r.werte && r.werte.kcal > 0 ? r.werte.kcal : 1e6; }; return pas.sort(function (a, b) { return kc(a) - kc(b); }); } // wenig Kalorien je Portion zuerst
     return liste.map(function (r) { var da = gruppen(r.g), hat = (x.g || []).filter(function (k) { return da.indexOf(k) !== -1; }).length, weg = (x.ohne || []).some(function (k) { return da.indexOf(k) !== -1; }); return { r: r, p: weg ? -1 : x.w ? (r.werte && r.werte[x.w] >= AB[x.w] && (hat || (x.auch || []).some(function (k) { return da.indexOf(k) !== -1; })) ? r.werte[x.w] : -1) : hat }; })
       .filter(function (y) { return y.p > 0; }).sort(function (a, b) { return b.p - a.p; }).map(function (y) { return y.r; });
   }
   // Welches Blatt im Bild zu einem Wunsch gehört. Calcium (vor allem Milch) hat keins, dafür steht die Zeile darunter
-  var ZIEL_BLATT = { gemuese: ["gemuese"], eiweiss: ["huelse", "fisch"], ballast: ["vollkorn", "huelse", "gemuese"], eisen: ["huelse", "vollkorn"], omega3: ["fisch", "omega"], wfleisch: ["huelse"], darm: ["vollkorn", "huelse", "gemuese", "nuss"], pflanze: ["gemuese", "huelse", "nuss", "vollkorn", "omega"] };
+  var ZIEL_BLATT = { abnehmen: ["gemuese", "huelse", "vollkorn"], gemuese: ["gemuese"], eiweiss: ["huelse", "fisch"], ballast: ["vollkorn", "huelse", "gemuese"], eisen: ["huelse", "vollkorn"], omega3: ["fisch", "omega"], wfleisch: ["huelse"], darm: ["vollkorn", "huelse", "gemuese", "nuss"], pflanze: ["gemuese", "huelse", "nuss", "vollkorn", "omega"] };
   /** War das, worauf jemand achtet, wirklich im Essen? Zählt nur, was da ist, ohne Note. n Einträge in vier Wochen, treffer davon passend, wochen (älteste zuerst), l = die passenden Einträge, neueste zuerst.
    *  Nährwert-Wünsche: dieselbe Schwelle wie passend(). Fehlt der Wert (Mahlzeit nur mit Gruppen eingetragen), zählt die Zutatengruppe. „Antientzündlich“: mindestens zwei der Gruppen. „Weniger Fleisch“: Gerichte ohne Fleisch und Wurst */
   function zielStand(eintraege, ziel, o) {
@@ -251,7 +263,7 @@
     (eintraege || []).forEach(function (e) {
       if (!(e.k || !e.g || Object.keys(e.g).length) || e.t <= jetzt - WOCHEN4 || e.t > jetzt + TAG) return;
       var da = gruppen(e.g), hat = (x.g || []).filter(function (k) { return da.indexOf(k) !== -1; }).length, wert = x.w && e.w && e.w[x.w] != null, auch = (x.auch || []).some(function (k) { return da.indexOf(k) !== -1; });
-      var ja = x.ohne ? !x.ohne.some(function (k) { return da.indexOf(k) !== -1; }) : wert ? e.w[x.w] >= AB[x.w] && (hat > 0 || auch) : hat >= (ziel === "pflanze" ? 2 : 1), w = aus.wochen[3 - Math.min(3, Math.max(0, Math.floor((jetzt - e.t) / (7 * TAG))))];
+      var ja = x.ohne ? !x.ohne.some(function (k) { return da.indexOf(k) !== -1; }) : wert ? e.w[x.w] >= AB[x.w] && (hat > 0 || auch) : hat >= (ziel === "pflanze" || x.zwei ? 2 : 1), w = aus.wochen[3 - Math.min(3, Math.max(0, Math.floor((jetzt - e.t) / (7 * TAG))))];
       aus.n++; w.n++; if (ja) { aus.treffer++; w.t++; aus.l.push(e); }
     });
     aus.l.sort(function (a, b) { return b.t - a.t; }); return aus;
@@ -276,6 +288,6 @@
     return "\ufeff" + ["Datum;Mahlzeit;Gericht;Gruppen;kcal;Eiweiß g;Kohlenhydrate g;Fett g;Ballaststoffe g;Eisen mg;Calcium mg;Omega-3 g;Portionen"].concat(l.slice().sort(function (a, b) { return a.t - b.t; }).map(function (e) {
       var d = new Date(e.t), w = e.w || {}, p = function (n) { return (n < 10 ? "0" : "") + n; }; return [p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear(), mm[e.m] || "", f(e.n), f(gruppen(e.g).map(function (k) { return GRUPPEN[k][0]; }).join(", ")), z(w.kcal), z(w.protein), z(w.carbs), z(w.fat), z(w.fiber), z(w.iron), z(w.calcium), z(w.omega3), z(e.p || 1)].join(";"); })).join("\r\n") + "\r\n";
   }
-  var api = { STAND: STAND, QUELLEN: QUELLEN, GRUPPEN: GRUPPEN, ZIELE: ZIELE, ZIEL: ZIEL, SCHWANGER: SCHWANGER, warnungen: warnungen, alkohol: alkohol, GAR: GAR, B12: B12, HAPPEN: HAPPEN, MIN_GERICHTE: MIN_GERICHTE, gruppeVon: gruppeVon, gramm: gramm, gruppen: gruppen, anzeige: anzeige, auswertung: auswertung, punkte: punkte, passend: passend, karte: karte, happen: happen, wissen: wissen, sauber: sauber, tabelle: tabelle, rose: rose, zielStand: zielStand, ZIEL_BLATT: ZIEL_BLATT };
+  var api = { STAND: STAND, QUELLEN: QUELLEN, GRUPPEN: GRUPPEN, ZIELE: ZIELE, ZIEL: ZIEL, SCHWANGER: SCHWANGER, warnungen: warnungen, alkohol: alkohol, GAR: GAR, B12: B12, HAPPEN: HAPPEN, MIN_GERICHTE: MIN_GERICHTE, gruppeVon: gruppeVon, gramm: gramm, gruppen: gruppen, anzeige: anzeige, auswertung: auswertung, FOKUS: FOKUS, punkte: punkte, passend: passend, karte: karte, happen: happen, wissen: wissen, sauber: sauber, tabelle: tabelle, rose: rose, zielStand: zielStand, ZIEL_BLATT: ZIEL_BLATT };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.AusgewogenKern = api;
 })(typeof window !== "undefined" ? window : this);
