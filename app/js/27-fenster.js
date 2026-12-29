@@ -1,12 +1,12 @@
   // ------------------------------------------------------------------ Blätter (Dialoge)
   function sheet(html) {
-    ebeneMerken();
+    ebeneMerken(); UI.beiZu = null; // was beim Schließen ohne Knopf noch zu sagen ist, setzt das Fenster selbst
     $("#layer").innerHTML = '<div class="scrim" data-a="close-sheet"><span class="schleier" aria-hidden="true"></span><div class="sheet" role="dialog" aria-modal="true" tabindex="-1" data-stop="1"><span class="grab" aria-hidden="true"></span>' + geraetWort(html) + '</div></div>';
     // Fokus auf den Dialog (für VoiceOver), nicht auf ein Eingabefeld: sonst öffnet sich die Tastatur von selbst
     var dlg = $("#layer .sheet"); if (dlg) try { dlg.focus({ preventScroll: true }); } catch (e) { /* egal */ }
     ebeneRein(); fensterZug(dlg);
   }
-  function closeSheet(sofort, schwung) { if (UI.laden && $("#layer .sheet")) { ladenMalen(true); return; } ebeneWeg(sofort === true, schwung); if (UI.einwilligungSpaeter && einwilligungFehlt()) { UI.einwilligungSpaeter = false; setTimeout(ersterStart, 400); } }
+  function closeSheet(sofort, schwung) { if (UI.laden && $("#layer .sheet")) { ladenMalen(true); return; } var bz = UI.beiZu; UI.beiZu = null; if (bz) setTimeout(bz, 350); ebeneWeg(sofort === true, schwung); if (UI.einwilligungSpaeter && einwilligungFehlt()) { UI.einwilligungSpaeter = false; setTimeout(ersterStart, 400); } }
   // Herunterziehen geht überall: im Fenster (sobald der Inhalt oben steht), am Griff immer, auf dem Abgedunkelten darüber,
   // im Kochmodus, in der Küche und bei den Einführungskarten (Jakob, 25.12.2026). Folgt dem Finger 1:1, auch mitten im Gleiten greifbar.
   // Zu ab einem Fünftel der Höhe (höchstens o.weg px) oder bei Schwung. o: flaeche = wo der Finger ansetzen darf, zu(v) = schließen

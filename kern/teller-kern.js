@@ -23,6 +23,9 @@
     return { z: z, w: w, g: g };
   }
   function zeile(name, g, werte, beliebig) { var l = [String(name).slice(0, 60), Math.round(g * 10) / 10, werte ? werte.map(function (v, n) { return rund(FELDER[n], v); }) : 0]; if (beliebig) l.push(1); return l; }
+  /** Lässt sich aus den Zeilen eine ehrliche Summe bilden? o = Zutaten ohne Menge (nur bei Rezepten ohne verlässliche Werte) */
+  function voll(x) { if (!x.o) return true; if (x.o.length) return false; var mit = 0, alle = 0; (x.z || []).forEach(function (l) { alle += l[1]; if (l[2]) mit += l[1]; }); return alle > 0 && mit / alle >= 0.8; }
+  function summe(z, p) { var w = ausZeilen(z); if (w) FELDER.forEach(function (k) { w[k] = rund(k, w[k] * (p || 1)); }); return w; }
   function ausZeilen(z) { var w = null; (z || []).forEach(function (l) { if (l && l[2]) { w = w || {}; FELDER.forEach(function (k, n) { w[k] = (w[k] || 0) + (l[2][n] || 0); }); } }); return w; }
 
   // ---- Zeitraum: Tag, Woche (ab Montag) oder vier Wochen; n = 0 ist jetzt, -1 davor
@@ -48,6 +51,6 @@
     if (!Array.isArray(z)) return null; var zahl = function (v, max) { v = +v; return isFinite(v) && v >= 0 && v < max ? v : 0; };
     return z.slice(0, 80).filter(function (l) { return Array.isArray(l) && typeof l[0] === "string" && l[0]; }).map(function (l) { var x = [l[0].slice(0, 60), zahl(l[1], 1e5), Array.isArray(l[2]) ? FELDER.map(function (k, n) { return zahl(l[2][n], 1e5); }) : 0]; if (l[3]) x.push(1); return x; });
   }
-  var api = { FELDER: FELDER, teller: teller, zeile: zeile, ausZeilen: ausZeilen, zeitraum: zeitraum, stand: stand, quellen: quellen, sauber: sauber };
+  var api = { FELDER: FELDER, teller: teller, zeile: zeile, ausZeilen: ausZeilen, voll: voll, summe: summe, zeitraum: zeitraum, stand: stand, quellen: quellen, sauber: sauber };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.TellerKern = api;
 })(typeof window !== "undefined" ? window : globalThis);

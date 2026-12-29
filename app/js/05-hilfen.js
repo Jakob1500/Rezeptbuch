@@ -179,7 +179,7 @@
       Object.keys(x.ab).forEach(function (k) { var e = S.pantry[k]; if (e && e.g != null && x.ab[k]) { e.g = Math.round(V.rest(e, k, Date.now()) + x.ab[k]); e.stand = Date.now(); e.have = true; } }); Object.keys(x.an || {}).forEach(function (k) { var e = S.pantry[k]; if (e && e.ant != null) { e.ant = Math.min(1, e.ant + x.an[k]); e.stufe = e.ant < 0.2 ? "wenig" : "da"; } });
       (S.meta.mahl = S.meta.mahl || []).push({ id: id, s: x.s, at: Date.now(), bis: Date.now() + 3 * 864e5, fest: 1 }); save("pantry");
     }
-    planTermine.l = null; save("meta"); return true;
+    planTermine.l = null; save("meta"); return x;
   }
   function standAus(e, k, gramm, res) { var gb = typeof gramm === "function" ? gramm() : gramm, st = V.reicht(e, k, res ? (gb || 0) + res : gb, Date.now()); if (res && !st.da && V.reicht(e, k, gb, Date.now()).da) { st.verplant = true; st.wohlLeer = false; } return st; }
   // „Ramen Nudeln“ im Vorrat, „Ramennudeln“ im Rezept: dieselbe Ware. Verzeichnis je Vorratsstand, wird beim Zeichnen für jede Zutat gefragt
@@ -225,6 +225,12 @@
   function titelHtml(e) { return esc(titleOf(e)).replace(/[a-zäöüß]{17,}/gi, '<span class="lw" lang="de">$&</span>'); }
   var UNIT_TEXT = { "Stk": "", "Pck": "Pck.", "Msp": "Msp.", "Messlöffel": "Messl." };
   // Mehrzahl bei Stück-Einheiten: „2 Zehen“, „3 Scheiben“, „2 Dosen“ (12.12.2026)
+  // „1.000“, „1,5“, „1/2“, „1½“, „200 g“ → Zahl; alles andere null, nie geraten
+  function zahlLesen(t) {
+    t = String(t).trim().replace(/\s*(?:g|ml|gramm|milliliter|stück|stk\.?)$/i, ""); var B = { "½": 0.5, "¼": 0.25, "¾": 0.75, "⅓": 1 / 3, "⅔": 2 / 3 }, m;
+    if (/^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(t)) return parseFloat(t.replace(/\./g, "").replace(",", ".")); if (/^\d*[.,]?\d+$/.test(t)) return parseFloat(t.replace(",", "."));
+    if ((m = t.match(/^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/)) && +m[3]) return (+m[1] || 0) + m[2] / m[3]; if ((m = t.match(/^(\d*)\s*([½¼¾⅓⅔])$/))) return (+m[1] || 0) + B[m[2]]; return null;
+  }
   function unitText(u, q) { if (q != null && q > 1 && K.EINHEIT_MEHRZAHL[u]) return K.EINHEIT_MEHRZAHL[u]; return Object.prototype.hasOwnProperty.call(UNIT_TEXT, u) ? UNIT_TEXT[u] : (u || ""); }
   function ohneOk(r, liste) { return !(liste || []).some(function (w) { return K.enthaeltZutat(r, w); }); }
   // Nichts Unpassendes erkannt, aber eine Zutat ist unklar („Brühe“): nachfragen statt „passt nicht“ behaupten (27.12.2026)

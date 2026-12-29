@@ -1,20 +1,22 @@
   // ------------------------------------------------------------------ Nach „Gekocht“: Das Rezept ist schon abgezogen, hier lässt es sich mit einem Tipp oder einem Satz geradeziehen (Jakob, 28.12.2026)
   // UI.kb = { id, port, posten: aus kochabzug-kern.js (aus = nicht verwendet), rez: { gewürz: 1 } aus dem Rezept, erg: was gebucht ist, war, auf: offene Zeile, sagt, weiter }
   // Gelernt wird nur, womit gewürzt wurde, erst nach „Passt“ und nur in S.meta.wuerze: nie im Gelernten, nie im Protokoll, nie in geteilten Links
+  function kbAnlegen(id, erg, t) { // gleich beim Eintragen, solange die Portionen vom Kochmodus noch gelten
+    var r = S.recipes[id].recipe, port = kochPortionen(id), vorrat = !!(erg && erg.posten && Object.keys(S.pantry).length), kb = { id: id, port: port, p: 1, t: t, vorrat: vorrat, schon: !!(erg && erg.schon), rez: {}, wuerz: [], basis: teBasis(r), posten: vorrat ? erg.posten : KA.planen({}, r.ingredients, r.servings ? port / r.servings : 1, NW, Date.now(), { port: port, alle: true }) };
+    kb.posten.forEach(function (p) { p.g0 = p.g; if (p.dauer) kb.rez[p.key] = 1; }); return kb;
+  }
   function kochBilanz(id, erg, weiter) {
-    var vorrat = !!(erg && !erg.schon && erg.posten && Object.keys(S.pantry).length), r0 = S.recipes[id].recipe, port = kochPortionen(id), t = UI.kpT && teEintrag(UI.kpT) ? UI.kpT : 0; if (!vorrat && !t) { weiter(); return; }
-    var kb = UI.kb = { id: id, port: port, p: 1, t: t, vorrat: vorrat, schon: !!(erg && erg.schon), erg: erg, war: erg && erg.war, posten: vorrat ? erg.posten : KA.planen({}, r0.ingredients, r0.servings ? port / r0.servings : 1, NW, Date.now(), { port: port, alle: true }), rez: {}, wuerz: [], auf: null, sagt: "", weiter: weiter };
-    kb.posten.forEach(function (p) { p.g0 = p.g; }); if (t) kb.basis = teBasis(r0); if (!vorrat) { if (kb.posten.some(function (p) { return !teWasser(p.name); })) kbZeigen(); else { UI.kb = null; weiter(); } return; }
-    kb.posten.forEach(function (p) { if (p.dauer) kb.rez[p.key] = 1; });
+    var x = buFinden(id, S.recipes[id].lastCooked), kb = x && x.kb && JSON.parse(JSON.stringify(x.kb)); if (!kb || !kb.vorrat && !(kb.t && kb.posten.some(function (p) { return !teWasser(p.name); }))) { weiter(); return; }
+    UI.kb = Object.assign(kb, { id: id, at: x.at, frisch: true, auf: null, sagt: "", weiter: weiter }); if (!kb.vorrat) { kbZeigen(); return; }
     var r = S.recipes[id].recipe, da = Object.keys(S.pantry).filter(function (k) { var e = S.pantry[k]; return e.have && V.istDauer(k, e.gang) && e.gang !== "Drogerie & Haushalt"; }).map(function (k) { return { key: k, name: V.anzeige(k, S.pantry[k].name) }; });
     var drin = r.ingredients.filter(function (i) { return !i.weg; }).map(function (i) { return V.schluessel(i); }); kb.wuerz = WuerzKern.vorschlag(r, id, da, S.meta.wuerze, { drin: drin.concat(Object.keys(kb.rez)), schluessel: function (n) { return V.schluessel({ name: n }); } });
-    var vor = kb.wuerz.filter(function (w) { return w.an; }); vor.forEach(function (w) { kb.posten.push(kbDauer(w.key, w.name)); }); if (vor.length) kbBuchen(); else teMerken(kb); kbZeigen();
+    var vor = kb.wuerz.filter(function (w) { return w.an; }); vor.forEach(function (w) { kb.posten.push(kbDauer(w.key, w.name)); }); if (vor.length) kbBuchen(); else teMerken(kb, kb.at); kbZeigen();
   }
   function kbDauer(key, name) { var e = S.pantry[key] || {}; return { name: name, key: key, gang: e.gang || "Gewürze, Öle & Saucen", dauer: true, etwa: true, g: KA.dauerWert(key)[2] * UI.kb.port }; }
-  // Alles auf den Stand vor dem Kochen, dann die Posten neu abziehen: So stimmt es auch nach der fünften Änderung
+  // Die alte Buchung zurück, dann die Posten neu abziehen: So stimmt es auch nach der fünften Änderung und wenn inzwischen eingekauft oder anderes gekocht wurde
   function kbBuchen() {
-    var kb = UI.kb, erg = kb.erg, jetzt = Date.now(); teSchreiben(kb); if (!kb.vorrat) return; V.zurueck(S.pantry, erg.vorher); S.meta.verschoben = (S.meta.verschoben || []).filter(function (v) { return !(v.w === "koch" && v.k in erg.vorher); });
-    Object.assign(erg, KA.abziehen(S.pantry, kb.posten, jetzt)); kochLeer(erg); abgezogenMerken(kb.id, erg, kb.war, kb.alt); teMerken(kb); save("pantry"); save("meta");
+    var kb = UI.kb, x = kb.vorrat && buFinden(kb.id, kb.at); teSchreiben(kb); if (!x) { teMerken(kb, kb.at); return; } buRueck(S.pantry, x); S.meta.verschoben = (S.meta.verschoben || []).filter(function (v) { return !(v.w === "koch" && v.k in x.vorher); });
+    var erg = KA.abziehen(S.pantry, kb.posten, Date.now()); kochLeer(erg); abgezogenMerken(kb.id, erg, null, x); teMerken(kb, kb.at); save("pantry"); save("meta");
   }
   function kbMenge(p, g) { // „2 Stück“, „250 g“, „ca. 125 g“
     var e = S.pantry[p.key] || {}; return V.stueckText(e, g) && Math.abs(g / e.stk * 4 % 1) < 0.02 ? V.stueckText(e, g) : (p.etwa ? "ca. " : "") + mengeKurz(p.etwa && g >= 100 ? Math.round(g / 10) * 10 : Math.max(1, Math.round(g)), p.gang, p.name);
@@ -25,7 +27,7 @@
       (auf ? '<div class="addrow"><button class="btn soft kbschritt" data-a="kb-minus" data-n="' + n + '" aria-label="Weniger">−</button><input class="input" id="kb-menge" data-n="' + n + '" value="' + (stk ? fmtKomma(p.g / e.stk) : p.g > 0 ? Math.round(p.g) : "") + '" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="Menge ' + esc(p.name) + '"><span class="small muted">' + esc(stk ? e.einh || "Stück" : /l$/.test(mengeKurz(100, p.gang, p.name)) ? "ml" : "g") + '</span><button class="btn soft kbschritt" data-a="kb-plus" data-n="' + n + '" aria-label="Mehr">+</button></div>' : '') + '</div>';
   }
   function kbInhalt() {
-    var kb = UI.kb, mit = [], ohne = []; kb.posten.forEach(function (p, n) { if (!p.key) { if (teWasser(p.name)) return; if (kb.t) mit.push(kbZeile(p, n)); else ohne.push(p.name); } else if (!p.dauer) mit.push(kbZeile(p, n)); });
+    var kb = UI.kb, mit = [], ohne = []; kb.posten.forEach(function (p, n) { if (!p.key) { if (teWasser(p.name)) return; if (kb.t) mit.push(kbZeile(p, n)); else if (!p.still && !p.aus) ohne.push(p.name); } else if (!p.dauer) mit.push(kbZeile(p, n)); });
     mit.sort(function (a, b) { return /nicht im Vorrat<\/span>/.test(a) - /nicht im Vorrat<\/span>/.test(b); }); var w = kb.posten.filter(function (p) { return p.dauer; }).map(function (p) { return { key: p.key, name: p.name, an: !p.aus }; }); kb.wuerz.forEach(function (x) { if (!w.some(function (y) { return y.key === x.key; })) w.push({ key: x.key, name: x.name }); });
     return (kb.t ? kbPortion(kb) : '') + (mit.length ? '<div class="group velist">' + mit.join("") + '</div>' : '') + (ohne.length ? '<p class="small muted">Nicht im Vorrat: ' + ohne.map(esc).join(", ") + '</p>' : '') +
       (!kb.vorrat ? '' : '<div class="sec-head"><h2>Womit gewürzt?</h2>' + erklaer("Gewürze, Soßen, Brühe", '<p>Die App zieht einen kleinen Anteil der Packung ab, nach der Menge im Rezept oder dem Üblichen je Portion. Das ist geschätzt.</p><p>Nach „Passt“ merkt sie sich auf diesem Gerät, womit du dieses Gericht würzt, und schlägt es beim nächsten Mal vor.</p>') + '</div><div class="wrapchips">' + w.map(function (x) { return '<button class="chip' + (x.an ? ' on' : '') + '" data-a="kb-wuerz" data-k="' + esc(x.key) + '" data-t="' + esc(x.name) + '" aria-pressed="' + !!x.an + '">' + esc(x.name) + '</button>'; }).join("") + '</div>') +
@@ -37,13 +39,13 @@
     return '<div class="kbport"><span>Von dir gegessen</span><b>' + w + '</b><div class="seg" role="group" aria-label="Gegessene Portionen">' + TE_PORTION.map(function (y) { return '<button data-a="kb-port" data-v="' + y[0] + '" aria-pressed="' + (kb.p === y[0]) + '" aria-label="' + y[1] + (y[0] > 1 ? ' Portionen' : ' Portion') + '">' + y[1] + (y[0] === 1 ? ' Portion' : '') + '</button>'; }).join("") + '</div></div>';
   }
   function kbZeigen() {
-    var kb = UI.kb, e = kb.id && S.recipes[kb.id], sub = kb.vorrat ? "Schon vom Vorrat abgezogen." + (kb.t ? " Änderungen gehen auch in den Kompass." : "") : kb.schon ? "Der Vorrat war schon abgezogen. Hier änderst du den Kompass." : kb.erg || !fnAn("vorrat") ? "Für deinen Kompass." : "Mengen für eine Portion. Der Vorrat bleibt, wie er ist.";
-    sheet('<h2>' + (kb.erg || !e && kb.vorrat ? 'Stimmt das so?' : esc(e ? titleOf(e) : kpName(teEintrag(kb.t) || {}))) + '</h2><p class="small muted">' + sub + '</p><div id="kb-inhalt">' + kbInhalt() + '</div><div class="addrow"><div class="feld"><button class="plus" data-a="kb-dazu" aria-label="Ergänzen">' + ic("plus") + '</button><input id="kb-was" placeholder="Noch etwas? 100 g Erbsen" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Noch etwas dazu, weggelassen oder ersetzt"></div>' + (sprGeht() ? '<button class="iconbtn" data-a="kb-ton" aria-label="Sprechen">' + ic("mikro") + '</button>' : '') + '</div><button class="btn accent" data-a="kb-ok">Passt</button>');
+    var kb = UI.kb, e = kb.id && S.recipes[kb.id], sub = kb.vorrat ? "Schon vom Vorrat abgezogen." + (kb.t ? " Änderungen gehen auch in den Kompass." : "") : kb.at || !fnAn("vorrat") ? "Für deinen Kompass." : "Mengen für eine Portion. Der Vorrat bleibt, wie er ist.";
+    sheet('<h2>' + (kb.at ? 'Stimmt das so?' : esc(e ? titleOf(e) : kpName(teEintrag(kb.t) || {}))) + '</h2><p class="small muted">' + sub + '</p><div id="kb-inhalt">' + kbInhalt() + '</div><div class="addrow"><div class="feld"><button class="plus" data-a="kb-dazu" aria-label="Ergänzen">' + ic("plus") + '</button><input id="kb-was" placeholder="Noch etwas? 100 g Erbsen" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Noch etwas dazu, weggelassen oder ersetzt"></div>' + (sprGeht() ? '<button class="iconbtn" data-a="kb-ton" aria-label="Sprechen">' + ic("mikro") + '</button>' : '') + '</div><button class="btn accent" data-a="kb-ok">Passt</button>');
   }
   function kbNeu() { var z = $("#kb-inhalt"); if (z) z.innerHTML = kbInhalt(); }
   // „noch 100 g Erbsen“, „ohne Zwiebel“, „nur ein Ei“, „statt Tofu 200 g Hähnchen“
   function kbSatz(text) {
-    var kb = UI.kb; if (!kb) return; var vor = kb.vorrat ? JSON.parse(JSON.stringify(S.pantry)) : {}, dazu = [], weg = [], nicht = [], gleich = function (a, b) { return KA.form(a)[0] === KA.form(b)[0]; }; if (kb.vorrat) V.zurueck(vor, kb.erg.vorher);
+    var kb = UI.kb; if (!kb) return; var vor = kb.vorrat ? JSON.parse(JSON.stringify(S.pantry)) : {}, dazu = [], weg = [], nicht = [], gleich = function (a, b) { return KA.form(a)[0] === KA.form(b)[0]; }; var bu = kb.vorrat && buFinden(kb.id, kb.at); if (bu) buRueck(vor, bu);
     WuerzKern.satz(text, { K: K, V: V, NW: NW.zutaten || NW, da: S.pantry, gang: gangFuer }).forEach(function (x) {
       var da = kb.posten.filter(function (p) { return p.key === x.key || p.key && gleich(p.key, x.key) || !p.key && gleich(V.schluessel({ name: p.name }), x.key); })[0];
       if (x.tat === "weg") { if (!da) da = kb.posten.filter(function (p) { return p.key && KA.form(p.key)[1] && KA.form(p.key)[1] === KA.form(x.key)[1]; })[0]; if (da) { da.aus = true; weg.push(da.name); } else nicht.push(x.name); return; }
@@ -60,11 +62,11 @@
     if (a === "kb-ok") {
       var feld = $("#kb-was"); if (feld && feld.value.trim()) { kbSatz(feld.value); feld.value = ""; return; } // Getipptes nicht verlieren, erst zeigen
       var extra = kb.posten.filter(function (x) { return x.dauer && !x.aus && !kb.rez[x.key]; }).map(function (x) { return { key: x.key, name: x.name }; });
-      if (kb.vorrat && !kb.wieder) S.meta.wuerze = WuerzKern.lernen(S.meta.wuerze || {}, kb.id, WuerzKern.arten(S.recipes[kb.id].recipe), extra); save("meta"); UI.kb = null; closeSheet(); render(); kb.weiter(); return;
+      if (kb.vorrat && kb.frisch) S.meta.wuerze = WuerzKern.lernen(S.meta.wuerze || {}, kb.id, WuerzKern.arten(S.recipes[kb.id].recipe), extra); save("meta"); UI.kb = null; closeSheet(); render(); kb.weiter(); return;
     }
     if (a === "kb-dazu") { var f = $("#kb-was"); if (f && f.value.trim()) { kbSatz(f.value); f.value = ""; } if (f) f.focus(); return; }
     if (a === "kb-ton") { sprStart(function (t) { UI.kb = kb; kbZeigen(); if (t) kbSatz(t); }, { titel: "Was kam noch dazu?", beispiel: "Noch hundert Gramm Erbsen, aber ohne Zwiebel." }); return; }
-    if (a === "kb-port") { kb.p = +el.dataset.v || 1; kb.sagt = ""; teSchreiben(kb); teMerken(kb); kbNeu(); var pk = $('#layer [data-a="kb-port"][data-v="' + el.dataset.v + '"]'); if (pk) try { pk.focus({ preventScroll: true }); } catch (x) { /* egal */ } return; }
+    if (a === "kb-port") { kb.p = +el.dataset.v || 1; kb.sagt = ""; teSchreiben(kb); teMerken(kb, kb.at); kbNeu(); var pk = $('#layer [data-a="kb-port"][data-v="' + el.dataset.v + '"]'); if (pk) try { pk.focus({ preventScroll: true }); } catch (x) { /* egal */ } return; }
     if (a === "kb-auf") { if (p) { kb.auf = kb.auf === n || p.aus ? null : n; } kbNeu(); return; }
     if (a === "kb-an") { if (!p) return; if (p.aus) delete p.aus; else p.aus = true; }
     if (a === "kb-wuerz") { var w = kb.posten.filter(function (x) { return x.dauer && x.key === el.dataset.k; })[0]; if (!w) kb.posten.push(kbDauer(el.dataset.k, el.dataset.t)); else if (w.aus) delete w.aus; else w.aus = true; }
@@ -72,8 +74,8 @@
     kb.sagt = ""; kbBuchen(); var stelle = '#layer [data-a="' + a + '"]' + (el.dataset.k ? '[data-k="' + CSS.escape(el.dataset.k) + '"]' : '[data-n="' + n + '"]'); kbNeu(); var wieder = $(stelle); if (wieder) try { wieder.focus({ preventScroll: true }); } catch (x) { /* egal */ }
   }
   function kbMengeLesen(feld) {
-    var kb = UI.kb, p = kb && kb.posten[+feld.dataset.n], w = parseFloat(String(feld.value).replace(",", ".")); if (!p) return; var e = p.key && S.pantry[p.key] || {}, je = e.genau && e.stk ? e.stk : 1;
-    if (!(w >= 0) || w > 20000) { kbNeu(); return; } if (w === 0) p.aus = true; else { p.g = w * je; delete p.etwa; delete p.aus; } kb.sagt = ""; kbBuchen(); kbNeu();
+    var kb = UI.kb, p = kb && kb.posten[+feld.dataset.n], w = zahlLesen(feld.value); if (!p) return; var e = p.key && S.pantry[p.key] || {}, je = e.genau && e.stk ? e.stk : 1;
+    if (w == null || w > 20000) { kbNeu(); return; } if (w === 0) p.aus = true; else { p.g = w * je; delete p.etwa; delete p.aus; } kb.sagt = ""; kbBuchen(); kbNeu();
   }
   document.addEventListener("change", function (ev) { if (ev.target.id === "kb-menge") kbMengeLesen(ev.target); });
   document.addEventListener("keydown", function (ev) { if (ev.key !== "Enter" || !UI.kb) return; if (ev.target.id === "kb-was") { ev.preventDefault(); if (ev.target.value.trim()) { kbSatz(ev.target.value); ev.target.value = ""; } } else if (ev.target.id === "kb-menge") { ev.preventDefault(); ev.target.blur(); } });

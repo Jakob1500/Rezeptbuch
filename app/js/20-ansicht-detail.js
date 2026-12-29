@@ -468,7 +468,7 @@
     S.meta.kochen = { id: c.id, step: c.step, start: c.start, at: Date.now(), besucht: Object.assign({}, c.besucht), aktionen: (c.aktionen || []).slice(-200), spur: c.spur || 0, serv: c.serv, fest: c.fest || 0 };
     save("meta");
   }
-  function kochPortionen(id) { return UI.cook && UI.cook.id === id && UI.cook.serv || portionenWahl(id) || defaultServings(S.recipes[id].recipe); } // beim Kochen fest, auch über Mitternacht
+  function kochPortionen(id) { return UI.noch && UI.noch.id === id && UI.noch.port || UI.cook && UI.cook.id === id && UI.cook.serv || portionenWahl(id) || defaultServings(S.recipes[id].recipe); } // beim Kochen fest, auch über Mitternacht
   function kochLaden() { // beim Start: nur Brauchbares und Frisches behalten
     var k = S.meta.kochen, jetzt = Date.now(), ok = istObjekt(k) && Object.prototype.hasOwnProperty.call(S.recipes, k.id) && !S.recipes[k.id].verworfen && k.step >= 0 && k.start > 0 && k.at <= jetzt && jetzt - k.at < KOCH_MAX;
     if (k && !ok) { delete S.meta.kochen; save("meta"); }

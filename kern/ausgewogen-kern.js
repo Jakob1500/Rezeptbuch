@@ -220,7 +220,7 @@
   /** Von außen (Sicherungsdatei): nur bekannte Felder in der erwarteten Form */
   function sauber(l) {
     return (Array.isArray(l) ? l : []).filter(function (e) { return e && typeof e === "object" && e.t > 1e12 && e.t < 1e13; }).slice(-3000).map(function (e) {
-      var x = { t: +e.t, g: {} }; if (typeof e.id === "string") x.id = e.id.slice(0, 80); if (typeof e.n === "string") x.n = e.n.slice(0, 120); if (/^(frueh|mittag|abend|snack)$/.test(e.m)) x.m = e.m; if (e.k === 1) x.k = 1; if (+e.p > 0 && +e.p <= 10 && +e.p !== 1) x.p = +e.p; if (T && e.z) x.z = T.sauber(e.z);
+      var x = { t: +e.t, g: {} }; if (typeof e.id === "string") x.id = e.id.slice(0, 80); if (typeof e.n === "string") x.n = e.n.slice(0, 120); if (/^(frueh|mittag|abend|snack)$/.test(e.m)) x.m = e.m; if (e.k === 1) x.k = 1; if (+e.p > 0 && +e.p <= 10 && +e.p !== 1) x.p = +e.p; if (T && e.z) x.z = T.sauber(e.z); if (T && Array.isArray(e.o)) x.o = e.o.filter(function (n) { return typeof n === "string"; }).map(function (n) { return n.slice(0, 60); }).slice(0, 8);
       Object.keys(GRUPPEN).forEach(function (k) { var v = e.g && +e.g[k]; if (v > 0 && v < 5000) x.g[k] = v; });
       if (e.w && typeof e.w === "object") { x.w = {}; ["kcal", "protein", "carbs", "fat", "fiber", "iron", "calcium", "omega3"].forEach(function (k) { var v = +e.w[k]; if (e.w[k] != null && isFinite(v) && v >= 0 && v < 1e5) x.w[k] = v; }); } return x;
     });

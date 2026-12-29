@@ -99,7 +99,7 @@
   function einPosten(pantry, i, faktor, NW, jetzt, o) {
     o = o || {}; var k = finden(pantry, i, false, jetzt), e = k && pantry[k], eigen = V.schluessel(i), port = o.port || 2;
     if (!e && o.standard && o.standard[eigen] && o.standard[eigen].have && V.istDauer(eigen, i.aisle)) { k = eigen; e = { stufe: "da", have: true }; } // Salz, Pfeffer, Öl stehen im Grundvorrat, ohne eigenen Eintrag
-    if (!e || V.stufe(e, k, jetzt) === "leer") return NUR_WENIG.test((i.raw || "") + " " + (i.note || "")) || V.istDauer(eigen, i.aisle) && !(o.alle && i.qty > 0 && K.zutatGramm(i, NW) >= 5) ? null : fehlt(i, eigen, faktor, NW, o);
+    if (!e || V.stufe(e, k, jetzt) === "leer") return o.alle && i.optional && !(i.qty > 0) ? null : NUR_WENIG.test((i.raw || "") + " " + (i.note || "")) || V.istDauer(eigen, i.aisle) && !(o.alle && i.qty > 0 && K.zutatGramm(i, NW) >= 5) ? null : Object.assign(fehlt(i, eigen, faktor, NW, o), V.istDauer(eigen, i.aisle) ? { still: true } : {});
     var r = { name: V.anzeige(k, e.name || i.name), key: k, gang: e.gang || i.aisle || "" };
     if (V.istDauer(k, r.gang)) { if (r.gang === "Drogerie & Haushalt") return null; var d = dauerMenge(i, k, e, NW, port); r.dauer = true; r.g = d.g * (d.proPort ? 1 : faktor); r.etwa = true; return r; }
     var m = menge(i, k, e, NW); if (!m || m.g * faktor < 1) return null; r.g = m.g * faktor; if (m.etwa) r.etwa = true; return r;
@@ -120,8 +120,9 @@
   function planen(pantry, zutaten, faktor, NW, jetzt, o) { // auf einer Kopie, damit die zweite Zeile „Zwiebel“ den Rest der ersten sieht
     jetzt = jetzt || Date.now(); var p = kopie(pantry), l = [];
     zutaten.forEach(function (i, nr) {
-      if (!zaehlt(i)) return;
-      var x = einPosten(p, i, faktor, NW, jetzt, o); if (!x) return; if (o && o.alle) x.von = [nr]; var da = x.key && l.filter(function (y) { return y.key === x.key; })[0];
+      if (!zaehlt(i) && !(o && o.alle && i.optional && !i.teilrezept && !i.weg)) return;
+      var x = einPosten(p, i, faktor, NW, jetzt, o); if (!x) return; if (i.optional) { x.aus = true; x.von = [nr]; l.push(x); return; } // „nach Belieben“: steht ohne Haken da, beide Seiten folgen dem Haken
+      if (o && o.alle) x.von = [nr]; var da = x.key && l.filter(function (y) { return y.key === x.key && !y.aus; })[0];
       if (da) { da.g += x.g; if (x.von) da.von = da.von.concat(x.von); if (x.etwa) da.etwa = true; } else l.push(x); if (x.key) buchen(p, x, jetzt, { vorher: {}, namen: [], ab: {}, anteil: {} });
     });
     return l;

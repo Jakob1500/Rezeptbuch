@@ -2,8 +2,8 @@
   function ingLine(i) { return clean2((i.qty != null ? K.fmtQty(i.qty) + (i.qtyMax != null ? "-" + K.fmtQty(i.qtyMax) : "") + " " : "") + unitText(i.unit, i.qty) + " " + i.name + (i.note ? ", " + i.note : "")); }
   // Durchgestrichene Zutaten („lasse ich weg“) bleiben es, auch wenn das Rezept neu gelesen oder bearbeitet wird
   function wegMitnehmen(alt, neu) {
-    var w = {}, n = 0; ((alt && alt.ingredients) || []).forEach(function (i) { if (i.weg) w[(i.group || "") + "|" + i.key] = 1; });
-    neu.ingredients.forEach(function (i) { if (w[(i.group || "") + "|" + i.key] || w["|" + i.key]) { i.weg = true; n++; } }); return n;
+    var w = {}, da = {}, n = 0; ((alt && alt.ingredients) || []).forEach(function (i) { var k = (i.group || "") + "|" + i.key; da[k] = 1; if (i.weg) w[k] = 1; }); // dieselbe Zutat in einer anderen Gruppe ist eine andere
+    neu.ingredients.forEach(function (i) { var k = (i.group || "") + "|" + i.key; if (w[k] || !da[k] && w["|" + i.key]) { i.weg = true; n++; } }); return n;
   }
   // Zutaten als Zeilen, Gruppen als „## Teig“ (wie die Zwischenüberschriften der Schritte)
   function zutatZeilen(r) {
