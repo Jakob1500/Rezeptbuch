@@ -1,5 +1,5 @@
 // Offline-Speicher der App (nur eigene Dateien, keine fremden Abrufe)
-const CACHE = "rezeptbuch-0.9.9-my94o43e";
+const CACHE = "rezeptbuch-0.9.9-my9c7oco";
 const DATEN = "rezeptbuch-daten-7a3b2a5de0";
 const FILES = ["./", "index.html", "manifest.webmanifest", "logo-k.svg", "logo-k-180.png", "logo-k-192.png", "schriften/jakarta.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))); self.skipWaiting(); });
@@ -7,6 +7,7 @@ self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (u.origin !== location.origin || e.request.method !== "GET") return;
+  if (/\/gastro\//.test(u.pathname)) return; // Kombüse Gastro und das Dashboard sind eigene Apps mit eigenem Speicher
   if (/\/test\//.test(u.pathname)) return; // Test-App (/test/) hat ihren eigenen Offline-Speicher – nie in den der echten App übernehmen
   // Die App selbst: mit Internet immer die neueste Fassung (unverändert = nur kurze Rückfrage, kein neuer Download), ohne Internet die gespeicherte
   // Zwischenseite fürs Teilen (15.12.2026): immer frisch aus dem Netz, nie als App-Seite speichern
