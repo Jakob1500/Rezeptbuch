@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-T1znylTO6JXY8ZAynCEJtga29nXxNn4Rigt/UHyt68Q=' 'sha256-aEIEqhFkvLc3qKSOphacUUFoNFgkyeZJtS1XWaIarpc=' 'sha256-WRoOVdLpfRbofK9kwSvWJCnqSCdHCx38+xE6niGd814=' 'sha256-tUMoF4stoP9tAzUjorTw7Kxrdfzze2h8vRXogLALGoI=' 'sha256-wtURC22KhFsrmQXilRbSerLmeAUQkS2Kq659dLaXMxo=' 'sha256-9jbJ3oKGCgGO9XgB0YeG95XankFz0GrMUn2gpGKcLwg=' 'sha256-4i6yjhZfh4lfRO8Fot6aH0Pn/gMbKhR7wYzBw/WokMs=' 'sha256-ZmxdGwU0mAdVvw24Aq5KPAHYW0wCJFpUx3wGVhLfIQU=' 'sha256-hYW+TXzN4WnEdnzn091pBdTaqcuuCTLLcKe9iQfQ3/4=' 'sha256-HrSOwGe+rUNcklfKUM3M1G1DoLa5GTevLT30yP8MH1Q=' 'sha256-DKN0qG8H6G4dAiujz4xR0TkszO57+JblYr+hZXcJoj4=' 'sha256-q7tc9xmDEPJVTtbRXZ7tA57j+VQ5jkRKjFFUgB36EUQ=' 'sha256-CTfWnBBQN+Z7qK2E5zU2G4kmo/ycBeU0JwEK8Uak3Qs=' 'sha256-YQQa6Azylvuk5O5akSE3fJru7yBVI4D/AKVmNica3r4=' 'sha256-TaJn9bB5eMp6p0KKwc5R5EnmdJIlkSMM067Hk4QTAv4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://de.openfoodfacts.org https://world.openfoodfacts.org; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-T1znylTO6JXY8ZAynCEJtga29nXxNn4Rigt/UHyt68Q=' 'sha256-aEIEqhFkvLc3qKSOphacUUFoNFgkyeZJtS1XWaIarpc=' 'sha256-WRoOVdLpfRbofK9kwSvWJCnqSCdHCx38+xE6niGd814=' 'sha256-tUMoF4stoP9tAzUjorTw7Kxrdfzze2h8vRXogLALGoI=' 'sha256-wtURC22KhFsrmQXilRbSerLmeAUQkS2Kq659dLaXMxo=' 'sha256-9jbJ3oKGCgGO9XgB0YeG95XankFz0GrMUn2gpGKcLwg=' 'sha256-4i6yjhZfh4lfRO8Fot6aH0Pn/gMbKhR7wYzBw/WokMs=' 'sha256-ZmxdGwU0mAdVvw24Aq5KPAHYW0wCJFpUx3wGVhLfIQU=' 'sha256-hYW+TXzN4WnEdnzn091pBdTaqcuuCTLLcKe9iQfQ3/4=' 'sha256-HrSOwGe+rUNcklfKUM3M1G1DoLa5GTevLT30yP8MH1Q=' 'sha256-DKN0qG8H6G4dAiujz4xR0TkszO57+JblYr+hZXcJoj4=' 'sha256-q7tc9xmDEPJVTtbRXZ7tA57j+VQ5jkRKjFFUgB36EUQ=' 'sha256-CTfWnBBQN+Z7qK2E5zU2G4kmo/ycBeU0JwEK8Uak3Qs=' 'sha256-YQQa6Azylvuk5O5akSE3fJru7yBVI4D/AKVmNica3r4=' 'sha256-jiufG4HD8s5okMSYzodv/CfmTTQ6G2TLQUDDcySqupc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://de.openfoodfacts.org https://world.openfoodfacts.org; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -277,6 +277,7 @@ body.mitfab .app { padding-bottom: calc(var(--tabbar-h) + 92px + env(safe-area-i
 .neuwahl .gross { grid-column: 1 / -1; min-height: 168px; background: var(--brand); color: var(--brand-ink); } .neuwahl .gross svg { width: 36px; height: 36px; color: inherit; } .neuwahl .gross b { font-size: 1.4rem; } .neuwahl .gross b + span { color: inherit; font-size: 1rem; }
 .sheet .grab { position: sticky; top: -10px; z-index: 5; touch-action: none; height: 30px; margin: -10px -16px -12px; background: linear-gradient(var(--bg) 70%, transparent); display: grid; place-items: center; } /* bleibt beim Scrollen oben: immer greifbar */
 .sheet .grab::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--muted) 55%, var(--bg)); }
+.fensterzu { display: none; }
 .sheet.zieht { overflow-y: hidden; } .sheet { -webkit-overflow-scrolling: auto; }
 .sheet h2 { font-size: 1.4rem; } .sheet .sec-head h2 { font-size: 1.1rem; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom, 0px)); z-index: 40;
@@ -797,7 +798,8 @@ html:has(#layer > :is(.dstart, .kueche, .cook)) :is(#app, .tabbar, #fab) { visib
   .kacheln { grid-template-columns: repeat(3, minmax(0, 1fr)); } .faecher, .catgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .neuwahl { grid-template-columns: repeat(3, minmax(0, 1fr)); } .neuwahl button.breit { grid-column: auto; flex-direction: column; justify-content: space-between; align-items: flex-start; min-height: 150px; }
   .hk .inhalt { min-height: 420px; } .hk.voll, .det-oben .titelbild { margin-inline: -32px; } .det-oben .titelbild { width: calc(100% + 64px); height: 420px; }
   .wkarten { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .scrim { align-items: center; padding: 24px; } .scrim > .sheet { max-width: 600px; border-radius: var(--r-group); padding: 14px 28px 28px; max-height: 84vh; max-height: 84dvh; } .sheet .grab { top: -14px; margin: -14px -28px -12px; }
+  .scrim { align-items: center; padding: 24px; } .scrim > .sheet { max-width: 600px; border-radius: var(--r-group); padding: 14px 28px 28px; max-height: 84vh; max-height: 84dvh; }
+  .sheet .grab { display: none; } .sheet { overscroll-behavior: none; } .sheet > .fensterzu { display: grid; position: sticky; top: 0; z-index: 6; justify-self: end; margin: 6px -10px -60px 0; } .sheet > .fensterzu + * { padding-right: 48px; margin-top: 10px; }
   .cook .bar, .cook .body, .cook .foot2, .stimme { max-width: 780px; } .cook .steptext { font-size: 2.6rem; } .cook .steptext.viel { font-size: 2.1rem; }
   .cook .kochzutaten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
 }
@@ -12827,7 +12829,7 @@ root.RezeptKern = api;
   V.mitProfil(function () { V.personen(haushaltPortionen()); return [ZENTRAL, S.lernen]; });
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.112";
+  var APP_VERSION = "0.20.113";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = false;
@@ -13593,7 +13595,7 @@ root.RezeptKern = api;
   var TIPP = { von: null };
   function tippAuf(titel, h, von) {
     var T = $("#tipp"); TIPP.von = von || null;
-    T.innerHTML = '<div class="scrim" data-a="tipp-zu"><span class="schleier" aria-hidden="true"></span><div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(titel) + '" tabindex="-1" data-stop="1"><span class="grab" aria-hidden="true"></span><h2>' + esc(titel) + '</h2><div class="erkltext">' + geraetWort(h) + '</div><button class="btn soft" data-a="tipp-zu">Schließen</button></div></div>';
+    T.innerHTML = '<div class="scrim" data-a="tipp-zu"><span class="schleier" aria-hidden="true"></span><div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(titel) + '" tabindex="-1" data-stop="1">' + fensterKopf("tipp-zu") + '<h2>' + esc(titel) + '</h2><div class="erkltext">' + geraetWort(h) + '</div><button class="btn soft" data-a="tipp-zu">Schließen</button></div></div>';
     var sh = T.querySelector(".sheet"), sl = T.querySelector(".schleier"); try { sh.focus({ preventScroll: true }); } catch (e) { /* egal */ }
     rein(sh, "translateY(100%)", 400, KURVE.fenster); lauf(sl, { opacity: 0 }, { opacity: 1 }, 300, "ease");
     ziehbar(sh, { flaeche: sh.closest(".scrim"), schleier: sl, zu: function (v) { tippZu(false, v); } });
@@ -17587,11 +17589,14 @@ root.RezeptKern = api;
   // ------------------------------------------------------------------ Blätter (Dialoge)
   function sheet(html) {
     ebeneMerken();
-    $("#layer").innerHTML = '<div class="scrim" data-a="close-sheet"><span class="schleier" aria-hidden="true"></span><div class="sheet" role="dialog" aria-modal="true" tabindex="-1" data-stop="1"><span class="grab" aria-hidden="true"></span>' + geraetWort(html) + '</div></div>';
+    $("#layer").innerHTML = '<div class="scrim" data-a="close-sheet"><span class="schleier" aria-hidden="true"></span><div class="sheet" role="dialog" aria-modal="true" tabindex="-1" data-stop="1">' + fensterKopf("close-sheet") + geraetWort(html) + '</div></div>';
     // Fokus auf den Dialog (für VoiceOver), nicht auf ein Eingabefeld: sonst öffnet sich die Tastatur von selbst
     var dlg = $("#layer .sheet"); if (dlg) try { dlg.focus({ preventScroll: true }); } catch (e) { /* egal */ }
     ebeneRein(); fensterZug(dlg);
   }
+  // Auf dem iPad steht das Fenster fest in der Mitte: kein Verschieben mit dem Finger, dafür ein Knopf zum Schließen (Jakob, 29.12.2026)
+  var FEST = window.matchMedia("(min-width: 700px) and (min-height: 500px)");
+  function fensterKopf(a) { return '<span class="grab" aria-hidden="true"></span><button class="iconbtn fensterzu" data-a="' + a + '" aria-label="Schließen">' + ic("x") + '</button>'; }
   function closeSheet(sofort, schwung) { if (UI.laden && $("#layer .sheet")) { ladenMalen(true); return; } ebeneWeg(sofort === true, schwung); if (UI.einwilligungSpaeter && einwilligungFehlt()) { UI.einwilligungSpaeter = false; setTimeout(ersterStart, 400); } }
   // Herunterziehen geht überall: im Fenster (sobald der Inhalt oben steht), am Griff immer, auf dem Abgedunkelten darüber,
   // im Kochmodus, in der Küche und bei den Einführungskarten (Jakob, 25.12.2026). Folgt dem Finger 1:1, auch mitten im Gleiten greifbar.
@@ -17601,7 +17606,7 @@ root.RezeptKern = api;
     var setzen = function (y) { el.style.transform = "translateY(" + y + "px)"; if (sl) { stopp(sl); sl.style.opacity = Math.max(0, 1 - y / z.h); } };
     var zurueck = function () { var y = hoeheJetzt(el), a = sl ? getComputedStyle(sl).opacity : 1; el.style.transform = ""; if (sl) sl.style.opacity = ""; if (y > 0 && !ruhig.matches) { lauf(el, { transform: "translateY(" + y + "px)" }, { transform: "translateY(0)" }, 300, KURVE.fenster); if (sl) lauf(sl, { opacity: a }, { opacity: 1 }, 300, KURVE.fenster); } };
     fl.addEventListener("touchstart", function (ev) {
-      if (z) return; var t = ev.touches[0], jetzt = hoeheJetzt(el); if (ev.touches.length !== 1 || o.darf && !o.darf()) return;
+      if (z || FEST.matches) return; var t = ev.touches[0], jetzt = hoeheJetzt(el); if (ev.touches.length !== 1 || o.darf && !o.darf()) return;
       var griff = !el.contains(ev.target) || t.clientY - el.getBoundingClientRect().top < GRIFF, feld = ev.target.closest("input, textarea, select");
       if (!griff && jetzt < 1) { // Inhalt steht nicht oben, eigener Rollbereich oder Regler: dort gehört der Finger dem Inhalt
         if (feld && (feld.type === "range" || feld.tagName === "TEXTAREA" && feld.scrollTop > 0)) return;
@@ -17629,7 +17634,7 @@ root.RezeptKern = api;
   // Neue Option? Erst fragen: Ändert sie die Person oder die App? Dann in die passende Seite, nicht in die Übersicht.
   var EINSTELL = {
     aussehen: { t: "Aussehen", i: "bild", s: "Dein Design, hell oder dunkel, Rezepte ohne Foto", h: function () { var p = S.prefs; return designZeilen() +
-      '<div class="field"><label>Darstellung</label><div class="seg" role="group" aria-label="Darstellung">' + [["system", "Wie iPhone"], ["hell", "Hell"], ["dunkel", "Dunkel"]].map(function (x) {
+      '<div class="field"><label>Darstellung</label><div class="seg" role="group" aria-label="Darstellung">' + [["system", "Automatisch"], ["hell", "Hell"], ["dunkel", "Dunkel"]].map(function (x) {
         return '<button data-a="pref-theme" data-v="' + x[0] + '" aria-pressed="' + (p.theme === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
       '<div class="field"><label class="mitinfo">Rezepte ohne Foto' + erklaer("Beispielbilder", '<p>Beispielbilder sind mit KI erstellt und erscheinen, wenn eines zum Gericht passt.</p>') + '</label><div class="seg" role="group" aria-label="Rezepte ohne Foto">' + [["bild", "Beispielbild"], ["farbe", "Farbfläche"], ["symbol", "Symbol"]].map(function (x) {
         return '<button data-a="pref-ohnefoto" data-v="' + x[0] + '" aria-pressed="' + ((p.ohneFoto || "bild") === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>'; } },
