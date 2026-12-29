@@ -55,9 +55,9 @@
   }
   // Kochmodus zu Ende
   function teFertig(id, weiter) {
-    var art = teArt(id, { gekocht: true, beginn: UI.cook && UI.cook.start || 0 }), port = kochPortionen(id); endCook();
-    if (art === "neu") { UI.noch = { id: id, port: port, weiter: weiter }; teNochmal(id); return; }
-    render(); weiter(); toastZurueck("Stand schon da, nichts doppelt abgezogen", function () { UI.noch = { id: id, port: port, weiter: weiter }; teNochmal(id); }, "Noch einmal gekocht");
+    var art = teArt(id, { gekocht: true, beginn: UI.cook && UI.cook.start || 0 }), port = kochPortionen(id), stand = (S.meta.kochen || {}).id === id ? S.meta.kochen : null; endCook(); // stand: „Rückgängig“ holt das Weiterkochen zurück
+    if (art === "neu") { UI.noch = { id: id, port: port, weiter: weiter, stand: stand }; teNochmal(id); return; }
+    render(); weiter(); toastZurueck("Stand schon da, nichts doppelt abgezogen", function () { UI.noch = { id: id, port: port, weiter: weiter, stand: stand }; teNochmal(id); }, "Noch einmal gekocht");
   }
   function teNochmal(id) { var o = UI.noch, erg = gekochtEintragen(id); UI.noch = null; render(); kochBilanz(id, erg, o.weiter); }
   // Nur der Kompass: Reste, auswärts gegessen, oder ein älterer Eintrag. Mengen für eine Portion
