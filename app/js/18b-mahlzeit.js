@@ -15,7 +15,7 @@
   }
   function kpTreffer(m) {
     var q = m.q.toLowerCase().trim(), l = entries().filter(function (e) { return !e.example && (!q || titleOf(e).toLowerCase().indexOf(q) !== -1); }).sort(function (a, b) { return (b.lastCooked || 0) - (a.lastCooked || 0); }).slice(0, q ? 3 : 2), v = kpVerstehen(m);
-    return (l.length ? '<div class="group">' + l.map(function (e) { return '<button class="row" data-a="kp-mahl-r" data-id="' + esc(e.id) + '"><span class="main"><span class="title">' + esc(titleOf(e)) + '</span><span class="sub">Aus deinen Rezepten</span></span>' + ic("plus") + '</button>'; }).join("") + '</div>' : "") +
+    return (l.length ? '<div class="group">' + l.map(function (e) { return '<button class="row" data-a="kp-mahl-r" data-id="' + esc(e.id) + '"><span class="main"><span class="title">' + esc(titleOf(e)) + '</span><span class="sub">Aus deinen Rezepten</span></span>' + ic("chev", "chev") + '</button>'; }).join("") + '</div>' : "") +
       (v.an.length ? '<div class="wrapchips" role="group" aria-label="Verstanden">' + v.an.map(function (x) { return '<button class="chip on" data-a="kp-mahl-x" data-n="' + esc(x.n) + '" aria-label="' + esc(x.n) + ' entfernen">' + esc(x.n) + ic("x") + '</button>'; }).join("") + '</div>' : "") +
       v.frage.map(function (x) { return '<div class="group"><div class="row"><span class="main"><span class="title">Meinst du ' + esc(x.n) + '?</span><span class="sub">Verstanden: „' + esc(x.gehoert) + '“</span></span><button class="btn soft" data-a="kp-mahl-ja" data-n="' + esc(x.n) + '">Ja</button><button class="btn ghost" data-a="kp-mahl-nein" data-n="' + esc(x.n) + '">Nein</button></div></div>'; }).join("");
   }
@@ -27,7 +27,7 @@
     else if (a === "kp-mahl-g") { var g = el.dataset.g; if (m.g[g]) delete m.g[g]; else m.g[g] = 1; kpBleib(kpMahlSheet); }
     else if (a === "kp-mahl-x") { m.nein[n] = 1; kpTrefferNeu(); } else if (a === "kp-mahl-ja") { m.ja[n] = 1; kpTrefferNeu(); } else if (a === "kp-mahl-nein") { m.nein[n] = 2; kpTrefferNeu(); }
     else if (a === "kp-mahl-ton") sprStart(function (t) { if (UI.kpMahl !== m) return; m.q = t.slice(0, 200); m.nein = {}; m.ja = {}; var w = kpVerstehen(m); if (w.m) m.m = w.m; kpMahlSheet(); });
-    else if (a === "kp-mahl-r") { var x = kpEintrag(id, Date.now()); delete x.k; x.m = m.m; kpFertig(k, x, []); }
+    else if (a === "kp-mahl-r") teWahl(id); else if (a === "kp-mahl-rest") teReste(id); else if (a === "kp-mahl-frisch") teFrisch(id); else if (a === "kp-mahl-alt") { UI.kpMahl = null; if (!teWieder(id)) closeSheet(); }
     else if (a === "kp-mahl-ok") {
       var e = kpVerstehen(m).an, gr = Object.keys(m.g), o = {}, dazu = function (y) { o[y] = Math.max(o[y] || 0, KP_PORTION[y] || KP.GRUPPEN[y][1]); if (y === "vollkorn") dazu("getreide"); }; if (!gr.length && !m.q.trim()) { toast("Schreib kurz, was es gab, oder tippe an, was drin war"); return; }
       var gesagt = kpVerstehen(m).m, t = Date.now(); if (gesagt && !m.fest) m.m = gesagt; if (/\bgestern\b/i.test(m.q)) t -= 864e5; gr.forEach(dazu); e.forEach(function (y) { y.g.forEach(dazu); }); kpFertig(k, { t: t, n: (m.q.trim() || gr.map(function (y) { return KP.GRUPPEN[y][0]; }).join(", ")).slice(0, 120), m: m.m, g: o }, e);

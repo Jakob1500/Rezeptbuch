@@ -349,7 +349,7 @@
       (function () { var h = K.skalierHinweis(r, f); return h ? '<p class="have-line">' + esc(h) + '</p>' : ''; })() +
       (r.yieldText ? '<p class="have-line">' + esc(r.yieldText) + '</p>' : '') +
       (m.total ? '<p class="have-line">' + (m.missing ? m.missing + (m.missing === 1 ? " Zutat fehlt" : " Zutaten fehlen") : "Du hast alles zu Hause") + (wegN ? ' · ' + wegN + ' weggelassen' : '') + '</p>' : '') +
-      '<div class="group">' + (ings || '<div class="row"><span class="muted">Keine Zutaten erkannt.</span></div>') + '</div>' +
+      '<div class="group">' + (ings || '<div class="row"><span class="muted">Keine Zutaten erkannt.</span></div>') + (orig ? '' : '<button class="row" data-a="an-start" data-id="' + esc(id) + '">' + ic("edit") + '<span class="main"><span class="title">Rezept anpassen</span><span class="sub">Mengen ändern, weglassen, ergänzen</span></span>' + ic("chev", "chev") + '</button>') + '</div>' +
       ((m.missing || S.shopping.list.some(function (x) { return x.id === id && x.servings !== serv; })) && fnAn("einkauf") ? '<button class="btn ' + (onList ? "soft" : "accent") + '" data-a="to-list" data-id="' + esc(id) + '">' + ic(onList ? "check" : "bag") + (onList ? "Auf der Einkaufsliste · aktualisieren" : m.missing + (m.missing === 1 ? " fehlende Zutat" : " fehlende Zutaten") + " auf die Liste") + '</button>' : '') + '</section>' +
       (function () { var tage = planDieseWoche().filter(function (t) { return t.ids.indexOf(id) !== -1; }).map(function (t) { return t.name; });
         var heute = e.lastCooked && relDay(e.lastCooked) === "heute";
@@ -516,20 +516,25 @@
   }
   // ausAlbum: ohne „capture“ bietet iOS die Fotomediathek an (Jakob, 16.11.); EXIF/Standort fällt beim Verkleinern weg
   function fotoAufnehmen(id, ausAlbum) {
-    var inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; if (!ausAlbum) inp.setAttribute("capture", "environment");
-    inp.onchange = function () { var f = inp.files && inp.files[0]; if (f) fotoSpeichern(id, f); };
-    inp.click();
+    var alt = $("#essfoto"); if (alt) alt.remove(); var inp = document.createElement("input"); inp.type = "file"; inp.id = "essfoto"; inp.accept = "image/*"; inp.className = "sr"; inp.setAttribute("aria-label", "Foto vom Essen"); if (!ausAlbum) inp.setAttribute("capture", "environment");
+    document.body.appendChild(inp); // ohne Platz auf der Seite wirft iOS das Feld weg, während die Kamera offen ist: Das Foto kam dann nie an (29.12.2026)
+    inp.addEventListener("change", function () { var f = inp.files && inp.files[0]; inp.remove(); if (f) fotoSpeichern(id, f); }); inp.click();
   }
-  function fotoSpeichern(id, datei) {
+  function fotoKlein(datei, fertig) {
     var url = URL.createObjectURL(datei), img = new Image();
     img.onload = function () {
-      var max = 1200, k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas");
-      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url); S.fotos[id] = c.toDataURL("image/jpeg", 0.8); save("fotos"); closeSheet(); render(); toast("Foto gespeichert");
-      if (S.recipes[id] && S.recipes[id].nochmal == null) setTimeout(function () { nochmalSheet(id); }, 400);
+      var max = 1200, k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas"), b = "";
+      try { c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); b = c.toDataURL("image/jpeg", 0.8); } catch (e) { /* unten */ } URL.revokeObjectURL(url); c.width = c.height = 1;
+      if (/^data:image\/jpeg/.test(b)) fertig(b); else toast("Das Foto ist zu groß für den Speicher");
     };
     img.onerror = function () { URL.revokeObjectURL(url); toast("Das Foto konnte nicht gelesen werden"); };
     img.src = url;
+  }
+  function fotoSpeichern(id, datei) {
+    fotoKlein(datei, function (b) {
+      if (!S.recipes[id]) return; S.fotos[id] = b; save("fotos"); closeSheet(); render(); toast("Foto gespeichert");
+      if (S.recipes[id].nochmal == null) setTimeout(function () { nochmalSheet(id); }, 400);
+    });
   }
   function nochmalSheet(id) {
     sheet('<h2>Guten Appetit!</h2><p>Würdest du „' + esc(titleOf(S.recipes[id])) + '“ nochmal kochen?</p><p class="small muted">Deine Antwort steuert die Vorschläge auf der Startseite. Ändern kannst du sie im Rezept unter „⋯“.</p>' +

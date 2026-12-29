@@ -121,7 +121,7 @@
   // „Gekocht“ und „Fertig gekocht“: ein Weg, und „Rückgängig“ holt alles zurück (Zähler, Vorrat, Woche, Kompass, gemessene Zeit)
   function gekochtEintragen(id, still) { // still: der Aufrufer zeigt selbst „Rückgängig“ (23a-vorrat-erzaehlen.js)
     var e = S.recipes[id], RF = ["cooked", "lastCooked", "kochSpur", "zeiten"], MF = ["tipp", "mahl", "planOk", "verschoben", "vermutet", "kindOk"], alt = JSON.stringify([RF.map(function (k) { return e[k]; }), MF.map(function (k) { return S.meta[k]; }), S.kompass, S.lernen && S.lernen.zeitFaktor, (S.meta.kochen || {}).id === id ? S.meta.kochen : null]);
-    e.cooked = (e.cooked || 0) + 1; e.lastCooked = Date.now(); save("recipes"); if (!UI.cook && (S.meta.kochen || {}).id === id) delete S.meta.kochen; kpKochen(id); var erg = vorratKochen(id); kindNeueRunde(id); abgezogenMerken(id, erg, JSON.parse(alt)[1]); if (erg) erg.war = JSON.parse(alt)[1];
+    e.cooked = (e.cooked || 0) + 1; e.lastCooked = Date.now(); save("recipes"); if (!UI.cook && (S.meta.kochen || {}).id === id) delete S.meta.kochen; UI.kpT = kpKochen(id) || 0; var erg = vorratKochen(id); kindNeueRunde(id); abgezogenMerken(id, erg, JSON.parse(alt)[1]); if (erg) erg.war = JSON.parse(alt)[1];
     if (still) return erg; var n = erg ? erg.namen : [];
     setTimeout(function () { toastZurueck(n.length ? "Vom Vorrat abgezogen: " + n.slice(0, 2).join(", ") + (n.length > 2 ? " +" + (n.length - 2) : "") : "Als gekocht eingetragen" + warumNichts(id, erg), function () {
       if (UI.kb && UI.kb.id === id) { UI.kb = null; closeSheet(); }
@@ -131,9 +131,9 @@
     }); }, 400); return erg;
   }
   // Merkt sich, was das letzte „Gekocht“ abgezogen hat, damit „zurücksetzen“ es am selben Tag wieder hinlegen kann
-  function abgezogenMerken(id, erg, war) {
+  function abgezogenMerken(id, erg, war, frueher) { // frueher: derselbe Kochtag, nur nachgebessert
     var nach = {}; Object.keys(erg ? erg.vorher : {}).forEach(function (k) { nach[k] = JSON.stringify(S.pantry[k]); });
-    S.meta.abgezogen = { id: id, at: S.recipes[id].lastCooked, vorher: erg ? erg.vorher : {}, nach: nach, plan: Object.keys(S.meta.planOk || {}).filter(function (k) { return !(war[2] || {})[k]; }), mahl: (war[1] || []).filter(function (m) { return m.id === id; }) }; save("meta");
+    S.meta.abgezogen = { id: id, at: S.recipes[id].lastCooked, vorher: erg ? erg.vorher : {}, nach: nach, plan: frueher ? frueher.plan : Object.keys(S.meta.planOk || {}).filter(function (k) { return !(war[2] || {})[k]; }), mahl: frueher ? frueher.mahl : (war[1] || []).filter(function (m) { return m.id === id; }) }; save("meta");
   }
   // „Gekocht“ zurücksetzen: Heute abgezogene Zutaten kommen zurück, aber nur die, an denen seitdem nichts geändert wurde. Älteres ist gegessen
   function entkochen(id) {
@@ -156,7 +156,7 @@
   function vorratKochen(id) {
     if (!fnAn("vorrat")) return; var e = S.recipes[id]; if (!e) return; if (!planGekocht(id) && vermutetWeg(id, "getippt")) return { vorher: {}, namen: [], schon: true }; // war schon vermutet und abgezogen
     var r = e.recipe, f = r.servings ? kochPortionen(id) / r.servings : 1;
-    var erg = KA.kochen(S.pantry, r.ingredients, f, NW, Date.now(), { port: kochPortionen(id), standard: Object.keys(S.pantry).length ? K.standardVorrat() : null }); save("pantry"); kochLeer(erg);
+    var erg = KA.kochen(S.pantry, r.ingredients, f, NW, Date.now(), { port: kochPortionen(id), standard: Object.keys(S.pantry).length ? K.standardVorrat() : null, alle: kpAn() }); save("pantry"); kochLeer(erg);
     return erg;
   }
   function kochLeer(erg) { Object.keys(erg.vorher).forEach(function (k) { if (S.pantry[k] && V.stufe(S.pantry[k], k, Date.now()) === "leer") verschobenMerken(k, erg.vorher[k], "koch"); }); }

@@ -2,6 +2,22 @@
  "hinweis": "Was nur in der Test-App steckt (Zweig kurzbefehl-download, noch nicht in der echten Kombüse). Jede Zeile: Beschreibung für die Leiste „Was ist neu?“ und ein Merkmal im Code, das nur in docs/test/index.html vorkommt. Wird ein Punkt veröffentlicht, Zeile löschen. Prüfung: node tools/unveroeffentlicht-test.js <main-docs>",
  "punkte": [
   {
+   "name": "Rezept anpassen: Mengen ändern, weglassen, ergänzen (Rezept, unter den Zutaten)",
+   "merkmal": "Gilt ab jetzt für dieses Rezept."
+  },
+  {
+   "name": "„Gekocht“ gilt für Vorrat und Kompass zugleich, mit gegessenen Portionen; Einträge im Kompass lassen sich antippen und ändern",
+   "merkmal": "Änderungen gehen auch in den Kompass."
+  },
+  {
+   "name": "Kompass, „Zahlen“: Tag, Woche, vier Wochen, bis zur einzelnen Zutat (unten im Kompass einschalten)",
+   "merkmal": "Nach Tag, Gericht und Zutat"
+  },
+  {
+   "name": "Gericht fotografieren (Plus, „Gericht fotografieren“)",
+   "merkmal": "Welches Gericht ist das?"
+  },
+  {
    "name": "Nach „Gekocht“: genaue Mengen prüfen, ergänzen und Gewürze antippen (Rezept, „Gekocht“)",
    "merkmal": "Schon vom Vorrat abgezogen."
   },

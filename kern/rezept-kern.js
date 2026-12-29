@@ -6346,7 +6346,7 @@
     // Teilrezepte anteilig (Jakob, 29.10.): "2 EL Soße" aus dem Abschnitt „Soße“ (der z. B. 150 g ergibt) -> nur 30/150 der Soßen-Zutaten zählen
     var basisGramm = {}, basisPortion = {}, basisName = {};
     var teilAnteil = teilrezeptAnteile(r, table, eigene);
-    (r.ingredients || []).forEach(function (i) {
+    (r.ingredients || []).forEach(function (i, nr) {
       if (i.weg) return; // durchgestrichen: zählt nicht mit
       if (i.teilrezept) return; // wird aus den Zutaten des Abschnitts gerechnet
       // Öl/Fett zum Confieren oder Frittieren wird nicht gegessen (Jakob, Runde 4 Nr. 3: Option A) – nicht mitzählen, im Rezept sagen
@@ -6359,6 +6359,7 @@
       if (g == null) { if (!i.staple && i.qty == null) noQty.push(i.name); else if (!i.staple) { unmatched.push(i.name); offen.push({ name: i.name, key: i.key, grund: "stueck", unit: i.unit || "", bls: hit.entry.name }); } return; }
       matched.push({ name: i.name, key: i.key, gramm: Math.round(g), bls: hit.entry.name, zustand: hit.state || "", eigene: !!hit.eigene,
         herkunft: hit.eigene ? (hit.entry.geprueft ? "geprüft" : hit.entry.art === "eigen" ? "eigene Angabe" : hit.entry.art === "off" ? "Open Food Facts" : "von dir zugeordnet") : "" });
+      if (opts && opts.einzeln) { var m1 = matched[matched.length - 1]; m1.nr = nr; m1.g = g; m1.n = hit.entry.n; } // für den Kompass: Anteil je Zutat
       grams += g;
       var basis = hauptBasis(i); if (basis) { basisGramm[basis.art] = (basisGramm[basis.art] || 0) + g; basisPortion[basis.art] = basis.g; basisName[basis.art] = basisName[basis.art] || i.name; }
       NUTRIENT_KEYS.forEach(function (k) {

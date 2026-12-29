@@ -2,7 +2,7 @@
  *  Grundsatz: Die App sieht nur, was hier gekocht oder eingetragen wurde. Sie sagt „kam selten vor“, nie „dir fehlt“ oder „Mangel“.
  *  Jede Regel nennt ihre Quelle. Alle Seiten gelesen am 26.12.2026 (STAND). */
 (function (root) {
-  "use strict";
+  "use strict"; var T = typeof module !== "undefined" && module.exports ? require("./teller-kern.js") : root.TellerKern;
   var STAND = "Dezember 2026", TAG = 864e5, WOCHEN4 = 28 * TAG, MIN_GERICHTE = 6;
   var DGE = "https://www.dge.de/", BZFE = "https://www.bzfe.de/", BFR = "https://www.bfr.bund.de/", QUELLEN = {
     kreis: ["DGE, Ernährungskreis", DGE + "gesunde-ernaehrung/gut-essen-und-trinken/dge-ernaehrungskreis/"],
@@ -220,7 +220,7 @@
   /** Von außen (Sicherungsdatei): nur bekannte Felder in der erwarteten Form */
   function sauber(l) {
     return (Array.isArray(l) ? l : []).filter(function (e) { return e && typeof e === "object" && e.t > 1e12 && e.t < 1e13; }).slice(-3000).map(function (e) {
-      var x = { t: +e.t, g: {} }; if (typeof e.id === "string") x.id = e.id.slice(0, 80); if (typeof e.n === "string") x.n = e.n.slice(0, 120); if (/^(frueh|mittag|abend|snack)$/.test(e.m)) x.m = e.m; if (e.k === 1) x.k = 1;
+      var x = { t: +e.t, g: {} }; if (typeof e.id === "string") x.id = e.id.slice(0, 80); if (typeof e.n === "string") x.n = e.n.slice(0, 120); if (/^(frueh|mittag|abend|snack)$/.test(e.m)) x.m = e.m; if (e.k === 1) x.k = 1; if (+e.p > 0 && +e.p <= 10 && +e.p !== 1) x.p = +e.p; if (T && e.z) x.z = T.sauber(e.z);
       Object.keys(GRUPPEN).forEach(function (k) { var v = e.g && +e.g[k]; if (v > 0 && v < 5000) x.g[k] = v; });
       if (e.w && typeof e.w === "object") { x.w = {}; ["kcal", "protein", "carbs", "fat", "fiber", "iron", "calcium", "omega3"].forEach(function (k) { var v = +e.w[k]; if (e.w[k] != null && isFinite(v) && v >= 0 && v < 1e5) x.w[k] = v; }); } return x;
     });
@@ -228,8 +228,8 @@
   /** Tabelle zum Herunterladen. Felder, die eine Tabellen-App als Formel lesen würde, bekommen ein Hochkomma */
   function tabelle(l) {
     var f = function (x) { x = String(x == null ? "" : x).replace(/[\r\n]+/g, " "); if (/^[=+\-@\t]/.test(x)) x = "'" + x; return '"' + x.replace(/"/g, '""') + '"'; }, z = function (x) { return x == null ? "" : String(x).replace(".", ","); }, mm = { frueh: "Frühstück", mittag: "Mittag", abend: "Abend", snack: "Snack" };
-    return "\ufeff" + ["Datum;Mahlzeit;Gericht;Gruppen;kcal;Eiweiß g;Kohlenhydrate g;Fett g;Ballaststoffe g;Eisen mg;Calcium mg;Omega-3 g"].concat(l.slice().sort(function (a, b) { return a.t - b.t; }).map(function (e) {
-      var d = new Date(e.t), w = e.w || {}, p = function (n) { return (n < 10 ? "0" : "") + n; }; return [p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear(), mm[e.m] || "", f(e.n), f(gruppen(e.g).map(function (k) { return GRUPPEN[k][0]; }).join(", ")), z(w.kcal), z(w.protein), z(w.carbs), z(w.fat), z(w.fiber), z(w.iron), z(w.calcium), z(w.omega3)].join(";"); })).join("\r\n") + "\r\n";
+    return "\ufeff" + ["Datum;Mahlzeit;Gericht;Gruppen;kcal;Eiweiß g;Kohlenhydrate g;Fett g;Ballaststoffe g;Eisen mg;Calcium mg;Omega-3 g;Portionen"].concat(l.slice().sort(function (a, b) { return a.t - b.t; }).map(function (e) {
+      var d = new Date(e.t), w = e.w || {}, p = function (n) { return (n < 10 ? "0" : "") + n; }; return [p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear(), mm[e.m] || "", f(e.n), f(gruppen(e.g).map(function (k) { return GRUPPEN[k][0]; }).join(", ")), z(w.kcal), z(w.protein), z(w.carbs), z(w.fat), z(w.fiber), z(w.iron), z(w.calcium), z(w.omega3), z(e.p || 1)].join(";"); })).join("\r\n") + "\r\n";
   }
   var api = { STAND: STAND, QUELLEN: QUELLEN, GRUPPEN: GRUPPEN, ZIELE: ZIELE, ZIEL: ZIEL, SCHWANGER: SCHWANGER, warnungen: warnungen, alkohol: alkohol, GAR: GAR, B12: B12, HAPPEN: HAPPEN, MIN_GERICHTE: MIN_GERICHTE, gruppeVon: gruppeVon, gramm: gramm, gruppen: gruppen, anzeige: anzeige, auswertung: auswertung, punkte: punkte, passend: passend, karte: karte, happen: happen, wissen: wissen, sauber: sauber, tabelle: tabelle, rose: rose, zielStand: zielStand, ZIEL_BLATT: ZIEL_BLATT };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.AusgewogenKern = api;
