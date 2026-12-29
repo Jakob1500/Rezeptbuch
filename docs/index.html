@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-T1znylTO6JXY8ZAynCEJtga29nXxNn4Rigt/UHyt68Q=' 'sha256-aEIEqhFkvLc3qKSOphacUUFoNFgkyeZJtS1XWaIarpc=' 'sha256-WRoOVdLpfRbofK9kwSvWJCnqSCdHCx38+xE6niGd814=' 'sha256-tUMoF4stoP9tAzUjorTw7Kxrdfzze2h8vRXogLALGoI=' 'sha256-wtURC22KhFsrmQXilRbSerLmeAUQkS2Kq659dLaXMxo=' 'sha256-9jbJ3oKGCgGO9XgB0YeG95XankFz0GrMUn2gpGKcLwg=' 'sha256-4i6yjhZfh4lfRO8Fot6aH0Pn/gMbKhR7wYzBw/WokMs=' 'sha256-ZmxdGwU0mAdVvw24Aq5KPAHYW0wCJFpUx3wGVhLfIQU=' 'sha256-hYW+TXzN4WnEdnzn091pBdTaqcuuCTLLcKe9iQfQ3/4=' 'sha256-HrSOwGe+rUNcklfKUM3M1G1DoLa5GTevLT30yP8MH1Q=' 'sha256-DKN0qG8H6G4dAiujz4xR0TkszO57+JblYr+hZXcJoj4=' 'sha256-q7tc9xmDEPJVTtbRXZ7tA57j+VQ5jkRKjFFUgB36EUQ=' 'sha256-CTfWnBBQN+Z7qK2E5zU2G4kmo/ycBeU0JwEK8Uak3Qs=' 'sha256-YQQa6Azylvuk5O5akSE3fJru7yBVI4D/AKVmNica3r4=' 'sha256-jiufG4HD8s5okMSYzodv/CfmTTQ6G2TLQUDDcySqupc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://de.openfoodfacts.org https://world.openfoodfacts.org; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-T1znylTO6JXY8ZAynCEJtga29nXxNn4Rigt/UHyt68Q=' 'sha256-aEIEqhFkvLc3qKSOphacUUFoNFgkyeZJtS1XWaIarpc=' 'sha256-WRoOVdLpfRbofK9kwSvWJCnqSCdHCx38+xE6niGd814=' 'sha256-tUMoF4stoP9tAzUjorTw7Kxrdfzze2h8vRXogLALGoI=' 'sha256-wtURC22KhFsrmQXilRbSerLmeAUQkS2Kq659dLaXMxo=' 'sha256-9jbJ3oKGCgGO9XgB0YeG95XankFz0GrMUn2gpGKcLwg=' 'sha256-4i6yjhZfh4lfRO8Fot6aH0Pn/gMbKhR7wYzBw/WokMs=' 'sha256-ZmxdGwU0mAdVvw24Aq5KPAHYW0wCJFpUx3wGVhLfIQU=' 'sha256-hYW+TXzN4WnEdnzn091pBdTaqcuuCTLLcKe9iQfQ3/4=' 'sha256-HrSOwGe+rUNcklfKUM3M1G1DoLa5GTevLT30yP8MH1Q=' 'sha256-DKN0qG8H6G4dAiujz4xR0TkszO57+JblYr+hZXcJoj4=' 'sha256-q7tc9xmDEPJVTtbRXZ7tA57j+VQ5jkRKjFFUgB36EUQ=' 'sha256-CTfWnBBQN+Z7qK2E5zU2G4kmo/ycBeU0JwEK8Uak3Qs=' 'sha256-YQQa6Azylvuk5O5akSE3fJru7yBVI4D/AKVmNica3r4=' 'sha256-aONqxLyyNymAIDzRUH5Iap8Z7G0o0efp3zmZsI3yqPw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://de.openfoodfacts.org https://world.openfoodfacts.org; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -12829,7 +12829,7 @@ root.RezeptKern = api;
   V.mitProfil(function () { V.personen(haushaltPortionen()); return [ZENTRAL, S.lernen]; });
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.113";
+  var APP_VERSION = "0.20.114";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = false;
@@ -17700,7 +17700,7 @@ root.RezeptKern = api;
   var NIVEAUS = [["einsteiger", "Einsteiger", "einfache Rezepte, mehr Hinweise"], ["geuebt", "Geübt", "koche regelmäßig"], ["profi", "Profi", "darf gern aufwendig sein"]];
   var FUNKTIONEN = [["einkauf", "Einkaufsliste", "bag", "Was dir für Rezepte fehlt"], ["vorrat", "Vorrat", "jar", "Was du zu Hause hast"], ["woche", "Wochenplan", "clock", "Was du wann kochst"], ["kompass", "Kompass", "compass", "Was in deinen Gerichten selten vorkam"]];
   var FUNKTIONEN_EXTRA = [["erzaehlen", "Einsprechen statt eintippen", "mikro", "Deine Stimme bleibt auf dem Gerät"], ["bon", "Kassenbon einlesen", "file", "Foto genügt. Bleibt auf dem Gerät"], ["barcode", "Barcode scannen", "camera", "Nur die Nummer geht an Open Food Facts"]]; var FUNKTIONEN_SPAREN = TESTPROTOKOLL ? [["sparen", "Preise vergleichen", "bag", "Aus deinen Bons. Bleibt auf dem Gerät"]] : []; /* Geldsparen noch nicht in der echten App (Jakob, 27.12.2026) */ // erst einschalten (Jakob, 24.12.); in der Test-App von Anfang an da (Jakob, 25.12.)
-  function fnAn(k) { if (k === "kompass") return kpAn(); var f = S.prefs.funktionen || {}; if (k === "bon" || k === "barcode") return (f[k] == null ? TESTPROTOKOLL : f[k] === true) && f.vorrat !== false; if (k === "erzaehlen") return f[k] !== false && f.vorrat !== false; if (k === "sparen") return TESTPROTOKOLL && f[k] !== false && f.einkauf !== false; return f[k] !== false; }
+  function fnAn(k) { if (k === "kompass") return kpAn(); var f = S.prefs.funktionen || {}; if (k === "bon" || k === "barcode" || k === "erzaehlen") return f[k] !== false && f.vorrat !== false; if (k === "sparen") return TESTPROTOKOLL && f[k] !== false && f.einkauf !== false; return f[k] !== false; }
   // Küchen-Rundgang: eigene 3D-Küche, sechs Bereiche, 54 Geräte. Beim Einrichten und unter „Ich & Haushalt“ → „Deine Küche“ (Jakob, 25.12.2026)
   var KUECHE = [
 ["Arbeitsplatte","Mixen, rühren, zerkleinern",["Pürierstab","Handrührgerät","Küchenmaschine","Standmixer","Zerkleinerer","Thermomix","Mörser","Gewürzmühle","Passiermühle"]],
@@ -18467,6 +18467,7 @@ root.RezeptKern = api;
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
+    { id: 22, version: "0.20.114", punkte: ["Kassenbon und Barcode sind jetzt von Anfang an da: im Vorrat auf die Kamera tippen."] },
     { id: 16, version: "0.20.100", punkte: ["Vorrat einsprechen: Sag, was du gekauft, gekocht oder aufgebraucht hast. Du siehst erst, was verstanden wurde.", "Deine Stimme bleibt dabei auf dem Gerät."] },
     { id: 15, version: "0.20.99", punkte: ["Kochmodus: Zuhören läuft jetzt nur auf deinem Gerät. Nichts geht an Apple oder Google.", "Bon und Barcode: Vor der ersten Aufnahme sagt dir die App, was mit dem Bild passiert."] },
     { id: 14, version: "0.20.98", punkte: ["Barcode: Die Kamera ist jetzt quer und zeigt einen Rahmen. Etwa 20 cm Abstand genügen, dann wird das Bild schärfer.", "Bon und Barcode: Nach dem Foto oder Scan schließt sich die Kamera. Solange die App arbeitet, wächst ein kleiner Sanddorn."] },
