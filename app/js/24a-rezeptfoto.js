@@ -83,6 +83,7 @@
     else if (a === "rf-pruefen") rfPruefen();
     else if (a === "rf-ok") rfSpeichern();
     else if (a === "rp-ok") rpAuswahl();
+    else if (a === "rp-alle") rpAlle(el);
     else if (a === "rf-gross") el.classList.toggle("gross");
     else if (a === "rf-original") rfOriginalSheet(el.dataset.id);
     else if (a === "rf-abbruch") { rpStopp(); UI.rfLauf = 0; if (UI.rfWorker) { UI.rfWorker.terminate(); UI.rfWorker = null; } if (UI.rf) rfPruefen(); else closeSheet(); }

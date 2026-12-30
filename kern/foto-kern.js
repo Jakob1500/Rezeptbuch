@@ -67,7 +67,7 @@
   function satz(t) { return !hatMenge(t) && t.length > 34 && (/[a-zäöüß]{3,}(en|ern|eln)\b/.test(t.replace(/^\S+ /, "")) || /[a-zäöüß]{3}\. [A-ZÄÖÜ]/.test(t)) || /^\d{1,2}[.)] ?[A-ZÄÖÜ][a-zäöüß]+/.test(t); }
   function verbinden(a, b) { return /[a-zäöüß]-$/.test(a) && /^[a-zäöüß]/.test(b) && !/^(und|oder|bis)\b/.test(b) ? a.slice(0, -1) + b : a + " " + b; }
 
-  function lesen(seiten, genau) { // genau: Lage und Text stammen aus der Datei selbst (PDF), nicht aus der Texterkennung
+  function lesen(seiten, genau) { // genau: Lage und Text stammen aus der Datei selbst (PDF), nicht aus der Texterkennung. Gern mit { breit(zeile), weg }: Spaltenkante und Zeilenabstand der ganzen Datei
     var alle = [], out = { titel: "", portionen: "", zeit: "", zutaten: [], schritte: [], tipp: "" };
     (Array.isArray(seiten) ? seiten : [seiten]).forEach(function (tsv, n) {
       var l = zeilen(tsv), koerper = mitte(l.filter(function (z) { return z.t.length > 12; }).map(function (z) { return z.h; })) || 1;
@@ -103,8 +103,8 @@
       }
       // Schritte: neue Nummer, größerer Abstand oder eine kurze letzte Zeile mit Punkt beginnt einen neuen Schritt
       var nr = z.t.match(/^(\d{1,2}) ?[.)] ?(?=[A-ZÄÖÜ])/), t = nr ? z.t.slice(nr[0].length) : z.t, letzt = sch[sch.length - 1], fertig = letzt && /[.!?:)]$/.test(letzt.t);
-      var breit = Math.max.apply(null, rest.filter(function (q) { return q.s === z.s && Math.abs(q.x - z.x) < 4 * z.h; }).map(function (q) { return q.r; })), kurz = vor && (vor.r < z.x + (breit - z.x) * 0.72 || genau && vor.s === z.s && vor.r + (z.t.split(" ")[0].length + 2) * (z.r - z.x) / Math.max(1, z.t.length) < breit), // genau: das nächste Wort hätte noch gepasst, also ein neuer Absatz
-       luft = vor && vor.s === z.s && z.y - vor.y > (wege[Math.floor(wege.length / 4)] || 1e9) * 1.17;
+      var breit = Math.max.apply(null, rest.filter(function (q) { return q.s === z.s && Math.abs(q.x - z.x) < 4 * z.h; }).map(function (q) { return q.r; }).concat(genau && genau.breit ? genau.breit(z) : 0)), kurz = vor && (vor.r < z.x + (breit - z.x) * 0.72 || genau && vor.s === z.s && vor.r + (z.t.split(" ")[0].length + 2) * (z.r - z.x) / Math.max(1, z.t.length) < breit), // genau: das nächste Wort hätte noch gepasst, also ein neuer Absatz
+       luft = vor && vor.s === z.s && z.y - vor.y > Math.min(wege[Math.floor(wege.length / 4)] || 1e9, genau && genau.weg ? genau.weg * z.h : 1e9) * 1.17;
       if (nr) sch.nr = true;
       if (!letzt || nr || !sch.nr && fertig && (kurz || luft)) sch.push({ t: t }); else letzt.t = verbinden(letzt.t, t);
       vor = z;
