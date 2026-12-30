@@ -5,35 +5,37 @@
   function rfBilder(id) { var l = []; for (var n = 1; n <= RF_MAX; n++) if (S.fotos[id + "|o" + n]) l.push(S.fotos[id + "|o" + n]); return l; }
   function rfAufraeumen() { var n = 0; Object.keys(S.fotos).forEach(function (k) { var m = k.match(/^(.*)\|o\d$/); if (m && !S.recipes[m[1]]) { delete S.fotos[k]; n++; } }); if (n) save("fotos"); }
   function rfStart(dazu) {
-    var alt = $("#rffoto"); if (alt) alt.remove(); if (dazu) rfMerken(); else UI.rf = null;
-    var i = document.createElement("input"); i.type = "file"; i.id = "rffoto"; i.accept = dazu ? "image/*" : "image/*,application/pdf,.pdf"; i.multiple = true; i.className = "sr"; i.setAttribute("aria-label", "Foto oder PDF wählen"); document.body.appendChild(i); // ohne „capture“: iPhone fragt Kamera oder Fotos
-    i.addEventListener("change", function () { var f = Array.prototype.slice.call(i.files || []); i.remove(); var pdf = f.filter(istPdf)[0]; if (pdf) rpLesen(pdf); else if (f.length) rfLesen(f, dazu); }); i.click();
+    var alt = $("#rffoto"); if (alt) alt.remove(); if (dazu) rfMerken();
+    var i = document.createElement("input"); i.type = "file"; i.id = "rffoto"; i.accept = "image/*,application/pdf,.pdf"; i.multiple = true; i.className = "sr"; i.setAttribute("aria-label", "Foto oder PDF wählen"); document.body.appendChild(i); // ohne „capture“: iPhone fragt Kamera oder Fotos
+    i.addEventListener("change", function () { var f = Array.prototype.slice.call(i.files || []); i.remove(); if (f.length) rfWahl(f, dazu); }); i.click();
   }
   function rfLesen(dateien, dazu, ausPdf) {
-    var lauf = UI.rfLauf = Date.now(), alt = dazu ? UI.rf : null, platz = RF_MAX - (alt ? alt.bilder.length : 0), l = dateien.slice(0, platz), bilder = [], tsv = [], w = null, uhr = null, erst = null;
+    var lauf = UI.rfLauf = Date.now(), alt = dazu ? UI.rf : null, platz = RF_MAX - (alt ? alt.bilder.length : 0), l = dateien.slice(0, platz), bilder = [], tsv = [], w = null, uhr = null, erst = null, offen = false, wege = ausPdf ? ["", "kopf", "kasten"] : ["", "kasten"], weg = 0;
     if (!l.length) { toast("Mehr als " + RF_MAX + " Seiten passen nicht in ein Rezept"); return; }
-    function stand(n) { var t = l.length > 1 ? "Seite " + (n + 1) + " von " + l.length + " wird gelesen …" : "Seite wird gelesen …", h = $("#rfstand"); if (h) { h.textContent = t; return; } sheet('<h2 id="rfstand" role="status">' + t + '</h2><p>Das passiert auf deinem Gerät und dauert ein paar Sekunden. Beim ersten Mal lädt die App dafür einmalig etwa 5 MB.</p><button class="btn soft" data-a="rf-abbruch">Abbrechen</button>'); }
-    function ende() { clearTimeout(uhr); if (w) w.terminate(); w = UI.rfWorker = null; }
-    function schief(t) { ende(); if (UI.rfLauf !== lauf) return; UI.rf = alt; sheet('<h2>Das hat nicht geklappt</h2><p>' + esc(t) + '</p><button class="btn accent" data-a="' + (alt ? 'rf-dazu' : 'rf-start') + '">Noch einmal</button>' + (alt ? '<button class="btn soft" data-a="rf-pruefen">Zurück zum Rezept</button>' : '') + '<button class="btn soft" data-a="close-sheet">Abbrechen</button>'); }
+    function stand(n) { var t = l.length > 1 ? "Seite " + (n + 1) + " von " + l.length + " wird gelesen …" : "Seite wird gelesen …", h = $("#rfstand"); offen = true; if (h) { h.textContent = t; return; } sheet('<h2 id="rfstand" role="status">' + t + '</h2><p>Das passiert auf deinem Gerät und dauert ein paar Sekunden. Beim ersten Mal lädt die App dafür einmalig etwa 5 MB.</p><button class="btn soft" data-a="rf-abbruch">Abbrechen</button>'); rfWacht(); }
+    function lebt() { if (UI.rfLauf === lauf && (!offen || $("#rfstand"))) return true; if (UI.rfLauf === lauf) UI.rfLauf = 0; ende(); return false; } // abgebrochen oder Fenster weggewischt
+    function ende() { clearTimeout(uhr); if (w) { w.terminate(); if (UI.rfWorker === w) UI.rfWorker = null; } w = null; }
+    function schief(t) { if (!lebt()) return; ende(); UI.rfLauf = 0; UI.rf = alt; sheet('<h2>Das hat nicht geklappt</h2><p>' + esc(t) + '</p><button class="btn accent" data-a="' + (alt ? 'rf-dazu' : 'rf-start') + '">Noch einmal</button>' + (alt ? '<button class="btn soft" data-a="rf-pruefen">Zurück zum Rezept</button>' : '') + '<button class="btn soft" data-a="close-sheet">Abbrechen</button>'); }
     function fertig() {
       var o = FotoKern.lesen(tsv);
       // Keine Zutaten gefunden: vielleicht helle Schrift auf farbigem Kasten. Dann noch einmal mit umgekehrtem Kasten; es zählt, was mehr Zutaten hat
-      if (!erst && !alt && !o.zutaten.length) { erst = o; tsv = []; seite(0); return; } if (erst && o.zutaten.length < 2) o = erst;
-      ende(); if (l.length < dateien.length) setTimeout(function () { toast("Nur die ersten " + RF_MAX + " Seiten"); }, 300); rfErgebnis(o, bilder, alt, ausPdf);
+      // Eingescannte PDF: davor noch einmal auf den Kopf gestellt
+      if (!alt && (erst ? o.zutaten.length < 2 : !o.zutaten.length) && weg + 1 < wege.length) { erst = erst || { o: o, bilder: bilder }; weg++; tsv = []; bilder = []; seite(0); return; } if (erst && o.zutaten.length < 2) { o = erst.o; bilder = erst.bilder; }
+      ende(); UI.rfLauf = 0; if (l.length < dateien.length) setTimeout(function () { toast("Nur die ersten " + RF_MAX + " Seiten"); }, 300); rfErgebnis(o, bilder, alt, ausPdf);
     }
     function seite(n) {
-      if (UI.rfLauf !== lauf) { ende(); return; } if (n >= l.length) { fertig(); return; } stand(n);
+      if (!lebt()) return; if (n >= l.length) { fertig(); return; } stand(n);
       var url = URL.createObjectURL(l[n]), img = new Image();
       img.onerror = function () { URL.revokeObjectURL(url); schief("Das Bild lässt sich nicht öffnen."); };
       img.onload = function () {
-        URL.revokeObjectURL(url); var c, k = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight)), klein = document.createElement("canvas");
-        try { klein.width = Math.round(img.naturalWidth * k); klein.height = Math.round(img.naturalHeight * k); klein.getContext("2d").drawImage(img, 0, 0, klein.width, klein.height); if (!erst) bilder.push(klein.toDataURL("image/jpeg", 0.7)); klein.width = klein.height = 1; c = bonBild(img, !!erst); } catch (e) { schief("Das Bild ist zu groß für den Speicher."); return; }
+        URL.revokeObjectURL(url); if (!lebt()) return; var c, b = img, k = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight)), klein = document.createElement("canvas");
+        try { if (wege[weg] === "kopf") b = rfDrehen(img, 2); klein.width = Math.round(img.naturalWidth * k); klein.height = Math.round(img.naturalHeight * k); klein.getContext("2d").drawImage(b, 0, 0, klein.width, klein.height); bilder.push(klein.toDataURL("image/jpeg", 0.7)); klein.width = klein.height = 1; c = bonBild(b, wege[weg] === "kasten"); if (b !== img) b.width = b.height = 1; } catch (e) { schief("Das Bild ist zu groß für den Speicher."); return; }
         img.onerror = img.onload = null; img.removeAttribute("src");
         c.toBlob(function (bl) { c.width = c.height = 1; if (!bl) { schief("Das Bild lässt sich nicht lesen."); return; } bl.arrayBuffer().then(function (buf) {
-          if (UI.rfLauf !== lauf) return; var netz = function () { schief(navigator.onLine ? "Die Texterkennung startet gerade nicht." : "Für das erste Mal braucht die App kurz Internet."); };
+          if (!lebt()) return; var netz = function () { schief(navigator.onLine ? "Die Texterkennung startet gerade nicht." : "Für das erste Mal braucht die App kurz Internet."); };
           if (!w) try { w = UI.rfWorker = new Worker(BON_ORDNER + "bon-leser.js"); } catch (e) { schief("Die Texterkennung startet auf diesem Gerät nicht."); return; }
           clearTimeout(uhr); uhr = setTimeout(function () { schief("Das Lesen dauert zu lange. Bitte mit gutem Licht noch einmal."); }, 90000); w.onerror = netz;
-          w.onmessage = function (ev) { if (UI.rfLauf !== lauf) { ende(); return; } if (ev.data.fehler) { netz(); return; } if (ev.data.tsv == null) return; tsv.push(ev.data.tsv); seite(n + 1); };
+          w.onmessage = function (ev) { if (!lebt()) return; if (ev.data.fehler) { netz(); return; } if (ev.data.tsv == null) return; tsv.push(ev.data.tsv); seite(n + 1); };
           w.postMessage({ bild: buf, psm: 3, art: "rezept" });
         }); }, "image/png");
       };
@@ -84,9 +86,10 @@
     else if (a === "rf-ok") rfSpeichern();
     else if (a === "rp-ok") rpAuswahl();
     else if (a === "rp-alle") rpAlle(el);
+    else if (a === "rp-halt") { if (UI.rp) UI.rp.halt = true; el.disabled = true; }
     else if (a === "rf-gross") el.classList.toggle("gross");
     else if (a === "rf-original") rfOriginalSheet(el.dataset.id);
-    else if (a === "rf-abbruch") { rpStopp(); UI.rfLauf = 0; if (UI.rfWorker) { UI.rfWorker.terminate(); UI.rfWorker = null; } if (UI.rf) rfPruefen(); else closeSheet(); }
+    else if (a === "rf-abbruch") { rfHalt(); if (UI.rf) rfPruefen(); else closeSheet(); }
     else if (a === "rf-stopp") { var alt = UI.rf; UI.rf = null; closeSheet(); render(); if (alt) toastZurueck("Verworfen", function () { UI.rf = alt; rfPruefen(); }); }
   }
 
