@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-HdJoM0Fa8bCO72uKXBc45eSB6IJBBQ9Q8op6lRwhBbU=' 'sha256-yFosLkV/dFA8hMSw4B8Um0MNsDhZPkZKV1eGsgKRfJY=' 'sha256-WRoOVdLpfRbofK9kwSvWJCnqSCdHCx38+xE6niGd814=' 'sha256-tUMoF4stoP9tAzUjorTw7Kxrdfzze2h8vRXogLALGoI=' 'sha256-wtURC22KhFsrmQXilRbSerLmeAUQkS2Kq659dLaXMxo=' 'sha256-9jbJ3oKGCgGO9XgB0YeG95XankFz0GrMUn2gpGKcLwg=' 'sha256-4i6yjhZfh4lfRO8Fot6aH0Pn/gMbKhR7wYzBw/WokMs=' 'sha256-ZmxdGwU0mAdVvw24Aq5KPAHYW0wCJFpUx3wGVhLfIQU=' 'sha256-hYW+TXzN4WnEdnzn091pBdTaqcuuCTLLcKe9iQfQ3/4=' 'sha256-QC4xiACbPiBTjT5dkztDUi83tzuzDtAHDRy7a+tgnXs=' 'sha256-lTmw8SUY6qcnuGQQXYBYnpE1XeFEQhnsvGsIuDpD8eI=' 'sha256-q7tc9xmDEPJVTtbRXZ7tA57j+VQ5jkRKjFFUgB36EUQ=' 'sha256-CTfWnBBQN+Z7qK2E5zU2G4kmo/ycBeU0JwEK8Uak3Qs=' 'sha256-YQQa6Azylvuk5O5akSE3fJru7yBVI4D/AKVmNica3r4=' 'sha256-JfZ/UfheOmIfQLBxOmBR9QQOqdbcJlSPb5qKi5mzyRc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://de.openfoodfacts.org https://world.openfoodfacts.org; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-HdJoM0Fa8bCO72uKXBc45eSB6IJBBQ9Q8op6lRwhBbU=' 'sha256-yFosLkV/dFA8hMSw4B8Um0MNsDhZPkZKV1eGsgKRfJY=' 'sha256-WRoOVdLpfRbofK9kwSvWJCnqSCdHCx38+xE6niGd814=' 'sha256-tUMoF4stoP9tAzUjorTw7Kxrdfzze2h8vRXogLALGoI=' 'sha256-wtURC22KhFsrmQXilRbSerLmeAUQkS2Kq659dLaXMxo=' 'sha256-9jbJ3oKGCgGO9XgB0YeG95XankFz0GrMUn2gpGKcLwg=' 'sha256-4i6yjhZfh4lfRO8Fot6aH0Pn/gMbKhR7wYzBw/WokMs=' 'sha256-ZmxdGwU0mAdVvw24Aq5KPAHYW0wCJFpUx3wGVhLfIQU=' 'sha256-hYW+TXzN4WnEdnzn091pBdTaqcuuCTLLcKe9iQfQ3/4=' 'sha256-QC4xiACbPiBTjT5dkztDUi83tzuzDtAHDRy7a+tgnXs=' 'sha256-lTmw8SUY6qcnuGQQXYBYnpE1XeFEQhnsvGsIuDpD8eI=' 'sha256-q7tc9xmDEPJVTtbRXZ7tA57j+VQ5jkRKjFFUgB36EUQ=' 'sha256-CTfWnBBQN+Z7qK2E5zU2G4kmo/ycBeU0JwEK8Uak3Qs=' 'sha256-YQQa6Azylvuk5O5akSE3fJru7yBVI4D/AKVmNica3r4=' 'sha256-DRL2MT/Wa9Kf9dqDeOV4znsXDLdcOXLk3yh0HHpyjTI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://de.openfoodfacts.org https://world.openfoodfacts.org; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -13598,7 +13598,7 @@ root.RezeptKern = api;
   V.mitProfil(function () { V.personen(haushaltPortionen()); return [ZENTRAL, S.lernen]; });
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.121";
+  var APP_VERSION = "0.20.123";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = false;
@@ -14564,7 +14564,7 @@ root.RezeptKern = api;
     zutaten: { t: "Zutaten", s: [["check", "Tippe auf den Kreis: Grün heißt, du hast es zu Hause. Es steht dann auch in deinem Vorrat.", "Hast du schon?"], ["x", "Tippe auf die Zutat selbst, um sie wegzulassen. Sie kommt dann nicht auf die Einkaufsliste. Noch einmal tippen holt sie zurück.", "Magst du nicht?"]] },
     // Mit Bild: [Symbol, Text, Titel, Bild (ILL), Knopf]. Startet nicht von selbst, sondern über coachStarten()
     teilen: { t: "Rezept aus Instagram holen", s: [
-      ["link", function () { return scLink() ? "Tippe unten auf „Kurzbefehl laden“. In der Kurzbefehle-App dann auf „Kurzbefehl hinzufügen“ tippen und zurück in die Kombüse wechseln." : "Lege den Kurzbefehl einmal in der Kurzbefehle-App an. Die Bauanleitung führt dich durch."; }, "1 · Kurzbefehl holen", "icloud", "sc"],
+      ["link", function () { return scLink() ? "Tippe unten auf „Kurzbefehl laden“. Safari öffnet sich und zeigt dir den Rest. Danach zurück in die Kombüse wechseln." : "Lege den Kurzbefehl einmal in der Kurzbefehle-App an. Die Bauanleitung führt dich durch."; }, "1 · Kurzbefehl holen", "icloud", "sc"],
       ["share", "Öffne in Instagram ein Rezept und tippe beim Beitrag auf das Teilen-Symbol (Papierflieger).", "2 · In Instagram teilen", "ig"],
       ["more", "Unten in der Reihe „Teilen über …“ antippen. Steht es nicht da, die Reihe nach links wischen.", "3 · „Teilen über …“", "igteilen"],
       ["bolt", "Im iPhone-Menü „{SC}“ wählen. Fehlt es, im Menü nach unten wischen.", "4 · „{SC}“ wählen", "sheet"],
@@ -14721,6 +14721,37 @@ root.RezeptKern = api;
       $("#safari-hier").addEventListener("click", function () { ls("kombuese-hier", "1"); weiter(); });
       if (!ls("kombuese-safari")) { ls("kombuese-safari", "1"); setTimeout(function () { location.href = u; }, 60); } // von selbst nur einmal, sonst hinge man beim Zurückkommen fest
     });
+  }
+  // ------------------------------------------------------------------ Kurzbefehl holen (Jakob, 30.12.2026: „Der Bildschirm wird weiß“)
+  // Vom Home-Bildschirm aus öffnet iOS neue Fenster in einer eingebauten Ansicht, die keine Dateien laden kann. Deshalb geht es im echten Safari weiter (kurzbefehl/index.html).
+  // „x-safari-https“ ist von Apple nicht beschrieben. Tut sich nichts, erscheint ein Fenster mit einem zweiten Weg: die Datei über das Teilen-Menü.
+  function kurzbefehlSeite() { return new URL("kurzbefehl/", location.href.split("#")[0]).href; }
+  function kurzbefehlLaden() {
+    S.meta.setupAsked = true; save("meta"); var link = scLink();
+    if (/^https:\/\/www\.icloud\.com\/shortcuts\//.test(link)) { window.open(link, "_blank", "noopener"); return; }
+    if (!(/iPhone|iPod/.test(navigator.userAgent || "") || istIpad()) || !alsApp()) { window.open(kurzbefehlSeite(), "_blank", "noopener"); return; }
+    kurzbefehlDatei(); var weg = false, merk = function () { if (document.hidden) weg = true; };
+    document.addEventListener("visibilitychange", merk);
+    var a = document.createElement("a"); a.href = kurzbefehlSeite().replace(/^http/, "x-safari-http"); document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { document.removeEventListener("visibilitychange", merk); if (!weg && !document.hidden) kurzbefehlSheet(); }, 2500);
+  }
+  var KB_DATEI = null;
+  function kurzbefehlDatei() { // vorab holen: Das Teilen-Menü darf nur direkt nach dem Tippen aufgehen
+    if (!KB_DATEI) KB_DATEI = fetch(scLink()).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (b) { return new File([b], SC_NAME + ".shortcut", { type: "application/octet-stream" }); });
+    KB_DATEI.catch(function () { KB_DATEI = null; }); return KB_DATEI;
+  }
+  function kurzbefehlSheet() {
+    if (COACH.key) { COACH.key = null; $("#coach").innerHTML = ""; }
+    sheet('<h2>Kurzbefehl holen</h2><p class="small">Hat sich Safari geöffnet? Dann tippe dort auf „Kurzbefehl laden“.</p>' +
+      '<a class="btn accent" href="' + esc(kurzbefehlSeite().replace(/^http/, "x-safari-http")) + '">In Safari öffnen</a>' +
+      '<button class="btn soft" data-a="kb-teilen">' + ic("share") + 'Als Datei sichern</button>' + erklaer("So geht’s als Datei", '<p class="small">Tippe auf „In Dateien sichern“. Öffne danach die App „Dateien“ und tippe die Datei an. Dann „Kurzbefehl hinzufügen“.</p>') +
+      '<button class="btn ghost" data-a="kb-adresse">Adresse für Safari kopieren</button>');
+  }
+  function kurzbefehlTeilen() {
+    kurzbefehlDatei().then(function (d) {
+      if (!navigator.canShare || !navigator.canShare({ files: [d] })) { toast("Das geht hier nicht. Kopiere die Adresse und öffne sie in Safari."); return; }
+      return navigator.share({ files: [d] }).catch(function (e) { if (e && e.name !== "AbortError") toast("Bitte noch einmal tippen"); });
+    }, function () { toast("Gerade kein Internet. Bitte später noch einmal."); });
   }
   // ------------------------------------------------------------------ Rezept speichern
   function addRecipe(res, extra) {
@@ -18930,7 +18961,7 @@ root.RezeptKern = api;
       '<div class="row" style="padding:0 4px;min-height:0"><span class="main small muted">Version: <b>' + SC_VERSIONEN[ver] + '</b></span><button class="btn ghost" style="width:auto;min-height:36px;padding:0" data-a="sc-wahl">Ändern</button></div>' +
       '<button class="btn soft" data-a="coach-start" data-k="teilen">' + ic("play") + 'Schritt für Schritt mit Bildern</button>' +
       (ok ? '<div class="note info"><b>Eingerichtet.</b><span>In Instagram: Teilen → „Teilen über …“ → „' + SC_NAME + '“. Dann die Kombüse öffnen und unten auf + und dann auf „Geteiltes einfügen“ tippen (iOS fragt einmal „Einsetzen erlauben?“).</span></div>' : '') +
-      (ok && !UI.showBuild ? '<button class="btn soft" data-a="show-build">Bauanleitung anzeigen</button>' : link && !UI.showBuild ? '<p class="small">1. Tippe auf „Kurzbefehl hinzufügen“ und dort auf „Kurzbefehl hinzufügen“. 2. In Instagram: Teilen → „Teilen über …“ → „' + SC_NAME + '“. 3. Beim ersten Mal fragt iOS, ob instagram.com abgerufen werden darf: „Immer erlauben“. 4. Kombüse öffnen → + → „Geteiltes einfügen“.</p><a class="btn accent" href="' + esc(link) + '" target="_blank" rel="noopener">Kurzbefehl hinzufügen</a><button class="btn ghost" data-a="show-build">Selbst bauen (Bauanleitung)</button>' :
+      (ok && !UI.showBuild ? (link ? '<button class="btn soft" data-a="kb-laden">Kurzbefehl neu laden</button>' : '') + '<button class="btn ghost" data-a="show-build">Bauanleitung anzeigen</button>' : link && !UI.showBuild ? '<p class="small">1. Tippe auf „Kurzbefehl hinzufügen“ und dann in Safari auf „Kurzbefehl laden“. 2. In Instagram: Teilen → „Teilen über …“ → „' + SC_NAME + '“. 3. Beim ersten Mal fragt iOS, ob instagram.com abgerufen werden darf: „Immer erlauben“. 4. Kombüse öffnen → + → „Geteiltes einfügen“.</p><button class="btn accent" data-a="kb-laden">Kurzbefehl hinzufügen</button><button class="btn ghost" data-a="show-build">Selbst bauen (Bauanleitung)</button>' :
       '<p class="small">Einmal in der Kurzbefehle-App anlegen (ca. ' + (komplett ? 5 : 3) + ' Minuten). Danach in Instagram: Teilen → „Teilen über …“ → „' + SC_NAME + '“, dann die Kombüse öffnen und unten auf + und dann auf „Geteiltes einfügen“ tippen.</p>' +
       '<p class="small"><b>Teil A – Beitrag holen</b></p><div class="build"><ol>' +
       '<li>Kurzbefehle-App → „+“ → oben auf den Namen → Umbenennen: <b>' + SC_NAME + '</b>.' + snip(SC_NAME) + '</li>' +
@@ -19348,6 +19379,7 @@ root.RezeptKern = api;
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
+    { id: 29, version: "0.20.123", punkte: ["„Kurzbefehl hinzufügen“ klappt jetzt auch in der App vom Home-Bildschirm: Es geht gleich in Safari weiter."] },
     { id: 28, version: "0.20.121", punkte: ["Drei neue Farbwelten: Pflaume, Blaubeere und Buttermilch. Auch die anderen haben jetzt eine passende zweite Farbe. Auswählen: „Ich & Haushalt“, „Aussehen“, „Baukasten öffnen“."] },
     { id: 26, version: "0.20.119", punkte: ["Rezepte aus PDF: auf + und „Foto oder PDF“ tippen. Auch mehrere Rezepte in einer Datei. Die PDF bleibt auf deinem Gerät."] },
     { id: 25, version: "0.20.118", punkte: ["Nachricht mit Rezept-Link bekommen? Kopieren, auf + und „Geteiltes einfügen“ tippen. Die App findet den Link selbst, auch von Blogs.", "„Geteiltes einfügen“ kann jetzt alles: Instagram, Blog-Link, Nachricht oder ganzes Rezept."] },
@@ -19448,8 +19480,8 @@ root.RezeptKern = api;
       sheet('<p class="small" style="margin:0;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--brand-text)">Neue Version</p><h2>Neuer Kurzbefehl: holt Beschreibung, Blog und Ton</h2><p class="small muted">Der alte Kurzbefehl funktioniert nicht mehr zuverlässig. Bitte einmal austauschen – dauert eine Minute.</p>' +
         '<div class="group" style="padding:16px;display:grid;gap:10px"><b>1 · Alten Kurzbefehl löschen</b><span class="small muted">In der Kurzbefehle-App lange auf den alten Kurzbefehl drücken („Ins Rezeptbuch“ oder deinen selbst gebauten „' + SC_NAME + '“) → Löschen. Das geht nur von Hand – Apple lässt Apps keine Kurzbefehle löschen.</span>' +
         '<a class="btn soft" href="shortcuts://">Kurzbefehle-App öffnen</a></div>' +
-        '<div class="group" style="padding:16px;display:grid;gap:10px"><b>2 · Neuen Kurzbefehl laden</b><span class="small muted">Er heißt „' + SC_NAME + '“ und holt Beschreibung, Blog und Ton. Tippe auf „Kurzbefehl laden“ → „Laden“ → oben auf den Pfeil (Downloads) → Datei antippen → „Kurzbefehl hinzufügen“.</span>' +
-        '<a class="btn accent" href="' + esc(link) + '" download="In die Kombüse.shortcut">Kurzbefehl laden</a>' +
+        '<div class="group" style="padding:16px;display:grid;gap:10px"><b>2 · Neuen Kurzbefehl laden</b><span class="small muted">Er heißt „' + SC_NAME + '“ und holt Beschreibung, Blog und Ton. Tippe auf „Kurzbefehl laden“. Safari zeigt dir den Rest.</span>' +
+        '<button class="btn accent" data-a="kb-laden">Kurzbefehl laden</button>' +
         (linkAndere && linkAndere !== link ? '<button class="btn ghost" data-a="wasneu-version" data-v="' + andere + '">Lieber „' + (andere === "komplett" ? "Komplett" : "Einfach") + '“</button>' : '') + '</div>' +
         '<button class="btn soft" data-a="coach-start" data-k="teilen" data-wn="1">' + ic("play") + 'So geht das Teilen – mit Bildern</button>' +
         '<p class="small muted">Die Anleitung mit Bildern findest du jederzeit unter Einstellungen → „Hilfe und Infos“.</p>' +
@@ -20185,8 +20217,11 @@ root.RezeptKern = api;
       case "coach-skip": coachFertig(true); break;
       case "coach-ring": if (COACH.key && COACH.i < GUIDES[COACH.key].s.length - 1) { COACH.i++; coachMalen(); } else coachFertig(); break;
       case "coach-adresse": copy(location.origin + location.pathname, "Kopiert – jetzt Safari öffnen und oben einsetzen"); break;
+      case "kb-laden": kurzbefehlLaden(); break;
+      case "kb-teilen": kurzbefehlTeilen(); break;
+      case "kb-adresse": copy(kurzbefehlSeite(), "Kopiert – jetzt Safari öffnen und oben einsetzen"); break;
       case "coach-sc": S.meta.setupAsked = true; save("meta");
-        if (scLink()) { try { window.open(scLink(), "_blank", "noopener"); } catch (x) { location.href = scLink(); } }
+        if (scLink()) kurzbefehlLaden();
         else { COACH.key = null; $("#coach").innerHTML = ""; UI.showBuild = true; setupSheet(); }
         break;
       case "coach-start": if (el.dataset.wn) { S.meta.wasNeu = WASNEU_VERSION; save("meta"); } coachStarten(el.dataset.k); break;
