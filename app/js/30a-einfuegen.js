@@ -23,12 +23,12 @@
   }
   function linkHolen(u) {
     var nochmal = UI.linkLief === u; UI.pasteText = ""; // schon einmal gestartet, aber noch nichts zurück
-    if (S.meta.shortcutOk && !nochmal) { toast("Der Kurzbefehl holt das Rezept …"); UI.linkLief = u; runShortcut(u); render(); return; }
+    if (S.meta.shortcutOk && !nochmal) { UI.linkLief = u; kurzbefehlWarten(u); return; }
     sheet('<h2>' + (nochmal ? "Noch nicht angekommen" : "Link erkannt") + '</h2><p class="small">' + (nochmal ? 'In der Zwischenablage liegt noch der Link. Warte auf die Meldung „fertig“ oder starte den Kurzbefehl neu.' : 'Das Rezept dahinter holt der Kurzbefehl „' + SC_NAME + '“.') + '</p>' +
       '<button class="btn accent" data-a="sc-run-link" data-t="' + esc(u) + '">' + ic("play") + 'Kurzbefehl starten</button><button class="btn" data-a="setup">Einrichten</button><button class="btn soft" data-a="close-sheet">Schließen</button>');
   }
   function importFromClipboard() {
-    var go = function (t) { if (einfuegen(t) === null) { pasteSheet("In der Zwischenablage ist kein Rezept und kein Link."); } };
+    var go = function (t) { lesenDann(t, function () { if (einfuegen(t) === null) pasteSheet("In der Zwischenablage ist kein Rezept und kein Link."); }); };
     try { navigator.clipboard.readText().then(go, function () { pasteSheet(); }); } catch (x) { pasteSheet(); }
   }
   function pasteSheet(warum) {

@@ -284,7 +284,7 @@
       case "geraet-ok": if (S.recipes[id]) { S.recipes[id].geraetOk = true; save("recipes"); render(); } break;
       case "setup": setupSheet(); render(); break;
       case "share-paste": importFromClipboard(); break;
-      case "blog-fetch": toast("Der Kurzbefehl holt die Blog-Seite …"); runShortcut(sichereUrl(el.dataset.t)); break;
+      case "blog-fetch": kurzbefehlWarten(sichereUrl(el.dataset.t)); break;
       case "kommentar":
         var kw = el.dataset.t, ku = sichereUrl(el.dataset.u); if (!ku) break;
         var oeffne = function () { try { var a2 = document.createElement("a"); a2.href = ku; a2.target = "_blank"; a2.rel = "noopener"; document.body.appendChild(a2); a2.click(); a2.remove(); } catch (x) { location.href = ku; } };
@@ -297,7 +297,7 @@
         startDraft(bIn); if (UI.draft && UI.draft.res.recipe.ingredients.length >= 2) { var bo = addRecipe(UI.draft.res, { input: bIn }); UI.draft = null; UI.tab = "rezepte"; UI.detail = bo.id; toast("Rezept vom Blog gespeichert"); } else { UI.tab = "neu"; }
         render(); break;
       case "trotzdem-speichern": var tsp = UI.keinRezept; UI.keinRezept = null; closeSheet(); if (tsp) { handleImport(tsp, "sicher"); render(); } break;
-      case "share-apply": var stx = (($("#sharetext") || {}).value || ""); if (!stx.trim()) { toast("Bitte erst etwas einfügen"); break; } closeSheet(); if (einfuegen(stx) === null) { startDraft({ caption: stx, account: "", url: "" }); UI.pasteText = stx; UI.tab = "neu"; UI.detail = null; render(); } break;
+      case "share-apply": var stx = (($("#sharetext") || {}).value || ""); if (!stx.trim()) { toast("Bitte erst etwas einfügen"); break; } closeSheet(); lesenDann(stx, function () { if (einfuegen(stx) === null) { startDraft({ caption: stx, account: "", url: "" }); UI.pasteText = stx; UI.tab = "neu"; UI.detail = null; render(); } }); break;
       case "link-holen": closeSheet(); linkHolen(sichereUrl(el.dataset.t)); break;
       case "sc-version": if (el.dataset.v === "komplett" && !komplettBereit()) break; S.prefs.kurzbefehl = el.dataset.v; save("prefs"); UI.showBuild = false; setupSheet(); break;
       case "sc-wahl": UI.scWahl = true; setupSheet(); break;
@@ -336,7 +336,7 @@
       case "wasneu-version": S.prefs.kurzbefehl = el.dataset.v; save("prefs"); closeSheet(); wasNeuPruefen(); break;
       case "export-spaeter": S.meta.exportHinweisWeg = true; save("meta"); closeSheet(); if (el.dataset.weiter) coachStarten(el.dataset.weiter); break;
       case "show-build": UI.showBuild = true; setupSheet(); break;
-      case "sc-run-link": closeSheet(); UI.pasteText = ""; UI.linkLief = el.dataset.t; runShortcut(el.dataset.t); render(); break;
+      case "sc-run-link": UI.pasteText = ""; UI.linkLief = el.dataset.t; kurzbefehlWarten(el.dataset.t); break;
       case "sc-test": closeSheet(); toast("Kurzbefehl wird mit einem Beispiel-Link gestartet …"); setTimeout(function () { runShortcut("https://www.instagram.com/p/C0Test/"); }, 400); break;
       case "protokoll-show": protokollSheet(); break;
       case "fuellen": fuellenSheet(); break;
