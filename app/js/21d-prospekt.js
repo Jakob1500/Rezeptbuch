@@ -1,6 +1,6 @@
   // ------------------------------------------------------------------ Prospekt als PDF einlesen (Jakob, 27.12.2026: „Infos von REWE: Programm als PDF herunterladen und einlesen“). Nur in der Test-App.
   // Lesen: pdf.js (Apache-2.0, app/pdf, erst beim Auswählen geladen) → kern/prospekt-pdf-kern.js. Die Datei bleibt auf dem Gerät und wird nicht gespeichert.
-  var PDF_ORDNER = "pdf/6.5.438/", PDF_MAX = { bytes: 120e6, seiten: 80, ms: 180000 };
+  var PDF_MAX = { bytes: 120e6, seiten: 80, ms: 180000 };
   function tagDe(t) { return +t.slice(8) + "." + +t.slice(5, 7) + "."; }
   function angebotZeile(x) { return '<div class="row"><span class="main"><span class="title">' + esc(PK.ladenName(x.l)) + ' · ' + eur(x.c) + '</span><span class="sub">' + esc([x.n, packText(x), x.lose ? "" : grundText(x), (x.ab ? "ab " + tagDe(x.ab) + " " : "") + "bis " + tagDe(x.bis)].filter(Boolean).join(" · ")) + '</span></span><button class="ibtn" data-a="spar-an-weg" data-x="' + esc(JSON.stringify([x.l, x.k, x.n, x.c])) + '" aria-label="Angebot ' + esc(x.n) + ' löschen">' + ic("x") + '</button></div>'; }
   SPAR_SEITEN.prospekt = function () {

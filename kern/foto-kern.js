@@ -3,7 +3,7 @@
   "use strict";
   var EINHEIT = "kg|g|mg|l|ml|cl|dl|EL|TL|Msp\\.?|Prisen?|Bund|Dosen?|Gläser|Glas|Packungen|Packung|Päckchen|Pfund|Netze?|Flaschen?|Pck\\.?|Pkg\\.?|Zehen?|Scheiben?|Stück|Stk\\.?|Becher|Tassen?|Zweige?|Stangen?|Stängel|Blätter|Blatt|Handvoll|Spritzer|Würfel|Tropfen|Schuss|cm";
   var MENGE = new RegExp("^(ca\\.? ?|etwa |gut )?(\\d+([.,/]\\d+)?|[½¼¾⅓⅔⅛]|\\d+ ?[½¼¾⅓⅔⅛])( ?[-–] ?(\\d+([.,]\\d+)?|[½¼¾⅓⅔⅛]))? ?(" + EINHEIT + ")?(?=\\s|$)");
-  var K_ZUT = /^(die |deine )?(zutaten|zutatenliste|einkaufsliste|du brauchst|das brauchst du|man nehme|ingredients)\b/i, K_ZUB = /^(die )?(zubereitung|anleitung|zubereiten|so geht|so wird|und so|arbeitsschritte|schritt für schritt|method|instructions|directions|preparation)\b(?!szeit)/i;
+  var K_ZUT = /^(die |deine )?(zutaten|zutatenliste|einkaufsliste|du brauchst|das brauchst du|man nehme|ingredients)\b/i, K_ZUB = /^(die )?(zubereitung|anleitung(en)?|zubereiten|so geht|so wird|und so|arbeitsschritte|schritt für schritt|method|instructions|directions|preparation)\b(?!szeit)/i;
   var K_TIPP = /^(tipps?|hinweis|variante|info|extra-?tipp|unser tipp)\b[:.!]?/i, PORT = /(\d{1,2})( ?[-–] ?\d{1,2})? ?(große |kleine )?(personen|person|pers\.?|portionen|portion|stücken?|stück|gläser|muffins|kekse|servings)/i, ZEIT = /(zeit|dauer)\b.*\d|\b\d+ ?(min|std|h\b|stunden)/i;
   var mitte = function (l) { var s = l.slice().sort(function (a, b) { return a - b; }); return s.length ? s[s.length >> 1] : 0; };
 

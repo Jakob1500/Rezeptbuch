@@ -3,7 +3,7 @@
   var HERKUNFT_NAME = { caption: "der Beschreibung", blog: "dem Blog", ocr: "dem Text im Video oder Bild", comment: "der Ergänzung (Kommentar/Nachricht)", speech: "dem gesprochenen Ton", translation: "der Übersetzung", manual: "deiner Eingabe" };
   function herkunftText(r, e) {
     var pv = r.provenance || {}, teile = [];
-    if (e && rfBilder(e.id).length) return e.edit ? "Von dir fotografiert und bearbeitet." : "Von dir fotografiert.";
+    if (e && rfBilder(e.id).length) return e.edit ? "Aus deinem Foto oder deiner PDF, von dir bearbeitet." : "Aus deinem Foto oder deiner PDF.";
     if (e && e.edit) return "Von dir bearbeitet.";
     [["ingredients", "Zutaten"], ["steps", "Schritte"]].forEach(function (f) { if (pv[f[0]] && HERKUNFT_NAME[pv[f[0]]]) teile.push(f[1] + " aus " + HERKUNFT_NAME[pv[f[0]]]); });
     if (r.ingredientsFromSteps) teile.push("Mengen aus den Schritten");
