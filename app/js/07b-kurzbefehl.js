@@ -13,7 +13,7 @@
   }
   var KB_DATEI = null;
   function kurzbefehlDatei() { // vorab holen: Das Teilen-Menü darf nur direkt nach dem Tippen aufgehen
-    if (!KB_DATEI) KB_DATEI = fetch(scLink()).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (b) { return new File([b], SC_NAME + ".shortcut", { type: "application/octet-stream" }); });
+    if (!KB_DATEI) KB_DATEI = fetch("kurzbefehl/In-die-Kombuese.shortcut").then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (b) { return new File([b], SC_NAME + ".shortcut", { type: "application/octet-stream" }); });
     KB_DATEI.catch(function () { KB_DATEI = null; }); return KB_DATEI;
   }
   function kurzbefehlSheet() {
