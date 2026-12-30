@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-HdJoM0Fa8bCO72uKXBc45eSB6IJBBQ9Q8op6lRwhBbU=' 'sha256-yFosLkV/dFA8hMSw4B8Um0MNsDhZPkZKV1eGsgKRfJY=' 'sha256-WRoOVdLpfRbofK9kwSvWJCnqSCdHCx38+xE6niGd814=' 'sha256-tUMoF4stoP9tAzUjorTw7Kxrdfzze2h8vRXogLALGoI=' 'sha256-wtURC22KhFsrmQXilRbSerLmeAUQkS2Kq659dLaXMxo=' 'sha256-9jbJ3oKGCgGO9XgB0YeG95XankFz0GrMUn2gpGKcLwg=' 'sha256-4i6yjhZfh4lfRO8Fot6aH0Pn/gMbKhR7wYzBw/WokMs=' 'sha256-ZmxdGwU0mAdVvw24Aq5KPAHYW0wCJFpUx3wGVhLfIQU=' 'sha256-hYW+TXzN4WnEdnzn091pBdTaqcuuCTLLcKe9iQfQ3/4=' 'sha256-QC4xiACbPiBTjT5dkztDUi83tzuzDtAHDRy7a+tgnXs=' 'sha256-lTmw8SUY6qcnuGQQXYBYnpE1XeFEQhnsvGsIuDpD8eI=' 'sha256-q7tc9xmDEPJVTtbRXZ7tA57j+VQ5jkRKjFFUgB36EUQ=' 'sha256-CTfWnBBQN+Z7qK2E5zU2G4kmo/ycBeU0JwEK8Uak3Qs=' 'sha256-YQQa6Azylvuk5O5akSE3fJru7yBVI4D/AKVmNica3r4=' 'sha256-DRL2MT/Wa9Kf9dqDeOV4znsXDLdcOXLk3yh0HHpyjTI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://de.openfoodfacts.org https://world.openfoodfacts.org; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-HdJoM0Fa8bCO72uKXBc45eSB6IJBBQ9Q8op6lRwhBbU=' 'sha256-yFosLkV/dFA8hMSw4B8Um0MNsDhZPkZKV1eGsgKRfJY=' 'sha256-WRoOVdLpfRbofK9kwSvWJCnqSCdHCx38+xE6niGd814=' 'sha256-tUMoF4stoP9tAzUjorTw7Kxrdfzze2h8vRXogLALGoI=' 'sha256-wtURC22KhFsrmQXilRbSerLmeAUQkS2Kq659dLaXMxo=' 'sha256-9jbJ3oKGCgGO9XgB0YeG95XankFz0GrMUn2gpGKcLwg=' 'sha256-4i6yjhZfh4lfRO8Fot6aH0Pn/gMbKhR7wYzBw/WokMs=' 'sha256-ZmxdGwU0mAdVvw24Aq5KPAHYW0wCJFpUx3wGVhLfIQU=' 'sha256-hYW+TXzN4WnEdnzn091pBdTaqcuuCTLLcKe9iQfQ3/4=' 'sha256-QC4xiACbPiBTjT5dkztDUi83tzuzDtAHDRy7a+tgnXs=' 'sha256-lTmw8SUY6qcnuGQQXYBYnpE1XeFEQhnsvGsIuDpD8eI=' 'sha256-q7tc9xmDEPJVTtbRXZ7tA57j+VQ5jkRKjFFUgB36EUQ=' 'sha256-CTfWnBBQN+Z7qK2E5zU2G4kmo/ycBeU0JwEK8Uak3Qs=' 'sha256-YQQa6Azylvuk5O5akSE3fJru7yBVI4D/AKVmNica3r4=' 'sha256-HPXSXKLrzKBVkSRWZDRsnngt5COqXlerY3fQ5uoFLnA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://de.openfoodfacts.org https://world.openfoodfacts.org; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -13598,7 +13598,7 @@ root.RezeptKern = api;
   V.mitProfil(function () { V.personen(haushaltPortionen()); return [ZENTRAL, S.lernen]; });
   // Nährwert-Zuordnungen: zentral geprüfte zuerst, eigene Angaben dieses Geräts gehen vor
   function Z() { return Object.assign({}, ZENTRAL.naehrwerte || {}, S.zuord); }
-  var APP_VERSION = "0.20.123";
+  var APP_VERSION = "0.20.125";
   // Testprotokoll (nur Test-App, Jakob 15.12.2026): jeder Import wird mit Rohdaten und Ergebnis gespeichert,
   // damit Claude jeden Fall 1:1 nachspielen kann. Bleibt auf dem Gerät, bis es exportiert wird.
   var TESTPROTOKOLL = false;
@@ -14730,14 +14730,33 @@ root.RezeptKern = api;
     S.meta.setupAsked = true; save("meta"); var link = scLink();
     if (/^https:\/\/www\.icloud\.com\/shortcuts\//.test(link)) { window.open(link, "_blank", "noopener"); return; }
     if (!(/iPhone|iPod/.test(navigator.userAgent || "") || istIpad()) || !alsApp()) { window.open(kurzbefehlSeite(), "_blank", "noopener"); return; }
-    kurzbefehlDatei(); var weg = false, merk = function () { if (document.hidden) weg = true; };
+    kurzbefehlDatei(); var weg = false, knopf = COACH.key ? $('#coach [data-a="coach-sc"]') : null, alt = knopf ? knopf.innerHTML : "";
+    // Bis Safari da ist, vergeht oft ein Moment: gleich nach dem Tippen etwas zeigen (Jakob, 30.12.2026)
+    if (knopf) { knopf.textContent = "Safari öffnet sich …"; knopf.disabled = true; } else ladeSheet("Safari öffnet sich …", "Dort lädst du den Kurzbefehl.", '<button class="btn soft" data-a="close-sheet">Abbrechen</button>', 2500);
+    var bild = knopf ? null : $("#layer .lade"), merk = function () {
+      if (document.hidden) { weg = true; return; } if (!weg) return; document.removeEventListener("visibilitychange", merk);
+      if (knopf) { knopf.innerHTML = alt; knopf.disabled = false; } else if (bild && bild.isConnected) kurzbefehlZurueck();
+    };
     document.addEventListener("visibilitychange", merk);
     var a = document.createElement("a"); a.href = kurzbefehlSeite().replace(/^http/, "x-safari-http"); document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { document.removeEventListener("visibilitychange", merk); if (!weg && !document.hidden) kurzbefehlSheet(); }, 2500);
+    setTimeout(function () { if (weg || document.hidden) return; document.removeEventListener("visibilitychange", merk); if (knopf || bild && bild.isConnected) kurzbefehlSheet(); }, 2500);
+  }
+  function kurzbefehlZurueck() { // aus Safari zurück: gleich der nächste Schritt
+    sheet('<h2>Hat es geklappt?</h2><p class="small">Dann hol dir jetzt dein erstes Rezept aus Instagram.</p><button class="btn accent" data-a="coach-start" data-k="teilen">' + ic("play") + 'So geht’s</button><button class="btn soft" data-a="kb-laden">Noch einmal laden</button><button class="btn ghost" data-a="close-sheet">Fertig</button>');
+  }
+  // Während der Kurzbefehl in seiner eigenen App arbeitet, wächst hier der Sanddorn. Zurück in der Kombüse liegt der nächste Knopf schon bereit
+  function kurzbefehlWarten(u) {
+    runShortcut(u); render();
+    ladeSheet("Dein Rezept wird geholt", "Warte auf die Meldung „fertig“. Mit Video dauert es länger.", '<button class="btn accent" data-a="share-paste">Geteiltes einfügen</button><button class="btn soft" data-a="close-sheet">Schließen</button>', 7000);
+  }
+  // Große Blogseiten brauchen auf dem Handy ein bis drei Sekunden: erst das Ladebild malen lassen, dann rechnen
+  function lesenDann(t, tun) {
+    var los = function () { if ($("#layer .lade")) closeSheet(true); tun(); };
+    if (t.length < 150000) { los(); return; } ladeSheet("Rezept wird gelesen …", "Einen Moment.", "", 2500); setTimeout(los, 80);
   }
   var KB_DATEI = null;
   function kurzbefehlDatei() { // vorab holen: Das Teilen-Menü darf nur direkt nach dem Tippen aufgehen
-    if (!KB_DATEI) KB_DATEI = fetch(scLink()).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (b) { return new File([b], SC_NAME + ".shortcut", { type: "application/octet-stream" }); });
+    if (!KB_DATEI) KB_DATEI = fetch("kurzbefehl/In-die-Kombuese.shortcut").then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (b) { return new File([b], SC_NAME + ".shortcut", { type: "application/octet-stream" }); });
     KB_DATEI.catch(function () { KB_DATEI = null; }); return KB_DATEI;
   }
   function kurzbefehlSheet() {
@@ -18296,6 +18315,8 @@ root.RezeptKern = api;
     var svg = $("#layer .ladebild svg"), l = UI.lade = { svg: svg, von: 0, bis: 0.9, dauer: dauer || 12000, seit: Date.now() }, an = null, x = 0;
     var bild = function (jetzt) {
       if (!svg.isConnected || UI.lade !== l) return; if (an === null) an = jetzt;
+      // Dauert es länger, wächst er nicht auf der Stelle: kurz zurück und noch einmal von vorn (Jakob, 30.12.2026)
+      if (Date.now() - l.seit > l.dauer) { l.von = 0; l.bis = 0.9; l.seit = Date.now(); }
       var ziel = l.von + (l.bis - l.von) * (1 - Math.exp(-(Date.now() - l.seit) / l.dauer * 2)); x += (ziel - x) * 0.08;
       dornMalen(svg, DORN_FERTIG * (0.12 + 0.88 * x), true); if (!ruhig.matches) svg.style.transform = "rotate(" + (1.6 * Math.sin((jetzt - an) / 700)).toFixed(2) + "deg)";
       requestAnimationFrame(bild);
@@ -19379,7 +19400,7 @@ root.RezeptKern = api;
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
-    { id: 29, version: "0.20.123", punkte: ["„Kurzbefehl hinzufügen“ klappt jetzt auch in der App vom Home-Bildschirm: Es geht gleich in Safari weiter."] },
+    { id: 30, version: "0.20.125", punkte: ["„Kurzbefehl hinzufügen“ klappt jetzt auch in der App vom Home-Bildschirm: Es geht gleich in Safari weiter.", "Während der Kurzbefehl dein Rezept holt, wächst jetzt der Sanddorn."] },
     { id: 28, version: "0.20.121", punkte: ["Drei neue Farbwelten: Pflaume, Blaubeere und Buttermilch. Auch die anderen haben jetzt eine passende zweite Farbe. Auswählen: „Ich & Haushalt“, „Aussehen“, „Baukasten öffnen“."] },
     { id: 26, version: "0.20.119", punkte: ["Rezepte aus PDF: auf + und „Foto oder PDF“ tippen. Auch mehrere Rezepte in einer Datei. Die PDF bleibt auf deinem Gerät."] },
     { id: 25, version: "0.20.118", punkte: ["Nachricht mit Rezept-Link bekommen? Kopieren, auf + und „Geteiltes einfügen“ tippen. Die App findet den Link selbst, auch von Blogs.", "„Geteiltes einfügen“ kann jetzt alles: Instagram, Blog-Link, Nachricht oder ganzes Rezept."] },
@@ -19574,12 +19595,12 @@ root.RezeptKern = api;
   }
   function linkHolen(u) {
     var nochmal = UI.linkLief === u; UI.pasteText = ""; // schon einmal gestartet, aber noch nichts zurück
-    if (S.meta.shortcutOk && !nochmal) { toast("Der Kurzbefehl holt das Rezept …"); UI.linkLief = u; runShortcut(u); render(); return; }
+    if (S.meta.shortcutOk && !nochmal) { UI.linkLief = u; kurzbefehlWarten(u); return; }
     sheet('<h2>' + (nochmal ? "Noch nicht angekommen" : "Link erkannt") + '</h2><p class="small">' + (nochmal ? 'In der Zwischenablage liegt noch der Link. Warte auf die Meldung „fertig“ oder starte den Kurzbefehl neu.' : 'Das Rezept dahinter holt der Kurzbefehl „' + SC_NAME + '“.') + '</p>' +
       '<button class="btn accent" data-a="sc-run-link" data-t="' + esc(u) + '">' + ic("play") + 'Kurzbefehl starten</button><button class="btn" data-a="setup">Einrichten</button><button class="btn soft" data-a="close-sheet">Schließen</button>');
   }
   function importFromClipboard() {
-    var go = function (t) { if (einfuegen(t) === null) { pasteSheet("In der Zwischenablage ist kein Rezept und kein Link."); } };
+    var go = function (t) { lesenDann(t, function () { if (einfuegen(t) === null) pasteSheet("In der Zwischenablage ist kein Rezept und kein Link."); }); };
     try { navigator.clipboard.readText().then(go, function () { pasteSheet(); }); } catch (x) { pasteSheet(); }
   }
   function pasteSheet(warum) {
@@ -20133,7 +20154,7 @@ root.RezeptKern = api;
       case "geraet-ok": if (S.recipes[id]) { S.recipes[id].geraetOk = true; save("recipes"); render(); } break;
       case "setup": setupSheet(); render(); break;
       case "share-paste": importFromClipboard(); break;
-      case "blog-fetch": toast("Der Kurzbefehl holt die Blog-Seite …"); runShortcut(sichereUrl(el.dataset.t)); break;
+      case "blog-fetch": kurzbefehlWarten(sichereUrl(el.dataset.t)); break;
       case "kommentar":
         var kw = el.dataset.t, ku = sichereUrl(el.dataset.u); if (!ku) break;
         var oeffne = function () { try { var a2 = document.createElement("a"); a2.href = ku; a2.target = "_blank"; a2.rel = "noopener"; document.body.appendChild(a2); a2.click(); a2.remove(); } catch (x) { location.href = ku; } };
@@ -20146,7 +20167,7 @@ root.RezeptKern = api;
         startDraft(bIn); if (UI.draft && UI.draft.res.recipe.ingredients.length >= 2) { var bo = addRecipe(UI.draft.res, { input: bIn }); UI.draft = null; UI.tab = "rezepte"; UI.detail = bo.id; toast("Rezept vom Blog gespeichert"); } else { UI.tab = "neu"; }
         render(); break;
       case "trotzdem-speichern": var tsp = UI.keinRezept; UI.keinRezept = null; closeSheet(); if (tsp) { handleImport(tsp, "sicher"); render(); } break;
-      case "share-apply": var stx = (($("#sharetext") || {}).value || ""); if (!stx.trim()) { toast("Bitte erst etwas einfügen"); break; } closeSheet(); if (einfuegen(stx) === null) { startDraft({ caption: stx, account: "", url: "" }); UI.pasteText = stx; UI.tab = "neu"; UI.detail = null; render(); } break;
+      case "share-apply": var stx = (($("#sharetext") || {}).value || ""); if (!stx.trim()) { toast("Bitte erst etwas einfügen"); break; } closeSheet(); lesenDann(stx, function () { if (einfuegen(stx) === null) { startDraft({ caption: stx, account: "", url: "" }); UI.pasteText = stx; UI.tab = "neu"; UI.detail = null; render(); } }); break;
       case "link-holen": closeSheet(); linkHolen(sichereUrl(el.dataset.t)); break;
       case "sc-version": if (el.dataset.v === "komplett" && !komplettBereit()) break; S.prefs.kurzbefehl = el.dataset.v; save("prefs"); UI.showBuild = false; setupSheet(); break;
       case "sc-wahl": UI.scWahl = true; setupSheet(); break;
@@ -20184,7 +20205,7 @@ root.RezeptKern = api;
       case "wasneu-version": S.prefs.kurzbefehl = el.dataset.v; save("prefs"); closeSheet(); wasNeuPruefen(); break;
       case "export-spaeter": S.meta.exportHinweisWeg = true; save("meta"); closeSheet(); if (el.dataset.weiter) coachStarten(el.dataset.weiter); break;
       case "show-build": UI.showBuild = true; setupSheet(); break;
-      case "sc-run-link": closeSheet(); UI.pasteText = ""; UI.linkLief = el.dataset.t; runShortcut(el.dataset.t); render(); break;
+      case "sc-run-link": UI.pasteText = ""; UI.linkLief = el.dataset.t; kurzbefehlWarten(el.dataset.t); break;
       case "sc-test": closeSheet(); toast("Kurzbefehl wird mit einem Beispiel-Link gestartet …"); setTimeout(function () { runShortcut("https://www.instagram.com/p/C0Test/"); }, 400); break;
       case "protokoll-show": protokollSheet(); break;
       case "fuellen": fuellenSheet(); break;
