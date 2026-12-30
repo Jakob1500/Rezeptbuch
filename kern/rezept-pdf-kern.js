@@ -7,71 +7,160 @@
   "use strict";
   var FK = typeof module !== "undefined" && module.exports ? require("./foto-kern.js") : root.FotoKern;
   var ZUT = /^(die |deine |für die )?(zutaten|zutatenliste|einkaufsliste|du brauchst|das brauchst du|ingredients|ingrédients|ingredientes|ingredienti|ingrediënten|ingredienser|składniki|malzemeler)\b/i, ZUB = /^(die )?(zubereitung|anleitung(en)?|zubereiten|so geht|so wird|arbeitsschritte|method|instructions|directions|preparation|préparation|preparación|preparazione|procedimento|elaboración|bereiding|przygotowanie|hazırlanışı|yapılışı)\b(?!szeit)/i;
-  var MENGE = /^(ca\.?\s*)?(\d+([.,\/]\d+)?|[½¼¾⅓⅔⅛]|\d+\s?[½¼¾⅓⅔⅛]|\d+ \d\/\d)(\s?[-–]\s?(\d+([.,\/]\d+)?|[½¼¾⅓⅔⅛]))?\s*[A-Za-zÄÖÜäöüß]{0,10}\.?$/;
+  var ZAHL = "(?:\\d+ \\d\\/\\d|\\d+([.,\\/]\\d+)?\\s?[½¼¾⅓⅔⅛]?|[½¼¾⅓⅔⅛])", EINH = "(?:kg|g|gr|mg|l|ml|cl|dl|dag|EL|TL|KL|Essl|Teel|Esslöffel|Teelöffel|Msp|Messerspitzen?|Prisen?|Bund|Bd|Dosen?|Do|Gläser|Glas|Packungen|Packung|Päckchen|Pfund|Netze?|Flaschen?|Pck|Pkg|Pkt|Zehen?|Scheiben?|Stück|Stk|St|Becher|Tassen?|Zweige?|Stangen?|Stängel|Stiele?|Blätter|Blatt|Handvoll|Spritzer|Würfel|Tropfen|Schuss|Kugeln?|Köpfe|Kopf|Knollen?|Beutel|cm|cups?|tbsps?|tsps?|oz|lbs?|pounds?|cloves?|cans?|pinch|c\\. ?à ?[sc]|cda|cdta|cucchiai[ao]?|cucchiaini?o?|tazas?|szt|łyżk[ai]|łyżeczk[ai]|adet|bardağı|kaşığı)\\.?";
+  var MENGE = new RegExp("^(?:(?:ca\\.?|etwa|je)\\s*)?" + ZAHL + "(\\s?[-–]\\s?" + ZAHL + ")?\\s*(?:" + EINH + ")?$", "i"), VAGE = /^(etwas|einige|wenig|n\. ?B\.?|nach Belieben|nach Geschmack|evtl\.?|1 Prise)$/i, FREMD = new RegExp("^" + ZAHL + "\\s*[A-Za-zÀ-ž]{1,12}\\.?$"), NURZAHL = new RegExp("^" + ZAHL + "(\\s?[-–]\\s?" + ZAHL + ")?$"), NUREINH = new RegExp("^" + EINH + "$", "i");
+  // Was nach dem Rezept kommt (Blog) und Nährwerte: gehört nicht in die Schritte
+  var ENDE = /^(das könnte (dir|dich|euch|ihnen)|auch interessant|ähnliche (rezepte|beiträge)|weitere (rezepte|beiträge)|mehr rezepte|passende rezepte|(\d+ )?(kommentare?|comments?|antworten|bewertungen)\b|(schreibe?|hinterlasse?) (einen|deinen) kommentar|leave a (reply|comment)|related (recipes|posts)|you (may|might) also like|wir verwenden cookies)/i, NAEHR = /^(nährwerte?|nährwertangaben|nährwerttabelle|nutrition( facts| information)?|valeurs nutritives|valori nutrizionali|información nutricional|voedingswaarden?)\b.{0,40}$/i;
+  var NAEHRZEILE = /(?:^|[^A-Za-zÀ-ž])(kcal|kj|kalorien|energie|brennwert|eiweiß|proteine?|fett|fettsäuren|kohlenhydrate|zucker|ballaststoffe|salz|natrium|cholesterin|calories|fat|carbs|carbohydrates|fiber|fibre|sugar|sodium|broteinheiten|BE)(?![A-Za-zÀ-ž])/i, KOPFWORT = /^((vorbereitungs|zubereitungs|gesamt|arbeits|koch|back|ruhe|koch-\/back)?-?(zeit|dauer)|vorbereitung|gesamt|portionen|personen|(total|prep|cook|active) time|servings)\s*:?$/i, KOPFWERT = /^(ca\. ?)?\d.*(min|std|stunde|hour|hr|h\b|person|portion|stück|serving)|^\d{1,2}$/i;
   // Reste ausgedruckter Webseiten
   var MUELL = /^(https?:\/\/|www\.)\S*(\s+\d+\/\d+)?$|^\d+\s*(\/|von|of)\s*\d+$|^(seite|page)\s*\d+(\s*(\/|von|of)\s*\d+)?$|^\d{1,2}[.\/]\d{1,2}[.\/]\d{2,4},?\s+\d{1,2}:\d{2}|^(drucken|print|speichern|pinnen|teilen|merken|rezept drucken|print recipe|pin recipe|jump to recipe|zum rezept( springen)?|newsletter|impressum|datenschutz|cookie|anzeige|werbung)\b.{0,20}$/i;
+  // „Zutaten verquirlen.“ am Zeilenanfang ist ein umbrochener Satz, keine Überschrift
+  function istZut(t) { return ZUT.test(t) && !/[.,;]$/.test(t) && !/^zutaten (?!für|pro|je|zum?|und|ca)[a-zäöüß]/.test(t.replace(/^Z/, "z")); }
+  function istZub(t) { return ZUB.test(t) && !/[.,;]$/.test(t); }
   function mitte(l) { var s = l.slice().sort(function (a, b) { return a - b; }); return s.length ? s[s.length >> 1] : 0; }
   function zahl(x) { return typeof x === "number" && isFinite(x); }
   /** Stücke einer Seite, y von oben. Unsichtbare Winzschrift und gedrehte Schrift fallen weg. */
   function stuecke(items, sicht) {
     var out = []; (Array.isArray(items) ? items : []).slice(0, 20000).forEach(function (i) {
+      if (i && typeof i.str === "string" && i.str && !i.str.trim() && i.width > 0 && out.length && Array.isArray(i.transform)) { var v = out[out.length - 1]; if (Math.abs(i.transform[4] - sicht[0] - v.x - v.w) < v.h && Math.abs(sicht[3] - i.transform[5] - v.y) < 0.5 * v.h) v.t += " "; return; }
       if (!i || typeof i.str !== "string" || !i.str.trim() || !Array.isArray(i.transform) || i.transform.length < 6 || !i.transform.every(zahl) || !zahl(i.width)) return;
       var t = i.transform, h = Math.sqrt(t[2] * t[2] + t[3] * t[3]); if (!(h > 2) || t[0] <= 0 || t[3] <= 0 || Math.abs(t[1]) > 0.1 * t[0]) return;
-      var s = i.str.normalize("NFC").replace(/[\ufb00-\ufb04]/g, function (x) { return x.normalize("NFKC"); }).replace(/[\u0000-\u001f\u00ad\u200b-\u200f\u202a-\u202e\u2060\ufeff\ufffd\ue000-\uf8ff]/g, "").replace(/[\u00a0\u2000-\u200a\u202f]/g, " ").slice(0, 2000); if (!s.trim()) return;
+      var s = i.str.normalize("NFC").replace(/[\ufb00-\ufb04]/g, function (x) { return x.normalize("NFKC"); }).replace(/\u00ad\s*$/, "-").replace(/[\u2010\u2011]/g, "-").replace(/\u2044/g, "/").replace(/[\u0000-\u001f\u00ad\u200b-\u200f\u202a-\u202e\u2060\ufeff\ufffd\ue000-\uf8ff]/g, "").replace(/[\u00a0\u2000-\u200a\u202f]/g, " ").slice(0, 2000); if (!s.trim()) return;
       out.push({ t: s, x: t[4] - sicht[0], y: sicht[3] - t[5], w: i.width, h: h });
-    }); return out;
+    });
+    // Bruch aus Hoch- und Tiefstellung: „1“ „/“ „2“ dicht nebeneinander
+    for (var n = 1; n + 1 < out.length; n++) { var a = out[n - 1], b = out[n], c = out[n + 1], eng = function (p, q) { return Math.abs(q.x - p.x - p.w) < 0.3 * b.h && Math.abs(q.y - p.y) < b.h; };
+      if (/^\d{1,2}$/.test(a.t) && b.t === "/" && /^\d{1,2}\s*$/.test(c.t) && (a.h < 0.9 * b.h || c.h < 0.9 * b.h) && eng(a, b) && eng(b, c)) { if (n > 1 && /\d$/.test(out[n - 2].t) && Math.abs(out[n - 2].y - b.y) < 0.3 * b.h) out[n - 2].t += " "; out.splice(n - 1, 3, { t: a.t + "/" + c.t, x: a.x, y: b.y, w: c.x + c.w - a.x, h: b.h }); } }
+    return out;
   }
   /** Stücke zu Zeilen verbinden: gleiche Grundlinie, kleine Lücke. Große Lücke = andere Spalte */
   function zeilen(st) {
     var l = []; st.sort(function (a, b) { return Math.abs(a.y - b.y) > 0.3 * Math.min(a.h, b.h) ? a.y - b.y : a.x - b.x; }).forEach(function (a) {
-      var p = null; for (var i = l.length - 1; i >= 0 && i > l.length - 60; i--) { var q = l[i], luft = a.x - q.x - q.w, g = Math.max(a.h, q.h); if (Math.abs(q.y - a.y) < 0.35 * g && luft < 0.9 * g && luft > -0.5 * g) { p = q; break; } }
+      var p = null; for (var i = l.length - 1; i >= 0 && i > l.length - 60; i--) { var q = l[i], luft = a.x - q.x - q.w, g = Math.max(a.h, q.h); if (Math.max(a.h, q.h) > 1.7 * Math.min(a.h, q.h) && /^\d{1,2}[.)]?\s*$/.test(a.h > q.h ? a.t : q.t)) continue; if (Math.abs(q.y - a.y) < 0.35 * g && luft < 0.9 * g && luft > -0.5 * g) { p = q; break; } }
       if (!p) { l.push({ t: a.t, x: a.x, y: a.y, w: a.w, h: a.h }); return; }
       if (a.x - p.x - p.w > 0.12 * a.h && !/\s$/.test(p.t) && !/^\s/.test(a.t)) p.t += " "; p.t += a.t; p.w = Math.max(p.w, a.x + a.w - p.x); if (a.t.trim().length > 2) p.h = Math.max(p.h, a.h);
     });
-    l.forEach(function (z) { z.t = z.t.replace(/\s+/g, " ").trim(); }); return l.filter(function (z) { return z.t; });
+    l.forEach(function (z) {
+      z.t = z.t.replace(/\s+/g, " ").trim().replace(/^[☐☑□■▢○●◦▪◆❏❑✓✔➤►]+ ?/, "");
+      var f = /^(.*?) ?(?:[._·…] ?){4,}(.*)$/.exec(z.t); if (f && /^[^.]*$/.test(f[2])) z.t = f[1] && f[2] && (MENGE.test(f[2]) || VAGE.test(f[2])) && !MENGE.test(f[1]) ? f[2] + " " + f[1] : (f[1] + " " + f[2]).trim(); // Punktlinie zwischen Zutat und Menge
+    }); return l.filter(function (z) { return z.t; });
   }
-  /** Mengen in eigener Spalte zur Zutat daneben */
+  /** Mengen in eigener Spalte zur Zutat daneben: links oder rechts entscheidet die ganze Spalte, nicht die einzelne Zeile */
   function mengenspalte(l) {
-    l.filter(function (z) { return MENGE.test(z.t); }).forEach(function (m) {
-      var r = l.filter(function (z) { return z !== m && !z.weg && z.x > m.x && Math.abs(z.y - m.y) < 0.5 * m.h && z.x - m.x - m.w < 9 * m.h; }).sort(function (a, b) { return a.x - b.x; })[0];
-      if (!r || r.t.length > 70 || !/^[A-Za-zÀ-žÄÖÜäöüß(]/.test(r.t)) return; r.t = m.t + " " + r.t; r.w = r.x + r.w - m.x; r.x = m.x; m.weg = true;
+    var dicht = function (a, b) { return Math.abs(a.y - b.y) < 0.5 * Math.min(a.h, b.h); }, frei = function (z) { return !z.weg && !z.menge && z.t.length <= 70 && /^[A-Za-zÀ-ž(]/.test(z.t) && !istZut(z.t) && !istZub(z.t); };
+    var neben = function (m, re) { return l.filter(function (z) { return z !== m && !z.weg && dicht(z, m) && (re ? z.x > m.x && z.x - m.x - m.w < 9 * m.h : z.x < m.x && m.x - z.x - z.w < 25 * m.h); }).sort(function (a, b) { return re ? a.x - b.x : b.x - a.x; })[0]; };
+    // „800“ mit „g“ darunter: umbrochene Mengenzelle
+    l.forEach(function (m) { if (m.weg || !NURZAHL.test(m.t)) return; var e = l.filter(function (z) { return !z.weg && NUREINH.test(z.t) && z.y - m.y > 0.6 * m.h && z.y - m.y < 1.6 * m.h && (Math.abs(z.x - m.x) < 2 || Math.abs(z.x + z.w - m.x - m.w) < 2) && !l.some(function (q) { return q !== z && /^[\d½¼¾⅓⅔⅛]/.test(q.t) && q.x < z.x && dicht(q, z); }); })[0]; if (!e) return; m.t += " " + e.t; e.weg = true; if (!l.some(function (z) { return z !== m && !z.weg && dicht(z, m) && z.x > m.x; })) m.y = (m.y + e.y) / 2; m.w = Math.max(m.x + m.w, e.x + e.w) - Math.min(m.x, e.x); m.x = Math.min(m.x, e.x); });
+    // Zahl | Einheit | Zutat
+    l.forEach(function (m) { if (m.weg || !NURZAHL.test(m.t)) return; var e = neben(m, true); if (e && NUREINH.test(e.t) && e.x - m.x - m.w < 4 * m.h) { m.t += " " + e.t; m.w = e.x + e.w - m.x; e.weg = true; } });
+    var M = l.filter(function (z) { return !z.weg && (MENGE.test(z.t) || VAGE.test(z.t) || FREMD.test(z.t)); }).sort(function (a, b) { return a.x - b.x; }), spalten = [];
+    M.forEach(function (m) { var s = spalten.filter(function (s) { return s.some(function (q) { return Math.abs(q.x - m.x) < 0.5 * m.h || Math.abs(q.x + q.w - m.x - m.w) < 0.5 * m.h; }); })[0]; if (s) s.push(m); else spalten.push([m]); });
+    spalten.forEach(function (s) {
+      var sicher = s.filter(function (m) { return MENGE.test(m.t); }), wert = function (re) { return sicher.reduce(function (n, m) { var z = neben(m, re); return n + (z && frei(z) ? (/[.;,]$|[a-zäöüß]-$/.test(z.t) || z.t.length > 45 ? 0.3 : 1) : 0); }, 0); };
+      if (!sicher.length) return; var re = wert(true), li = wert(false), rechts = re >= li;
+      if (rechts && li && re - li < 0.2 * sicher.length) { var kante = function (r) { var x = sicher.map(function (m) { return neben(m, r); }).filter(Boolean).map(function (z) { return z.x; }), k = mitte(x); return l.filter(function (z) { return !z.weg && Math.abs(z.x - k) < 2 && z.y > sicher[0].y - 400 && !sicher.some(function (m) { return dicht(m, z); }); }).length; }; if (kante(false) < kante(true)) rechts = false; }
+      if (!rechts && li < 2 && sicher.length > 1) return;
+      var nx = []; s.forEach(function (m) {
+        if (!MENGE.test(m.t) && sicher.length < 2) return; var r = neben(m, rechts);
+        if (!r) { // Menge steht mittig neben einem zweizeiligen Namen
+          var nah = l.filter(function (z) { return z !== m && frei(z) && Math.abs(z.y - m.y) < 0.95 * m.h && (rechts ? z.x > m.x && z.x - m.x - m.w < 9 * m.h : z.x < m.x && m.x - z.x - z.w < 25 * m.h) && !M.some(function (q) { return q !== m && dicht(q, z); }); }).sort(function (a, b) { return a.y - b.y; });
+          if (nah.length === 2 && nah[0].y < m.y && nah[1].y > m.y && Math.abs(nah[0].x - nah[1].x) < 2) { r = nah[0]; r.t += " " + nah[1].t; r.w = Math.max(r.w, nah[1].w); nah[1].weg = true; }
+          else if (nah.length === 1 && Math.abs(nah[0].y - m.y) < 0.7 * m.h) r = nah[0]; }
+        if (!r || !frei(r)) return;
+        if (!rechts) nx.push(r.x); r.t = m.t + " " + r.t; if (rechts) { r.w = r.x + r.w - m.x; r.x = m.x; } r.menge = true; m.weg = true;
+      });
+      // langer Name, der bis dicht an seine Menge reicht („kleine Kartoffeln 4“): gehört zur selben Spalte
+      if (nx.length > 1) l.forEach(function (z) { if (!frei(z) || !nx.some(function (x) { return Math.abs(x - z.x) < 2; }) || !s.some(function (m) { return z.x + z.w > m.x && z.x + z.w < m.x + m.w + 3 * m.h; })) return; var i = z.t.search(/\s(\d|[½¼¾⅓⅔⅛])/); if (i > 2 && MENGE.test(z.t.slice(i + 1))) { z.t = z.t.slice(i + 1) + " " + z.t.slice(0, i); z.menge = true; } });
     }); return l.filter(function (z) { return !z.weg; });
+  }
+  /** Schrittnummern neben dem Absatz (oft groß, oft tiefer als die erste Zeile) an dessen Anfang setzen */
+  function nummern(l) {
+    var N = l.filter(function (z) { return /^\d{1,2}[.)]?$/.test(z.t); }).sort(function (a, b) { return a.y - b.y; }), fertig = [];
+    N.forEach(function (n) {
+      if (parseInt(n.t, 10) !== 1 || fertig.indexOf(n) >= 0) return; var k = [n], auf = N.filter(function (q) { return Math.abs(q.x + q.w / 2 - n.x - n.w / 2) < 1.2 * n.h && Math.abs(q.h - n.h) < 0.2 * n.h && q.y > n.y; });
+      for (var i = 0; i < auf.length && parseInt(auf[i].t, 10) === k.length + 1; i++) k.push(auf[i]); if (k.length < 2) return;
+      // Spalte mit Mengen („500 g“, „1“, „3 EL“, „2“) oder mit Namen links davon: das sind keine Schrittnummern
+      if (l.some(function (z) { return !NURZAHL.test(z.t) && MENGE.test(z.t) && z.x < n.x + n.w + n.h && z.x + z.w > n.x - n.h; }) || k.filter(function (m) { return l.some(function (z) { return z.x < m.x && m.x - z.x - z.w < 25 * m.h && Math.abs(z.y - m.y) < 0.3 * m.h && /^[A-Za-zÀ-ž(]/.test(z.t); }); }).length * 2 > k.length && n.h < 1.3 * mitte(l.map(function (z) { return z.h; }))) return;
+      var ziel = k.map(function (m, i) {
+        var T = l.filter(function (z) { return N.indexOf(z) < 0 && z.x > m.x + m.w * 0.5 && z.x - m.x - m.w < 8 * m.h && z.y > (i ? k[i - 1].y : m.y - 6 * m.h) && (i + 1 === k.length || z.y - z.h < k[i + 1].y); }).sort(function (a, b) { return a.x - b.x; }); if (!T.length) return null;
+        var x = T[0].x; T = T.filter(function (z) { return z.x - x < z.h; }).sort(function (a, b) { return a.y - b.y; }); var a = T.findIndex(function (z) { return z.y > m.y - 0.85 * m.h; }); if (a < 0 || T[a].y > m.y + 1.6 * T[a].h) return null;
+        var luft = Math.min.apply(null, T.slice(1).map(function (z, q) { return z.y - T[q].y; })); // hoch bis zum Anfang des Absatzes, wenn Absätze Abstand haben
+        for (var o = a; o > 0 && T[o].y - T[o - 1].y < 1.12 * luft; o--); if (o && o < a || !i && !o) a = o; return T[a];
+      });
+      if (ziel.some(function (z, i) { return !z || ziel.indexOf(z) !== i || MENGE.test(z.t); }) || ziel.reduce(function (s, z) { return s + z.t.length; }, 0) < (n.h > 1.5 * ziel[0].h || /\D$/.test(n.t) ? 12 : 25) * k.length) return;
+      ziel.forEach(function (z, i) { z.t = (i + 1) + ". " + z.t; k[i].weg = true; fertig.push(k[i]); });
+    }); return l.filter(function (z) { return !z.weg; });
+  }
+  /** Kopfleiste: „Gesamtzeit“ mit dem Wert darunter (oder darüber) zusammenlegen */
+  function kopfleiste(l) {
+    var K = l.filter(function (z) { return KOPFWORT.test(z.t); }), such = function (k, d) { return l.filter(function (z) { var y = (z.y - k.y) * d; return !z.weg && y > 0.5 * k.h && y < 2.4 * Math.max(z.h, k.h) && KOPFWERT.test(z.t) && (Math.abs(z.x - k.x) < k.h || Math.abs(z.x + z.w / 2 - k.x - k.w / 2) < k.h); })[0]; };
+    var d = K.filter(function (k) { return such(k, 1); }).length >= K.filter(function (k) { return such(k, -1); }).length ? 1 : -1;
+    K.forEach(function (k) { var w = such(k, d); if (!w) return; k.t = k.t.replace(/\s*:$/, "") + ": " + w.t; k.w = Math.max(k.w, w.w); w.weg = true; }); return l.filter(function (z) { return !z.weg; });
+  }
+  /** Zahl der Zeilen, wenn eine durchgehende senkrechte Lücke mit je mindestens 3 Zeilen daneben da ist, sonst 0 */
+  function zweispaltig(l, h) {
+    if (l.length < 6) return 0; var s = l.slice().sort(function (a, b) { return a.x - b.x; }), e = s[0].x + s[0].w; for (var i = 1; i < s.length; i++) { if (i > 2 && s.length - i > 2 && s[i].x - e > 0.9 * h) return s.length; e = Math.max(e, s[i].x + s[i].w); } return 0;
   }
   /** Lesereihenfolge: erst an breiten waagerechten Lücken, dann an durchgehenden senkrechten Lücken teilen */
   function ordnen(l, tief) {
     if (l.length < 2 || tief > 12) return [l]; var h = mitte(l.map(function (z) { return z.h; })), s, i, best = null, ende;
     s = l.slice().sort(function (a, b) { return a.x - b.x; }); ende = s[0].x + s[0].w; for (i = 1; i < s.length; i++) { if (s[i].x - ende > 0.9 * h && (!best || s[i].x - ende > best.b)) best = { x: (s[i].x + ende) / 2, b: s[i].x - ende }; ende = Math.max(ende, s[i].x + s[i].w); }
-    if (best) { var L = l.filter(function (z) { return z.x < best.x; }), R = l.filter(function (z) { return z.x >= best.x; }); return ordnen(L, tief + 1).concat(ordnen(R, tief + 1)); }
-    s = l.slice().sort(function (a, b) { return a.y - b.y; }); ende = s[0].y; for (i = 1; i < s.length; i++) { var d = s[i].y - s[i].h - ende; if (d > 0.35 * h && (!best || d > best.b)) best = { y: s[i].y - s[i].h / 2 - d / 2, b: d }; ende = Math.max(ende, s[i].y); }
+    if (best) { var L = l.filter(function (z) { return z.x < best.x; }), R = l.filter(function (z) { return z.x >= best.x; }), tiefste = Math.max.apply(null, R.map(function (z) { return z.y; })), kopfZ = L.filter(function (z) { return (istZut(z.t) || istZub(z.t)) && z.t.length < 60 && z.y - z.h > tiefste; }).sort(function (a, b) { return a.y - b.y; })[0];
+      // Steht rechts alles über einer Überschrift der linken Seite (Kopfangabe, dritte Zutatenspalte), dort erst waagerecht teilen
+      if (kopfZ && !R.some(function (z) { return z.t.length > 28 && !z.menge && !/^(\d+(?![.)\d])|[½¼¾⅓⅔⅛])/.test(z.t); })) { var ku = l.filter(function (z) { return z.y < kopfZ.y - 0.5 * kopfZ.h; }); return ordnen(ku, tief + 1).concat(ordnen(l.filter(function (z) { return ku.indexOf(z) < 0; }), tief + 1)); }
+      // Zutaten in Spalten und darunter die Zubereitung in Spalten: an der Überschrift „Zubereitung“ teilen
+      var hz = L.filter(function (z) { return istZub(z.t) && z.t.length < 40; })[0], m = function (z) { return z.menge || /^(\d|[½¼¾⅓⅔⅛])/.test(z.t) && !/^\d{1,2}[.)] /.test(z.t); };
+      if (hz && L.some(function (z) { return istZut(z.t) && z.y < hz.y; }) && !R.some(function (z) { return istZut(z.t) || istZub(z.t); })) { var ro = R.filter(function (z) { return z.y < hz.y - 0.5 * hz.h; }), ru = R.filter(function (z) { return ro.indexOf(z) < 0; });
+        if (ro.length && ru.length && ro.filter(m).length * 2 >= ro.length && ru.filter(m).length * 2 < ru.length) return ordnen(l.filter(function (z) { return z.y < hz.y - 0.5 * hz.h; }), tief + 1).concat(ordnen(l.filter(function (z) { return z.y >= hz.y - 0.5 * hz.h; }), tief + 1)); }
+      return ordnen(L, tief + 1).concat(ordnen(R, tief + 1)); }
+    // Waagerecht: bevorzugt dort, wo der größte Teil danach sauber in Spalten zerfällt (sonst reißt eine Lücke mitten durch zwei Spalten), sonst an der größten Lücke
+    s = l.slice().sort(function (a, b) { return a.y - b.y; }); ende = s[0].y; var sp = 0; for (i = 1; i < s.length; i++) { var d = s[i].y - s[i].h - ende; if (d > 0.35 * h) { var n = Math.max(zweispaltig(s.slice(0, i), h), zweispaltig(s.slice(i), h)); if (!best || n > sp || n === sp && d > best.b) { best = { y: s[i].y - s[i].h / 2 - d / 2, b: d }; sp = n; } } ende = Math.max(ende, s[i].y); }
     if (best) { var O = l.filter(function (z) { return z.y < best.y; }), U = l.filter(function (z) { return z.y >= best.y; }); if (O.length && U.length) return ordnen(O, tief + 1).concat(ordnen(U, tief + 1)); }
     return [s];
   }
   /** Eine Seite → Zeilen in Lesereihenfolge mit Blocknummer */
-  function seite(items, sicht) { var out = []; ordnen(mengenspalte(zeilen(stuecke(items, sicht))), 0).forEach(function (b, n) { b.forEach(function (z) { z.b = n + 1; out.push(z); }); }); return out; }
+  function seite(items, sicht) { var out = []; ordnen(mengenspalte(nummern(kopfleiste(zeilen(stuecke(items, sicht))))), 0).forEach(function (b, n) { b.forEach(function (z) { z.b = n + 1; out.push(z); }); }); return out; }
   function tsv(l) { // Form der Texterkennung, damit derselbe Weg wie beim Foto gilt. Wörter liegen dicht, Spalten sind schon geklärt
     var o = []; l.forEach(function (z, n) { var x = z.x * 4, g = z.w * 4 / Math.max(1, z.t.length); z.t.split(" ").forEach(function (w) { o.push([5, 1, z.b, 1, n + 1, 1, Math.round(x), Math.round((z.y - z.h) * 4), Math.max(1, Math.round(w.length * g)), Math.round(z.h * 4), 99, w].join("\t")); x += (w.length + 1) * g; }); }); return o.join("\n");
   }
   /** Zeilen, die auf mehreren Seiten an derselben Stelle stehen (Kopf, Fuß), und Webseiten-Reste */
   function saubern(S) {
     var z = {}, k = function (a) { return Math.round(a.y / 6) + "|" + a.t.replace(/\d+/g, "#").toLowerCase(); }; S.forEach(function (l) { var da = {}; l.forEach(function (a) { var q = k(a); if (!da[q]) { da[q] = 1; z[q] = (z[q] || 0) + 1; } }); });
-    return S.map(function (l) { return l.filter(function (a) { return !MUELL.test(a.t) && !(z[k(a)] > 1 && z[k(a)] >= S.length * 0.5 && !ZUT.test(a.t) && !ZUB.test(a.t)); }); });
+    return S.map(function (l) { return l.filter(function (a) { return !MUELL.test(a.t) && !(z[k(a)] > 1 && z[k(a)] >= S.length * 0.5 && !istZut(a.t) && !istZub(a.t)); }); });
   }
   /** Rezepte trennen: Jede Zutaten-Überschrift (oder Mengenliste) mit eigenem Titel davor beginnt ein neues Rezept */
   function teilen(S) {
     var alle = []; S.forEach(function (l, n) { l.forEach(function (z) { z.s = n; alle.push(z); }); }); if (!alle.length) return [];
     var koerper = mitte(alle.filter(function (z) { return z.t.length > 12; }).map(function (z) { return z.h; })) || 1, start = [];
     alle.forEach(function (z, i) {
-      if (!ZUT.test(z.t) || z.t.length > 60) return; var u = start.length ? start[start.length - 1].z : -1, k = -1, g = 0;
-      for (var j = i - 1; j > u && i - j < 60; j--) { var a = alle[j]; if (a.h > 1.3 * koerper && a.h > z.h * 1.05 && a.h > g + 0.3 && /[A-Za-zÀ-ž]{3}/.test(a.t) && !ZUB.test(a.t)) { g = a.h; k = j; } }
+      if (!istZut(z.t) || z.t.length > 60) return; var u = start.length ? start[start.length - 1].z : -1, k = -1, g = 0;
+      for (var j = i - 1; j > u && i - j < 60; j--) { var a = alle[j]; if (a.h > 1.3 * koerper && a.h > z.h * 1.05 && a.h > g + 0.3 && /[A-Za-zÀ-ž]{3}/.test(a.t) && !istZub(a.t)) { g = a.h; k = j; } }
       if (k < 0) return; while (k > u + 1 && alle[k - 1].h > 0.9 * g && alle[k - 1].s === alle[k].s) k--; start.push({ z: i, a: k });
     });
     if (start.length < 2) return [alle]; return start.map(function (s, i) { return alle.slice(i ? s.a : 0, i + 1 < start.length ? start[i + 1].a : alle.length); });
+  }
+  /** „Schritt 1“ wird Nummer; Nährwerte und alles nach dem Rezept fallen weg */
+  function rahmen(l) {
+    var out = [], nr = "", zut = false, sch = false, aus = ""; l.forEach(function (z) {
+      if (istZut(z.t) || istZub(z.t)) { if (istZut(z.t)) zut = true; else sch = true; aus = ""; }
+      if (NAEHR.test(z.t) && zut) { aus = "n"; return; } if (zut && sch && z.t.length < 70 && ENDE.test(z.t)) aus = "e";
+      if (aus === "e") return; if (aus === "n") { if (z.t.length < 60 && (NAEHRZEILE.test(z.t) || /^(ca\. ?)?[\d.,]+ ?(g|mg|%|kcal|kj)?$|^(pro|je|per) /i.test(z.t))) return; aus = ""; }
+      var m = /^(?:schritt|step|étape|paso|passo|stap|krok|adım)\s*(\d{1,2})\s*[:.)–-]?\s*(.*)$/i.exec(z.t); if (m && !m[2]) { nr = m[1] + ". "; return; } if (m && /^[A-ZÄÖÜÀ-Ž]/.test(m[2])) z.t = m[1] + ". " + m[2]; else if (nr && /^[A-ZÄÖÜÀ-Ž]/.test(z.t)) z.t = nr + z.t; nr = "";
+      if (sch && /^(quelle|fotos?|bild|rezept von|rezept und foto)s?:/i.test(z.t) && z.t.length < 70) return; if (sch && /^(guten appetit|lasst es euch schmecken|bon app[ée]tit|enjoy|buon appetito|buen provecho|eet smakelijk|smacznego|afiyet olsun)[ .!]*$/i.test(z.t)) return; out.push(z);
+    }); return out;
+  }
+  /** „Mehl, 250 g“: Steht in der ganzen Liste die Menge hinten, kommt sie nach vorn */
+  function hintenVor(l) {
+    var a = l.findIndex(function (z) { return istZut(z.t); }); if (a < 0) return l; var e = l.findIndex(function (z, i) { return i > a && istZub(z.t); }), T = l.slice(a + 1, e < 0 ? l.length : e);
+    var teile = function (z) { var v = /^([A-Za-zÀ-ž].{1,50}?),? (etwas|nach Belieben|nach Geschmack|n\. ?B\.)$/.exec(z.t); if (v) return [v[1], v[2]]; var i = z.t.search(/(?:(?:^|\s)(?:ca\.|etwa)\s)?(?:\d|[½¼¾⅓⅔⅛])/), m = i > 2 && z.t.length < 70 && MENGE.test(z.t.slice(i).trim()) && /^[A-Za-zÀ-ž(]/.test(z.t) ? [z.t.slice(0, i).replace(/[\s,:;–-]+$/, ""), z.t.slice(i).trim()] : null; return m && m[0].length > 1 ? m : null; };
+    var H = T.filter(teile); if (H.filter(function (z) { return /\d|[½¼¾⅓⅔⅛]/.test(z.t); }).length < 3 || H.length < T.length * 0.5 || T.some(function (z) { return /^(\d|[½¼¾⅓⅔⅛])/.test(z.t) && !/^\d{1,2}[.)] /.test(z.t); })) return l;
+    H.forEach(function (z) { var m = teile(z); z.t = m[1] + " " + m[0]; }); return l;
   }
   /** seiten = [{ items, view }] → { rezepte: [{ titel, portionen, zeit, zutaten, schritte, tipp, seiten }], leer: [Seiten ohne Text] } */
   function lesen(seiten) {
     var S = seiten.map(function (p) { return seite(p.items, p.view); }), leer = []; S.forEach(function (l, n) { if (l.reduce(function (s, z) { return s + z.t.length; }, 0) < 25) leer.push(n + 1); });
     var r = teilen(saubern(S)).map(function (l) {
-      var je = {}, nr = []; l.forEach(function (z) { if (!je[z.s]) { je[z.s] = []; nr.push(z.s); } je[z.s].push(z); });
+      var je = {}, nr = []; hintenVor(rahmen(l)).forEach(function (z) { if (!je[z.s]) { je[z.s] = []; nr.push(z.s); } je[z.s].push(z); });
       var o = FK.lesen(nr.map(function (n) { return tsv(je[n]); }), true); o.seiten = nr.map(function (n) { return n + 1; }); return o;
     }); return { rezepte: r.filter(function (o) { return o.zutaten.length > 1 || o.zutaten.length && o.schritte.length; }), leer: leer };
   }
