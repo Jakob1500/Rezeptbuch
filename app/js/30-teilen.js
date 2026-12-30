@@ -173,6 +173,7 @@
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
+    { id: 28, version: "0.20.122", punkte: ["Drei neue Farbwelten: Pflaume, Blaubeere und Buttermilch. Auch die anderen haben jetzt eine passende zweite Farbe. Auswählen: „Ich & Haushalt“, „Aussehen“, „Baukasten öffnen“."] },
     { id: 27, version: "0.20.120", punkte: ["Neu unter „Ich & Haushalt“: Zyklus. Trag deine Periode ein, dann siehst du passende Rezepte. Alles bleibt auf deinem Gerät.", "Die Einführung zeigt am Ende dein ganzes Profil. Lädt etwas, wächst jetzt überall der Sanddorn."] },
     { id: 26, version: "0.20.119", punkte: ["Rezepte aus PDF: auf + und „Foto oder PDF“ tippen. Auch mehrere Rezepte in einer Datei. Die PDF bleibt auf deinem Gerät."] },
     { id: 25, version: "0.20.118", punkte: ["Nachricht mit Rezept-Link bekommen? Kopieren, auf + und „Geteiltes einfügen“ tippen. Die App findet den Link selbst, auch von Blogs.", "„Geteiltes einfügen“ kann jetzt alles: Instagram, Blog-Link, Nachricht oder ganzes Rezept."] },

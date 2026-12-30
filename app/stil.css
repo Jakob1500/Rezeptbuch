@@ -7,7 +7,7 @@
 :root {
   /* Farbwelt „Sanddorn“; die anderen Farbwelten setzt designAnwenden() */
   --bg: #F5F3EE; --surface: #FFFFFF; --surface-2: #E9E6E0; --ink: #1D1916; --muted: #645C54; --line: rgba(0,0,0,.09);
-  --accent: #A9531B; --accent-ink: #FFFFFF; --accent-soft: #F3D3B4; --brand: #A9531B; --brand-ink: #FFFFFF; --brand-text: #A9531B; --brand-soft: #F3D3B4; --auf-soft: #4A250C; --da: #2E7D4F; --hoch: #FFFFFF; --glas: rgba(255,255,255,.74); --glasrand: rgba(255,255,255,.8); --warn: #9A5B00; --warn-soft: #F7EEDC; --danger: #B3261E;
+  --accent: #A9531B; --accent-ink: #FFFFFF; --accent-soft: #C4E5D4; --brand: #A9531B; --brand-ink: #FFFFFF; --brand-text: #A9531B; --brand-soft: #C4E5D4; --auf-soft: #0C3325; --da: #2E7D4F; --hoch: #FFFFFF; --glas: rgba(255,255,255,.74); --glasrand: rgba(255,255,255,.8); --warn: #9A5B00; --warn-soft: #F7EEDC; --danger: #B3261E;
   --font-sys: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font: "Plus Jakarta Sans", var(--font-sys); --font-display: var(--font); --fw-titel: 700; --ls-titel: -0.025em;
   --r-group: 28px; --r-ctl: 24px; --r-feld: 20px; --r-klein: 18px; --r-pille: 999px; --r-fab: 28px; --r-leiste: 34px;
@@ -16,10 +16,10 @@
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #131211; --surface: #201F1D; --surface-2: #2E2C29; --ink: #F4F1EB; --muted: #ABA59B; --line: #383532;
-  --accent: #EDA06B; --accent-ink: #151412; --accent-soft: #513E30; --brand: #EDA06B; --brand-ink: #151412; --brand-text: #EDA06B; --brand-soft: #513E30; --auf-soft: #FBD9BE; --da: #6FBF8E; --hoch: #3A3734; --glas: rgba(42,40,38,.8); --glasrand: rgba(255,255,255,.12); --warn: #E3A94A; --warn-soft: #2A2113; --danger: #FF8A80; color-scheme: dark; } }
+  --accent: #EDA06B; --accent-ink: #151412; --accent-soft: #4B524D; --brand: #EDA06B; --brand-ink: #151412; --brand-text: #EDA06B; --brand-soft: #4B524D; --auf-soft: #D6EDE1; --da: #6FBF8E; --hoch: #3A3734; --glas: rgba(42,40,38,.8); --glasrand: rgba(255,255,255,.12); --warn: #E3A94A; --warn-soft: #2A2113; --danger: #FF8A80; color-scheme: dark; } }
 :root[data-theme="dark"] {
   --bg: #131211; --surface: #201F1D; --surface-2: #2E2C29; --ink: #F4F1EB; --muted: #ABA59B; --line: #383532;
-  --accent: #EDA06B; --accent-ink: #151412; --accent-soft: #513E30; --brand: #EDA06B; --brand-ink: #151412; --brand-text: #EDA06B; --brand-soft: #513E30; --auf-soft: #FBD9BE; --da: #6FBF8E; --hoch: #3A3734; --glas: rgba(42,40,38,.8); --glasrand: rgba(255,255,255,.12); --warn: #E3A94A; --warn-soft: #2A2113; --danger: #FF8A80; color-scheme: dark; }
+  --accent: #EDA06B; --accent-ink: #151412; --accent-soft: #4B524D; --brand: #EDA06B; --brand-ink: #151412; --brand-text: #EDA06B; --brand-soft: #4B524D; --auf-soft: #D6EDE1; --da: #6FBF8E; --hoch: #3A3734; --glas: rgba(42,40,38,.8); --glasrand: rgba(255,255,255,.12); --warn: #E3A94A; --warn-soft: #2A2113; --danger: #FF8A80; color-scheme: dark; }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { min-height: 100%; overscroll-behavior-y: none; }
