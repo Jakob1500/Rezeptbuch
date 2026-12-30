@@ -13,12 +13,19 @@
   }
   var BON_ORDNER = "lesen/";
   // Foto verkleinern und Schatten herausrechnen: jeder Bildpunkt im Vergleich zu seiner Umgebung
-  function bonBild(img) {
+  function bonBild(img, kasten) {
     var m = Math.min(1, 2600 / Math.max(img.naturalWidth, img.naturalHeight), Math.sqrt(4.2e6 / (img.naturalWidth * img.naturalHeight))), w = Math.round(img.naturalWidth * m), h = Math.round(img.naturalHeight * m), c = document.createElement("canvas"); c.width = w; c.height = h;
     var x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(img, 0, 0, w, h); var b = x.getImageData(0, 0, w, h), d = b.data, n = w * h, g = new Uint8Array(n), S1 = new Float64Array((w + 1) * (h + 1)), i, y, q;
     for (i = 0; i < n; i++) g[i] = (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8;
     for (y = 0; y < h; y++) { var z = 0; for (i = 0; i < w; i++) { z += g[y * w + i]; S1[(y + 1) * (w + 1) + i + 1] = S1[y * (w + 1) + i + 1] + z; } }
     var R = Math.max(12, Math.round(w / 45));
+    // Kochbuch: helle Schrift auf farbigem Kasten wird umgekehrt, sonst verschwindet sie beim Aufhellen
+    if (kasten) {
+      var H = new Uint32Array(256), sum = 0, hell = 255; for (i = 0; i < n; i++) H[g[i]]++; while (hell > 0 && (sum += H[hell]) < n * 0.1) hell--;
+      var B = R * 2, um = new Uint8Array(n); for (y = 0; y < h; y++) { var a0 = Math.max(0, y - B), a1 = Math.min(h, y + B + 1); for (i = 0; i < w; i++) { var b0 = Math.max(0, i - B), b1 = Math.min(w, i + B + 1), mt = (S1[a1 * (w + 1) + b1] - S1[a0 * (w + 1) + b1] - S1[a1 * (w + 1) + b0] + S1[a0 * (w + 1) + b0]) / ((a1 - a0) * (b1 - b0)); if (mt < hell * 0.68) um[y * w + i] = Math.max(1, Math.min(255, Math.round(mt))); } }
+      for (i = 0; i < n; i++) if (um[i]) g[i] = Math.max(20, Math.min(235, 235 - Math.max(0, g[i] - um[i]) * 235 / Math.max(30, hell - um[i])));
+      for (y = 0; y < h; y++) { z = 0; for (i = 0; i < w; i++) { z += g[y * w + i]; S1[(y + 1) * (w + 1) + i + 1] = S1[y * (w + 1) + i + 1] + z; } }
+    }
     for (y = 0; y < h; y++) { var y0 = Math.max(0, y - R), y1 = Math.min(h, y + R + 1); for (i = 0; i < w; i++) { var x0 = Math.max(0, i - R), x1 = Math.min(w, i + R + 1), mw = (S1[y1 * (w + 1) + x1] - S1[y0 * (w + 1) + x1] - S1[y1 * (w + 1) + x0] + S1[y0 * (w + 1) + x0]) / ((y1 - y0) * (x1 - x0)); q = (y * w + i) * 4; var v = 235 * Math.min(1, (g[y * w + i] + 6) / Math.max(40, mw)); v = v > 215 ? 255 : v < 90 ? 0 : (v - 90) * 2.04; d[q] = d[q + 1] = d[q + 2] = v; d[q + 3] = 255; } }
     x.putImageData(b, 0, 0); return c;
   }

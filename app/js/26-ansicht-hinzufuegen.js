@@ -6,7 +6,7 @@
       var r = d.res.recipe, c = d.res.completeness, like = d.like;
       preview = '<section class="sec"><div class="sec-head"><h2>Erkannt</h2><span class="small muted num">' + c.score + ' % vollständig</span></div>' +
         '<div class="progress" aria-hidden="true"><i style="width:' + c.score + '%"></i></div>' +
-        (like && !like.recipe ? '<div class="note">Das sieht nicht nach einem Rezept aus. Du kannst es trotzdem speichern.</div>' : '') +
+        (like && !like.recipe ? '<div class="note">' + (fremdName(r, UI.draft.text) ? 'Das ist auf ' + fremdName(r, UI.draft.text) + '. Diese Sprache versteht die App noch nicht.' : 'Das sieht nicht nach einem Rezept aus.') + ' Du kannst es trotzdem speichern.</div>' : '') +
         (S.meta.lastImport && Date.now() - S.meta.lastImport.at < 600000 && !r.ingredients.length ? '<p class="small muted" style="padding-inline:4px">Empfangen vom Kurzbefehl: Link ' + S.meta.lastImport.u + ' · Text ' + S.meta.lastImport.t + ' · Übersetzung ' + S.meta.lastImport.d + ' Zeichen</p>' : '') +
         '<div class="field"><label for="dtitle">Titel</label><input class="input" id="dtitle" value="' + esc(r.title) + '"></div>' +
         (r.titleOriginal && r.titleOriginal !== r.title ? '<p class="small muted" style="padding-inline:4px">Original: ' + esc(r.titleOriginal) + '</p>' : '') +

@@ -13,7 +13,7 @@ const blogSeite = b => `<html><head><title>${b.titel}</title>${b.ld ? `<script t
 function pruefen(f, S) {
   const m = [], s = f.soll, url = "https://www.instagram.com/reel/TEST/";
   if (s.mehrere) { const x = K.mehrereRezepte(f.text); if ((x ? x.teile.length : 1) !== s.mehrere) m.push("Rezepte " + (x ? x.teile.length : 1) + " statt " + s.mehrere); return m; }
-  const ein = { caption: f.text, transcript: f.ton || "", url, account: "testkueche" }; if (f.blog) { ein.blogHtml = blogSeite(f.blog); ein.blogUrl = f.blog.url; }
+  const ein = { caption: f.text, transcript: f.ton || "", ocrText: f.ocr || "", commentText: f.kommentar || "", url, account: "testkueche" }; if (f.blog) { ein.blogHtml = blogSeite(f.blog); ein.blogUrl = f.blog.url; }
   const res = K.analyse(ein), r = res.recipe;
   if (zeige !== null) console.log(r.title, "| Portionen", r.servings, "| Zeit", r.timeTotal, "|", r.labels.filter(l => l.gruppe === "Ernährung").map(l => l.label).join(", "), "\n  " + r.ingredients.map(i => [i.qty, i.qtyMax, i.unit, i.name, i.note && "(" + i.note + ")", i.group && "[" + i.group + "]"].filter(x => x != null && x !== "").join(" ")).join(" ; ") + "\n  - " + r.steps.join("\n  - "));
   if (s.keins) { if (r.ingredients.length || r.steps.length) if (K.recipeLikelihood(res, f.text, url).recipe) m.push("Rezept erkannt: " + r.title); return m; }

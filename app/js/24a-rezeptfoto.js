@@ -10,19 +10,24 @@
     i.addEventListener("change", function () { var f = Array.prototype.slice.call(i.files || []); i.remove(); if (f.length) rfLesen(f, dazu); }); i.click();
   }
   function rfLesen(dateien, dazu) {
-    var lauf = UI.rfLauf = Date.now(), alt = dazu ? UI.rf : null, platz = RF_MAX - (alt ? alt.bilder.length : 0), l = dateien.slice(0, platz), bilder = [], tsv = [], w = null, uhr = null;
+    var lauf = UI.rfLauf = Date.now(), alt = dazu ? UI.rf : null, platz = RF_MAX - (alt ? alt.bilder.length : 0), l = dateien.slice(0, platz), bilder = [], tsv = [], w = null, uhr = null, erst = null;
     if (!l.length) { toast("Mehr als " + RF_MAX + " Seiten passen nicht in ein Rezept"); return; }
     function stand(n) { var t = l.length > 1 ? "Seite " + (n + 1) + " von " + l.length + " wird gelesen …" : "Seite wird gelesen …", h = $("#rfstand"); if (h) { h.textContent = t; return; } sheet('<h2 id="rfstand" role="status">' + t + '</h2><p>Das passiert auf deinem Gerät und dauert ein paar Sekunden. Beim ersten Mal lädt die App dafür einmalig etwa 5 MB.</p><button class="btn soft" data-a="rf-abbruch">Abbrechen</button>'); }
     function ende() { clearTimeout(uhr); if (w) w.terminate(); w = UI.rfWorker = null; }
     function schief(t) { ende(); if (UI.rfLauf !== lauf) return; UI.rf = alt; sheet('<h2>Das hat nicht geklappt</h2><p>' + esc(t) + '</p><button class="btn accent" data-a="' + (alt ? 'rf-dazu' : 'rf-start') + '">Noch einmal</button>' + (alt ? '<button class="btn soft" data-a="rf-pruefen">Zurück zum Rezept</button>' : '') + '<button class="btn soft" data-a="close-sheet">Abbrechen</button>'); }
-    function fertig() { ende(); if (l.length < dateien.length) setTimeout(function () { toast("Nur die ersten " + RF_MAX + " Seiten"); }, 300); rfErgebnis(FotoKern.lesen(tsv), bilder, alt); }
+    function fertig() {
+      var o = FotoKern.lesen(tsv);
+      // Keine Zutaten gefunden: vielleicht helle Schrift auf farbigem Kasten. Dann noch einmal mit umgekehrtem Kasten; es zählt, was mehr Zutaten hat
+      if (!erst && !alt && !o.zutaten.length) { erst = o; tsv = []; seite(0); return; } if (erst && o.zutaten.length < 2) o = erst;
+      ende(); if (l.length < dateien.length) setTimeout(function () { toast("Nur die ersten " + RF_MAX + " Seiten"); }, 300); rfErgebnis(o, bilder, alt);
+    }
     function seite(n) {
       if (UI.rfLauf !== lauf) { ende(); return; } if (n >= l.length) { fertig(); return; } stand(n);
       var url = URL.createObjectURL(l[n]), img = new Image();
       img.onerror = function () { URL.revokeObjectURL(url); schief("Das Bild lässt sich nicht öffnen."); };
       img.onload = function () {
         URL.revokeObjectURL(url); var c, k = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight)), klein = document.createElement("canvas");
-        try { klein.width = Math.round(img.naturalWidth * k); klein.height = Math.round(img.naturalHeight * k); klein.getContext("2d").drawImage(img, 0, 0, klein.width, klein.height); bilder.push(klein.toDataURL("image/jpeg", 0.7)); klein.width = klein.height = 1; c = bonBild(img); } catch (e) { schief("Das Bild ist zu groß für den Speicher."); return; }
+        try { klein.width = Math.round(img.naturalWidth * k); klein.height = Math.round(img.naturalHeight * k); klein.getContext("2d").drawImage(img, 0, 0, klein.width, klein.height); if (!erst) bilder.push(klein.toDataURL("image/jpeg", 0.7)); klein.width = klein.height = 1; c = bonBild(img, !!erst); } catch (e) { schief("Das Bild ist zu groß für den Speicher."); return; }
         img.onerror = img.onload = null; img.removeAttribute("src");
         c.toBlob(function (bl) { c.width = c.height = 1; if (!bl) { schief("Das Bild lässt sich nicht lesen."); return; } bl.arrayBuffer().then(function (buf) {
           if (UI.rfLauf !== lauf) return; var netz = function () { schief(navigator.onLine ? "Die Texterkennung startet gerade nicht." : "Für das erste Mal braucht die App kurz Internet."); };
@@ -46,6 +51,7 @@
   function rfPruefen() {
     var o = UI.rf; if (!o) return;
     sheet('<h2>' + (o.leer ? 'Kaum Text erkannt' : 'Stimmt das so?') + '</h2><p class="small muted">' + (o.leer ? 'Gedruckte Schrift klappt am besten, bei gutem Licht und gerade von oben. Handschrift kann die App nicht lesen: Tippe das Rezept hier vom Foto ab, das Foto bleibt dabei.' : 'Vergleiche kurz mit dem Foto, vor allem die Mengen. Alles lässt sich hier ändern.') + '</p>' + rfFotos(o.bilder, "Fotografiertes Rezept") +
+      (!o.leer && !o.zutaten ? '<div class="note"><b>Keine Zutaten gefunden</b><span>Trage sie hier vom Foto ein oder fotografiere die Liste einzeln.</span></div>' : '') +
       (o.unklar.length ? '<div class="note"><b>Bitte nachsehen</b><span>Hier war die Menge schwer zu lesen:</span><ul class="tippliste">' + o.unklar.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join("") + '</ul></div>' : '') +
       '<div class="field"><label for="rf-titel">Titel</label><input class="input" id="rf-titel" value="' + esc(o.titel) + '" maxlength="120" autocomplete="off"></div><div class="field"><label for="rf-portionen">Für wie viele?</label><input class="input" id="rf-portionen" value="' + esc(o.portionen) + '" placeholder="z. B. 4 Personen" maxlength="40" autocomplete="off"></div>' +
       '<div class="field"><label for="rf-zutaten">Zutaten (eine pro Zeile)</label><textarea class="input" id="rf-zutaten" rows="' + Math.max(5, Math.min(12, o.zutaten.split("\n").length + 1)) + '">' + esc(o.zutaten) + '</textarea></div><div class="field"><label for="rf-schritte">Schritte (einer pro Zeile)</label><textarea class="input" id="rf-schritte" rows="9">' + esc(o.schritte) + '</textarea></div>' +

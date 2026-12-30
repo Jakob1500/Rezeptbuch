@@ -4,7 +4,10 @@
   var LANG_NAME = { en: "Englisch", nl: "Niederländisch", fr: "Französisch", es: "Spanisch" };
   var UEB_SPRACHEN = { en: 1, nl: 1, fr: 1, es: 1 }; // Englisch → Deutsch direkt; die anderen über Englisch (z. B. nl→en→de, das Modell wird erst beim ersten Rezept dieser Sprache geladen)
   var UEB = { laden: null, laeuft: false, fertig: 0, gesamt: 0, versucht: {} };
-  function titleForeign(r, e) { return !!(r && !r.titleTranslated && !(e && e.userTitle) && K.isEnglishTitle(r.title)); }
+  // Sprachen ohne Übersetzer: ehrlich beim Namen nennen statt durch das englische Modell schicken
+  var FREMD_NAME = { it: "Italienisch", pl: "Polnisch", tr: "Türkisch" };
+  function fremdName(r, text) { return FREMD_NAME[r.fremd] || K.fremdSprache(r.steps.concat(r.ingredients.map(function (i) { return i.raw || i.name; }), text || "").join(" ")); }
+  function titleForeign(r, e) { return !!(r && !FREMD_NAME[r.fremd] && !r.titleTranslated && !(e && e.userTitle) && K.isEnglishTitle(r.title)); }
   function foreignLang(r, e) {
     var l = K.detectLang(r);
     if (r.steps.length && !r.stepsTranslated && LANG_NAME[l]) return l;
@@ -70,7 +73,7 @@
     var r = e.recipe, lang = foreignLang(r, e) || "en";
     var titel = titleForeign(r, e) ? r.title : (!r.titleTranslated && r.titleOriginal && !/[äöüß]/i.test(titleOf(e)) && K.isEnglishTitle(r.titleOriginal) ? r.titleOriginal : "");
     if (lang !== "en" && !titel && !r.titleTranslated && !e.userTitle && r.title && !/[äöüß]/i.test(r.title) && !r.titleFromIngredients && /\s/.test(r.title.trim())) titel = r.title; // ein Wort („Zuurkoolsoep“) bleibt: das kleine Modell lässt dort Teile weg // niederländischer Titel (aus Zutaten gebaute Titel sind schon deutsch)
-    var steps = r.stepsTranslated ? [] : r.steps.slice(), rom = lang === "fr" || lang === "es"; // Französisch, Spanisch: nur die Zutaten, die das Wörterbuch nicht kennt
+    var steps = r.stepsTranslated || FREMD_NAME[r.fremd] ? [] : r.steps.slice(), rom = lang === "fr" || lang === "es"; // Französisch, Spanisch: nur die Zutaten, die das Wörterbuch nicht kennt
     // Niederländisch: auch die Zutatenzeilen übersetzen (für Englisch gibt es dafür das Wörterbuch im Kern)
     // (Zeilen, die das Wörterbuch im Kern schon übersetzt hat, bleiben wie sie sind – das ist verlässlicher als das kleine Modell)
     var zutaten = lang === "nl" && !r.ingredientsTranslated ? r.ingredients.map(function (i) { return i.nameOriginal ? "" : (i.raw || i.name || ""); }) : [];
