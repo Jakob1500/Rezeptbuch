@@ -1568,7 +1568,7 @@
     [/\bone[- ](half|third|fourth|quarter)\b(?=[ \t]+(?:of |an? |cup|pint|pound|tea|table|stick|quart|ounce))(?:[ \t]+(?:of )?an?\b)?/gi, function (_, a) { return { half: "1/2", third: "1/3", fourth: "1/4", quarter: "1/4" }[lower(a)]; }],
     [/(?:\b(\d+|eine?n?)[ \t]+)?\b(dreiviertel|viertel)[ ]?(pfund|liter)\b/gi, function (_, n, v, w) { return (STK_WORT[lower(n || "ein")] || +n) * (/^d/i.test(v) ? 3 : 1) * (/^p/i.test(w) ? 125 : 250) + (/^p/i.test(w) ? " g" : " ml"); }],
     [/(?<![\d.,\/][ \t]?)(?:\bein halbes|½|1\/2) (?:pfund|pfd\.?)(?![a-zäöüß])/gi, "250 g"],
-    [/(?<![A-Za-zÄÖÜäöüß])E(?:ß|ss)l(?:ö|oe)ffeln?(?:[ \t]+voll)?(?![a-zäöüß])/gi, "EL"], [/(?<![A-Za-zÄÖÜäöüß])(?:The?e|Tee|Kaffee)l(?:ö|oe)ffeln?(?:[ \t]+voll)?(?![a-zäöüß])/gi, "TL"],
+    [/(?<![A-Za-zÄÖÜäöüß])E(?:ß|ss)l(?:ö|oe)ffeln?(?:[ \t]+voll)?(?![a-zäöüß])/gi, function (m) { return /^e/.test(m) ? "esslöffel" : "EL"; }], [/(?<![A-Za-zÄÖÜäöüß])(?:The?e|Tee|Kaffee)l(?:ö|oe)ffeln?(?:[ \t]+voll)?(?![a-zäöüß])/gi, function (m) { return /^[tk]/.test(m) ? "teelöffel" : "TL"; }],
     [/\b(cup|tablespoon|teaspoon|dessertspoon|teacup|saltspoon|pint)(?:s?ful+s?)\b/gi, "$1"], [/(\d[ \t]*)(qt|pt|gal|Pfd)s?\.(?=\s)/gi, function (_, z, e) { return z + (/^pfd/i.test(e) ? "Pfund" : { q: "quart", p: "pint", g: "gallon" }[lower(e).charAt(0)]); }],
     [/\b(\d+|eine?|an?|one|two|zwei|half an?|halbes) (?:dutzend|dozen)\b/gi, function (_, n) { n = lower(n).split(" ")[0]; return String((STK_WORT[n] || +n) * 12); }],
     [/\b(\d+|an?|one)[ \t]+sticks?[ \t]+(?:of[ \t]+)?cinnamon\b/gi, function (_, n) { return (STK_WORT[lower(n)] || n) + " cinnamon stick"; }],
@@ -1582,7 +1582,7 @@
     [/^([ \t\-–•*▢]*\d+[ \t]+(?:large |small |medium )?)peppers?(?=[ \t]*(?:,|$|\())/gim, "$1bell pepper"], [/\b(?:whole|full[- ]fat|low[- ]fat|skim)[- ]milk (?=(?:plain )?(?:greek )?yogh?urt|ricotta|mozzarella)/gi, ""],
     [/(^|\s)(\d+(?: \d)?\/[2348])1(?= [A-ZÄÖÜ])/gm, "$1$2 l"], [/(^|\n)((?:\d+ )?\d\/[2348]) \| ?(?=[A-ZÄÖÜ])/g, "$1$2 l "], // Lesefehler vom Foto: l als 1 oder |
     [new RegExp(MZ + "[ \\t]*cups?[ \\t]*(?:plus|\\+|and)[ \\t]*" + MZ + "[ \\t]*(tbsp|tablespoon|tsp|teaspoon)s?\\.?(?=[ \\t]+[a-z])", "gi"), function (_, a, b, e) { return rund3(mz(a) + mz(b) / (/^(?:tb|ta)/i.test(e) ? 16 : 48)) + " cup"; }],
-    [new RegExp(MZ + "[ \\t]*(?:EL|tbsp|tablespoons?)\\.?[ \\t]*(?:plus|\\+|und|and)[ \\t]*" + MZ + "[ \\t]*(?:TL|tsp|teaspoons?)(?=\\.?[ \\t]+[A-Za-zÄÖÜ])", "gi"), function (_, a, b) { return rund3(mz(a) * 3 + mz(b)) + " TL"; }]
+    [new RegExp(MZ + "[ \\t]*(?:EL|esslöffel|tbsp|tablespoons?)\\.?[ \\t]*(?:plus|\\+|und|and)[ \\t]*" + MZ + "[ \\t]*(?:TL|teelöffel|tsp|teaspoons?)(?=\\.?[ \\t]+[A-Za-zÄÖÜ])", "gi"), function (_, a, b) { return rund3(mz(a) * 3 + mz(b)) + " TL"; }]
   ];
   function mengenGlatt(t) { t = String(t); GLATT.forEach(function (x) { t = t.replace(x[0], x[1]); }); return t; }
   function textVorweg(t) {

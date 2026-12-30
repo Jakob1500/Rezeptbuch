@@ -2,13 +2,16 @@
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path"), root = path.resolve(process.argv[2] || path.join(__dirname, "../docs")), bilder = process.argv[3];
 const typ = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".jpg": "image/jpeg", ".png": "image/png", ".wasm": "application/wasm", ".woff2": "font/woff2" };
 let ok = 0, bad = 0; const check = (n, c, i) => { if (c) { ok++; console.log("✓ " + n); } else { bad++; console.log("✗ " + n + (i !== undefined ? "  → " + JSON.stringify(i).slice(0, 600) : "")); } };
+// Läuft der Test nachts, liegen „fünf Stunden vorher“ schon im Gestern. Dann gehen Test und Seite um zwölf Stunden vor (30.12.2026)
+const spaet = +new Intl.DateTimeFormat("de-DE", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/Berlin" }).format(new Date()).replace(/\D/g, "") < 11 ? 432e5 : 0;
+const uhrVor = ms => { if (!ms) return; const D = Date; globalThis.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + ms); } static now() { return D.now() + ms; } }; }; uhrVor(spaet);
 (async () => {
   const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split("?")[0]); if (p.endsWith("/")) p += "index.html"; fs.readFile(root + p, (e, d) => { if (e) { s.statusCode = 404; return s.end(); } s.setHeader("content-type", typ[path.extname(p)] || "text/plain"); s.end(d); }); });
   await new Promise(r => srv.listen(9092, r)); const U = "http://127.0.0.1:9092/";
   const b = await chromium.launch(), fehler = [];
   const neu = async () => {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: bilder ? 2 : 1, serviceWorkers: "block", timezoneId: "Europe/Berlin", locale: "de-DE" }); await c.route(u => !/127\.0\.0\.1/.test(u.host), r => r.abort());
-    const p = await c.newPage(), w = ms => p.waitForTimeout(ms); p.setDefaultTimeout(12000); p.on("pageerror", e => (fehler.push(String(e)), console.log("SEITENFEHLER " + e)));
+    await c.addInitScript(uhrVor, spaet); const p = await c.newPage(), w = ms => p.waitForTimeout(ms); p.setDefaultTimeout(12000); p.on("pageerror", e => (fehler.push(String(e)), console.log("SEITENFEHLER " + e)));
     const o = { p, w, zu: () => p.evaluate(() => ["layer", "coach", "tipp"].forEach(i => { const e = document.getElementById(i); if (e) e.innerHTML = ""; })),
       akt: async (a, d, ms = 250) => { await p.evaluate(([a, d]) => { const x = document.createElement("button"); x.dataset.a = a; Object.assign(x.dataset, d || {}); document.body.appendChild(x); x.click(); x.remove(); }, [a, d]); await w(ms); },
       db: k => p.evaluate(k => new Promise(r => { const o = indexedDB.open("rezeptbuch", 1); o.onsuccess = () => { const d = o.result, q = d.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => { d.close(); r(q.result); }; }; }), k),
