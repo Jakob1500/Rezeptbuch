@@ -110,6 +110,7 @@ try { new Function(fs.readFileSync(path.join(docs, "sw.js"), "utf8")); } catch (
 fs.writeFileSync(path.join(docs, ".nojekyll"), "");
 // Kurzbefehl: immer die signierte Fassung ausliefern
 fs.mkdirSync(path.join(docs, "kurzbefehl"), { recursive: true }); fs.copyFileSync(path.join(root, "tools/kurzbefehl/signiert/In-die-Kombuese.shortcut"), path.join(docs, "kurzbefehl/In-die-Kombuese.shortcut"));
+fs.copyFileSync(path.join(root, "app/kurzbefehl.html"), path.join(docs, "kurzbefehl/index.html")); // öffnet die App in Safari (07b-kurzbefehl.js)
 // Kurze Teilen-Adresse …/t/#l.… (15.12.2026): dieselbe Zwischenseite wie teilen.html, Bilder eine Ebene höher
 if (fs.existsSync(path.join(docs, "teilen.html"))) {
   fs.mkdirSync(path.join(docs, "t"), { recursive: true });

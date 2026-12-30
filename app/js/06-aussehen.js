@@ -1,7 +1,7 @@
   // ------------------------------------------------------------------ Aussehen: Standard oder Baukasten (Jakob, 24.12.2026)
   // je Teil: Schlüssel, Name, Bereich der App als Vorschau, Auswahl (erste = Standard)
   var TEILE = [
-    ["farbe", "Farbwelt", "rezepte", [["sanddorn", "Sanddorn"], ["nordsee", "Nordsee"], ["salbei", "Salbei"], ["bete", "Rote Bete"], ["lavendel", "Lavendel"], ["safran", "Safran"]]],
+    ["farbe", "Farbwelt", "rezepte", [["sanddorn", "Sanddorn"], ["nordsee", "Nordsee"], ["salbei", "Salbei"], ["bete", "Rote Bete"], ["lavendel", "Lavendel"], ["safran", "Safran"], ["pflaume", "Pflaume"], ["blaubeere", "Blaubeere"], ["buttermilch", "Buttermilch"]]],
     ["grund", "Hintergrund", "rezepte", [["getoent", "Getönt"], ["weiss", "Weiß"], ["dunkel", "Dunkel"]]],
     ["schrift", "Schrift", "rezepte", [["weich", "Weich"], ["zeitung", "Zeitung"], ["serif", "Mit Serifen"], ["iphone", "iPhone"]]],
     ["heute", "Gericht von heute", "rezepte", [["karte", "Fotokarte"], ["titel", "Foto und Titel"], ["voll", "Foto ganz oben"], ["wischen", "Zum Wischen"]], ".hbild, .hk, .htext"],
@@ -31,8 +31,10 @@
   }
   var TEILE_KURZ = 5; // so viele beim Einrichten, der Rest im Profil
   // Farbwelt: Hintergrund, Schrift, Nebentext, Akzent, helle Fläche, Schrift darauf, Akzent im Dunkeln
-  var FARBWELT = { sanddorn: ["#F5F3EE", "#1D1916", "#645C54", "#A9531B", "#F3D3B4", "#4A250C", "#EDA06B"], nordsee: ["#F0F4F6", "#0F2030", "#506171", "#1D5C86", "#BEDCEA", "#0D2B40", "#8CC4E3"], salbei: ["#F2F5EF", "#16211A", "#526156", "#2C5F46", "#C3DEC9", "#12291D", "#9FD0AF"],
-    bete: ["#F8F3F5", "#2A1019", "#6F5560", "#8E2450", "#F0C8D6", "#3D0A20", "#EBA3BD"], lavendel: ["#F4F3F9", "#1C1830", "#5E5974", "#57469B", "#D6CFF0", "#1F1545", "#BBAEF0"], safran: ["#F8F6EE", "#221C08", "#665D42", "#7A5700", "#F5DF9C", "#332400", "#EBC45C"] };
+  // Die helle Fläche trägt die Gegenfarbe zum Akzent (Jakob, 30.12.2026), im Dunkeln gemischt aus ihr. Sanddorn: Petrolgrün passend zu den Blättern
+  var FARBWELT = { sanddorn: ["#F5F3EE", "#1D1916", "#645C54", "#A9531B", "#C4E5D4", "#0C3325", "#EDA06B"], nordsee: ["#F0F4F6", "#0F2030", "#506171", "#1D5C86", "#F6DDB8", "#3F2706", "#8CC4E3"], salbei: ["#F2F5EF", "#16211A", "#526156", "#2C5F46", "#F3D2CF", "#45161A", "#9FD0AF"],
+    bete: ["#F8F3F5", "#2A1019", "#6F5560", "#8E2450", "#CDE3C6", "#17301A", "#EBA3BD"], lavendel: ["#F4F3F9", "#1C1830", "#5E5974", "#57469B", "#F5E5A3", "#352A00", "#BBAEF0"], safran: ["#F8F6EE", "#221C08", "#665D42", "#7A5700", "#CADCF4", "#12294A", "#EBC45C"],
+    pflaume: ["#F7E2AB", "#2B0A16", "#5E3A40", "#471224", "#C2D6FA", "#471224", "#F7E2AB"], blaubeere: ["#E5EBFD", "#171A2E", "#4E5474", "#A82450", "#B7C8FB", "#1B2560", "#FF92C4"], buttermilch: ["#FAF2CC", "#1A1D2B", "#5A5542", "#2E50A6", "#FBE28A", "#3B2F05", "#9DB4FF"] };
   var dunkelMedium = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : { matches: false };
   function istDunkel() { return S.prefs.theme === "dunkel" || (S.prefs.theme !== "hell" && dunkelMedium.matches); }
   function dz(k) { // gewählter Wert eines Teils
@@ -58,7 +60,7 @@
     if (t === "hell") R.setAttribute("data-theme", "light");
     else if (t === "dunkel") R.setAttribute("data-theme", "dark");
     else R.removeAttribute("data-theme");
-    var a = dk ? F[6] : F[3], ai = dk ? "#151412" : "#FFFFFF", soft = dk ? misch(F[6], 24, "#201F1D") : F[4], auf = dk ? misch(F[6], 55, "#FFFFFF") : F[5];
+    var a = dk ? F[6] : F[3], ai = dk ? "#151412" : "#FFFFFF", soft = dk ? misch(F[4], 26, "#201F1D") : F[4], auf = dk ? misch(F[4], 70, "#FFFFFF") : F[5];
     var v = { "accent": a, "brand": a, "brand-text": a, "accent-ink": ai, "brand-ink": ai, "accent-soft": soft, "brand-soft": soft, "auf-soft": auf,
       "bg": dk ? "#131211" : weiss ? "#FFFFFF" : F[0], "surface": dk ? "#201F1D" : weiss ? "#F5F4F2" : "#FFFFFF", "surface-2": dk ? "#2E2C29" : misch(weiss ? "#F5F4F2" : F[0], 94, F[1]), "ink": dk ? "#F4F1EB" : F[1], "muted": dk ? "#ABA59B" : F[2] };
     Object.keys(v).forEach(function (k) { R.style.setProperty("--" + k, v[k]); });

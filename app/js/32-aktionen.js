@@ -369,8 +369,11 @@
       case "coach-skip": coachFertig(true); break;
       case "coach-ring": if (COACH.key && COACH.i < GUIDES[COACH.key].s.length - 1) { COACH.i++; coachMalen(); } else coachFertig(); break;
       case "coach-adresse": copy(location.origin + location.pathname, "Kopiert – jetzt Safari öffnen und oben einsetzen"); break;
+      case "kb-laden": kurzbefehlLaden(); break;
+      case "kb-teilen": kurzbefehlTeilen(); break;
+      case "kb-adresse": copy(kurzbefehlSeite(), "Kopiert – jetzt Safari öffnen und oben einsetzen"); break;
       case "coach-sc": S.meta.setupAsked = true; save("meta");
-        if (scLink()) { try { window.open(scLink(), "_blank", "noopener"); } catch (x) { location.href = scLink(); } }
+        if (scLink()) kurzbefehlLaden();
         else { COACH.key = null; $("#coach").innerHTML = ""; UI.showBuild = true; setupSheet(); }
         break;
       case "coach-start": if (el.dataset.wn) { S.meta.wasNeu = WASNEU_VERSION; save("meta"); } coachStarten(el.dataset.k); break;
