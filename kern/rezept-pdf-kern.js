@@ -72,7 +72,7 @@
     var S = seiten.map(function (p) { return seite(p.items, p.view); }), leer = []; S.forEach(function (l, n) { if (l.reduce(function (s, z) { return s + z.t.length; }, 0) < 25) leer.push(n + 1); });
     var r = teilen(saubern(S)).map(function (l) {
       var je = {}, nr = []; l.forEach(function (z) { if (!je[z.s]) { je[z.s] = []; nr.push(z.s); } je[z.s].push(z); });
-      var o = FK.lesen(nr.map(function (n) { return tsv(je[n]); })); o.seiten = nr.map(function (n) { return n + 1; }); return o;
+      var o = FK.lesen(nr.map(function (n) { return tsv(je[n]); }), true); o.seiten = nr.map(function (n) { return n + 1; }); return o;
     }); return { rezepte: r.filter(function (o) { return o.zutaten.length > 1 || o.zutaten.length && o.schritte.length; }), leer: leer };
   }
   var api = { stuecke: stuecke, zeilen: zeilen, seite: seite, lesen: lesen };

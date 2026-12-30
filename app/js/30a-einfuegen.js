@@ -2,11 +2,10 @@
   // Kombüse-Link, Text vom Kurzbefehl, Nachricht mit Link, Blog-Link oder Rezepttext. Den Link lädt der Kurzbefehl „In die Kombüse“.
   // Eine Nachricht ist privat: Weiter geht nur der bereinigte Link, gemerkt oder als Problem gespeichert wird sie nie.
   function einfuegen(txt) {
-    txt = String(txt || "").trim();
-    if (geteiltVerarbeiten(txt)) return true;
+    txt = String(txt || ""); if (geteiltVerarbeiten(txt)) return true;
     var pf = payloadFields(txt); S.meta.awaitShortcut = null; save("meta");
     if (pf) { UI.linkLief = null; if (/^REZEPTBUCH/.test(txt)) { S.meta.shortcutOk = true; save("meta"); } var okP = handleImport(pf, true); render(); window.scrollTo(0, 0); if (!okP) diagSheet("Das Rezept konnte nicht gelesen werden.", txt); return okP; }
-    if (!txt) { pasteSheet("Die Zwischenablage ist leer."); return false; }
+    txt = txt.trim(); if (!txt) { pasteSheet("Die Zwischenablage ist leer."); return false; }
     var l = NachrichtKern.links(txt), rezepte = l.filter(function (x) { return x.art === "instagram" || x.art === "blog"; }), rest = l.length ? NachrichtKern.ohneLinks(txt) : txt;
     // Steht das Rezept schon in der Nachricht, braucht es den Link nur noch als Quelle
     var emb = /Gefällt|Liked by|class="Caption"/.test(txt) ? K.parseInstagramEmbed(txt) : null, text = emb ? emb.caption : rest, inp = { caption: text, account: emb ? emb.account : "", url: rezepte.length === 1 ? rezepte[0].url : "" };

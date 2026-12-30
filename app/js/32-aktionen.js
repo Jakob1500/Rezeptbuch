@@ -297,7 +297,7 @@
         startDraft(bIn); if (UI.draft && UI.draft.res.recipe.ingredients.length >= 2) { var bo = addRecipe(UI.draft.res, { input: bIn }); UI.draft = null; UI.tab = "rezepte"; UI.detail = bo.id; toast("Rezept vom Blog gespeichert"); } else { UI.tab = "neu"; }
         render(); break;
       case "trotzdem-speichern": var tsp = UI.keinRezept; UI.keinRezept = null; closeSheet(); if (tsp) { handleImport(tsp, "sicher"); render(); } break;
-      case "share-apply": var stx = (($("#sharetext") || {}).value || "").trim(); if (!stx) { toast("Bitte erst etwas einfügen"); break; } closeSheet(); if (einfuegen(stx) === null) { startDraft({ caption: stx, account: "", url: "" }); UI.pasteText = stx; UI.tab = "neu"; UI.detail = null; render(); } break;
+      case "share-apply": var stx = (($("#sharetext") || {}).value || ""); if (!stx.trim()) { toast("Bitte erst etwas einfügen"); break; } closeSheet(); if (einfuegen(stx) === null) { startDraft({ caption: stx, account: "", url: "" }); UI.pasteText = stx; UI.tab = "neu"; UI.detail = null; render(); } break;
       case "link-holen": closeSheet(); linkHolen(sichereUrl(el.dataset.t)); break;
       case "sc-version": if (el.dataset.v === "komplett" && !komplettBereit()) break; S.prefs.kurzbefehl = el.dataset.v; save("prefs"); UI.showBuild = false; setupSheet(); break;
       case "sc-wahl": UI.scWahl = true; setupSheet(); break;

@@ -4,7 +4,8 @@
   var EINHEIT = "kg|g|mg|l|ml|cl|dl|EL|TL|Msp\\.?|Prisen?|Bund|Dosen?|Gläser|Glas|Packungen|Packung|Päckchen|Pfund|Netze?|Flaschen?|Pck\\.?|Pkg\\.?|Zehen?|Scheiben?|Stück|Stk\\.?|Becher|Tassen?|Zweige?|Stangen?|Stängel|Blätter|Blatt|Handvoll|Spritzer|Würfel|Tropfen|Schuss|cm";
   var MENGE = new RegExp("^(ca\\.? ?|etwa |gut )?(\\d+([.,/]\\d+)?|[½¼¾⅓⅔⅛]|\\d+ ?[½¼¾⅓⅔⅛])( ?[-–] ?(\\d+([.,]\\d+)?|[½¼¾⅓⅔⅛]))? ?(" + EINHEIT + ")?(?=\\s|$)");
   var K_ZUT = /^(die |deine )?(zutaten|zutatenliste|einkaufsliste|du brauchst|das brauchst du|man nehme|ingredients)\b/i, K_ZUB = /^(die )?(zubereitung|anleitung(en)?|zubereiten|so geht|so wird|und so|arbeitsschritte|schritt für schritt|method|instructions|directions|preparation)\b(?!szeit)/i;
-  var K_TIPP = /^(tipps?|hinweis|variante|info|extra-?tipp|unser tipp)\b[:.!]?/i, PORT = /(\d{1,2})( ?[-–] ?\d{1,2})? ?(große |kleine )?(personen|person|pers\.?|portionen|portion|stücken?|stück|gläser|muffins|kekse|servings)/i, ZEIT = /(zeit|dauer)\b.*\d|\b\d+ ?(min|std|h\b|stunden)/i;
+  var K_TIPP = /^(tipps?|hinweise?|notizen|notiz|notes?|anmerkungen?|variante|info|extra-?tipp|unser tipp)\b[:.!]?/i, PORT = /(\d{1,2})( ?[-–] ?\d{1,2})? ?(große |kleine )?(personen|person|pers\.?|portionen|portion|stücken?|stück|gläser|muffins|kekse|servings)/i, ZEIT = /(zeit|dauer)\b.*\d|\b\d+ ?(min|std|h\b|stunden)/i;
+  var PORTUM = /^(portionen|personen|servings?|serves|yields?|makes|port\.?)[ :]+(\d{1,2})( ?[-–] ?\d{1,2})?(?!\d|[.,]\d)/i;
   var mitte = function (l) { var s = l.slice().sort(function (a, b) { return a - b; }); return s.length ? s[s.length >> 1] : 0; };
 
   // Zutaten links, Zubereitung rechts: Der Erkenner liest solche Seiten manchmal quer über beide Spalten.
@@ -66,7 +67,7 @@
   function satz(t) { return !hatMenge(t) && t.length > 34 && (/[a-zäöüß]{3,}(en|ern|eln)\b/.test(t.replace(/^\S+ /, "")) || /[a-zäöüß]{3}\. [A-ZÄÖÜ]/.test(t)) || /^\d{1,2}[.)] ?[A-ZÄÖÜ][a-zäöüß]+/.test(t); }
   function verbinden(a, b) { return /[a-zäöüß]-$/.test(a) && /^[a-zäöüß]/.test(b) && !/^(und|oder|bis)\b/.test(b) ? a.slice(0, -1) + b : a + " " + b; }
 
-  function lesen(seiten) {
+  function lesen(seiten, genau) { // genau: Lage und Text stammen aus der Datei selbst (PDF), nicht aus der Texterkennung
     var alle = [], out = { titel: "", portionen: "", zeit: "", zutaten: [], schritte: [], tipp: "" };
     (Array.isArray(seiten) ? seiten : [seiten]).forEach(function (tsv, n) {
       var l = zeilen(tsv), koerper = mitte(l.filter(function (z) { return z.t.length > 12; }).map(function (z) { return z.h; })) || 1;
@@ -83,14 +84,14 @@
     else { var e = alle.findIndex(function (z) { return !K_ZUT.test(z.t) && !hatMenge(z.t) && !PORT.test(z.t) && /[A-Za-zÄÖÜäöü]{4}/.test(z.t); }); if (e >= 0 && e < 4 && !satz(alle[e].t)) { out.titel = alle[e].t; ab = e + 1; } }
     out.titel = out.titel.replace(/[|_~]+/g, "").replace(/\s+/g, " ").trim(); if (/^[^a-zäöüß]+$/.test(out.titel)) out.titel = out.titel.toLowerCase().replace(/(^|[\s-])([a-zäöü])/g, function (x) { return x.toUpperCase(); }).replace(/ (Und|Mit|In|Von|Auf|Aus|Für|An|Oder|Im|Vom|Zum|Zur|Der|Die|Das) /g, function (x) { return x.toLowerCase(); });
     // Kopfangaben dürfen auch über dem Titel stehen
-    alle.slice(0, ab).forEach(kopf); function kopf(z) { var p = z.t.match(PORT); if (p && !out.portionen) out.portionen = p[1] + (p[2] || "").replace(/ /g, "") + " " + (/^pers/i.test(p[4]) ? "Personen" : p[4]); if (ZEIT.test(z.t) && !out.zeit && z.t.length < 90 && !satz(z.t)) out.zeit = z.t; return !!p || ZEIT.test(z.t); }
+    alle.slice(0, ab).forEach(kopf); function kopf(z) { var p = z.t.match(PORT), um = !p && z.t.length < 40 && z.t.match(PORTUM); if (um && !out.portionen) out.portionen = um[2] + (um[3] || "").replace(/ /g, "") + " " + (/^(serves|servings|yield|makes)/i.test(um[1]) ? "servings" : "Portionen"); if (p && !out.portionen) out.portionen = p[1] + (p[2] || "").replace(/ /g, "") + " " + (/^pers/i.test(p[4]) ? "Personen" : p[4]); if (ZEIT.test(z.t) && (!out.zeit || /gesamt|total/i.test(z.t) && !/gesamt|total/i.test(out.zeit)) && z.t.length < 90 && !satz(z.t)) out.zeit = z.t; return !!p || !!um || ZEIT.test(z.t); }
     var teil = "", rest = alle.slice(ab), vor = null, zut = [], sch = [], wege = rest.map(function (z, q) { var v = rest[q - 1]; return v && v.s === z.s && Math.abs(v.x - z.x) < 2 * z.h && z.y > v.y && z.y - v.y < 4 * z.h ? z.y - v.y : 0; }).filter(Boolean).sort(function (a, b) { return a - b; }), mitUeberschrift = rest.some(function (z) { return K_ZUB.test(z.t) && z.t.length < 40; });
     rest.forEach(function (z) {
       if (K_ZUT.test(z.t) && z.t.length < 60) { teil = "z"; kopf(z); vor = null; return; }
       if (K_ZUB.test(z.t) && z.t.length < 40) { teil = "s"; vor = null; return; }
       if (K_TIPP.test(z.t) && (teil === "s" || z.b !== (vor || {}).b)) { teil = "t"; out.tipp = z.t.replace(K_TIPP, "").trim(); vor = z; return; }
-      if (teil === "t") { if (vor && z.b === vor.b) { out.tipp = verbinden(out.tipp, z.t); vor = z; return; } teil = "s"; vor = null; }
-      if (teil !== "s" && z.t.length < 90 && (/^\D{0,14}\d{1,2}([-–]\d+)? ?(große |kleine )?(personen|portion|stücke?\b[^a-z]*$|servings)/i.test(z.t) || /(zeit|dauer)\b.*\d|\d ?(min|std)/i.test(z.t) && !/^\d{1,2}[.)] /.test(z.t) && !(teil === "z" && z.t.length > 60)) && kopf(z)) return;
+      if (teil === "t") { if (vor && (z.b === vor.b || genau)) { out.tipp = out.tipp ? verbinden(out.tipp, z.t) : z.t; vor = z; return; } teil = "s"; vor = null; }
+      if (teil !== "s" && z.t.length < 90 && (PORTUM.test(z.t) || /^\D{0,14}\d{1,2}([-–]\d+)? ?(große |kleine )?(personen|portion|stücke?\b[^a-z]*$|servings)/i.test(z.t) || /(zeit|dauer)\b.*\d|\d ?(min|std)/i.test(z.t) && !/^\d{1,2}[.)] /.test(z.t) && !(teil === "z" && z.t.length > 60)) && kopf(z)) return;
       if (teil !== "s" && satz(z.t) && (!mitUeberschrift || /^\d{1,2}[.)] /.test(z.t))) { teil = "s"; vor = null; }
       if (!teil) { if (hatMenge(menge(z.t).t)) teil = "z"; else return; }
       if (teil === "z") {
@@ -102,7 +103,8 @@
       }
       // Schritte: neue Nummer, größerer Abstand oder eine kurze letzte Zeile mit Punkt beginnt einen neuen Schritt
       var nr = z.t.match(/^(\d{1,2}) ?[.)] ?(?=[A-ZÄÖÜ])/), t = nr ? z.t.slice(nr[0].length) : z.t, letzt = sch[sch.length - 1], fertig = letzt && /[.!?:)]$/.test(letzt.t);
-      var breit = Math.max.apply(null, rest.filter(function (q) { return q.s === z.s && Math.abs(q.x - z.x) < 4 * z.h; }).map(function (q) { return q.r; })), kurz = vor && vor.r < z.x + (breit - z.x) * 0.72, luft = vor && vor.s === z.s && z.y - vor.y > (wege[Math.floor(wege.length / 4)] || 1e9) * 1.17;
+      var breit = Math.max.apply(null, rest.filter(function (q) { return q.s === z.s && Math.abs(q.x - z.x) < 4 * z.h; }).map(function (q) { return q.r; })), kurz = vor && (vor.r < z.x + (breit - z.x) * 0.72 || genau && vor.s === z.s && vor.r + (z.t.split(" ")[0].length + 2) * (z.r - z.x) / Math.max(1, z.t.length) < breit), // genau: das nächste Wort hätte noch gepasst, also ein neuer Absatz
+       luft = vor && vor.s === z.s && z.y - vor.y > (wege[Math.floor(wege.length / 4)] || 1e9) * 1.17;
       if (nr) sch.nr = true;
       if (!letzt || nr || !sch.nr && fertig && (kurz || luft)) sch.push({ t: t }); else letzt.t = verbinden(letzt.t, t);
       vor = z;
