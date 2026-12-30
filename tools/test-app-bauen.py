@@ -64,6 +64,7 @@ signiert = os.path.join(ROOT, "tools", "kurzbefehl", "signiert", "In-die-Kombues
 if os.path.exists(signiert):
     os.makedirs(os.path.join(ziel, "kurzbefehl"), exist_ok=True)
     open(os.path.join(ziel, "kurzbefehl", "In-die-Kombuese.shortcut"), "wb").write(open(signiert, "rb").read())
+    open(os.path.join(ziel, "kurzbefehl", "index.html"), "wb").write(open(os.path.join(ROOT, "app", "kurzbefehl.html"), "rb").read())
     kb = "kurzbefehl/In-die-Kombuese.shortcut"
 else:
     kb = "kurzbefehl.html"
