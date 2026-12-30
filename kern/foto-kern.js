@@ -33,14 +33,14 @@
   }
   // TSV → Zeilen in Lesereihenfolge. Quer fotografierte Seiten liest Tesseract richtig, nur Breite und Höhe sind dann vertauscht
   function zeilen(tsv) {
-    var w = String(tsv || "").split("\n").map(function (z) { return z.split("\t"); }).filter(function (f) { return f.length > 11 && f[0] === "5" && f[11].trim(); }).map(function (f) { return { b: +f[2], z: f[2] + "." + f[3] + "." + f[4], x: +f[6], y: +f[7], w: +f[8], h: +f[9], c: +f[10], t: f[11].trim() }; });
+    var w = String(tsv || "").split("\n").map(function (z) { return z.split("\t"); }).filter(function (f) { return f.length > 11 && f[0] === "5" && f[11].trim(); }).map(function (f) { return { b: +f[2], z: f[2] + "." + f[3] + "." + f[4], x: +f[6], y: +f[7], w: +f[8], h: +f[9], c: +f[10], t: f[11].trim(), art: f[12] || "" }; });
     var lang = w.filter(function (a) { return a.t.length >= 5 && a.c > 60; }), quer = lang.length > 5 && lang.filter(function (a) { return a.h > a.w * 1.3; }).length > lang.length / 2;
     if (quer) { var n = lang.length >> 1, vorn = mitte(lang.slice(0, n).map(function (a) { return a.x; })), hinten = mitte(lang.slice(n).map(function (a) { return a.x; })); w = w.map(function (a) { return vorn >= hinten ? Object.assign({}, a, { x: a.y, y: 1e4 - a.x - a.w, w: a.h, h: a.w }) : Object.assign({}, a, { x: 1e4 - a.y - a.h, y: a.x, w: a.h, h: a.w }); }); }
-    var m = {}, l = []; w.forEach(function (a) { if (!m[a.z]) { m[a.z] = { b: a.b, w: [] }; l.push(m[a.z]); } m[a.z].w.push(a); });
+    var m = {}, l = []; w.forEach(function (a) { if (!m[a.z]) { m[a.z] = { b: a.b, art: a.art, w: [] }; l.push(m[a.z]); } m[a.z].w.push(a); });
     return spalten(l).map(function (z) {
       var ganz = menge(z.w.map(function (a) { return a.t; }).join(" ")).t, istZutat = MENGE.test(ganz) && /[A-Za-zÄÖÜäöüß]{4}/.test(ganz); // eine Zutat nie still verlieren, auch wenn der Erkenner unsicher ist
       var g = istZutat ? z.w : z.w.filter(function (a) { return a.c >= 30 || /^[\d½¼¾%\/.,-]+$/.test(a.t); }); if (!g.length) return null;
-      return { b: z.b, zutat: istZutat, t: g.map(function (a) { return a.t; }).join(" ").replace(/\s+/g, " ").trim(), x: Math.min.apply(null, g.map(function (a) { return a.x; })), r: Math.max.apply(null, g.map(function (a) { return a.x + a.w; })), y: mitte(g.map(function (a) { return a.y; })), h: mitte(g.filter(function (a) { return a.t.length > 1; }).map(function (a) { return a.h; })) || g[0].h, c: g.reduce(function (s, a) { return s + a.c * a.t.length; }, 0) / g.reduce(function (s, a) { return s + a.t.length; }, 0) };
+      return { b: z.b, art: z.art || "", zutat: istZutat, t: g.map(function (a) { return a.t; }).join(" ").replace(/\s+/g, " ").trim(), x: Math.min.apply(null, g.map(function (a) { return a.x; })), r: Math.max.apply(null, g.map(function (a) { return a.x + a.w; })), y: mitte(g.map(function (a) { return a.y; })), h: mitte(g.filter(function (a) { return a.t.length > 1; }).map(function (a) { return a.h; })) || g[0].h, c: g.reduce(function (s, a) { return s + a.c * a.t.length; }, 0) / g.reduce(function (s, a) { return s + a.t.length; }, 0) };
     }).filter(function (z) { return z && /[A-Za-zÄÖÜäöüß0-9]/.test(z.t) && (z.c >= 45 || z.c >= 8 && z.zutat); });
   }
   // Typische Lesefehler in Mengen. unsicher = geraten, die App bittet dann ums Nachsehen
@@ -63,6 +63,7 @@
     if ((m = /^(\d+) ?(EL|TL|l|kg|Bund|Dosen?|Tassen?)\b/.exec(t)) && (/^(?:12|14|18|34|44|112|114|212|214)$/.test(m[1]) || +m[1] > 24)) return true;
     return /^(?:112|114|212|14|34) (?!g\b|ml\b)[A-ZÄÖÜ]/.test(t) || /^12 (?=\S*(?:knolle|kopf|bund|würfel|zitrone|gurke|sellerie))/i.test(t);
   }
+  function putzen(t) { return t.replace(/^[•·*°»>\-–—]+ */, "").replace(/^(\d+(?:[.,]\d+)?) ?(kg|g|ml|EL|TL)(?=[\s.]|$)/, "$1 $2").replace(/^(\d+) ?([½¼¾⅓⅔⅛])/, "$1$2").replace(/\s+([,.;:)])/g, "$1").replace(/\s+/g, " ").trim(); }
   var hatMenge = function (t) { return MENGE.test(t) && !/^\d{1,2}[.)] /.test(t); };
   function satz(t) { return !hatMenge(t) && t.length > 34 && (/[a-zäöüß]{3,}(en|ern|eln)\b/.test(t.replace(/^\S+ /, "")) || /[a-zäöüß]{3}\. [A-ZÄÖÜ]/.test(t)) || /^\d{1,2}[.)] ?[A-ZÄÖÜ][a-zäöüß]+/.test(t); }
   function verbinden(a, b) { return /[a-zäöüß]-$/.test(a) && /^[a-zäöüß]/.test(b) && !/^(und|oder|bis)\b/.test(b) ? a.slice(0, -1) + b : a + " " + b; }
@@ -74,19 +75,23 @@
       // Kopf- und Fußzeilen mit Seitenzahl
       var unten = Math.max.apply(null, l.map(function (z) { return z.y; }).concat(0)), oben = Math.min.apply(null, l.map(function (z) { return z.y; }).concat(1e9));
       var inListe = function (z) { return hatMenge(z.t) && l.some(function (q) { return q !== z && Math.abs(q.x - z.x) < koerper && Math.abs(q.y - z.y) < koerper * 3.5 && hatMenge(q.t); }); }; // „2 Eier“ als letzte Zutat unten auf der Seite ist keine Seitenzahl
-      l = l.filter(function (z) { return inListe(z) || !((z.y > unten - koerper * 2 || z.y < oben + koerper * 2) && z.t.length < 45 && (/^\d{1,3}$/.test(z.t) || z.h < koerper * 0.95 && (/^\d{1,3} \D+$|^\D+ \d{1,3}$/.test(z.t)))); });
+      l = l.filter(function (z) { return z.art || inListe(z) || !((z.y > unten - koerper * 2 || z.y < oben + koerper * 2) && z.t.length < 45 && (/^\d{1,3}$/.test(z.t) || z.h < koerper * 0.95 && (/^\d{1,3} \D+$|^\D+ \d{1,3}$/.test(z.t)))); });
       l.forEach(function (z) { z.s = n; z.rel = z.h / koerper; }); alle = alle.concat(l);
     });
     if (!alle.length) return out;
     // Titel: die größte Schrift, auch über zwei Zeilen
-    var kand = alle.filter(function (z) { return z.s === alle[0].s && z.rel >= 1.35 && z.t.replace(/[^A-Za-zÄÖÜäöüß]/g, "").length >= 4 && !K_ZUT.test(z.t) && !K_ZUB.test(z.t) && !K_TIPP.test(z.t) && !hatMenge(z.t); }), T = kand.slice().sort(function (a, b) { return b.rel - a.rel; })[0], ab = 0;
+    var kand = alle.filter(function (z) { return z.s === alle[0].s && z.rel >= 1.35 && !z.art && z.t.replace(/[^A-Za-zÄÖÜäöüß]/g, "").length >= 4 && !K_ZUT.test(z.t) && !K_ZUB.test(z.t) && !K_TIPP.test(z.t) && !hatMenge(z.t); }), T = kand.slice().sort(function (a, b) { return b.rel - a.rel; })[0], ab = 0;
     if (T) { var i = alle.indexOf(T), teile = [T.t]; while (alle[i + 1] && kand.indexOf(alle[i + 1]) !== -1 && alle[i + 1].rel > T.rel * 0.72) teile.push(alle[++i].t); var j = alle.indexOf(T); while (j > 0 && kand.indexOf(alle[j - 1]) !== -1 && alle[j - 1].rel > T.rel * 0.72) teile.unshift(alle[--j].t); out.titel = teile.reduce(verbinden); ab = i + 1; }
-    else { var e = alle.findIndex(function (z) { return !K_ZUT.test(z.t) && !hatMenge(z.t) && !PORT.test(z.t) && /[A-Za-zÄÖÜäöü]{4}/.test(z.t); }); if (e >= 0 && e < 4 && !satz(alle[e].t)) { out.titel = alle[e].t; ab = e + 1; } }
+    else { var e = alle.findIndex(function (z) { return !z.art && !K_ZUT.test(z.t) && !hatMenge(z.t) && !PORT.test(z.t) && /[A-Za-zÄÖÜäöü]{4}/.test(z.t); }); if (e >= 0 && e < 4 && !satz(alle[e].t)) { out.titel = alle[e].t; ab = e + 1; } }
     out.titel = out.titel.replace(/[|_~]+/g, "").replace(/\s+/g, " ").trim(); if (/^[^a-zäöüß]+$/.test(out.titel)) out.titel = out.titel.toLowerCase().replace(/(^|[\s-])([a-zäöü])/g, function (x) { return x.toUpperCase(); }).replace(/ (Und|Mit|In|Von|Auf|Aus|Für|An|Oder|Im|Vom|Zum|Zur|Der|Die|Das) /g, function (x) { return x.toLowerCase(); });
     // Kopfangaben dürfen auch über dem Titel stehen
     alle.slice(0, ab).forEach(kopf); function kopf(z) { var p = z.t.match(PORT), um = !p && z.t.length < 40 && z.t.match(PORTUM); if (um && !out.portionen) out.portionen = um[2] + (um[3] || "").replace(/ /g, "") + " " + (/^(serves|servings|yield|makes)/i.test(um[1]) ? "servings" : "Portionen"); if (p && !out.portionen) out.portionen = p[1] + (p[2] || "").replace(/ /g, "") + " " + (/^pers/i.test(p[4]) ? "Personen" : p[4]); if (ZEIT.test(z.t) && (!out.zeit || /gesamt|total/i.test(z.t) && !/gesamt|total/i.test(out.zeit)) && z.t.length < 90 && !satz(z.t)) out.zeit = z.t; return !!p || !!um || ZEIT.test(z.t); }
     var teil = "", rest = alle.slice(ab), vor = null, zut = [], sch = [], wege = rest.map(function (z, q) { var v = rest[q - 1]; return v && v.s === z.s && Math.abs(v.x - z.x) < 2 * z.h && z.y > v.y && z.y - v.y < 4 * z.h ? z.y - v.y : 0; }).filter(Boolean).sort(function (a, b) { return a - b; }), mitUeberschrift = rest.some(function (z) { return K_ZUB.test(z.t) && z.t.length < 40; });
     rest.forEach(function (z) {
+      // Rolle steht schon fest (kern/rezept-pdf-kern.js): nur Kopf, Zutat, Fortsetzung, Gruppe, Schritt
+      if (z.art === "K") return;
+      if (z.art === "Z" || z.art === "G" || z.art === "F" && zut.length) { teil = "z"; if (z.art === "F") zut[zut.length - 1].t = verbinden(zut[zut.length - 1].t, z.t); else zut.push(z.art === "G" ? { t: z.t, gruppe: true } : { t: putzen(z.t), genau: true }); vor = z; return; }
+      if (z.art === "S" || z.art === "s" && sch.length) { teil = "s"; sch.nr = true; if (z.art === "S") sch.push({ t: z.t }); else sch[sch.length - 1].t = verbinden(sch[sch.length - 1].t, z.t); vor = z; return; }
       if (K_ZUT.test(z.t) && z.t.length < 60) { teil = "z"; kopf(z); vor = null; return; }
       if (K_ZUB.test(z.t) && z.t.length < 40) { teil = "s"; vor = null; return; }
       if (K_TIPP.test(z.t) && (teil === "s" || z.b !== (vor || {}).b)) { teil = "t"; out.tipp = z.t.replace(K_TIPP, "").trim(); vor = z; return; }
@@ -112,17 +117,22 @@
     // „Milch, 1 EL Butter, Salz, Muskat,“ und „Salz, Pfeffer“ sind mehrere Zutaten
     zut.forEach(function (x) {
       if (x.gruppe) { out.zutaten.push(x); return; } var ohneKlammer = !/[()]/.test(x.t), t = x.t.split(/, (?=\S)/).map(function (y) { return y.replace(/[,;]$/, "").trim(); }).filter(Boolean);
+      if (x.genau) { if (!(t.length > 1 && ohneKlammer && t.every(function (y) { return !hatMenge(y) && /^\p{Lu}[\p{Ll}]+( \p{L}\S+)?$/u.test(y); }))) t = [x.t.replace(/[,;]$/, "")]; t.forEach(function (y) { if (/\p{L}{2}/u.test(y)) out.zutaten.push({ t: y, pruefen: false }); }); return; } // Text aus der Datei: nichts raten
       var liste = ohneKlammer && t.length > 1 && (/,$/.test(x.t) || t.slice(1).some(hatMenge) || t.every(function (y) { return !hatMenge(y) && /^[A-ZÄÖÜ][a-zäöüß]+( [A-ZÄÖÜa-z]\S+)?$/.test(y); }));
       (liste ? t : [x.t.replace(/[,;]$/, "")]).forEach(function (y) { var m = menge(y); if (/[A-Za-zÄÖÜäöü]{2}/.test(m.t)) out.zutaten.push({ t: m.t, pruefen: x.pruefen && y === t[0] || m.unsicher }); });
     });
     out.schritte = sch.map(function (x) { return x.t.replace(/\s+([,.;:!?])/g, "$1").trim(); }).filter(function (x) { return x.replace(/[^A-Za-zÄÖÜäöüß]/g, "").length > 7; });
     return out;
   }
+  // Jeder Satz des Tipps bekommt seine Zeile, sonst hält der Rezept-Kern den zweiten Satz für einen Schritt
+  function tippSaetze(t) { return t.split(/(?<=[\p{L})]{2}[.!?]) (?=\p{Lu})/u).map(function (x) { return "Tipp: " + x; }); }
   // Einheitlicher Text für den Rezept-Kern: genau so, wie der Nutzer ihn auf dem Prüfbild bestätigt hat
   function text(o) {
     var z = (o.zutaten || []).map(function (x) { return typeof x === "string" ? x : x.t; }).filter(Boolean), s = (o.schritte || []).filter(Boolean);
-    return [(o.titel || "Rezept vom Foto"), "", o.zeit || "", "Zutaten" + (o.portionen ? " für " + o.portionen : "") + ":"].concat(z, ["", "Zubereitung:"], s.map(function (x, i) { return (i + 1) + ". " + x; }), o.tipp ? ["", "Tipp: " + o.tipp] : []).join("\n").replace(/\n{3,}/g, "\n\n");
+    return [(o.titel || "Rezept vom Foto"), "", o.zeit || "", "Zutaten" + (o.portionen ? " für " + o.portionen : "") + ":"].concat(z, ["", "Zubereitung:"], s.map(function (x, i) { return (i + 1) + ". " + x; }), o.tipp ? [""].concat(tippSaetze(o.tipp)) : []).join("\n").replace(/\n{3,}/g, "\n\n");
   }
-  var FotoKern = { zeilen: zeilen, menge: menge, lesen: lesen, text: text };
+  /** Bestätigte Zeilen zum Text legen; der Rezept-Kern übernimmt sie eins zu eins */
+  function geprueft(ein, titel, zutaten, schritte) { ein.geprueft = { text: ein.caption, titel: titel || "", zutaten: zutaten.slice(), schritte: schritte.slice() }; return ein; }
+  var FotoKern = { zeilen: zeilen, menge: menge, hatMenge: hatMenge, lesen: lesen, text: text, geprueft: geprueft };
   if (typeof module !== "undefined" && module.exports) module.exports = FotoKern; else wurzel.FotoKern = FotoKern;
 })(typeof self !== "undefined" ? self : this);

@@ -62,7 +62,7 @@
   function rfWeiter() { return UI.rf ? '<div class="note info"><b>' + (UI.rf.pdf ? 'Dein Rezept aus der PDF' : 'Dein fotografiertes Rezept') + ' wartet</b><span>' + esc(UI.rf.titel || "Noch nicht gespeichert") + '</span><button class="btn soft" data-a="rf-pruefen">Weiter prüfen</button></div>' : ''; }
   // Ein geprüftes Rezept ablegen: { id, neu }. Gleicher Titel mit anderen Zutaten ist ein zweites Rezept, dasselbe noch einmal ist keins
   function rfAblegen(o) {
-    var sch = o.schritte.map(function (x) { return x.replace(/^\d{1,2}[.)]\s*/, ""); }), ein = { caption: FotoKern.text({ titel: o.titel, portionen: o.portionen, zeit: o.zeit, zutaten: o.zutaten, schritte: sch, tipp: o.tipp }), url: "", account: "" }, res = A(ein), stamm = K.recipeId({ title: o.titel }), id = stamm, n = 1;
+    var sch = o.schritte.map(function (x) { return x.replace(/^\d{1,2}[.)]\s*/, ""); }), ein = { caption: FotoKern.text({ titel: o.titel, portionen: o.portionen, zeit: o.zeit, zutaten: o.zutaten, schritte: sch, tipp: o.tipp }), url: "", account: "" }, res = A(FotoKern.geprueft(ein, o.titel, o.zutaten, sch)), stamm = K.recipeId({ title: o.titel }), id = stamm, n = 1;
     var gleich = function (r) { return r.ingredients.map(function (i) { return i.key + (i.qty || ""); }).join(); };
     while (S.recipes[id] && !S.recipes[id].verworfen) { if (gleich(S.recipes[id].recipe) === gleich(res.recipe)) return { id: id, neu: false }; id = stamm + "-" + ++n; }
     delete S.recipes[id]; var out = addRecipe(res, { input: ein, still: true, id: id }), e = S.recipes[id]; if (titleOf(e) !== o.titel) e.userTitle = o.titel; // still: der Text geht nicht ins Gelernte und nicht ins Testprotokoll
