@@ -110,7 +110,7 @@
     if (a === "tipp-auf") { tippAuf(el.dataset.t, el.dataset.h, el); return; }
     if (a === "tipp-zu") { tippZu(); return; }
     if (/^einf-/.test(a)) { einfKlick(a, el); return; }
-    if (/^kp-|^nw-auf$/.test(a)) { kpKlick(a, el); return; } if (/^kz-/.test(a)) { kzKlick(a, el); return; } if (/^an-/.test(a)) { anKlick(a, el, id); return; } if (/^spr-/.test(a)) { sprKlick(a, el); return; } if (/^ve-/.test(a)) { veKlick(a, el); return; }
+    if (/^kp-|^nw-auf$/.test(a)) { kpKlick(a, el); return; } if (/^zy-/.test(a)) { zyKlick(a, el); return; } if (/^kz-/.test(a)) { kzKlick(a, el); return; } if (/^an-/.test(a)) { anKlick(a, el, id); return; } if (/^spr-/.test(a)) { sprKlick(a, el); return; } if (/^ve-/.test(a)) { veKlick(a, el); return; }
     if (/^kind-/.test(a)) { kindKlick(a, el); return; }
     if (/^spar-/.test(a)) { sparKlick(a, el); return; }
     if (/^r[fp]-/.test(a)) { rfKlick(a, el); return; }

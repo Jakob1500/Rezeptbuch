@@ -75,3 +75,7 @@ Gilt für jede neue Funktion. `tools/sicherheit-test.js` greift die App an (prä
 - GitHub Pages erlaubt keine eigenen Server-Kopfzeilen: Schutz gegen Einbetten gibt es deshalb nur im Programm (siehe „Einbetten“).
 - Test-App und echte App liegen auf derselben Adresse. Technisch könnte die eine an den Speicher der anderen; getrennt sind sie nur durch verschiedene Namen.
 - Die Sicherungsdatei ist nicht verschlüsselt.
+
+## Zyklus und Geschlecht (30.12.2026)
+Liegen nur in `S.zyklus` (eigener Eintrag „zyklus“). Nie in `prefs`, Sicherung, Gelerntem, Testprotokoll, Zählung oder Links; `tools/zyklus-test.js` prüft das. Kein Eisprung-Datum, Vorhersage nur als Zeitraum, keine Phasen mit Pille, in Schwangerschaft und Stillzeit. In die Sicherung erst, wenn sie verschlüsselt ist (Jakob, „Nächste Schritte“).
+Die fremde Lebensmittelliste steht nur in `kern/zyklus-liste.js`. Bei einer Beschwerde dort den Schalter auf „aus“ stellen, bauen, veröffentlichen.

@@ -216,6 +216,7 @@
   }
   function ohneNeuZeigen() { if (UI.ob) onboardSheet(); else profilSheet(); }
   function profilSheet() {
+    UI.zyOrt = "profil";
     var p = S.prefs;
     sheet('<div class="sec-head kopfinfo"><h2>Ich & Haushalt</h2>' + erklaer("Dein Profil", '<p>Kein Konto bei uns, keine E-Mail, kein Passwort. Alles bleibt auf deinen Geräten.</p>') + '</div>' +
       '<div class="field"><label for="pname">Vorname (für die Begrüßung, freiwillig)</label><input class="input" id="pname" value="' + esc(p.name) + '" autocomplete="given-name"></div>' +
@@ -234,7 +235,7 @@
       '<div class="field"><label>Kochniveau</label><div class="seg" role="group" aria-label="Kochniveau">' + NIVEAUS.map(function (x) {
         return '<button data-a="pref-niveau" data-v="' + x[0] + '" aria-pressed="' + ((p.niveau || "") === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
       '<div class="field"><label class="mitinfo">Küchengeräte, die du hast' + erklaer("Küchengeräte", '<p>Fehlt dir für ein Rezept ein Gerät, sagt die App Bescheid und schlägt Ersatz vor.</p>') + '</label></div>' + kuecheZeile() + '</section>' +
-      kpProfil() + '<div class="group">' + einstellZeile("aussehen") + '<button class="row" data-a="settings">' + ic("gear") + '<span class="main"><span class="title">Einstellungen</span><span class="sub">Funktionen, Rezepte holen, Sicherung, Hilfe</span></span>' + ic("chev", "chev") + '</button></div>' +
+      zyProfil() + kpProfil() + '<div class="group">' + einstellZeile("aussehen") + '<button class="row" data-a="settings">' + ic("gear") + '<span class="main"><span class="title">Einstellungen</span><span class="sub">Funktionen, Rezepte holen, Sicherung, Hilfe</span></span>' + ic("chev", "chev") + '</button></div>' +
       '<section class="sec"><div class="sec-head"><h2>Mit dem Haushalt teilen</h2></div>' + erklaerZeile("share", "So teilst du", "Rezepte, Einkaufsliste und Wochenplan", "Mit dem Haushalt teilen", '<p>Tippe auf „Teilen“ im Rezept, in der Einkaufsliste oder bei „Diese Woche“.</p><p>Die andere Person öffnet den Link in ihrer Kombüse, dann wird alles übernommen.</p>') + '</section>' +
       '<button class="btn soft" data-a="close-sheet">Fertig</button>');
   }

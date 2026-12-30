@@ -68,6 +68,18 @@
   {
    "name": "Rezepte holen: Kochbuch-Maße, Polnisch und Türkisch, Nachfrage bei komischen Mengen auf Fotos",
    "merkmal": "Diese Sprache versteht die App noch nicht"
+  },
+  {
+   "name": "Zyklus: Periode eintragen, passende Rezepte je Phase (Ich & Haushalt; Einführung fragt nach Geschlecht, Zyklus und wie stark)",
+   "merkmal": "Nicht zur Verhütung geeignet."
+  },
+  {
+   "name": "Einführung: am Ende dein ganzes Profil, jede Zeile lässt sich antippen und ändern",
+   "merkmal": "Tippe an, was du ändern willst."
+  },
+  {
+   "name": "Überall, wo etwas lädt, wächst der Sanddorn (PDF, Fotos, Prospekt, Übersetzer, Läden, Spracherkennung, langsamer Start)",
+   "merkmal": "ladestart"
   }
  ]
 }

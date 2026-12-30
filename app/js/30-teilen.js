@@ -173,6 +173,7 @@
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
+    { id: 27, version: "0.20.120", punkte: ["Neu unter „Ich & Haushalt“: Zyklus. Trag deine Periode ein, dann siehst du passende Rezepte. Alles bleibt auf deinem Gerät.", "Die Einführung zeigt am Ende dein ganzes Profil. Lädt etwas, wächst jetzt überall der Sanddorn."] },
     { id: 26, version: "0.20.119", punkte: ["Rezepte aus PDF: auf + und „Foto oder PDF“ tippen. Auch mehrere Rezepte in einer Datei. Die PDF bleibt auf deinem Gerät."] },
     { id: 25, version: "0.20.118", punkte: ["Nachricht mit Rezept-Link bekommen? Kopieren, auf + und „Geteiltes einfügen“ tippen. Die App findet den Link selbst, auch von Blogs.", "„Geteiltes einfügen“ kann jetzt alles: Instagram, Blog-Link, Nachricht oder ganzes Rezept."] },
     { id: 24, version: "0.20.117", punkte: ["Rezepte holen klappt genauer: alte Kochbuch-Maße, „1 EL + 1 TL“, niederländische und jetzt auch polnische und türkische Zutaten.", "Rezept fotografieren: Kommt der App eine Menge komisch vor, fragt sie nach. Helle Schrift auf farbigem Kasten liest sie jetzt auch."] },

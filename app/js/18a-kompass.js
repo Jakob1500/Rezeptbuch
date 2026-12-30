@@ -100,7 +100,7 @@
     else { var p = kpPassend(x)[0]; h += '<section class="group kph"><b>' + esc(x.titel) + '</b><span>' + (p ? esc(titleOf(p.e)) + ' passt gut.' : 'Dazu hast du noch kein Rezept.') + '</span><button class="btn soft" data-a="kp-seite" data-v="' + x.k + '">' + (p ? 'Rezepte ansehen' : 'Mehr dazu') + '</button></section>'; }
     h += '<div class="group">' + kpZeile("ziele", "Worauf ich achte", kpZielSatz(ziele), "check") +
       (k.ziele.indexOf("schwanger") !== -1 ? kpZeile("schwanger", "Schwangerschaft", "Offizielle Hinweise", "heart") : '') +
-      kpZeile("heute", "Heute", heute.length ? heute.map(kpName).join(", ") : "Noch nichts eingetragen", "clock") +
+      (zyAn() ? zyZeile() : '') + kpZeile("heute", "Heute", heute.length ? heute.map(kpName).join(", ") : "Noch nichts eingetragen", "clock") +
       (kpZahlen() ? kpZeile("zahlen", "Statistik", "Nach Tag, Gericht und Zutat", "scale") : '<button class="row" data-a="kz-an">' + ic("scale") + '<span class="main"><span class="title">Zahlen einschalten</span><span class="sub">Nach Tag, Gericht und Zutat</span></span>' + ic("chev", "chev") + '</button>') + '</div>';
     return '<header class="topbar"><h1>Kompass</h1>' + kpInfo() + '</header><div class="kpseite">' + h + '<p class="small muted kpfuss">Für gesunde Erwachsene. Ersetzt keinen ärztlichen Rat.</p></div>';
   }

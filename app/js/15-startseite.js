@@ -75,8 +75,8 @@
     var l = planKarten().filter(function (k) { return !k.ok; }), wischen = dz("heute") === "wischen"; if (l.length && (!wischen || l.length > 1)) return wischen ? l : l.slice(0, 1);
     var tag = tagKey(new Date()), frisch = Date.now() - 6 * 864e5;
     if (!UI.ideen || UI.ideen.tag !== tag || UI.ideen.n !== mine.length || UI.ideen.ids.some(function (id) { return !mine.some(function (e) { return e.id === id; }); })) {
-      var w = mine.filter(function (e) { return e.nochmal !== false && !(e.lastCooked > frisch) && K.completeness(e.recipe).enough && (!/Getränk|Sauce & Dip|Dessert|Snack|Backen|Beilage/.test(e.recipe.category)); }).map(function (e) { var m = missingOf(e.recipe); return { id: e.id, a: m.total ? m.missing / m.total : 1 }; }).sort(function (a, b) { return a.a - b.a; }).slice(0, 8);
-      var dreh = w.length ? new Date().getDate() % Math.min(w.length, 5) : 0; UI.ideen = { tag: tag, n: mine.length, ids: w.slice(dreh).concat(w.slice(0, dreh)).map(function (x) { return x.id; }) };
+      var vorn = zyVorn("heute"), w = mine.filter(function (e) { return e.nochmal !== false && !(e.lastCooked > frisch) && K.completeness(e.recipe).enough && (!/Getränk|Sauce & Dip|Dessert|Snack|Backen|Beilage/.test(e.recipe.category)); }).map(function (e) { var m = missingOf(e.recipe); return { id: e.id, a: (m.total ? m.missing / m.total : 1) + (vorn && !vorn(e) ? 2 : 0) }; }).sort(function (a, b) { return a.a - b.a; }).slice(0, 8);
+      var dreh = w.length ? new Date().getDate() % Math.min(w.filter(function (x) { return !vorn || x.a < 2 || w[0].a >= 2; }).length, 5) : 0; UI.ideen = { tag: tag, n: mine.length, ids: w.slice(dreh).concat(w.slice(0, dreh)).map(function (x) { return x.id; }) };
     }
     return l.concat(UI.ideen.ids.filter(function (id) { return !l.some(function (k) { return k.id === id; }); }).slice(0, wischen ? 5 : 1).map(function (id) { return { tag: "Idee für heute", id: id }; }));
   }
@@ -115,7 +115,7 @@
     var seed = UI.wocheSeed || 0, schon = {}; planDieseWoche().forEach(function (t) { t.ids.forEach(function (id) { schon[id] = 1; }); });
     // „Anderer Vorschlag“: zuletzt vorgeschlagene Rezepte weglassen
     var weg = seed && UI.wocheLetzte ? UI.wocheLetzte : [];
-    return K.wochenVorschlag(mine.filter(function (e) { return !schon[e.id] && weg.indexOf(e.id) === -1; }), { anzahl: 4, hat: function (k) { return vorratStand(k, null, reserviert(V.schluessel(k))).da; }, punkte: kpAn() ? (function () { var a = kpAuswertung(), z = kpDaten().ziele; return function (e) { return KP.punkte(kpGramm(e.recipe), a, z); }; })() : null });
+    return K.wochenVorschlag(mine.filter(function (e) { return !schon[e.id] && weg.indexOf(e.id) === -1; }), { anzahl: 4, hat: function (k) { return vorratStand(k, null, reserviert(V.schluessel(k))).da; }, punkte: (function () { var an = kpAn(), a = an && kpAuswertung(), z = an && kpDaten().ziele, vorn = zyVorn("woche"); return an || vorn ? function (e) { return (an ? KP.punkte(kpGramm(e.recipe), a, z) : 0) + (vorn && vorn(e) ? 6 : 0); } : null; })() });
   }
   function wocheSheet() {
     var v = wocheVorschlag(); UI.wocheAktuell = v.rezepte.map(function (e) { return e.id; });
