@@ -137,12 +137,13 @@
   /** Zeilen, die auf mehreren Seiten an derselben Stelle stehen (Kopf, Fuß), und Webseiten-Reste */
   function saubern(S) {
     var z = {}, k = function (a) { return Math.round(a.y / 6) + "|" + a.t.replace(/\d+/g, "#").toLowerCase(); }; S.forEach(function (l) { var da = {}; l.forEach(function (a) { var q = k(a); if (!da[q]) { da[q] = 1; z[q] = (z[q] || 0) + 1; } }); });
-    return S.map(function (l) { return l.filter(function (a) { return !MUELL.test(a.t) && !(z[k(a)] > 1 && z[k(a)] >= S.length * 0.5 && !istZut(a.t) && !istZub(a.t)); }); });
+    // Nur am Rand der Seite: In einem Kochbuch steht „250 g Mehl“ auf jeder zweiten Seite an derselben Stelle
+    return S.map(function (l) { var y = l.map(function (a) { return a.y; }).sort(function (a, b) { return a - b; }), n = y.length; return l.filter(function (a) { var rand = /^\d+([.,]\d+)?\s*[A-Za-zÄÖÜäöü]/.test(a.t) ? a.y <= y[0] || a.y >= y[n - 1] : a.y <= y[Math.min(2, n - 1)] || a.y >= y[Math.max(0, n - 3)]; return !MUELL.test(a.t) && !(rand && z[k(a)] > 1 && z[k(a)] >= S.length * 0.5 && !istZut(a.t) && !istZub(a.t)); }); });
   }
   /** Rezepte trennen: Jede Zutaten-Überschrift (oder Mengenliste) mit eigenem Titel davor beginnt ein neues Rezept */
   function teilen(S) {
     var alle = []; S.forEach(function (l, n) { l.forEach(function (z) { z.s = n; alle.push(z); }); }); if (!alle.length) return [];
-    var koerper = mitte(alle.filter(function (z) { return z.t.length > 12; }).map(function (z) { return z.h; })) || 1, start = [];
+    var hoch = function (z) { return z.h; }, koerper = Math.min(mitte(alle.filter(function (z) { return z.t.length > 12; }).map(hoch)) || 1e9, mitte(alle.map(hoch))) || 1, start = [];
     alle.forEach(function (z, i) {
       if (!istZut(z.t) || z.t.length > 60) return; var u = start.length ? start[start.length - 1].z : -1, k = -1, g = 0;
       for (var j = i - 1; j > u && i - j < 60; j--) { var a = alle[j]; if (a.h > 1.3 * koerper && a.h > z.h * 1.05 && a.h > g + 0.3 && /[A-Za-zÀ-ž]{3}/.test(a.t) && !istZub(a.t)) { g = a.h; k = j; } }
@@ -264,14 +265,21 @@
       aus.push(neu(z, kopf + t, offen || haken && z.haken ? "S" : nr ? "s" : "")); offen = false; kopf = "";
     });
   }
-  /** seiten = [{ items, view }] → { rezepte: [{ titel, portionen, zeit, zutaten, schritte, tipp, seiten }], leer: [Seiten ohne Text] } */
+  /** seiten = [{ items, view }] → { rezepte: [{ titel, portionen, zeit, zutaten, schritte, tipp, seiten }], leer: [Seiten ohne Text], halb: Überschrift da, aber keine Zutaten – die stecken vielleicht in einem Bild } */
   function lesen(seiten) {
     var S = seiten.map(function (p) { return seite(p.items, p.view); }), leer = []; S.forEach(function (l, n) { if (l.reduce(function (s, z) { return s + z.t.length; }, 0) < 25) leer.push(n + 1); });
     var r = teilen(saubern(S)).map(function (l) {
       var R = rollen(hintenVor(l)), je = {}, nr = []; R.l.forEach(function (z) { if (!je[z.s]) { je[z.s] = []; nr.push(z.s); } je[z.s].push(z); });
       var o = FK.lesen(nr.map(function (n) { return tsv(je[n]); }), true); if (R.portionen) o.portionen = R.portionen; if (R.zeit) o.zeit = R.zeit; o.seiten = nr.map(function (n) { return n + 1; }); return o;
-    }); return { rezepte: r.filter(function (o) { return o.zutaten.length > 1 || o.zutaten.length && o.schritte.length; }), leer: leer };
+    }); return { rezepte: r.filter(function (o) { return o.zutaten.length > 1 || o.zutaten.length && o.schritte.length; }), leer: leer, halb: S.some(function (l) { return l.some(function (z) { return z.t.length < 40 && (istZut(z.t) || istZub(z.t)); }); }) };
   }
-  var api = { stuecke: stuecke, zeilen: zeilen, seite: seite, lesen: lesen };
+  /** Zeichensalat: Schrift ohne Zuordnung oder misslungene Texterkennung eines Scanners. Dann liest die App lieber das Bild der Seite */
+  var HAEUFIG = /^(und|der|die|das|den|mit|in|für|zu|el|tl|ml|kg|the|and|with|for|of|to|cup|cups|tbsp|tsp|et|de|la|le|les|con|il|di|el|en|para|met|een|het|ve|ile|z|do|na|i|oder|or)[.,:;]?$/i;
+  function unleserlich(seiten) {
+    var n = 0, gut = 0, gross = 0, klar = false; seiten.slice(0, 20).forEach(function (p) { stuecke(p.items, p.view).slice(0, 3000).forEach(function (a) { a.t.split(/\s+/).forEach(function (w) {
+      if (HAEUFIG.test(w)) klar = true; if (w.length < 3) return; n++; if (/[A-Z]/.test(w) && !/[a-zà-ž]/.test(w)) gross++; if (/^[("'„“«‚]*[\p{L}\p{M}][\p{L}\p{M}'’\-\/]*[)"'“”»‘.,:;!?*]*$/u.test(w) ? !/^[^\p{L}]*[A-Za-z]+[^\p{L}]*$/u.test(w) || /[aeiouy]/i.test(w) && !/[a-z][A-Z]/.test(w) || w.length < 5 : /^[(~]?[\d.,:\/½¼¾⅓⅔⅛–\-]+\s?(\p{L}{1,4}|°C?|%)?[).,;:]*$/u.test(w) || /^(https?:|www\.)|@/.test(w)) gut++;
+    }); }); }); return n > 5 && (gut < 0.7 * n || !klar && gross > 0.6 * n);
+  }
+  var api = { stuecke: stuecke, zeilen: zeilen, seite: seite, lesen: lesen, unleserlich: unleserlich };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.RezeptPdfKern = api;
 })(typeof window !== "undefined" ? window : globalThis);
