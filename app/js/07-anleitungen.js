@@ -123,6 +123,7 @@
   }
   function coachZeigen() {
     if (COACH.key || !COACH.q.length) return;
+    if (COACH.q[0] === "neu" && $("#layer").innerHTML) { setTimeout(coachZeigen, 1500); return; } // Fenster vom Einfügen nicht überdecken
     ["start", "installieren"].forEach(function (k) { var iS = COACH.q.indexOf(k); if (iS > 0) COACH.q.unshift(COACH.q.splice(iS, 1)[0]); }); // „Als App“, dann Willkommen zuerst
     if (einwilligungFehlt() && COACH.q[0] !== "installieren") return;
     COACH.key = COACH.q.shift(); COACH.i = 0;

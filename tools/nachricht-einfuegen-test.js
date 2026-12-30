@@ -1,0 +1,47 @@
+// Nachricht mit Link kopiert → „+“ → „Geteiltes einfügen“ → Kurzbefehl holt die Seite → Rezept (30.12.2026).
+// Der Kurzbefehl wird aus der echten Datei nachgespielt (tools/kurzbefehl/nachspielen.js). Seiten und Nachrichten sind erfunden. node tools/nachricht-einfuegen-test.js docs
+const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path"), KB = require("./kurzbefehl/nachspielen");
+const root = path.resolve(process.argv[2] || "docs"), PORT = 8846, typ = f => /\.html$/.test(f) ? "text/html" : /\.js$/.test(f) ? "text/javascript" : /json|webmanifest$/.test(f) ? "application/json" : "application/octet-stream";
+const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split("?")[0]); if (p.endsWith("/")) p += "index.html"; fs.readFile(path.join(root, p), (e, d) => { if (e) { s.statusCode = 404; return s.end(); } s.setHeader("Content-Type", typ(p)); s.end(d); }); }).listen(PORT);
+let ok = 0, bad = 0; const check = (n, c, i) => { if (c) ok++; else { bad++; console.log("✗ " + n + (i !== undefined ? "  → " + JSON.stringify(i).slice(0, 500) : "")); } };
+const seite = (titel, zut, schritte) => `<html><head><title>${titel}</title><script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "Recipe", name: titel, recipeYield: "4 servings", recipeIngredient: zut, recipeInstructions: schritte.map(t => ({ "@type": "HowToStep", text: t })) })}</script></head><body><h1>${titel}</h1></body></html>`;
+const NETZ = { "https://blog-beispiel.com/walnut-and-aubergine-stew": seite("Walnut and Aubergine Stew", ["2 aubergines", "200 g walnuts", "1 onion", "2 tbsp olive oil"], ["Fry the onion in the olive oil.", "Add aubergines and walnuts and simmer for 40 minutes."]),
+  "https://blog-beispiel.de/linsensuppe": seite("Linsensuppe", ["250 g rote Linsen", "1 Zwiebel", "800 ml Gemüsebrühe"], ["Zwiebel anbraten.", "Linsen und Brühe zugeben und 20 Minuten köcheln."]) };
+const DM = "Hey, thanks for commenting. Here's the link to the recipe. Hope you like it! ☺️\n\nhttps://blog-beispiel.com/walnut-and-aubergine-stew?utm_source=manychat";
+(async () => {
+  const b = await chromium.launch(), A = KB.lade(KB.DATEI);
+  const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block", locale: "de-DE", permissions: ["clipboard-read", "clipboard-write"] })).newPage(), fehler = []; p.setDefaultTimeout(6000); p.on("pageerror", e => fehler.push(String(e)));
+  await p.addInitScript(() => { window.__sc = []; const k = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (/^shortcuts:/.test(this.href)) window.__sc.push(this.href); else k.call(this); }; });
+  await p.goto(`http://127.0.0.1:${PORT}/index.html`); await p.waitForTimeout(1200); await require("./einfuehrung-weg")(p); const ew = await p.$('#layer [data-a="einwilligung-ok"]'); if (ew) await ew.click(); await p.waitForTimeout(400);
+  const db = k => p.evaluate(k => new Promise(r => { const o = indexedDB.open(/TEST/.test(document.title) ? "rezeptbuch-test" : "rezeptbuch", 1); o.onsuccess = () => { const d = o.result, q = d.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => { d.close(); r(q.result || {}); }; }; }), k);
+  const w = t => p.waitForTimeout(t || 350), akt = async (a, d) => { await p.evaluate(([a, d]) => { const x = document.createElement("button"); x.dataset.a = a; Object.assign(x.dataset, d || {}); document.body.appendChild(x); x.click(); x.remove(); }, [a, d]); await w(); };
+  const blatt = () => p.innerText("#layer").catch(() => ""), leer = () => p.evaluate(() => { document.getElementById("layer").innerHTML = ""; window.__sc = []; });
+  const kopiert = t => p.evaluate(t => navigator.clipboard.writeText(t), t), plus = async t => { await leer(); await kopiert(t); await akt("fab-einfuegen"); await w(400); };
+  const gestartet = async () => { const u = (await p.evaluate(() => window.__sc)).pop(); return u ? new URL(u).searchParams.get("text") : ""; };
+  const holen = async (eingang, ablage) => (await KB.lauf({ eingang, ablage, netz: async u => NETZ[u.replace(/[?#].*$/, "")] ? { html: NETZ[u.replace(/[?#].*$/, "")] } : null, video: null, alsText: async h => h.replace(/<[^>]+>/g, " ") }, A));
+  await kopiert(DM); await akt("fab-einfuegen"); await w(1200); check("Erklärung überdeckt das Fenster nicht", /Link erkannt/.test(await blatt()) && !(await p.innerText("#coach").catch(() => "")).trim(), await p.innerText("#coach").catch(() => ""));
+  await p.addStyleTag({ content: "#coach, #tipp { display: none !important; }" }); await leer(); await akt("tab", { t: "rezepte" });
+  // 1. Automatische Nachricht eines Creators, Kurzbefehl noch nie benutzt
+  await plus(DM); check("Nachricht: Link erkannt, Einrichten angeboten", /Link erkannt/.test(await blatt()) && !!(await p.$('#layer [data-a="setup"]')), await blatt());
+  await p.click('#layer [data-a="sc-run-link"]'); await w(); let u = await gestartet(); check("Kurzbefehl bekommt nur den sauberen Link", u === "https://blog-beispiel.com/walnut-and-aubergine-stew", u);
+  let k = await holen(u, DM); check("Kurzbefehl läuft mit dem Link durch", !k.abbruch && /###TEXT###/.test(k.ablage) && /recipeIngredient/.test(k.ablage), k);
+  check("Hinzufügen fragt, ob der Kurzbefehl fertig ist", /Kurzbefehl fertig\?/.test(await p.innerText("#app")), (await p.innerText("#app")).slice(0, 200));
+  await plus(DM); check("Zu früh zurück: sagt, dass noch nichts da ist", /Noch nicht angekommen/.test(await blatt()), await blatt());
+  await plus(k.ablage); await w(1500); let R = Object.values(await db("recipes")).filter(x => !x.example), e = R.find(x => /blog-beispiel\.com/.test(JSON.stringify(x.recipe.source))); check("Rezept vom Blog gespeichert, 4 Zutaten, 2 Schritte", e && e.recipe.ingredients.length === 4 && e.recipe.steps.filter(x => !/^## /.test(x)).length === 2, e ? [e.recipe.title, e.recipe.ingredients.map(x => x.name)] : await blatt());
+  // 2. Kurzbefehl ist bekannt: startet sofort
+  await plus("Lass uns das kochen 😍 www.blog-beispiel.de/linsensuppe."); u = await gestartet(); check("Zweites Mal: startet ohne Rückfrage", u === "https://www.blog-beispiel.de/linsensuppe" && !(await blatt()).trim(), [u, await blatt()]);
+  await plus("https://blog-beispiel.de/linsensuppe"); k = await holen(await gestartet(), ""); await plus(k.ablage); await w(1500); check("Nur Blog-Link: Linsensuppe gespeichert", Object.values(await db("recipes")).some(x => /Linsensuppe/.test(x.recipe.title)), await blatt());
+  await plus("Guck: https://www.instagram.com/koch.beispiel/reel/AbC123/?igsh=xyz lecker"); check("Instagram-Link in der Nachricht", await gestartet() === "https://www.instagram.com/reel/AbC123/", await gestartet());
+  await plus("https://www.instagram.com/share/reel/BAx9"); check("Instagram-Teilen-Link", await gestartet() === "https://www.instagram.com/share/reel/BAx9/", await gestartet());
+  // 3. Mehrere, keine, fremde
+  await plus("1. https://blog-beispiel.de/linsensuppe\n2. https://blog-beispiel.de/rezepte/kuerbis-risotto\nund https://youtu.be/x"); let t = await blatt(); check("Zwei Rezepte: Auswahl", /Welches Rezept\?/.test(t) && /linsensuppe/.test(t) && /kuerbis risotto/.test(t) && !(await gestartet()), t);
+  await p.click('#layer [data-a="link-holen"] >> nth=1'); await w(); check("Auswahl startet den richtigen Link", await gestartet() === "https://blog-beispiel.de/rezepte/kuerbis-risotto", await gestartet());
+  for (const [n, x, re] of [["TikTok", "https://vm.tiktok.com/ZG1/", /TikTok kann die App noch nichts/], ["Profil", "https://www.instagram.com/koch.beispiel/", /Profil/], ["Startseite", "https://blog-beispiel.de", /Startseite/], ["Laden", "https://www.amazon.de/dp/B0", /kein Rezept/]]) { await plus(x); t = await blatt(); check(n + ": klare Meldung, kein Kurzbefehl", re.test(t) && !(await gestartet()), t); }
+  await plus("Bin gleich da, bring Milch mit"); t = await blatt(); check("Private Nachricht ohne Link: Feld zum Einfügen", /kein Rezept und kein Link/.test(t) && !(await gestartet()), t);
+  await plus(""); check("Leere Zwischenablage", /leer/.test(await blatt()), await blatt());
+  const alles = JSON.stringify([await db("lernen"), await db("meta"), await db("protokoll"), await db("prefs")]); check("Nachrichten werden nirgends gemerkt", !/bring Milch|thanks for commenting|Lass uns das kochen/i.test(alles), alles.match(/.{60}(?:bring Milch|thanks for|Lass uns das).{40}/i));
+  // 4. Rezept steht schon in der Nachricht; Text ins Feld
+  await plus("Omas Pfannkuchen\n\nZutaten:\n250 g Mehl\n500 ml Milch\n3 Eier\n1 Prise Salz\n\nZubereitung:\n1. Alles verrühren.\n2. In der Pfanne ausbacken.\n\nVon hier: https://blog-beispiel.de/pfannkuchen"); t = await p.innerText("#app"); check("Ganzes Rezept in der Nachricht: gleich da", /Erkannt/.test(t) && !(await gestartet()) && await p.inputValue("#dtitle").catch(() => "") === "Omas Pfannkuchen", t.slice(0, 400));
+  await akt("drop-draft"); await leer(); await p.fill("#paste", DM); await p.click('#app [data-a="analyse"]'); await w(); check("Dasselbe im Textfeld", await gestartet() === "https://blog-beispiel.com/walnut-and-aubergine-stew" || /Noch nicht/.test(await blatt()), await blatt());
+  check("keine Fehler in der App", !fehler.length, fehler); await b.close(); srv.close(); console.log(bad ? bad + " rot, " + ok + " grün" : "Alles grün: " + ok); process.exit(bad ? 1 : 0);
+})();

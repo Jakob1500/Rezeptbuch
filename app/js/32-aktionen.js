@@ -297,7 +297,8 @@
         startDraft(bIn); if (UI.draft && UI.draft.res.recipe.ingredients.length >= 2) { var bo = addRecipe(UI.draft.res, { input: bIn }); UI.draft = null; UI.tab = "rezepte"; UI.detail = bo.id; toast("Rezept vom Blog gespeichert"); } else { UI.tab = "neu"; }
         render(); break;
       case "trotzdem-speichern": var tsp = UI.keinRezept; UI.keinRezept = null; closeSheet(); if (tsp) { handleImport(tsp, "sicher"); render(); } break;
-      case "share-apply": var stx = (($("#sharetext") || {}).value || ""); closeSheet(); if (geteiltVerarbeiten(stx)) break; var sf = payloadFields(stx); if (sf && handleImport(sf, true)) render(); else diagSheet("Kein geteiltes Rezept erkannt.", stx, !stx.trim() ? "zwischenablage-leer" : sf ? "nicht-gelesen" : "keine-daten"); break;
+      case "share-apply": var stx = (($("#sharetext") || {}).value || "").trim(); if (!stx) { toast("Bitte erst etwas einfügen"); break; } closeSheet(); if (einfuegen(stx) === null) { startDraft({ caption: stx, account: "", url: "" }); UI.pasteText = stx; UI.tab = "neu"; UI.detail = null; render(); } break;
+      case "link-holen": closeSheet(); linkHolen(sichereUrl(el.dataset.t)); break;
       case "sc-version": if (el.dataset.v === "komplett" && !komplettBereit()) break; S.prefs.kurzbefehl = el.dataset.v; save("prefs"); UI.showBuild = false; setupSheet(); break;
       case "sc-wahl": UI.scWahl = true; setupSheet(); break;
       case "kb-tipp-weg": S.meta.kbTippWeg = true; save("meta"); render(); break;
@@ -335,7 +336,7 @@
       case "wasneu-version": S.prefs.kurzbefehl = el.dataset.v; save("prefs"); closeSheet(); wasNeuPruefen(); break;
       case "export-spaeter": S.meta.exportHinweisWeg = true; save("meta"); closeSheet(); if (el.dataset.weiter) coachStarten(el.dataset.weiter); break;
       case "show-build": UI.showBuild = true; setupSheet(); break;
-      case "sc-run-link": closeSheet(); UI.pasteText = ""; runShortcut(el.dataset.t); break;
+      case "sc-run-link": closeSheet(); UI.pasteText = ""; UI.linkLief = el.dataset.t; runShortcut(el.dataset.t); render(); break;
       case "sc-test": closeSheet(); toast("Kurzbefehl wird mit einem Beispiel-Link gestartet …"); setTimeout(function () { runShortcut("https://www.instagram.com/p/C0Test/"); }, 400); break;
       case "protokoll-show": protokollSheet(); break;
       case "fuellen": fuellenSheet(); break;
@@ -569,18 +570,7 @@
       case "analyse":
         var txt2 = ($("#paste").value || "").trim(); UI.pasteText = txt2;
         if (!txt2) { toast("Bitte erst Text einfügen"); break; }
-        if (geteiltVerarbeiten(txt2)) { UI.pasteText = ""; $("#paste").value = ""; break; }
-        if (payloadFields(txt2)) { UI.pasteText = ""; var okP = handleImport(payloadFields(txt2), true); render(); if (!okP) diagSheet("Das Rezept konnte nicht gelesen werden.", txt2); break; }
-        if (/^https?:\/\/(www\.)?instagram\.com\/\S+$/i.test(txt2)) {
-          // Link aus Instagram („Link kopieren“): der Kurzbefehl holt die Beschreibung und kommt zurück
-          if (S.meta.shortcutOk) { UI.pasteText = ""; runShortcut(txt2); break; }
-          sheet('<h2>Link erkannt</h2><p class="small">Den Text hinter dem Link holt der Kurzbefehl „' + SC_NAME + '“. Ist er schon eingerichtet, starte ihn direkt. Sonst richte ihn einmal ein.</p>' +
-            '<button class="btn accent" data-a="sc-run-link" data-t="' + esc(txt2) + '">' + ic("play") + 'Kurzbefehl starten</button><button class="btn" data-a="setup">Einrichten</button><button class="btn soft" data-a="close-sheet">Schließen</button>');
-          break;
-        }
-        var emb2 = /Gefällt|Liked by|class="Caption"/.test(txt2) ? K.parseInstagramEmbed(txt2) : null;
-        var mr2 = K.mehrereRezepte(emb2 ? emb2.caption : txt2); if (mr2 && mr2.teile.length >= 2) { UI.pasteText = ""; mehrereSheet({ caption: emb2 ? emb2.caption : txt2, account: emb2 ? emb2.account : "", url: "" }, mr2); break; }
-        startDraft({ caption: emb2 ? emb2.caption : txt2, account: emb2 ? emb2.account : "", url: "" }); render(); break;
+        UI.pasteText = ""; if (einfuegen(txt2) === null) { startDraft({ caption: txt2, account: "", url: "" }); UI.pasteText = txt2; render(); } break;
       case "drop-draft": UI.draft = null; UI.pasteText = ""; render(); break;
       case "save-draft":
         var d = UI.draft, nt2 = ($("#dtitle").value || "").trim();
