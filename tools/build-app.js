@@ -59,6 +59,8 @@ fs.cpSync(path.join(root, "app/kueche"), path.join(docs, "kueche"), { recursive:
 fs.cpSync(path.join(root, "app/video"), path.join(docs, "video"), { recursive: true }); // Video der Einführung (26.12.2026)
 fs.cpSync(path.join(root, "app/schriften"), path.join(docs, "schriften"), { recursive: true }); // Schriften der App (OFL)
 fs.cpSync(path.join(root, "app/sprache"), path.join(docs, "sprache"), { recursive: true }); // Spracherkennung (Whisper), geladen erst nach einem Ja
+// pdf.js (Apache-2.0) für Rezepte aus PDF: eingefroren, die Prüfsumme muss stimmen. Geladen erst beim Auswählen einer PDF
+{ const von = path.join(root, "app/pdf/6.5.438"); fs.readFileSync(path.join(von, "SHA256"), "utf8").trim().split("\n").forEach(z => { const [s, n] = z.split(/\s+/); if (require("crypto").createHash("sha256").update(fs.readFileSync(path.join(von, n))).digest("hex") !== s) throw new Error("pdf.js verändert: " + n); }); fs.cpSync(path.join(root, "app/pdf"), path.join(docs, "pdf"), { recursive: true }); fs.copyFileSync(path.join(root, "app/werk-schutz.js"), path.join(docs, "pdf/6.5.438/werk-schutz.js")); }
 fs.mkdirSync(path.join(docs, "lesen"), { recursive: true }); fs.copyFileSync(path.join(root, "app/bon-leser.js"), path.join(docs, "lesen/bon-leser.js")); ["lesen", "sprache", "bergamot/worker"].forEach(o => fs.copyFileSync(path.join(root, "app/werk-schutz.js"), path.join(docs, o, "werk-schutz.js"))); // übrige Dateien in docs/lesen sind fest (Tesseract)
 fs.writeFileSync(path.join(docs, "manifest.webmanifest"), JSON.stringify({
   name: "Kombüse – Rezepte aus Instagram", short_name: "Kombüse", lang: "de", start_url: "./", scope: "./", display: "standalone",
