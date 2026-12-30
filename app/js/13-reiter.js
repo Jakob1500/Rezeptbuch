@@ -12,7 +12,7 @@
   function renderFab() {
     var f = $("#fab"), an = UI.tab === "rezepte" && !UI.detail && !UI.homeSuche && !UI.kachelEdit; if (!an) UI.fab = false; f.hidden = !an; document.body.classList.toggle("mitfab", an); f.className = UI.fab ? "auf" : "";
     if (!an) { f.innerHTML = ""; return; }
-    var menu = UI.fab ? '<div class="fabzu" data-a="fab"></div><div class="fabmenu"><button data-a="fab-einfuegen">' + ic("copy") + 'Geteiltes einfügen</button><button data-a="rf-start">' + ic("camera") + 'Rezept fotografieren</button><button data-a="fab-neu">' + ic("edit") + 'Rezept selbst eingeben</button></div>' : '', alt = f.querySelector(".fab");
+    var menu = UI.fab ? '<div class="fabzu" data-a="fab"></div><div class="fabmenu"><button data-a="fab-einfuegen">' + ic("copy") + '<span>Geteiltes einfügen<small>Link, Nachricht oder Text</small></span></button><button data-a="rf-start">' + ic("camera") + 'Foto oder PDF</button><button data-a="fab-neu">' + ic("edit") + 'Rezept selbst eingeben</button></div>' : '', alt = f.querySelector(".fab");
     if (!alt) f.innerHTML = '<div class="fabplatz"></div><button class="fab" data-a="fab" id="add-neu">' + ic("plus") + '</button>';
     var platz = f.querySelector(".fabplatz"), offen = platz.querySelector(".fabmenu:not([inert])");
     if (offen && !menu) { // schließen: kurz zurück zum Knopf, die App ist sofort frei

@@ -19,11 +19,6 @@ const FREMD = /folg(?:e|t) mir|speicher|rabatt|code\b|kommentar|newsletter|cooki
       const n = f.n, s = f.soll, lauf = warte[n]; if (lauf.fehler) { check(n + ": Kurzbefehl läuft", false, lauf.fehler); continue; }
       if (naechste && s.abbruchNaechste !== undefined) check(n + ": Abbruch wie erwartet", !!lauf.abbruch === s.abbruchNaechste, lauf.abbruch); else if (s.abbruch !== undefined) check(n + ": Abbruch wie erwartet", !!lauf.abbruch === s.abbruch, lauf.abbruch); else check(n + ": Kurzbefehl läuft durch", !lauf.abbruch, lauf.abbruch);
       if (s.blog !== undefined) check(n + ": richtiger Blog-Link", (lauf.ablage.match(/###BLOG###\n(.*)/) || ["", ""])[1].trim() === s.blog, lauf.ablage.match(/###BLOG###\n(.*)/));
-      const kopf = (lauf.ablage.match(/^REZEPTBUCH\n(.*)\n###TEXT###/) || [])[1], alt = f.ein.ablage || ""; // Nachrichten: welcher Link, welche Seiten, welche Mitteilung
-      if (s.link !== undefined) check(n + ": richtiger Link", (kopf == null ? "fehlt" : kopf.trim()) === s.link, lauf.ablage.slice(0, 200));
-      if (s.geladen) check(n + ": nur die richtigen Seiten geladen", JSON.stringify(lauf.geladen) === JSON.stringify(s.geladen), lauf.geladen);
-      if (s.bleibt) check(n + ": Zwischenablage unverändert", lauf.ablage === alt, lauf.ablage.slice(0, 200)); if (s.kopiertEingang) check(n + ": Eingabe unverändert kopiert", lauf.ablage === f.ein.eingang, lauf.ablage.slice(0, 200));
-      if (s.sagt) check(n + ": Mitteilung", s.sagt.test(lauf.meldungen[lauf.meldungen.length - 1] || ""), lauf.meldungen); if (s.ohne) check(n + ": nichts vom Absender", !s.ohne.test(lauf.ablage), lauf.ablage.slice(0, 200));
       if (s.geloescht !== undefined) check(n + ": Video in Fotos " + (s.geloescht ? "gelöscht" : "bleibt"), lauf.geloescht === s.geloescht);
       ["gefragt", "gehoert"].forEach(k => { if (naechste && s[k] !== undefined) check(n + ": " + (k === "gehoert" ? "Ton benutzt" : "Frage vor dem Löschen") + " = " + s[k], lauf[k] === s[k]); });
       if (naechste) check(n + ": nie ungefragt gelöscht, Rezept vorher kopiert", !lauf.geloescht || lauf.gefragt && lauf.ablageBeiFrage === lauf.ablage && /###TON###/.test(lauf.ablage), lauf.meldungen);

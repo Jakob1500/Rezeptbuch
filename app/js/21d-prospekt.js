@@ -1,13 +1,13 @@
   // ------------------------------------------------------------------ Prospekt als PDF einlesen (Jakob, 27.12.2026: „Infos von REWE: Programm als PDF herunterladen und einlesen“). Nur in der Test-App.
   // Lesen: pdf.js (Apache-2.0, app/pdf, erst beim Auswählen geladen) → kern/prospekt-pdf-kern.js. Die Datei bleibt auf dem Gerät und wird nicht gespeichert.
-  var PDF_ORDNER = "pdf/6.5.438/", PDF_MAX = { bytes: 120e6, seiten: 80, ms: 180000 };
+  var PDF_MAX = { bytes: 120e6, seiten: 80, ms: 180000 };
   function tagDe(t) { return +t.slice(8) + "." + +t.slice(5, 7) + "."; }
   function angebotZeile(x) { return '<div class="row"><span class="main"><span class="title">' + esc(PK.ladenName(x.l)) + ' · ' + eur(x.c) + '</span><span class="sub">' + esc([x.n, packText(x), x.lose ? "" : grundText(x), (x.ab ? "ab " + tagDe(x.ab) + " " : "") + "bis " + tagDe(x.bis)].filter(Boolean).join(" · ")) + '</span></span><button class="ibtn" data-a="spar-an-weg" data-x="' + esc(JSON.stringify([x.l, x.k, x.n, x.c])) + '" aria-label="Angebot ' + esc(x.n) + ' löschen">' + ic("x") + '</button></div>'; }
   SPAR_SEITEN.prospekt = function () {
     return sparKopf("Prospekt einlesen", "start", "", erklaer("So geht es", '<p>Lade den Prospekt deines Ladens als PDF auf dein Handy, zum Beispiel von der Internetseite des Ladens. Wähle ihn dann hier aus.</p><p>Die App liest den Text der PDF. Seiten, die nur aus Bildern bestehen, kann sie nicht lesen. Kartenpreise lässt sie weg.</p><p>Die Datei bleibt auf deinem Gerät und wird danach vergessen. Angebote verschwinden, wenn sie abgelaufen sind.</p>')) +
       '<p>Die App sucht Zutaten und Preise heraus. Du prüfst, dann werden sie gemerkt.</p><label class="btn accent" for="sp-pdf">' + ic("file") + 'PDF auswählen</label><input type="file" id="sp-pdf" class="sr" accept="application/pdf,.pdf">';
   };
-  SPAR_SEITEN.prospektlauf = function () { return sparKopf("Prospekt einlesen") + '<p id="sp-lauf" role="status">Einen Moment …</p><button class="btn soft" data-a="spar-pdf-stopp">Abbrechen</button>'; };
+  SPAR_SEITEN.prospektlauf = function () { return sparKopf("Prospekt einlesen") + '<div class="lade">' + dornLade("prospekt") + '<p id="sp-lauf" role="status">Einen Moment …</p></div><button class="btn soft" data-a="spar-pdf-stopp">Abbrechen</button>'; };
   SPAR_SEITEN.prospektda = function (d) {
     var l = d.l, sicher = l.filter(function (x) { return x.ok; }), rest = l.filter(function (x) { return !x.ok; });
     function liste(t) { return '<div class="group">' + t.map(function (x) { return '<label class="row checkrow"><input type="checkbox" data-pro="' + l.indexOf(x) + '"' + (x.an ? ' checked' : '') + '><span class="main"><span class="title">' + esc(x.p.n) + '</span><span class="sub">' + esc([V.anzeige(x.p.k, ""), packText(x.p), "Seite " + x.s].join(" · ")) + '</span></span><b class="num">' + eur(x.p.c) + '</b></label>'; }).join("") + '</div>'; }
@@ -30,7 +30,7 @@
       return lauf.lade.promise.then(function (d) {
         if (!lebt()) return; var n = Math.min(d.numPages, PDF_MAX.seiten);
         function seite(i) {
-          if (!lebt()) return; if (i > n) { prospektFertig(d.numPages); return; } sag("Seite " + i + " von " + n);
+          if (!lebt()) return; if (i > n) { prospektFertig(d.numPages); return; } sag("Seite " + i + " von " + n); dornStand("prospekt", (i - 1) / n);
           return d.getPage(i).then(function (p) { return p.getTextContent().then(function (c) { var r = window.ProspektPdfKern.lesen(c.items, p.view, { heute: new Date() }); gelesen++; hatText = hatText || r.text; text += c.items.map(function (y) { return y.str; }).join(" ").slice(0, 20000) + "\n"; if (r.von && r.bis) { var k = r.von + "|" + r.bis; zeiten[k] = (zeiten[k] || 0) + 1; } r.angebote.forEach(function (a) { roh.push({ a: a, s: i }); }); p.cleanup(); }); }, function () { /* kaputte Seite auslassen */ }).then(function () { return seite(i + 1); });
         }
         return seite(1);

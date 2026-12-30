@@ -1384,6 +1384,7 @@
     if (/^Knoblauchzehen?$/.test(res.name) && res.unit === "Zehe") res.name = "Knoblauch";
     if (res.unit === "inch" && res.qty != null) { res.note = (res.note ? res.note + "; " : "") + Math.round(res.qty * 2.5) + " cm"; res.unit = "Stk"; res.qty = 1; } // „1 inch ginger“ → 1 Stk Ingwer (ca. 3 cm)
 
+    if (res.unit === "stick" && /sellerie/i.test(res.name)) res.unit = "Stange"; // „2 sticks celery“ sind Stangen, nicht 113 g wie bei Butter
     // Angloamerikanische Einheiten umrechnen, Original in der Notiz behalten
     if (res.qty != null && UNIT_CONVERT[res.unit]) {
       var c = UNIT_CONVERT[res.unit];
@@ -1873,6 +1874,7 @@
 
   var GROUP_MARK = "\u0001G:";
   // "Für das Dressing:" -> "Dressing", "MISO SAUCE" -> "Miso-Sauce"
+  var ZWECK = /^(?:(?:for|to) (?:serv(?:e|ing)|taste|garnish(?:ing)?|top(?:ping)?|finish(?:ing)?|dust(?:ing)?|drizzl(?:e|ing)|frying|greasing)|optional|zum (?:servieren|garnieren|bestreuen|bestäuben|braten|einfetten|abschmecken)|nach (?:geschmack|belieben|bedarf))$/i; // „Sour cream, for serving“ ist eine Zutat, nicht zwei
   var SERVIER_TEIL = /^(?:to serve|for serving|to finish|to garnish|garnish|zum servieren|zum garnieren|garnitur)$/i;
   /** Abschnittsname auf Deutsch („CHICKEN“ → „Hähnchen“, „To serve“ → „Zum Servieren“); Unbekanntes bleibt */
   var GRUPPE_DE = { "to serve": "Zum Servieren", "for serving": "Zum Servieren", "to finish": "Zum Servieren", "to garnish": "Zum Garnieren", "garnish": "Zum Garnieren", "topping": "Topping", "toppings": "Toppings", "filling": "Füllung", "dough": "Teig", "batter": "Teig", "crust": "Boden", "base": "Boden", "frosting": "Frosting", "icing": "Glasur", "glaze": "Glasur", "sauce": "Soße", "marinade": "Marinade", "dressing": "Dressing", "salad": "Salat", "dip": "Dip", "broth": "Brühe", "optional": "Optional", "extras": "Extras", "other": "Weitere Zutaten", "dry ingredients": "Trockene Zutaten", "wet ingredients": "Feuchte Zutaten", "spices": "Gewürze", "spice mix": "Gewürzmischung", "seasoning": "Gewürze", "vegetables": "Gemüse", "veggies": "Gemüse", "veg": "Gemüse", "noodles": "Nudeln" };
@@ -2692,7 +2694,7 @@
         }
         // Kommaliste kurzer Namen: "herbs, chili flakes, olive oil, salt & pepper"
         var segs = plain.split(/\s*,\s*/);
-        if (!startsQty && segs.length >= 2 && segs.every(function (x) { return x && x.split(/\s+/).length <= 4; }) && !isStepLike(plain) && !segs.slice(1).some(function (x) { return /\b(chopped|diced|sliced|minced|grated|torn|roughly|finely|peeled|drained|rinsed|gehackt|geschnitten|gewürfelt|gerieben|geschält|fein|grob|abgetropft)\b/i.test(x); })) {
+        if (!startsQty && segs.length >= 2 && segs.every(function (x) { return x && x.split(/\s+/).length <= 4; }) && !isStepLike(plain) && !(segs.length === 2 && ZWECK.test(segs[1])) && !segs.slice(1).some(function (x) { return /\b(chopped|diced|sliced|minced|grated|torn|roughly|finely|peeled|drained|rinsed|gehackt|geschnitten|gewürfelt|gerieben|geschält|fein|grob|abgetropft)\b/i.test(x); })) {
           segs.forEach(function (x) { ingredients.push(x); }); return;
         }
         // "Large handful fresh basil, leaves roughly chopped" – Zutat mit Zubereitungshinweis
@@ -4231,8 +4233,14 @@
     return uniq(aus).slice(0, 10);
   }
 
+  // Foto und PDF: Zutaten und Schritte hat der Nutzer auf dem Prüfbild zeilenweise bestätigt. Sie gelten Zeile für Zeile wie Rezeptdaten einer Webseite, statt sie im Text noch einmal zu suchen (30.12.2026)
+  // Gilt nur, solange der Text derselbe ist; wer ihn später ändert, bekommt wieder den gewohnten Weg.
+  function geprueftEinsetzen(r, g) {
+    if (!r || !g) return r; var n = parseSchemaOrg({ "@type": "Recipe", name: String(g.titel || ""), recipeIngredient: g.zutaten.map(String), recipeInstructions: (g.schritte || []).map(String) }, "");
+    if (!n || !n.ingredients.length) return r; r.ingredients = n.ingredients; delete r.ingredientsFromSteps; r.fremd = n.fremd; r.fremdZeilen = n.fremdZeilen; if (n.steps.length) { r.steps = n.steps; r.description = ""; } return r;
+  }
   function analyse(input, opts) {
-    input = input || {};
+    input = input || {}; var geprueft = input.geprueft && Array.isArray(input.geprueft.zutaten) && input.geprueft.zutaten.length && input.geprueft.text === input.caption ? input.geprueft : null;
     // Rezept, das jemand in Kombüse-Form geschickt hat: so übernehmen, wie es der Absender gesehen hat
     if (input.paket) {
       var rp = rezeptAusPaket(input.paket);
@@ -4309,7 +4317,7 @@
       return fremdMerken(input.blogJson ? parseSchemaOrg(input.blogJson, input.blogUrl) : parseRecipeHtml(input.blogHtml, input.blogUrl));
     });
     // 2. Caption: läuft immer, liefert auch Links, Creator-Angaben und Bio-Hinweis
-    step("caption", !!input.caption, function () { return fremdMerken(textLesen(input.caption, "caption")); });
+    step("caption", !!input.caption, function () { return fremdMerken(geprueftEinsetzen(textLesen(input.caption, "caption"), geprueft)); });
     // 3. Texterkennung
     step("ocr", !!input.ocrText, function () { return fremdMerken(textLesen(mergeFrameText(input.ocrText), "ocr")); });
     // Angepinnter Kommentar mit dem Rezept (vom Nutzer kopiert)

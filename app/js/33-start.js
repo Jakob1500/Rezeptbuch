@@ -2,8 +2,9 @@
   // Steckt die App in einer fremden Seite, zeigt sie nichts: Sonst könnte jemand unsichtbar Tipps auf sie umlenken (28.12.2026)
   var fremdDrin = false; try { fremdDrin = window.top !== window.self && window.top.location.origin !== location.origin; } catch (e) { fremdDrin = true; }
   if (fremdDrin) { document.body.textContent = "Bitte öffne die Kombüse direkt."; return; }
+  setTimeout(function () { var a = $("#app"); if (a && !a.firstChild && !$("#layer").innerHTML) a.innerHTML = '<div class="lade ladestart">' + dornLade("start", 3000) + '<p role="status">Einen Moment …</p></div>'; }, 700); // nur, wenn das Öffnen spürbar dauert
   dbOpen().then(function () {
-    return Promise.all(["fotos", "recipes", "pantry", "shopping", "follow", "zuord", "meta", "prefs", "lernen", "plan", "listen", "konto", "kompass", "preise"].concat(TESTPROTOKOLL ? ["protokoll"] : []).map(function (k) { return dbGet(k).then(function (v) { if (v) S[k] = (k === "meta" || k === "prefs") ? Object.assign(S[k], v) : v; }); }));
+    return Promise.all(["fotos", "recipes", "pantry", "shopping", "follow", "zuord", "meta", "prefs", "lernen", "plan", "listen", "konto", "kompass", "zyklus", "preise"].concat(TESTPROTOKOLL ? ["protokoll"] : []).map(function (k) { return dbGet(k).then(function (v) { if (v) S[k] = (k === "meta" || k === "prefs") ? Object.assign(S[k], v) : v; }); }));
   }).then(safariWeiter).then(function () {
     speicherHeilen(); if (listeAufraeumen()) save("shopping");
     if (((S.lernen || {}).fehler || []).filter(fehlerSauber).length) save("lernen");

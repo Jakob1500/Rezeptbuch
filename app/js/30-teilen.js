@@ -138,7 +138,7 @@
       var info = Object.assign({ grund: grund, app: APP_VERSION }, extra || {});
       if (txt != null) info.diagnose = K.teilenDiagnose(txt);
       var f = K.lerneTeilenFehler(S.lernen, info);
-      if (f && !f.beschreibung && !info.privat) f.beschreibung = txt != null ? String(txt).slice(0, 6000) : UI.letzteBeschreibung || ""; if (f) fehlerSauber(f);
+      if (f && !f.beschreibung) f.beschreibung = txt != null ? String(txt).slice(0, 6000) : UI.letzteBeschreibung || ""; if (f) fehlerSauber(f);
       save("lernen"); return f;
     } catch (x) { return null; }
   }
@@ -163,11 +163,6 @@
       (f ? '<div class="note info"><b>Problem gespeichert.</b><span>Es geht gesammelt mit „An Jakob schicken“ raus (Einstellungen → Was die App gelernt hat)' + (fehlerFremd(f) ? '. Der Text selbst wird nicht gespeichert.' : ', zusammen mit dem angekommenen Text.') + '</span></div>' : '') +
       '<p class="small muted">App ' + APP_VERSION + ' · Kern ' + esc(K.VERSION) + '</p><button class="btn soft" data-a="close-sheet">Schließen</button>');
   }
-  function pasteSheet() {
-    sheet('<h2>Geteiltes Rezept einfügen</h2><p class="small">Rezept, Link oder ganze Nachricht: ins Feld tippen, kurz halten, „Einsetzen“.</p>' +
-      '<div class="field"><textarea class="input" id="sharetext" aria-label="Rezept, Link oder Nachricht" placeholder="Schau mal, lecker! https://www.instagram.com/reel/…"></textarea></div>' +
-      '<div class="btnrow"><button class="btn" data-a="share-apply">Übernehmen</button><button class="btn soft" data-a="close-sheet">Abbrechen</button></div>');
-  }
   // Wer „Einfach“ nutzt, bekommt einen Hinweis auf „Komplett“, sobald diese Version freigegeben ist und Rezepte aus Reels unvollständig sind
   var WASNEU_VERSION = 3; // 1: neuer Kurzbefehl „In die Kombüse“ (App 0.20.0) · 2: Kurzbefehl mit einem Tipp laden (0.20.2) · 3: ein Kurzbefehl für Beschreibung, Blog und Ton (0.20.39)
   var ERSTBEFRAGUNG_VERSION = 3; // 3: Kochniveau, Küchengeräte, Funktionen (12.12.2026)
@@ -178,6 +173,9 @@
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
+    { id: 27, version: "0.20.120", punkte: ["Neu unter „Ich & Haushalt“: Zyklus. Trag deine Periode ein, dann siehst du passende Rezepte. Alles bleibt auf deinem Gerät.", "Die Einführung zeigt am Ende dein ganzes Profil. Lädt etwas, wächst jetzt überall der Sanddorn."] },
+    { id: 26, version: "0.20.119", punkte: ["Rezepte aus PDF: auf + und „Foto oder PDF“ tippen. Auch mehrere Rezepte in einer Datei. Die PDF bleibt auf deinem Gerät."] },
+    { id: 25, version: "0.20.118", punkte: ["Nachricht mit Rezept-Link bekommen? Kopieren, auf + und „Geteiltes einfügen“ tippen. Die App findet den Link selbst, auch von Blogs.", "„Geteiltes einfügen“ kann jetzt alles: Instagram, Blog-Link, Nachricht oder ganzes Rezept."] },
     { id: 24, version: "0.20.117", punkte: ["Rezepte holen klappt genauer: alte Kochbuch-Maße, „1 EL + 1 TL“, niederländische und jetzt auch polnische und türkische Zutaten.", "Rezept fotografieren: Kommt der App eine Menge komisch vor, fragt sie nach. Helle Schrift auf farbigem Kasten liest sie jetzt auch."] },
     { id: 23, version: "0.20.116", punkte: ["Kompass, „Worauf ich achte“: Such dir einen Fokus aus. Ausgewogen, eiweißreich, ballaststoffreich oder abnehmen bei Adipositas."] },
     { id: 21, version: "0.20.115", punkte: ["Rezept anpassen: Mengen ändern, weglassen oder ergänzen, direkt bei den Zutaten.", "„Gekocht“ gilt für Vorrat und Kompass zugleich. Was du im Fenster änderst, zählt für beide, auch wie viel du gegessen hast.", "Kompass, „Statistik“: nach Tag, Woche und vier Wochen, bis zur einzelnen Zutat. Einschalten unten im Kompass.", "Zweimal „Gekocht“? Die App erkennt selbst, ob es dasselbe Mal war, und zieht nichts doppelt ab. Ein Tipp in der Meldung ändert es.", "Kompass: „Was gab es?“ jetzt mit Bildern und klaren Gruppen. Mit Zahlen siehst du deine Woche gleich auf der ersten Seite, antippen öffnet die Statistik.", "Vorrat einsprechen: versteht viel mehr Sätze, Gerichte, Snacks und Mengen.", "Kompass: Jeden Tag ein Tipp, passend zu deiner Ernährung und dem, was gerade selten vorkommt. Als kleines Fenster, abschaltbar im Profil.", "Link in Ecosia oder einem anderen Browser geöffnet? Auf dem iPhone geht es gleich in Safari weiter.", "iPad: Die Einführung zeigt wieder alle Texte, und quer passt auch das niedrige Safari-Fenster.", "Einführung unterbrochen? Beim nächsten Öffnen wählst du „Von vorn“ oder „Weitermachen“."] },
@@ -285,7 +283,7 @@
         '<div class="group" style="padding:16px;display:grid;gap:10px"><b>1 · Alten Kurzbefehl löschen</b><span class="small muted">In der Kurzbefehle-App lange auf den alten Kurzbefehl drücken („Ins Rezeptbuch“ oder deinen selbst gebauten „' + SC_NAME + '“) → Löschen. Das geht nur von Hand – Apple lässt Apps keine Kurzbefehle löschen.</span>' +
         '<a class="btn soft" href="shortcuts://">Kurzbefehle-App öffnen</a></div>' +
         '<div class="group" style="padding:16px;display:grid;gap:10px"><b>2 · Neuen Kurzbefehl laden</b><span class="small muted">Er heißt „' + SC_NAME + '“ und holt Beschreibung, Blog und Ton. Tippe auf „Kurzbefehl laden“ → „Laden“ → oben auf den Pfeil (Downloads) → Datei antippen → „Kurzbefehl hinzufügen“.</span>' +
-        scLadeKnopf(link, "Kurzbefehl laden") +
+        '<a class="btn accent" href="' + esc(link) + '" download="In die Kombüse.shortcut">Kurzbefehl laden</a>' +
         (linkAndere && linkAndere !== link ? '<button class="btn ghost" data-a="wasneu-version" data-v="' + andere + '">Lieber „' + (andere === "komplett" ? "Komplett" : "Einfach") + '“</button>' : '') + '</div>' +
         '<button class="btn soft" data-a="coach-start" data-k="teilen" data-wn="1">' + ic("play") + 'So geht das Teilen – mit Bildern</button>' +
         '<p class="small muted">Die Anleitung mit Bildern findest du jederzeit unter Einstellungen → „Hilfe und Infos“.</p>' +

@@ -92,7 +92,7 @@
   }
   // Suche über alle Einstellungen: [Name, Suchwörter, Aktion, Seite]. Neue Option → hier eine Zeile
   var EINST_INDEX = [["Fertige Designs, Farben, Schrift", "aussehen design farbe thema baukasten menü ecken theme", "einstell", "aussehen"], ["Hell oder dunkel", "darstellung dunkelmodus nacht dark", "einstell", "aussehen"], ["Rezepte ohne Foto", "bild beispielbild symbol", "einstell", "aussehen"],
-    ["Bereiche an oder aus", "funktionen vorrat wochenplan einkaufsliste kompass reiter ausschalten", "einstell", "funktionen"], ["Kassenbon und Barcode", "scannen kamera bon", "einstell", "funktionen"], ["Rezept fotografieren", "foto kamera kochbuch zeitschrift scannen buch zettel text erkennen", "rf-start", ""], ["Kurzbefehl einrichten", "instagram teilen shortcut", "setup", ""], ["Alle aus Instagram holen", "export import zip", "export-anleitung", ""], ["Nicht gespeicherte Rezepte", "verworfen papierkorb gelöscht", "einstell", "holen"],
+    ["Bereiche an oder aus", "funktionen vorrat wochenplan einkaufsliste kompass reiter ausschalten", "einstell", "funktionen"], ["Kassenbon und Barcode", "scannen kamera bon", "einstell", "funktionen"], ["Rezept aus Foto oder PDF", "fotografieren pdf datei foto kamera kochbuch zeitschrift scannen buch zettel text erkennen", "rf-start", ""], ["Kurzbefehl einrichten", "instagram teilen shortcut", "setup", ""], ["Alle aus Instagram holen", "export import zip", "export-anleitung", ""], ["Nicht gespeicherte Rezepte", "verworfen papierkorb gelöscht", "einstell", "holen"],
     ["Abteilungen sortieren", "gang reihenfolge laden supermarkt einkauf", "einstell", "einkauf"], ["Meine Läden", "ort standort supermarkt laden-modus gps nähe rewe edeka aldi lidl postleitzahl", "einstell", "einkauf"], ["Übersetzen", "sprache englisch niederländisch französisch spanisch deutsch bergamot", "einstell", "sprache"], ["Titel auf Deutsch oder Englisch", "sprache", "einstell", "sprache"], ["Tassen in Gramm", "einheiten cups ml umrechnen mengen", "einstell", "sprache"], ["Originaltext zeigen", "sprache englisch", "einstell", "sprache"],
     ["Sicherung", "backup icloud neues iphone gerät wiederherstellen laden", "einstell", "daten"], ["Speicherplatz", "belegt speicher größe mb", "einstell", "daten"], ["Was die App gelernt hat", "regeln löschen schicken", "lern-show", ""], ["Einführung ansehen", "start tour rundgang", "einf-ansehen", ""], ["Anleitungen", "hilfe tipps erklärung", "einstell", "hilfe"], ["Datenschutz und Quellen", "info einwilligung daten", "info", ""],
     ["Name, Personen, Ernährung", "haushalt profil vegan vegetarisch portionen", "profil", ""], ["Zutaten, die du nicht isst", "allergie ausschließen ohne", "profil", ""], ["Deine Küche", "geräte ofen mixer", "profil", ""], ["Nährwerte und Kompass", "nährwerte anzeigen ausschalten kalorien eiweiß protein ausgewogen mahlzeit eintragen antientzündlich", "profil", ""], ["Hinweise für die Schwangerschaft", "schwanger warnung kompass wunsch", "kp-zeigen", ""]];
@@ -216,6 +216,7 @@
   }
   function ohneNeuZeigen() { if (UI.ob) onboardSheet(); else profilSheet(); }
   function profilSheet() {
+    UI.zyOrt = "profil";
     var p = S.prefs;
     sheet('<div class="sec-head kopfinfo"><h2>Ich & Haushalt</h2>' + erklaer("Dein Profil", '<p>Kein Konto bei uns, keine E-Mail, kein Passwort. Alles bleibt auf deinen Geräten.</p>') + '</div>' +
       '<div class="field"><label for="pname">Vorname (für die Begrüßung, freiwillig)</label><input class="input" id="pname" value="' + esc(p.name) + '" autocomplete="given-name"></div>' +
@@ -234,7 +235,7 @@
       '<div class="field"><label>Kochniveau</label><div class="seg" role="group" aria-label="Kochniveau">' + NIVEAUS.map(function (x) {
         return '<button data-a="pref-niveau" data-v="' + x[0] + '" aria-pressed="' + ((p.niveau || "") === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
       '<div class="field"><label class="mitinfo">Küchengeräte, die du hast' + erklaer("Küchengeräte", '<p>Fehlt dir für ein Rezept ein Gerät, sagt die App Bescheid und schlägt Ersatz vor.</p>') + '</label></div>' + kuecheZeile() + '</section>' +
-      kpProfil() + '<div class="group">' + einstellZeile("aussehen") + '<button class="row" data-a="settings">' + ic("gear") + '<span class="main"><span class="title">Einstellungen</span><span class="sub">Funktionen, Rezepte holen, Sicherung, Hilfe</span></span>' + ic("chev", "chev") + '</button></div>' +
+      zyProfil() + kpProfil() + '<div class="group">' + einstellZeile("aussehen") + '<button class="row" data-a="settings">' + ic("gear") + '<span class="main"><span class="title">Einstellungen</span><span class="sub">Funktionen, Rezepte holen, Sicherung, Hilfe</span></span>' + ic("chev", "chev") + '</button></div>' +
       '<section class="sec"><div class="sec-head"><h2>Mit dem Haushalt teilen</h2></div>' + erklaerZeile("share", "So teilst du", "Rezepte, Einkaufsliste und Wochenplan", "Mit dem Haushalt teilen", '<p>Tippe auf „Teilen“ im Rezept, in der Einkaufsliste oder bei „Diese Woche“.</p><p>Die andere Person öffnet den Link in ihrer Kombüse, dann wird alles übernommen.</p>') + '</section>' +
       '<button class="btn soft" data-a="close-sheet">Fertig</button>');
   }
@@ -311,7 +312,7 @@
         '<ul><li>Ein Rezept braucht etwa 4 KB, 1.000 Rezepte so viel wie ein Foto.</li><li>Videos speichert die App nicht. Fotos nur, wenn du selbst eins als Titelbild wählst (verkleinert, etwa 200 KB).</li>' +
         '<li>Die Sicherung ist eine einzige Datei, die du selbst ablegst, zum Beispiel in deinem iCloud Drive. Tipp: Schalte in den iCloud-Einstellungen den „Erweiterten Datenschutz“ ein, dann ist sie Ende-zu-Ende-verschlüsselt.</li>' +
         '<li>Löschst du die App vom Home-Bildschirm, sind die Daten weg. Deshalb erinnert die App ans Sichern.</li>' +
-        '<li>Nur wenn du bei einer Zutat auf „In Open Food Facts suchen“ tippst, geht der Suchbegriff (z. B. „Kashk“) an Open Food Facts in Frankreich. Beim Barcode geht nur die Nummer dorthin. Ein Foto vom Kassenbon liest die App auf dem Gerät und verwirft es sofort. Auch fotografierte Rezepte liest sie nur auf dem Gerät. Sprichst du mit der App, versteht das Gerät dich selbst. Der Ton wird danach verworfen, der Satz nicht gespeichert. Das Foto bleibt verkleinert beim Rezept, bis du es löschst. Sonst verlässt nichts dein iPhone, außer du teilst es selbst.</li></ul>', true,
+        '<li>Nur wenn du bei einer Zutat auf „In Open Food Facts suchen“ tippst, geht der Suchbegriff (z. B. „Kashk“) an Open Food Facts in Frankreich. Beim Barcode geht nur die Nummer dorthin. Ein Foto vom Kassenbon liest die App auf dem Gerät und verwirft es sofort. Auch Rezepte aus Fotos und PDFs liest sie nur auf dem Gerät. Sprichst du mit der App, versteht das Gerät dich selbst. Der Ton wird danach verworfen, der Satz nicht gespeichert. Das Foto bleibt verkleinert beim Rezept, bis du es löschst. Sonst verlässt nichts dein iPhone, außer du teilst es selbst.</li></ul>', true,
         '<p><b>Technisch:</b> Die Daten liegen in der Browser-Datenbank (IndexedDB) der App. Die App bittet iOS um dauerhaften Speicher, damit nichts automatisch gelöscht wird. Die App vom Home-Bildschirm und Safari haben getrennte Speicher, nutze daher immer das App-Symbol.</p>' +
         '<p><b>Sicherung:</b> Eine JSON-Datei mit Rezepten, Vorrat, Einkaufsliste, eigenen Zuordnungen und Folgen-Status. Beim Laden auf einem anderen Gerät kommen neue Rezepte dazu; bei doppelten gewinnt die neuere Fassung. Die App erinnert an die Sicherung, wenn sich seit mehr als 24 Stunden etwas geändert hat.</p>') +
       sec("share", "Wie Rezepte aus Instagram ankommen",
@@ -377,7 +378,7 @@
         }).join("") + '</ol>' +
         '<p class="small muted"><b>Wofür:</b> Auswahl der Küchengeräte: Statistisches Bundesamt (EVS 2023), Universität Wien &amp; Arbeiterkammer Wien, Kalmer (2026). Verbrauch im Vorrat: Statistisches Bundesamt (EVS 2013). Übliche Portionsgrößen: Portionsplaner Baden-Württemberg.</p>' +
         '<p class="small muted"><b>Bilder:</b> Die Küche im Rundgang ist ein eigenes, selbst berechnetes 3D-Bild. Beispielbilder der Gerichte und Fotos der Küchengeräte sind mit KI erstellt (Canva). Bilder der Lebensmittelgruppen: Adobe Stock. Geräte ohne Foto sind selbst gezeichnet.</p>' +
-        '<p class="small muted">Zutatennamen in anderen Sprachen: Open Food Facts (ODbL 1.0). Rezeptsprache gelernt aus skoenig/kochbuch und based.cooking (beide gemeinfrei). Nährwerte seltener Zutaten: Anses, Ciqual 2025 (Licence Ouverte 2.0). Texterkennung für Kassenbons: Tesseract (Apache-Lizenz 2.0).</p>' +
+        '<p class="small muted">Zutatennamen in anderen Sprachen: Open Food Facts (ODbL 1.0). Rezeptsprache gelernt aus skoenig/kochbuch und based.cooking (beide gemeinfrei). Nährwerte seltener Zutaten: Anses, Ciqual 2025 (Licence Ouverte 2.0). Texterkennung für Fotos: Tesseract. PDF lesen: pdf.js (beide Apache-Lizenz 2.0).</p>' +
         '<p class="small muted">Nährwerte von Produkten, die du ausdrücklich aus Open Food Facts übernimmst: Enthält Daten von Open Food Facts, verfügbar unter der Open Database License (ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/). Nur zur Information, nicht für medizinische Zwecke.</p>' +
         '<p class="small muted">Die Nährwertdaten stehen unter der Lizenz CC BY 4.0. Übersetzer: Bergamot-Translator (Mozilla u. a., Mozilla Public License 2.0); Sprachmodelle Englisch→Deutsch sowie Niederländisch, Französisch und Spanisch→Englisch, Version 2 (diese drei werden über Englisch übersetzt): Bergamot-Projekt und Mozilla, Creative Commons BY-SA 4.0.</p>') +
       '</div><p class="foot">Kombüse ' + APP_VERSION + ' · Kern ' + esc(K.VERSION) + '</p><button class="btn soft" data-a="close-sheet">Fertig</button>');
@@ -408,22 +409,10 @@
   ];
   var SC_NAME = "In die Kombüse"; // Name des Kurzbefehls (Jakob, 26.10.; vorher „In die Kombüse“)
   function snip(t) { return '<div class="snip"><code>' + esc(t) + '</code><button data-a="copy-item" data-t="' + esc(t) + '">Kopieren</button></div>'; }
-  function scStartAdresse(text) { return "shortcuts://run-shortcut?name=" + encodeURIComponent(SC_NAME) + (text ? "&input=text&text=" + encodeURIComponent(text) : ""); }
   function runShortcut(text) {
     S.meta.awaitShortcut = Date.now(); save("meta");
-    var u = scStartAdresse(text);
+    var u = "shortcuts://run-shortcut?name=" + encodeURIComponent(SC_NAME) + (text ? "&input=text&text=" + encodeURIComponent(text) : "");
     try { var a = document.createElement("a"); a.href = u; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); } catch (x) { try { location.href = u; } catch (y) { /* kein Kurzbefehl */ } }
-  }
-  // Laden überall gleich (28.12.2026): als Datei unter dem Namen des Kurzbefehls, denn die App startet ihn über den Namen. „?v=“ umgeht eine alte Fassung im Zwischenspeicher.
-  function scAdresse(link) { return /\.shortcut$/.test(link) ? link + "?v=" + encodeURIComponent(APP_VERSION) : link; }
-  function scLadeKnopf(link, text, art) { return '<a class="btn ' + (art || "accent") + '" href="' + esc(scAdresse(link)) + '"' + (/\.shortcut$/.test(link) ? ' download="' + esc(SC_NAME) + '.shortcut"' : ' target="_blank" rel="noopener"') + '>' + esc(text) + '</a>'; }
-  function scLadeBereich(link, ok) {
-    if (!link) return "";
-    return (ok ? '<p class="small">Klappt etwas nicht? Lade ihn neu und <b>vorher den alten löschen oder ersetzen</b>.</p>' +
-        '<div class="btnrow">' + scLadeKnopf(link, "Neu laden") + '<a class="btn soft" href="shortcuts://">Kurzbefehle öffnen</a></div>'
-      : '<p class="small">1. „Kurzbefehl laden“ → „Laden“. 2. Oben auf den Pfeil (Downloads) → Datei antippen → „Kurzbefehl hinzufügen“. Gibt es schon einen „' + SC_NAME + '“, ersetze ihn. 3. In Instagram: Teilen → „Teilen über …“ → „' + SC_NAME + '“. Fragt iOS nach dem Zugriff: „Immer erlauben“. 4. Kombüse öffnen → + → „Geteiltes einfügen“.</p>' + scLadeKnopf(link, "Kurzbefehl laden")) +
-      '<p class="small">Er muss genau so heißen, ohne Zahl dahinter. Sonst umbenennen:</p>' + snip(SC_NAME) +
-      '<button class="btn ghost" data-a="sc-adresse">Lädt nicht? Adresse für Safari kopieren</button>';
   }
   // Kurzbefehl in zwei Versionen (Jakob, 26.10.): „Einfach“ (nur Beschreibung) oder „Komplett“ (mit Blog und Ton)
   var SC_VERSIONEN = { einfach: "Einfach – nur die Beschreibung", komplett: "Komplett – mit Ton und Blog" };
@@ -452,8 +441,7 @@
       '<div class="row" style="padding:0 4px;min-height:0"><span class="main small muted">Version: <b>' + SC_VERSIONEN[ver] + '</b></span><button class="btn ghost" style="width:auto;min-height:36px;padding:0" data-a="sc-wahl">Ändern</button></div>' +
       '<button class="btn soft" data-a="coach-start" data-k="teilen">' + ic("play") + 'Schritt für Schritt mit Bildern</button>' +
       (ok ? '<div class="note info"><b>Eingerichtet.</b><span>In Instagram: Teilen → „Teilen über …“ → „' + SC_NAME + '“. Dann die Kombüse öffnen und unten auf + und dann auf „Geteiltes einfügen“ tippen (iOS fragt einmal „Einsetzen erlauben?“).</span></div>' : '') +
-      scLadeBereich(link, ok) +
-      ((ok || link) && !UI.showBuild ? '<button class="btn ghost" data-a="show-build">Selbst bauen (Bauanleitung)</button>' :
+      (ok && !UI.showBuild ? '<button class="btn soft" data-a="show-build">Bauanleitung anzeigen</button>' : link && !UI.showBuild ? '<p class="small">1. Tippe auf „Kurzbefehl hinzufügen“ und dort auf „Kurzbefehl hinzufügen“. 2. In Instagram: Teilen → „Teilen über …“ → „' + SC_NAME + '“. 3. Beim ersten Mal fragt iOS, ob instagram.com abgerufen werden darf: „Immer erlauben“. 4. Kombüse öffnen → + → „Geteiltes einfügen“.</p><a class="btn accent" href="' + esc(link) + '" target="_blank" rel="noopener">Kurzbefehl hinzufügen</a><button class="btn ghost" data-a="show-build">Selbst bauen (Bauanleitung)</button>' :
       '<p class="small">Einmal in der Kurzbefehle-App anlegen (ca. ' + (komplett ? 5 : 3) + ' Minuten). Danach in Instagram: Teilen → „Teilen über …“ → „' + SC_NAME + '“, dann die Kombüse öffnen und unten auf + und dann auf „Geteiltes einfügen“ tippen.</p>' +
       '<p class="small"><b>Teil A – Beitrag holen</b></p><div class="build"><ol>' +
       '<li>Kurzbefehle-App → „+“ → oben auf den Namen → Umbenennen: <b>' + SC_NAME + '</b>.' + snip(SC_NAME) + '</li>' +

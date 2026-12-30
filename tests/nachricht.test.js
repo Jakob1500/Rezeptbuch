@@ -1,51 +1,48 @@
-// Eingefügte Nachrichten: Link, Rezept, Paket oder nichts. Alles ausgedacht. node tests/nachricht.test.js
-const N = require("../kern/nachricht-kern.js"), K = require("../kern/rezept-kern.js"); let ok = 0, rot = 0;
-const check = (n, c, i) => { if (c) ok++; else { rot++; console.log("✗ " + n + (i === undefined ? "" : "  → " + JSON.stringify(i).slice(0, 500))); } };
-const IG = "https://www.instagram.com/reel/ABC123/", L = "https://www.instagram.com/reel/ABC123/?igsh=xyz==";
-const link = (n, t, soll, art = "instagram") => { const r = N.lesen(t); check(n, r.art === "link" && r.link === soll && r.linkArt === art && !r.text, r); };
-const nichts = (n, t, grund) => { const r = N.lesen(t); check(n, r.art === "nichts" && r.grund === grund && !r.link && !r.text, r); };
-
-// Instagram in allen Formen
-link("nur Link", L, IG); link("Text davor und danach", "Schau mal, mega lecker! 😍 " + L + " Lass uns das am Samstag machen", IG);
-link("mehrere Zeilen", "Hey!\n\n" + L + "\n\nWann passt es dir?", IG); link("Windows-Zeilen", "Hey!\r\n" + L + "\r\nBis dann", IG);
-for (const [a, z] of [["(", ")"], ["[", "]"], ["„", "“"], ["\"", "\""], ["<", ">"], ["*", "*"], ["'", "'"], ["", "."], ["", ","], ["", "!!"], ["", "?"], ["", "…"], ["", "😍"], ["👉", "👈"], ["", ")."], ["Link:", ""], ["->", ""]]) for (const l of [IG, IG.slice(0, -1), L]) link("Zeichen am Link " + a + l + z, "Guck " + a + l + z + " toll", IG);
-link("unsichtbare Zeichen", "Hier\u2060 \u200Bhttps://www.insta\u200Bgram.com/reel/ABC\u2060123/\u200E", IG); link("geschütztes Leerzeichen", "Hier:\u00A0" + L + "\u00A0ja", IG); link("weiches Trennzeichen", "https://www.instagram.com/re\u00ADel/ABC123/", IG);
-link("WhatsApp iPhone", "\u200E[28.12.26, 14:03:11] Muster Person: " + L, IG); link("WhatsApp Android", "28.12.26, 14:03 - Muster Person: Lecker " + L, IG);
-link("mehrere Nachrichten", "[28.12.26, 14:03] A: Was kochen wir?\n[28.12.26, 14:05] B: " + L + "\n[28.12.26, 14:06] A: Ja! 2 Flaschen Wein bring ich mit", IG);
-for (const [w, s] of [["reel/ABC123", "reel/ABC123/"], ["reels/ABC123/", "reel/ABC123/"], ["p/Ab_-9z/", "p/Ab_-9z/"], ["tv/ABC123?x=1", "tv/ABC123/"], ["test.kueche_1/reel/ABC123/", "reel/ABC123/"], ["testkueche/p/ABC123", "p/ABC123/"], ["reel/ABC123/?utm_source=ig_web_copy_link&igsh=a==", "reel/ABC123/"], ["reel/ABC123/#x", "reel/ABC123/"]])
-  for (const h of ["https://www.instagram.com/", "http://instagram.com/", "https://m.instagram.com/", "instagram.com/", "www.instagram.com/", "HTTPS://WWW.INSTAGRAM.COM/"]) link(h + w, "Hier " + h + w, "https://www.instagram.com/" + s);
-link("Code mit Strich am Ende", "https://instagram.com/p/ABC_12-_/", "https://www.instagram.com/p/ABC_12-_/"); link("kursiv", "_https://instagram.com/reel/ABC123_", IG);
-link("kurzer Host", "https://instagr.am/p/ABC123/", "https://www.instagram.com/p/ABC123/"); link("Weiterleitung", "https://l.instagram.com/?u=" + encodeURIComponent("https://www.testblog.de/linsen-curry/?utm_source=ig") + "&e=AT1", "https://www.testblog.de/linsen-curry/", "blog");
-link("angeklebter Link", "https://www.testblog.de/linsen-curry/https://www.instagram.com/reel/ABC123/", IG);
-for (const s of ["share/reel/BAabc123", "share/p/BAabc123/", "share/BAabc123?igsh=1"]) link(s, "Mhm https://www.instagram.com/" + s, "https://www.instagram.com/" + s.replace(/[\/?].*$/, x => x.split("?")[0].replace(/\/$/, "")) + "/", "share");
-// Mehrere Links
-link("Blog zuerst, Instagram gewinnt", "https://www.testblog.de/linsen-curry/ und " + L, IG); link("share vor Blog", "https://testblog.de/rezept/curry https://www.instagram.com/share/reel/BAabc123", "https://www.instagram.com/share/reel/BAabc123/", "share");
-link("Shop, Karte, Video, dann Rezept", "https://www.amazon.de/dp/B00TEST https://maps.app.goo.gl/abc https://youtu.be/abc123 " + L, IG); check("Zahl der Links", N.lesen(L + " https://www.instagram.com/p/DEF456/ " + L).mehrere === 2);
-link("erster Beitrag gewinnt", "https://www.instagram.com/p/DEF456/ " + L, "https://www.instagram.com/p/DEF456/"); link("Rezeptseite vor Artikel", "https://testzeitung.de/politik/abc https://testblog.de/rezepte/curry", "https://testblog.de/rezepte/curry", "blog");
-// Blogs
-link("Blog", "Guck mal: https://www.testblog.de/linsen-curry/?utm_source=wa&fbclid=1#rezept.", "https://www.testblog.de/linsen-curry/", "blog"); link("Blog ohne https", "testblog.de/linsen-curry, lecker", "https://testblog.de/linsen-curry", "blog"); link("www ohne https", "(www.testblog.de/linsen-curry)", "https://www.testblog.de/linsen-curry", "blog");
-link("Klammer in der Adresse", "https://testblog.de/curry_(vegan)", "https://testblog.de/curry_(vegan)", "blog"); link("Umlaut-Adresse", "https://testküche.de/käsekuchen/ 😍", "https://testküche.de/käsekuchen/", "blog"); link("Beitrag als Nummer", "https://testblog.de/?p=123&email=a%40b.de", "https://testblog.de/?p=123", "blog");
-link("Supermarkt-Rezept", "https://www.rewe.de/rezepte/linsen-curry/", "https://www.rewe.de/rezepte/linsen-curry/", "blog"); link("Emoji direkt dran", "https://testblog.de/curry/😍😍", "https://testblog.de/curry/", "blog");
-// Kein Rezept dahinter
-for (const [g, l] of Object.entries({ shop: ["https://www.amazon.de/dp/B00TEST", "https://amzn.to/3abc", "https://www.ebay.de/itm/1", "https://shop.testmarke.de/pfanne", "https://testblog.de/shop/messer", "https://www.lidl.de/p/pfanne/p1", "https://www.kleinanzeigen.de/s-anzeige/x/1"], karte: ["https://maps.app.goo.gl/abc", "https://www.google.com/maps/place/Test", "https://maps.apple.com/?q=x", "https://goo.gl/maps/abc"], video: ["https://www.youtube.com/watch?v=abc", "https://youtu.be/abc", "https://vm.tiktok.com/abc/", "https://www.tiktok.com/@test/video/1", "https://vimeo.com/123"],
-  profil: ["https://www.instagram.com/testkueche/", "instagram.com/test.kueche?igsh=1"], story: ["https://www.instagram.com/stories/testkueche/123456/", "https://www.instagram.com/stories/highlights/123456/", "https://www.instagram.com/s/abcdef"], startseite: ["https://www.testblog.de/", "https://testblog.de", "https://testblog.de/?utm_source=x"],
-  anderes: ["https://www.instagram.com/explore/tags/curry/", "https://www.instagram.com/reels/audio/123456/", "https://wa.me/49123", "https://chat.whatsapp.com/abc", "https://docs.google.com/document/d/1", "https://www.icloud.com/shortcuts/abc", "https://linktr.ee/test", "https://www.facebook.com/test", "https://de.pinterest.com/pin/1", "http://192.168.1.1/rezept", "http://localhost/rezept", "http://nas.local/rezept", "https://testblog.de:8443/rezept", "https://instagram.com@boese.de/reel/ABC123/", "https://www.instagram.com.boese.de/reel/ABC123/", "https://instagram-login.de/reel/ABC123", "https://testblog.de/bild.jpg", "https://testblog.de/impressum/"] })) for (const x of l) nichts(x, "Schau mal " + x + " bis später", g);
-nichts("leer", " \n\u200B ", "leer"); nichts("nur Text", "Hey, kommst du heute Abend um 18 Uhr? Bring 2 Freunde mit", "kein-link"); nichts("Mailadresse", "Schreib an test@testblog.de/rezept bitte", "kein-link"); nichts("Abkürzungen", "z.B. und/oder u.a. 3.5/5 Sterne", "kein-link"); nichts("javascript", "javascript:alert(1) data:text/html,x shortcuts://run", "kein-link"); nichts("nicht Text", null, "leer"); check("Objekt stört nicht", N.lesen({}).art === "nichts");
-// Schon fertig
-for (const t of ["REZEPTBUCH\nhttps://www.instagram.com/p/ABC123/\n###TEXT###\nx", "  rezeptbuch \nx", "https://x.github.io/Rezeptbuch/#u=https://www.instagram.com/p/A/&t=x", "https://x/%23u%3Dhttps"]) check("Paket: " + t.slice(0, 20), N.lesen(t).art === "paket");
-for (const t of ["In deiner Kombüse:\nhttps://x.github.io/Rezeptbuch/#z=l.abc", "https://x/teilen.html#z=k.abc", "https://x/t/#w.abc", "https://x/#l=abc"]) check("Geteilt: " + t.slice(0, 20), N.lesen(t).art === "geteilt");
-
-// Ganzes Rezept
-const R = "Linsensuppe\n\nZutaten für 4 Portionen:\n400 g Linsen\n4 Karotten\n800 ml Wasser\n1 EL Honig\n\nZubereitung:\n1. Karotten schneiden.\n2. Linsen und Karotten im Wasser 20 Minuten weich kochen.\n3. Mit Honig abschmecken.";
-const rez = (n, t, l = "", fremd) => { const r = N.lesen(t); check(n, r.art === "rezept" && r.link === l, r); if (fremd) check(n + ": nichts Privates", !fremd.test(r.text) && !/https?:/.test(r.text), r.text); const x = K.analyse({ caption: r.text, url: r.link }).recipe; check(n + ": Zutaten und Titel", x.ingredients.length === 4 && x.steps.length >= 3 && /Linsensuppe/.test(x.title), [x.title, x.ingredients.length, x.steps]); };
-rez("Rezept", R); check("Rezept ohne Nachricht bleibt Zeichen für Zeichen", N.lesen(R).text === R);
-rez("Rezept und Link", R + "\n\n" + L, IG, /igsh/); rez("Rezept in einer Nachricht", "Hey Schatz, schau mal!\n\n" + R + "\n\nLass uns das am Samstag machen, kuss\n" + L, IG, /Schatz|Samstag|kuss/);
-rez("Link im Satz davor", "Das hier mega " + L + " wollen wir das?\n" + R, IG, /mega|wollen/); rez("WhatsApp-Kopf", "[28.12.26, 14:03] Muster Person: " + R + "\n[28.12.26, 14:05] Muster Person: Bis morgen!", "", /Muster|28\.12|Bis morgen/);
-rez("Rezept und Shoplink", R + "\nhttps://www.amazon.de/dp/B00TEST"); rez("Titel in der Zeile", "Hier kommt das Rezept: Linsensuppe\n" + R.slice(12) + "\n" + L, IG, /Hier kommt/);
-check("Rezept in einer Zeile", N.lesen("Linsen-Curry · Zutaten: 250 g rote Linsen, 1 Dose Kokosmilch, 2 EL Currypaste. Zubereitung: Alles 20 Minuten kochen.").art === "rezept");
-link("Kurzlink ohne https", "Probier mal: bit.ly/3abcD", "https://bit.ly/3abcD", "blog"); { const r = N.lesen("Nudelauflauf: 500 g Nudeln, 200 ml Sahne, 100 g Käse. Nudeln kochen, mit Sahne mischen und backen. Quelle https://testblog.de/nudelauflauf Kuss Mama"); check("Rezept und Link in einer Zeile", r.art === "rezept" && r.link === "https://testblog.de/nudelauflauf" && /backen\.$/.test(r.text), r); }
-check("Englisch", N.lesen("Pancakes\nIngredients\n2 cups flour\n2 eggs\n1 cup milk\nInstructions\nWhisk everything and fry until golden.").art === "rezept"); check("Zutaten allein ohne Link", N.lesen("Zutaten:\n200 g Mehl\n3 Eier").art === "rezept");
-link("Einkaufsbitte neben Link ist kein Rezept", "Bring bitte mit:\n200 g Mehl\n3 Eier\n1 Pck Vanillezucker\n" + L, IG); link("Kochpläne neben Link", "Lass uns Samstag kochen oder backen 🥳 " + L, IG);
-// Groß und gemein: bleibt schnell
-for (const [n, t] of Object.entries({ punkte: "a.".repeat(1e5), klammern: "https://a.de/" + "(".repeat(5e4) + ")".repeat(6e4), leer: " ".repeat(2e5) + "x", links: (L + " ").repeat(4000), zahlen: "1 ".repeat(1e5), zeichen: "https://a.de/" + "!".repeat(1e5) + "a", koepfe: "[28.12.26, 14:03] A".repeat(1e4), zeilen: "1. a\n".repeat(5e4), wort: "a".repeat(3e5) })) { const t0 = Date.now(); N.lesen(t); check("schnell: " + n, Date.now() - t0 < 1500, Date.now() - t0); }
-console.log(ok + " bestanden, " + rot + " fehlgeschlagen"); process.exit(rot ? 1 : 0);
+// Links in kopierten Nachrichten: finden, säubern, einordnen (kern/nachricht-kern.js)
+const N = require("../kern/nachricht-kern.js"); let ok = 0, bad = 0;
+const F = [
+  // Automatische Antwort eines Creators nach einem Kommentar (Muster vom Nutzer, 30.12.2026; Adresse geändert)
+  ["Hey, thanks for commenting. Here's the link to the recipe. Hope you like it! ☺️\n\nhttps://blog-beispiel.com/persian-rich-walnut-and-aubergine-stew", "blog https://blog-beispiel.com/persian-rich-walnut-and-aubergine-stew"],
+  ["Schau mal, das müssen wir kochen: https://www.kochwelt-beispiel.de/rezepte/linsensuppe.", "blog https://www.kochwelt-beispiel.de/rezepte/linsensuppe"],
+  ["(https://blog-beispiel.de/rezept/)", "blog https://blog-beispiel.de/rezept/"],
+  ["https://blog-beispiel.de/kuchen_(vegan)", "blog https://blog-beispiel.de/kuchen_(vegan)"],
+  ["Rezept (siehe https://blog-beispiel.de/kuchen_(vegan)), lecker!", "blog https://blog-beispiel.de/kuchen_(vegan)"],
+  ["„https://blog-beispiel.de/suppe“ sagt Oma", "blog https://blog-beispiel.de/suppe"],
+  ["www.blog-beispiel.de/suppe!", "blog https://www.blog-beispiel.de/suppe"],
+  ["guck blog-beispiel.de/suppe", "blog https://blog-beispiel.de/suppe"],
+  ["Blog-Beispiel.DE/suppe", "blog https://blog-beispiel.de/suppe"],
+  ["https://blog-beispiel.de/suppe?utm_source=whatsapp&fbclid=abc&print=1#zutaten", "blog https://blog-beispiel.de/suppe?print=1"],
+  ["https://blog-beispiel.de/suppe https://blog-beispiel.de/suppe?utm_medium=x", "blog https://blog-beispiel.de/suppe"],
+  ["https://blog-beispiel.de/?p=1234", "blog https://blog-beispiel.de/?p=1234"],
+  ["https://blog-beispiel.de/suppe\u200b\nLG", "blog https://blog-beispiel.de/suppe"],
+  ["https://blog-beispiel.de/k%C3%BCrbis-suppe", "blog https://blog-beispiel.de/k%C3%BCrbis-suppe"],
+  ["https://blog-beispiel.de/kürbis-suppe", "blog https://blog-beispiel.de/k%C3%BCrbis-suppe"],
+  ["*https://blog-beispiel.de/suppe*", "blog https://blog-beispiel.de/suppe"],
+  ["https://example.co.uk/soup", "blog https://example.co.uk/soup"],
+  ["Omg 😍 https://www.instagram.com/reel/AbC_12-x/?igsh=MWx0 heute Abend?", "instagram https://www.instagram.com/reel/AbC_12-x/"],
+  ["https://instagram.com/koch.beispiel/reel/AbC/", "instagram https://www.instagram.com/reel/AbC/"],
+  ["https://www.instagram.com/p/XyZ", "instagram https://www.instagram.com/p/XyZ/"],
+  ["https://instagr.am/p/XyZ/", "instagram https://www.instagram.com/p/XyZ/"],
+  ["https://www.instagram.com/share/reel/BAx9", "instagram https://www.instagram.com/share/reel/BAx9/"],
+  ["https://www.instagram.com/share/BAx9?igsh=1", "instagram https://www.instagram.com/share/BAx9/"],
+  ["https://www.instagram.com/koch.beispiel/", "profil https://www.instagram.com/koch.beispiel/"],
+  ["https://l.instagram.com/?u=https%3A%2F%2Fblog-beispiel.de%2Fsuppe%3Futm_source%3Dig&e=AT0", "blog https://blog-beispiel.de/suppe"],
+  ["https://www.google.com/url?q=https://blog-beispiel.de/suppe&sa=D", "blog https://blog-beispiel.de/suppe"],
+  ["https://www.google.com/url?q=javascript:alert(1)", ""],
+  ["https://vm.tiktok.com/ZGabc/", "netz https://vm.tiktok.com/ZGabc/"],
+  ["https://youtu.be/abc", "netz https://youtu.be/abc"], ["https://pin.it/abc", "netz https://pin.it/abc"], ["https://de.pinterest.com/pin/1/", "netz https://de.pinterest.com/pin/1/"],
+  ["https://pinata-beispiel.de/rezept", "blog https://pinata-beispiel.de/rezept"], ["https://fox.com/rezept", "blog https://fox.com/rezept"],
+  ["https://www.amazon.de/dp/B00", "fremd https://www.amazon.de/dp/B00"], ["https://maps.apple.com/?q=x", "fremd https://maps.apple.com/?q=x"], ["https://docs.google.com/document/d/1", "fremd https://docs.google.com/document/d/1"],
+  ["https://blog-beispiel.de/foto.jpg", "fremd https://blog-beispiel.de/foto.jpg"],
+  ["https://blog-beispiel.de", "start https://blog-beispiel.de/"],
+  ["http://192.168.0.1/admin", ""], ["http://localhost/x", ""], ["https://router.local/x", ""], ["https://ich:geheim@blog-beispiel.de/x", ""], ["https://blog-beispiel.de:8443/x", ""],
+  ["schreib an lena@blog-beispiel.de/privat oder ruf an", ""], ["1/2 TL Salz, 3.5 g Hefe, ca. 20 Min./Seite, z.B./oder", ""], ["javascript:alert(1)", ""], ["", ""], ["Bin in 5 min da", ""],
+  ["1. https://a-beispiel.de/eins 2. https://b-beispiel.de/zwei, 3. https://www.instagram.com/p/Q1/", "blog https://a-beispiel.de/eins | blog https://b-beispiel.de/zwei | instagram https://www.instagram.com/p/Q1/"],
+];
+const gleich = (n, a, b) => { if (a === b) ok++; else { bad++; console.log("✗ " + n + "\n  soll " + b + "\n  ist  " + a); } };
+F.forEach(([t, soll]) => gleich(JSON.stringify(t), N.links(t).map(x => x.art + " " + x.url).join(" | "), soll));
+gleich("ohne Links", N.ohneLinks("Linsensuppe https://a-beispiel.de/x 200 g Linsen"), "Linsensuppe 200 g Linsen");
+gleich("Name", JSON.stringify(N.zeige(N.links("https://a-beispiel.de/rezepte/rote-linsen_suppe.html")[0])), JSON.stringify({ name: "a-beispiel.de", titel: "rote linsen suppe" }));
+gleich("Name, kaputte Kodierung", N.zeige({ url: "https://a-beispiel.de/%E0%A4%A", art: "blog", name: "a" }).name, "a");
+{ const t = Date.now(); N.links("a".repeat(60000)); N.links("a-".repeat(30000)); N.links("a.".repeat(30000)); N.links("https://" + "x)".repeat(20000)); gleich("lange Texte bleiben schnell", Date.now() - t < 1500, true); }
+console.log(bad ? bad + " rot" : "Alles grün: " + ok); process.exit(bad ? 1 : 0);

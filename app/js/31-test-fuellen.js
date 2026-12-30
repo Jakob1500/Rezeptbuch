@@ -26,7 +26,7 @@
       '<p class="small muted">Mit Rezepten braucht es Internet und etwa eine Minute. Gelöscht wird dann erst, wenn sie da sind.</p>' +
       '<button class="btn accent" data-a="fuellen-leer">Löschen und leer starten</button><button class="btn soft" data-a="fuellen-los">Löschen und mit 100 Rezepten starten</button><button class="btn ghost" data-a="close-sheet">Abbrechen</button>');
   }
-  function fuellenStand(t, n, von) { sheet('<h2>' + esc(t) + '</h2><p class="small muted" role="status">' + n + ' von ' + von + '</p><progress max="' + von + '" value="' + n + '" style="width:100%;accent-color:var(--brand)"></progress><p class="small muted">Bitte die App offen lassen.</p>'); $("#layer .scrim").removeAttribute("data-a"); }
+  function fuellenStand(t, n, von) { var bild = dornLade("fuellen", 60000); dornStand("fuellen", n / von); sheet('<div class="lade">' + bild + '<h2>' + esc(t) + '</h2><p class="small muted" role="status">' + n + ' von ' + von + '</p></div><p class="small muted">Bitte die App offen lassen.</p>'); $("#layer .scrim").removeAttribute("data-a"); }
   function fuellenLaden() {
     var holen = [], kat = {}, F = UI.fuellen = { da: {}, reihe: [], soll: 0, fehler: [] };
     fuellenStand("Rezepte werden geholt", 0, 100);
@@ -55,7 +55,7 @@
   function fuellenSetzen() {
     var F = UI.fuellen, P = S.prefs, M = S.meta, jetzt = Date.now(), verbrauch = {};
     Object.keys(S.pantry).forEach(function (k) { var e = S.pantry[k]; if (e.v) verbrauch[k] = { have: false, at: jetzt, g: 0, v: e.v, name: e.name, gang: e.gang }; }); // gelernter Verbrauch hängt an der Zutat
-    S.recipes = {}; S.fotos = {}; S.pantry = verbrauch; S.shopping = { list: [], done: {}, extra: [] }; S.follow = {}; S.plan = {}; S.listen = {}; S.kompass = { l: [], ziele: [] };
+    S.recipes = {}; S.fotos = {}; S.pantry = verbrauch; S.shopping = { list: [], done: {}, extra: [] }; S.follow = {}; S.plan = {}; S.listen = {}; S.kompass = { l: [], ziele: [] }; S.zyklus = null;
     // Ohne testEinwilligung: Einführung und Einwilligung kommen wieder wie bei einem neuen Gerät
     S.prefs = { name: "", persons: 2, diet: "alles", theme: "system", onboarded: false, nutrition: true, showOriginal: false, ohne: [] };
     ["orte", "melden", "funktionen"].forEach(function (k) { if (P[k] != null) S.prefs[k] = P[k]; });
@@ -70,7 +70,7 @@
       }
       fuellenStand("Rezepte werden ausgewertet", i, reihe.length);
       if (i < reihe.length) { setTimeout(weiter, 0); return; }
-      ["recipes", "fotos", "pantry", "shopping", "follow", "plan", "listen", "prefs", "meta"].forEach(function (k) { pending[k] = 1; }); sofortSpeichern();
+      ["recipes", "fotos", "pantry", "shopping", "follow", "plan", "listen", "zyklus", "prefs", "meta"].forEach(function (k) { pending[k] = 1; }); sofortSpeichern();
       dbGet("recipes").then(function () { UI.fuellen = null; location.reload(); });
     })();
   }
@@ -79,8 +79,6 @@
     UI.geteiltNext = !!(p && p.g); // kommt von einem geteilten Kombüse-Link (B6)
     S.meta.lastImport = { at: Date.now(), u: (p.u || "").length, t: (p.t || "").length, d: (p.d || "").length, o: (p.o || "").length, s: (p.s || "").length }; save("meta");
     var text = p.t || "", url = p.u || "";
-    // Testlauf aus der Einrichtung: Den Beitrag gibt es nicht, deshalb vor jeder Prüfung des Textes (sonst kam „nicht erreichbar“ statt „funktioniert“)
-    if (/instagram\.com\/p\/C0Test\/?(?:\?|$)/.test(url)) { S.meta.shortcutOk = true; save("meta"); setTimeout(function () { toast("Der Kurzbefehl funktioniert. Jetzt in Instagram teilen."); }, 300); return true; }
     // Profil oder Startseite statt eines Beitrags geteilt: kein leeres Rezept „Instagram“ anlegen
     if (/instagram\.com/.test(url) && !/instagram\.com\/(?:[\w.]+\/)?(?:p|reel|reels|tv|share)\//.test(url)) {
       setTimeout(function () { diagSheet("Das war ein Profil und kein Beitrag. Öffne in Instagram den Beitrag mit dem Rezept und tippe dort auf „Teilen“ → „" + SC_NAME + "“.", text, "kein-beitrag", { link: url }); }, 250);
@@ -137,7 +135,7 @@
     }
     var looksIg = /Gefällt|Liked by|class="Caption"|Profil ansehen|View profile|Mehr auf Instagram ansehen|View more on Instagram/.test(text);
     var emb = looksIg ? K.parseInstagramEmbed(text) : null;
-    if (looksIg && !emb && url) { // ohne Link ist es eine eingefügte Nachricht, in der nur „Gefällt“ steht
+    if (looksIg && !emb) {
       // Instagram hat keine Beschreibung geliefert (privates Konto, Einbetten abgeschaltet, Anmeldeseite)
       setTimeout(function () { diagSheet("Instagram hat für diesen Beitrag keine Beschreibung herausgegeben (z. B. privates Konto oder Einbetten abgeschaltet). Tipp: Beschreibung in Instagram kopieren und unter „Hinzufügen“ einfügen.", text, "keine-beschreibung", { link: url }); }, 300);
       return true;
@@ -148,6 +146,8 @@
     if (de && /Gefällt|class="Caption"|Profil ansehen|Speichern|Save/.test(de)) { var embDe = K.parseInstagramEmbed(de); de = embDe ? embDe.caption : ""; }
     if (de && caption && de.replace(/\s+/g, " ").trim() === caption.replace(/\s+/g, " ").trim()) de = ""; // war schon deutsch
     if (url && /instagram\.com/.test(url)) { S.meta.shortcutOk = true; save("meta"); }
+    // Testlauf aus der Einrichtung
+    if (/\/p\/C0Test\/?$/.test(url)) { setTimeout(function () { toast("Der Kurzbefehl funktioniert. Jetzt in Instagram teilen."); }, 300); return false; }
     var input = { caption: caption, url: url, account: account, ocrText: p.o || "", transcript: p.s || "", captionDe: de };
     UI.letzteBeschreibung = String(caption || "").slice(0, 6000);
     // Blog-Seite aus demselben Kurzbefehl-Lauf gleich mit auswerten

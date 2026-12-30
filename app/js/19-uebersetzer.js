@@ -125,6 +125,7 @@
       merkeFehler("uebersetzer", null, { notiz: String((err && err.message) || err).slice(0, 300) + " · " + navigator.userAgent.slice(0, 120) });
     });
   }
+  function uebLaedt() { return '<div class="group lade ladekarte">' + dornLade("ueb", UEB.ersteMal ? 60000 : 15000) + '<p class="small" role="status">' + (UEB.ersteMal ? "Der Übersetzer lädt einmalig etwa " + UEB_MB + " MB." : "Wird ins Deutsche übersetzt …") + '</p></div>'; }
   var UEB_MB = 37; // Modelle Version 2 (wie im aktuellen Firefox), Jakob Runde 4: A. Niederländisch braucht zusätzlich nl→en (ca. 37 MB)
   function uebersetzerInfoSheet() {
     sheet('<h2>Übersetzung auf deinem iPhone</h2>' +

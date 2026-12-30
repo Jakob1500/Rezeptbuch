@@ -27,14 +27,16 @@ function kernSchlank(src) {
 }
 if (/<\/script/i.test(kern)) throw new Error("Kern enthält </script>");
 const kleinerKern = (datei) => { const t = fs.readFileSync(path.join(root, "kern", datei), "utf8").replace(/^\s*\/\/.*$/gm, "").replace(/^\/\*\*[\s\S]*?\*\//, "").replace(/\n\s*\n/g, "\n"); if (/<\/script/i.test(t)) throw new Error(datei + " enthält </script>"); return t; };
-const bon = kleinerKern("bon-kern.js"), vorrat = ["vorrat-kern.js", "kochabzug-kern.js", "vorbereitung-kern.js", "wuerz-kern.js", "abgleich-kern.js"].map(kleinerKern).join("\n;"), stimme = kleinerKern("stimme-kern.js"), romanisch = kleinerKern("romanisch-kern.js"), laeden = kleinerKern("laeden-kern.js"), sparen = ["angebote-kern.js", "sparen-kern.js", "preise-kern.js", "shopseite-kern.js", "prospekt-kern.js", "prospekt-pdf-kern.js"].map(kleinerKern).join("\n;"), ausgewogen = ["teller-kern.js", "ausgewogen-kern.js"].map(kleinerKern).join("\n;"), kinder = kleinerKern("kinder-kern.js"), foto = kleinerKern("foto-kern.js"), mahlzeit = ["mahlzeit-kern.js", "vorratswoerter-kern.js", "vorratssatz-kern.js"].map(kleinerKern).join("\n;"), nachricht = kleinerKern("nachricht-kern.js");
+// Fremde Lebensmittelliste je Zyklusphase: Schalter steht in kern/zyklus-liste.js. Aus oder gelöscht = nichts davon kommt in die App
+function zyklusListe() { const p = path.join(root, "kern/zyklus-liste.js"), an = process.env.ZYKLUS_LISTE !== "aus" && fs.existsSync(p) && /ZYKLUS-LISTE-SCHALTER: an\b/.test(fs.readFileSync(p, "utf8")); console.log("Zyklus-Liste: " + (an ? "an" : "aus")); return an ? kleinerKern("zyklus-liste.js") : "window.ZyklusListe = null;"; }
+const bon = kleinerKern("bon-kern.js"), vorrat = ["vorrat-kern.js", "kochabzug-kern.js", "vorbereitung-kern.js", "wuerz-kern.js", "abgleich-kern.js"].map(kleinerKern).join("\n;"), stimme = kleinerKern("stimme-kern.js"), romanisch = kleinerKern("romanisch-kern.js"), laeden = kleinerKern("laeden-kern.js"), sparen = ["angebote-kern.js", "sparen-kern.js", "preise-kern.js", "shopseite-kern.js", "prospekt-kern.js", "prospekt-pdf-kern.js"].map(kleinerKern).join("\n;"), ausgewogen = ["teller-kern.js", "ausgewogen-kern.js", "zyklus-kern.js"].map(kleinerKern).concat(zyklusListe()).join("\n;"), kinder = kleinerKern("kinder-kern.js"), foto = ["foto-kern.js", "rezept-pdf-kern.js"].map(kleinerKern).join("\n;"), mahlzeit = ["nachricht-kern.js", "mahlzeit-kern.js", "vorratswoerter-kern.js", "vorratssatz-kern.js"].map(kleinerKern).join("\n;");
 const nw = fs.readFileSync(path.join(root, "daten/naehrwerte.json"), "utf8");
 const zentral = fs.readFileSync(path.join(root, "daten/gelernt-zentral.json"), "utf8");
-const body = tpl.replace("/*KERN*/", () => kern).replace("/*BON*/", () => bon).replace("/*VORRAT*/", () => vorrat).replace("/*STIMME*/", () => stimme).replace("/*ROMANISCH*/", () => romanisch).replace("/*LAEDEN*/", () => laeden).replace("/*SPAREN*/", () => sparen).replace("/*AUSGEWOGEN*/", () => ausgewogen).replace("/*KINDER*/", () => kinder).replace("/*FOTO*/", () => foto).replace("/*MAHLZEIT*/", () => mahlzeit).replace("/*NACHRICHT*/", () => nachricht).replace("/*NAEHRWERTE*/", () => nw).replace("/*ZENTRAL*/", () => zentral);
+const body = tpl.replace("/*KERN*/", () => kern).replace("/*BON*/", () => bon).replace("/*VORRAT*/", () => vorrat).replace("/*STIMME*/", () => stimme).replace("/*ROMANISCH*/", () => romanisch).replace("/*LAEDEN*/", () => laeden).replace("/*SPAREN*/", () => sparen).replace("/*AUSGEWOGEN*/", () => ausgewogen).replace("/*KINDER*/", () => kinder).replace("/*FOTO*/", () => foto).replace("/*MAHLZEIT*/", () => mahlzeit).replace("/*NAEHRWERTE*/", () => nw).replace("/*ZENTRAL*/", () => zentral);
 
 // Alle Dateien in app/js teilen sich einen Namensraum: Ein doppelter Funktionsname überschreibt still die ältere (28.12.2026, ladenMerken)
 { const n = {}, doppelt = []; fs.readdirSync(path.join(root, "app/js")).filter(f => f.endsWith(".js")).forEach(f => (fs.readFileSync(path.join(root, "app/js", f), "utf8").match(/^  (?:async )?function \w+/gm) || []).forEach(x => { const k = x.split(" ").pop(); if (n[k]) doppelt.push(k + " (" + n[k] + ", " + f + ")"); n[k] = f; })); if (doppelt.length) throw new Error("Doppelte Funktionen: " + doppelt.join("; ")); }
-const docs = path.join(root, "docs");
+const docs = process.env.ZIEL_DOCS ? path.resolve(process.env.ZIEL_DOCS) : path.join(root, "docs"); // ZIEL_DOCS: nur für Tests
 fs.mkdirSync(docs, { recursive: true });
 const page = `<!doctype html>
 <html lang="de">
@@ -59,6 +61,8 @@ fs.cpSync(path.join(root, "app/kueche"), path.join(docs, "kueche"), { recursive:
 fs.cpSync(path.join(root, "app/video"), path.join(docs, "video"), { recursive: true }); // Video der Einführung (26.12.2026)
 fs.cpSync(path.join(root, "app/schriften"), path.join(docs, "schriften"), { recursive: true }); // Schriften der App (OFL)
 fs.cpSync(path.join(root, "app/sprache"), path.join(docs, "sprache"), { recursive: true }); // Spracherkennung (Whisper), geladen erst nach einem Ja
+// pdf.js (Apache-2.0) für Rezepte aus PDF: eingefroren, die Prüfsumme muss stimmen. Geladen erst beim Auswählen einer PDF
+{ const von = path.join(root, "app/pdf/6.5.438"); fs.readFileSync(path.join(von, "SHA256"), "utf8").trim().split("\n").forEach(z => { const [s, n] = z.split(/\s+/); if (require("crypto").createHash("sha256").update(fs.readFileSync(path.join(von, n))).digest("hex") !== s) throw new Error("pdf.js verändert: " + n); }); fs.cpSync(path.join(root, "app/pdf"), path.join(docs, "pdf"), { recursive: true }); fs.copyFileSync(path.join(root, "app/werk-schutz.js"), path.join(docs, "pdf/6.5.438/werk-schutz.js")); }
 fs.mkdirSync(path.join(docs, "lesen"), { recursive: true }); fs.copyFileSync(path.join(root, "app/bon-leser.js"), path.join(docs, "lesen/bon-leser.js")); ["lesen", "sprache", "bergamot/worker"].forEach(o => fs.copyFileSync(path.join(root, "app/werk-schutz.js"), path.join(docs, o, "werk-schutz.js"))); // übrige Dateien in docs/lesen sind fest (Tesseract)
 fs.writeFileSync(path.join(docs, "manifest.webmanifest"), JSON.stringify({
   name: "Kombüse – Rezepte aus Instagram", short_name: "Kombüse", lang: "de", start_url: "./", scope: "./", display: "standalone",
@@ -104,8 +108,8 @@ self.addEventListener("fetch", e => {
 // Gegenprobe: ein Tippfehler im Service Worker legt das Offline-Speichern still, ohne dass die App es merkt
 try { new Function(fs.readFileSync(path.join(docs, "sw.js"), "utf8")); } catch (e) { console.error("sw.js fehlerhaft: " + e.message); process.exit(1); }
 fs.writeFileSync(path.join(docs, ".nojekyll"), "");
-// Kurzbefehl: immer die signierte Fassung ausliefern. Unter dem echten Namen (den übernimmt iOS), der alte Dateiname bleibt für schon geöffnete Apps
-fs.mkdirSync(path.join(docs, "kurzbefehl"), { recursive: true }); for (const n of ["In die Kombüse", "In-die-Kombuese"]) fs.copyFileSync(path.join(root, "tools/kurzbefehl/signiert/In-die-Kombuese.shortcut"), path.join(docs, "kurzbefehl", n + ".shortcut"));
+// Kurzbefehl: immer die signierte Fassung ausliefern
+fs.mkdirSync(path.join(docs, "kurzbefehl"), { recursive: true }); fs.copyFileSync(path.join(root, "tools/kurzbefehl/signiert/In-die-Kombuese.shortcut"), path.join(docs, "kurzbefehl/In-die-Kombuese.shortcut"));
 // Kurze Teilen-Adresse …/t/#l.… (15.12.2026): dieselbe Zwischenseite wie teilen.html, Bilder eine Ebene höher
 if (fs.existsSync(path.join(docs, "teilen.html"))) {
   fs.mkdirSync(path.join(docs, "t"), { recursive: true });

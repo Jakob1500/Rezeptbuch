@@ -24,10 +24,10 @@
         '<button class="btn soft" data-a="import-drop">Abbrechen</button></section>';
     }
     return '<header class="topbar"><button class="iconbtn" data-a="tab" data-t="rezepte" aria-label="Zurück zu Rezepte">' + ic("back") + '</button><h1 style="flex:1">Hinzufügen</h1></header>' + guide("neu") + rfWeiter() +
-      '<div class="neuwahl"><button class="gross" data-a="share-paste">' + ic("copy") + '<span><b>Geteiltes einfügen</b><span>Rezept in Instagram geteilt? Hier antippen.</span></span></button>' +
-      '<button class="breit" data-a="rf-start">' + ic("camera") + '<span><b>Rezept fotografieren</b><span>Aus Kochbuch oder Zeitschrift. Bleibt auf dem Gerät</span></span></button>' +
+      '<div class="neuwahl"><button class="gross" data-a="share-paste">' + ic("copy") + '<span><b>Geteiltes einfügen</b><span>' + (S.meta.awaitShortcut && Date.now() - S.meta.awaitShortcut < 600000 ? 'Kurzbefehl fertig? Hier antippen.' : 'Aus Instagram, vom Blog oder aus einer Nachricht') + '</span></span></button>' +
+      '<button class="breit" data-a="rf-start">' + ic("camera") + '<span><b>Foto oder PDF</b><span>Kochbuch, Zeitschrift oder Datei. Bleibt auf dem Gerät</span></span></button>' +
       '<button data-a="setup">' + ic("share") + '<span><b>Kurzbefehl</b><span>Einmal einrichten, dann immer teilen</span></span></button><button data-a="export-anleitung">' + ic("file") + '<span><b>Alle holen</b><span>Alles Gespeicherte aus Instagram</span></span></button></div>' +
-      '<section class="sec"><div class="field"><label for="paste">Oder Text und Link einfügen</label><textarea class="input" id="paste" placeholder="Zum Beispiel: Linsen-Curry · Zutaten: 250 g rote Linsen …">' + esc(UI.pasteText || "") + '</textarea></div>' +
+      '<section class="sec"><div class="field"><label for="paste">Oder selbst schreiben</label><textarea class="input" id="paste" placeholder="Zum Beispiel: Linsen-Curry · Zutaten: 250 g rote Linsen …">' + esc(UI.pasteText || "") + '</textarea></div>' +
       '<button class="btn" data-a="analyse">' + ic("sparkle") + 'Erkennen</button></section>' + preview +
       imp;
   }

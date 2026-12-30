@@ -3,7 +3,7 @@
 Gilt für jede neue Funktion. `tools/sicherheit-test.js` greift die App an (präparierte Sicherung, Links, Texte) und muss grün sein.
 
 ## Immer
-1. **Alles von außen prüfen.** Sicherung, geteilte Links, Kurzbefehl, Export, Open Food Facts, Blogs, später Server und Angebote laufen durch `app/js/03a-sicherheit.js` (`jsonLesen`, `sichereUrl`, `sicheresBild`, `rezeptSichern`, `paketSichern`). Neue Datenart = neue Prüfung dort + neuer Angriff im Test. Eingefügte Nachrichten liest `kern/nachricht-kern.js`: Nur der bereinigte Link geht an den Kurzbefehl, die Nachricht selbst wird nirgends gespeichert (`tools/nachricht-test.js`).
+1. **Alles von außen prüfen.** Sicherung, geteilte Links, Kurzbefehl, Export, Open Food Facts, Blogs, später Server und Angebote laufen durch `app/js/03a-sicherheit.js` (`jsonLesen`, `sichereUrl`, `sicheresBild`, `rezeptSichern`, `paketSichern`). Neue Datenart = neue Prüfung dort + neuer Angriff im Test.
 2. **Text ins HTML nur mit `esc()`.** Adressen zusätzlich mit `sichereUrl()`. Kein `onclick="…"`, kein `eval`.
 3. **Fremde Server nur über `netzHolen()`** (`app/js/03b-netz.js`): feste Liste, ohne Cookies, ohne Absenderadresse, mit Zeit- und Größengrenze. Derselbe Server muss in `tools/schutzregel.js` stehen, sonst sperrt ihn der Browser.
 4. **Schutzregel (CSP)** setzt der Bau automatisch: nur unsere Skripte laufen, eingeschleuste nicht.
@@ -75,3 +75,7 @@ Gilt für jede neue Funktion. `tools/sicherheit-test.js` greift die App an (prä
 - GitHub Pages erlaubt keine eigenen Server-Kopfzeilen: Schutz gegen Einbetten gibt es deshalb nur im Programm (siehe „Einbetten“).
 - Test-App und echte App liegen auf derselben Adresse. Technisch könnte die eine an den Speicher der anderen; getrennt sind sie nur durch verschiedene Namen.
 - Die Sicherungsdatei ist nicht verschlüsselt.
+
+## Zyklus und Geschlecht (30.12.2026)
+Liegen nur in `S.zyklus` (eigener Eintrag „zyklus“). Nie in `prefs`, Sicherung, Gelerntem, Testprotokoll, Zählung oder Links; `tools/zyklus-test.js` prüft das. Kein Eisprung-Datum, Vorhersage nur als Zeitraum, keine Phasen mit Pille, in Schwangerschaft und Stillzeit. In die Sicherung erst, wenn sie verschlüsselt ist (Jakob, „Nächste Schritte“).
+Die fremde Lebensmittelliste steht nur in `kern/zyklus-liste.js`. Bei einer Beschwerde dort den Schalter auf „aus“ stellen, bauen, veröffentlichen.
