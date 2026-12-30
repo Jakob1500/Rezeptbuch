@@ -12,7 +12,10 @@
   function ladeBild(jetzt) {
     var da = document.querySelectorAll(".ladebild[data-lade] svg"); ladeLauf = da.length ? requestAnimationFrame(ladeBild) : 0;
     Array.prototype.forEach.call(da, function (svg) {
-      var l = LADE[svg.parentNode.dataset.lade]; if (!l) return; l.x += (ladeZiel(l) - l.x) * 0.08;
+      var l = LADE[svg.parentNode.dataset.lade]; if (!l) return;
+      // Dauert es länger, wächst er nicht auf der Stelle: kurz zurück und noch einmal von vorn (Jakob, 30.12.2026)
+      if (Date.now() - l.seit > l.dauer) { l.von = 0; l.bis = 0.9; l.seit = Date.now(); }
+      l.x += (ladeZiel(l) - l.x) * 0.08;
       dornMalen(svg, DORN_FERTIG * (0.12 + 0.88 * l.x), true); if (!ruhig.matches) svg.style.transform = "rotate(" + (1.6 * Math.sin(jetzt / 700)).toFixed(2) + "deg)";
     });
   }
