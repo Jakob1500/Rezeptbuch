@@ -39,7 +39,7 @@ const body = tpl.replace("/*KERN*/", () => kern).replace("/*BON*/", () => bon).r
 const docs = process.env.ZIEL_DOCS ? path.resolve(process.env.ZIEL_DOCS) : path.join(root, "docs"); // ZIEL_DOCS: nur für Tests
 fs.mkdirSync(docs, { recursive: true });
 const page = `<!doctype html>
-<html lang="de">
+<html lang="de" translate="no" spellcheck="false">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

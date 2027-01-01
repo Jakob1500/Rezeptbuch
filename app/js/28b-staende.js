@@ -1,5 +1,6 @@
   // ------------------------------------------------------------------ Frühere Stände und Sicherungsordner (Jakob, 1.1.2027)
   // Stände: einmal am Tag legt die App selbst eine Kopie an, ohne Fotos und Kompass (Gelöschtes soll gelöscht bleiben), nur in ihrem eigenen Speicher. Fünf bleiben, ältere löscht sie.
+  // Die App schreibt direkt auf die Festplatte, nichts geht dabei an Google oder Microsoft. translate="no" und spellcheck="false" in der Seite (build-app.js) verhindern, dass der Browser Texte zum Übersetzen oder Prüfen verschickt.
   // Ordner: Chrome und Edge dürfen nach einmaligem Erlauben in einen gewählten Ordner schreiben. iPhone und iPad können das nicht, dort bleibt „Jetzt sichern“.
   var ORDNER = { h: null, ok: false, name: "", laeuft: false }, ORDNER_NAME = TESTPROTOKOLL ? "Kombüse Test" : "Kombüse";
   function ablegen(k, v) { // v === null löscht
@@ -26,7 +27,7 @@
   }
   function sicherungTeil() { // Teil der Seite „Sicherung und Daten“
     var n = staende().length, kann = !!window.showDirectoryPicker, z = function (a, i, t, s, h) { return '<button class="row" data-a="' + a + '">' + ic(i) + '<span class="main"><span class="title">' + t + '</span><span class="sub">' + s + '</span></span>' + (h || ic("chev", "chev")) + '</button>'; };
-    return '<div class="group">' + (!kann ? '' : !ORDNER.h ? z("ordner-waehlen", "jar", "Ordner wählen", "Dann sichert die App von selbst") : ORDNER.ok ? z("ordner-aus", "check", "Sichert von selbst", "Ordner „" + esc(ORDNER.name) + "“ · antippen zum Ausschalten") : z("ordner-erlauben", "jar", "Ordner wieder erlauben", "Der Browser fragt nach „" + esc(ORDNER.name) + "“")) +
+    return '<div class="group">' + (!kann ? '' : !ORDNER.h ? z("ordner-waehlen", "jar", "Ordner wählen", "Einen auf deinem Rechner. Nicht in OneDrive oder Google Drive, sonst liegt die Datei auch dort") : ORDNER.ok ? z("ordner-aus", "check", "Sichert von selbst", "Ordner „" + esc(ORDNER.name) + "“ · antippen zum Ausschalten") : z("ordner-erlauben", "jar", "Ordner wieder erlauben", "Der Browser fragt nach „" + esc(ORDNER.name) + "“")) +
       z("staende", "clock", "Frühere Stände", n ? n + (n === 1 ? " Stand" : " Stände") + " auf diesem Gerät" : "Kommen von selbst, einmal am Tag") + '</div>';
   }
   function ordnerSchreiben() {
