@@ -12,7 +12,7 @@
   function einfSeiten() { return EINF_SEITEN.filter(function (k) { return !(k === "einwilligung" && UI.einfNochmal || (k === "schutz" || k === "icloud") && !(S.meta.datenWichtig === true && (k === "schutz" || istApple())) || k === "laeden" && !fnAn("einkauf") || k === "fuellen" && !fnAn("vorrat") || ZY_EINF.indexOf(k) !== -1 && !zyEinfZeigen(k)); }); }
   function einfWahl(k, ja) { // „Willst du das nutzen?“ – schaltet dieselbe Funktion wie Einstellungen → Funktionen
     var an = fnAn(k); return '<div class="group" role="radiogroup" aria-label="Nutzen?">' + [[1, "Ja, gern", ja], [0, "Nein, brauche ich nicht", "Später an unter Einstellungen"]].map(function (w) { var ist = an === !!w[0]; return '<button class="row" role="radio" aria-checked="' + ist + '" data-a="einf-nutzen" data-k="' + k + '" data-v="' + w[0] + '"><span class="main"><span class="title">' + w[1] + '</span><span class="sub">' + w[2] + '</span></span>' + (ist ? ic("check") : '') + '</button>'; }).join("") + '</div>'; }
-  function einfuehrungStart(nochmal) { UI.einfNochmal = !!nochmal; EINF.i = 0; EINF.bei = 0; EINF.weg = {}; EINF.hat = {}; EINF.tage = {}; EINF.kuecheDa = false; EINF.schritt = 0; EINF.ohneFilm = false; EINF.timer = EINF.selbst = EINF.alles = EINF.kuerzer = EINF.profil = false; EINF.zahl = {}; EINF.fach = ""; if (!nochmal && S.prefs.einfSeite) EINF.bei = Math.max(0, einfSeiten().indexOf(S.prefs.einfSeite)); einfZeigen(true); /* Wer die App schließt, will oft neu anfangen: erst die Willkommensseite, von dort „Von vorn“ oder „Weitermachen“ (Jakob, 29.12.2026) */ }
+  function einfuehrungStart(nochmal) { UI.einfNochmal = !!nochmal; EINF.i = 0; EINF.bei = 0; EINF.weg = {}; EINF.hat = {}; EINF.tage = {}; EINF.kuecheDa = false; EINF.schritt = 0; EINF.ohneFilm = false; EINF.timer = EINF.selbst = EINF.alles = EINF.kuerzer = EINF.profil = false; EINF.zahl = {}; EINF.fach = EINF.auf = ""; if (!nochmal && S.prefs.einfSeite) EINF.bei = Math.max(0, einfSeiten().indexOf(S.prefs.einfSeite)); einfZeigen(true); /* Wer die App schließt, will oft neu anfangen: erst die Willkommensseite, von dort „Von vorn“ oder „Weitermachen“ (Jakob, 29.12.2026) */ }
   function einfOffen() { return !!S.prefs.einfSeite && !S.prefs.onboarded; } // angefangen, App zwischendurch beendet
   function ersterStart() { if (einfOffen()) { einfuehrungStart(); return; } if (!S.prefs.testEinwilligung && !S.prefs.onboarded && !S.prefs.designGefragt) einfuehrungStart(); else einwilligungSheet(); }
   function einfInhalt(k) { return geraetWort(einfRoh(k)); }
@@ -107,6 +107,7 @@
   document.addEventListener("input", function (ev) { if (ev.target.id === "einf-name") { S.prefs.name = ev.target.value.trim().slice(0, 30); save("prefs"); } });
   function einfNachKueche(weiter) { // Rundgang fertig oder übersprungen → nächste Seite, sonst eine zurück
     if (weiter) { (EINF.zahl = EINF.zahl || {})["kueche angesehen"] = 1; S.prefs.einf = Object.assign({}, S.prefs.einf, { kueche: true }); save("prefs"); EINF.kuecheDa = true; }
+    if (EINF.profil) { EINF.profil = false; EINF.i = einfSeiten().indexOf("profil"); einfZeigen(true); return; }
     EINF.i = Math.max(0, EINF.i + (weiter ? 1 : -1)); einfZeigen(true);
   }
   function einfKlick(a, el) {
@@ -121,6 +122,7 @@
     else if (a === "einf-personen") { S.prefs.persons = +el.dataset.v; gewaehltMerken("persons"); V.personen(haushaltPortionen()); portionenLeer(); save("prefs"); einfZeigen(); }
     else if (a === "einf-diet") { S.prefs.diet = el.dataset.v; gewaehltMerken("diet"); save("prefs"); einfZeigen(); }
     else if (a === "einf-ohne") { var w = el.dataset.w, i = S.prefs.ohne.indexOf(w); if (i === -1) S.prefs.ohne.push(w); else S.prefs.ohne.splice(i, 1); save("prefs"); einfZeigen(); }
+    else if (a === "einf-auf") { EINF.auf = EINF.auf === el.dataset.k ? "" : el.dataset.k; EINF.aufNeu = true; einfZeigen(); }
     else if (a === "einf-wichtig") { S.meta.datenWichtig = el.dataset.v === "1"; save("meta"); einfZeigen(); }
     else if (a === "einf-fach") { EINF.fach = EINF.fach === el.dataset.k ? "" : el.dataset.k; einfZeigen(); }
     else if (a === "einf-weg") { EINF.weg[el.dataset.n] = !EINF.weg[el.dataset.n]; einfZeigen(); }
