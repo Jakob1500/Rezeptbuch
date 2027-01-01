@@ -62,9 +62,9 @@
         return '<button data-a="pref-titelsprache" data-v="' + x[0] + '" aria-pressed="' + ((p.titelSprache || "fragen") === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
       '<div class="field"><label class="mitinfo">Tassen in den Schritten' + erklaer("Tassen in den Schritten", '<p>Die Zutatenliste rechnet Tassen immer um. Das Original steht klein dahinter.</p>') + '</label><div class="seg" role="group" aria-label="Tassen in den Schritten">' + [["gramm", "In g und ml"], ["original", "Wie im Original"]].map(function (x) { return '<button data-a="pref-tassen" data-v="' + x[0] + '" aria-pressed="' + ((p.tassenOriginal ? "original" : "gramm") === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' + origRow()); } },
     daten: { t: "Sicherung und Daten", i: "cloud", s: "", h: function () { var n = Object.keys(S.recipes).length; return (
-      '<section class="sec"><div class="sec-head"><h2>Sicherung</h2><span class="small muted">zuletzt ' + esc(dateDe(S.meta.lastBackup)) + '</span>' + erklaer("Sicherung", '<p>Eine einzige Datei mit allen ' + n + ' Rezepten, deinem Vorrat und der Einkaufsliste. Speichere sie in iCloud Drive und ersetze die alte. Auf einem zweiten Gerät lädst du sie mit „Sicherung laden“.</p>') + '</div>' +
+      '<section class="sec"><div class="sec-head"><h2>Sicherung</h2><span class="small muted">zuletzt ' + esc(dateDe(S.meta.lastBackup)) + '</span>' + erklaer("Sicherung", '<p>Eine einzige Datei mit allen ' + n + ' Rezepten, deinem Vorrat und der Einkaufsliste. Die App hat kein Konto: Alles liegt auf diesem Gerät. Löschst du die App ohne Sicherung, ist es weg.</p><p>Auf iPhone und iPad: „Jetzt sichern“, dann „In Dateien sichern“. Lege beim ersten Mal den Ordner „Kombüse“ an, danach „Ersetzen“. So bleibt immer nur die neueste Datei.</p><p>Die Datei ist nicht verschlüsselt. Auf einem zweiten Gerät lädst du sie mit „Sicherung laden“.</p>') + '</div>' +
       '<div class="btnrow"><button class="btn accent" data-a="backup">' + ic("cloud") + 'Jetzt sichern</button><label class="btn soft" for="restorefile">Sicherung laden</label></div>' +
-      '<input type="file" id="restorefile" accept=".json,application/json" class="sr"></section>' +
+      '<input type="file" id="restorefile" accept=".json,application/json" class="sr"></section>' + sicherungTeil() +
       '<div class="group"><div class="row">' + ic("person") + '<span class="main"><span class="title">Dein Kombüse-Profil · ' + esc(kontoNummer()) + '</span><span class="sub">Aufs zweite Gerät mit „Sicherung laden“</span></span></div></div>' + speicherAnzeige()); } },
     hilfe: { t: "Hilfe und Infos", i: "info", s: "Anleitungen, Datenschutz, Quellen", h: function () { return (
       '<section class="sec"><div class="sec-head"><h2>Anleitungen</h2></div><div class="group"><button class="row" data-a="coach-start" data-k="teilen">' + ic("share") + '<span class="main"><span class="title">So holst du ein Rezept aus Instagram</span><span class="sub">Schritt für Schritt mit Bildern</span></span>' + ic("chev", "chev") + '</button>' +
@@ -253,6 +253,9 @@
     funktionen: { titel: "Was willst du nutzen?", text: "Was du ausschaltest, verschwindet aus der App. Rezepte sammeln und kochen geht immer.", multi: true }
   };
   var OHNE_VORSCHLAG = ["Koriander", "Pilze", "Oliven", "Rosinen", "Nüsse", "Kapern", "Fenchel", "Rosenkohl", "Sellerie", "Ingwer", "Chili", "Fisch"];
+  // Nichts ist vorausgewählt: Ein Haken steht erst da, wenn jemand selbst getippt hat (Rückmeldung aus dem Test, 1.1.2027)
+  function gewaehlt(k) { var g = S.prefs.gewaehlt || {}, P = S.prefs; return !!(P.onboarded || g[k] || (k === "persons" ? P.persons !== 2 : k === "diet" ? P.diet !== "alles" : k === "zeit" ? P.zeitWoche : P.niveau)); }
+  function gewaehltMerken(k) { S.prefs.gewaehlt = Object.assign({}, S.prefs.gewaehlt); S.prefs.gewaehlt[k] = true; }
   function obSchritte() { return UI.ob && UI.ob.nachtrag ? ["niveau", "geraete", "funktionen"] : ["persons", "diet", "ohne", "zeit", "niveau", "geraete", "funktionen", "ende"].filter(function (k) { var e = S.prefs.einf || {}; return !(k === "persons" && e.personen || (k === "diet" || k === "ohne") && e.ohne || (k === "niveau" || k === "zeit") && e.niveau || k === "geraete" && e.kueche || k === "funktionen" && e.woche); }); }
   function obMulti(k) {
     if (k === "ohne") return '<div class="wrapchips">' + OHNE_VORSCHLAG.concat(S.prefs.ohne.filter(function (w) { return OHNE_VORSCHLAG.indexOf(w) === -1; })).map(function (w) { var on = S.prefs.ohne.indexOf(w) !== -1;
@@ -276,9 +279,9 @@
     if (k !== "ende") {
       var f = OB_FRAGEN[k], akt = S.prefs[f.feld];
       sheet(punkte + kopf + '<h2>' + esc(f.titel) + '</h2><p class="small muted">' + esc(f.text) + '</p><div class="group" role="radiogroup" aria-label="' + esc(f.titel) + '">' +
-        f.werte.map(function (w) { var an = String(akt) === String(w[0]) || (k === "persons" && w[0] === 5 && akt >= 5);
+        f.werte.map(function (w) { var an = gewaehlt(k) && (String(akt) === String(w[0]) || (k === "persons" && w[0] === 5 && akt >= 5));
           return '<button class="row" role="radio" aria-checked="' + an + '" data-a="ob-wahl" data-k="' + k + '" data-v="' + w[0] + '" data-keep="1"><span class="main"><span class="title">' + esc(w[1]) + '</span>' + (w[2] ? '<span class="sub">' + esc(w[2]) + '</span>' : '') + '</span>' + (an ? ic("check") : '') + '</button>'; }).join("") + '</div>' +
-        '<div class="btnrow">' + (UI.ob.i ? '<button class="btn soft" data-a="ob-zurueck" data-keep="1">Zurück</button>' : '') + '<button class="btn ghost" data-a="ob-weiter" data-keep="1">Überspringen</button></div>' +
+        '<div class="btnrow">' + (UI.ob.i ? '<button class="btn soft" data-a="ob-zurueck" data-keep="1">Zurück</button>' : '') + '<button class="btn accent" data-a="ob-weiter" data-keep="1">Weiter</button></div>' +
         '<p class="small muted">Alles lässt sich später in den Einstellungen ändern und bleibt auf diesem iPhone.</p>');
       return;
     }

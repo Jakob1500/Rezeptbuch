@@ -13,8 +13,9 @@
       ["search", "Produkt suchen oder scannen", "Suchwort oder Nummer gehen an Open Food Facts."],
       ["tap", "„An Jakob schicken“", "Gehört zum Test. Nie dein Name, Fotos, Standort oder etwas über Kinder."]]) + einfMehrKnopf("Genau nachlesen", "daten")];
     return ['Deine Daten bleiben bei dir', 'Gleich fragt dich die App ein paar Dinge. Deine Antworten bleiben auf diesem Gerät.', datenZeilen([
-      ["jar", "Nur auf deinem Gerät", "Rezepte, Vorrat, Name und alles andere."],
-      ["person", "Kein Konto, keine Werbung", "Keine E-Mail, kein Passwort."],
+      ["jar", "Gespeichert wie deine Fotos", "Alles liegt nur auf deinem Gerät, auch ohne Internet."],
+      ["person", "Deshalb kein Konto", "Keine E-Mail, kein Passwort, keine Werbung."],
+      ["cloud", "Neues Handy?", "Nimm eine Sicherung mit. Löschst du die App ohne Sicherung, ist alles weg."],
       ["trash", "Du bestimmst", "Alles lässt sich ändern und löschen."]])];
   }
   function datenGenau() {

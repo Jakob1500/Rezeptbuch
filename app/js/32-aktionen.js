@@ -109,7 +109,7 @@
     nutzungZaehlen(a, el);
     if (a === "tipp-auf") { tippAuf(el.dataset.t, el.dataset.h, el); return; }
     if (a === "tipp-zu") { tippZu(); return; }
-    if (/^einf-/.test(a)) { einfKlick(a, el); return; }
+    if (/^einf-/.test(a)) { einfKlick(a, el); return; } if (/^staende$|^stand-|^ordner-/.test(a)) { staendeKlick(a, el); return; }
     if (/^kp-|^nw-auf$/.test(a)) { kpKlick(a, el); return; } if (/^zy-/.test(a)) { zyKlick(a, el); return; } if (/^kz-/.test(a)) { kzKlick(a, el); return; } if (/^an-/.test(a)) { anKlick(a, el, id); return; } if (/^spr-/.test(a)) { sprKlick(a, el); return; } if (/^ve-/.test(a)) { veKlick(a, el); return; }
     if (/^kind-/.test(a)) { kindKlick(a, el); return; }
     if (/^spar-/.test(a)) { sparKlick(a, el); return; }
@@ -179,8 +179,7 @@
       case "bau-weiter": if (UI.bau.i < UI.bau.teile.length - 1) bauSchritt(UI.bau.i + 1); else designFertig("Dein Design ist gespeichert"); break;
       case "bau-fertig": designFertig("Dein Design ist gespeichert"); break;
       case "ob-wahl": var obk = el.dataset.k, obv = el.dataset.v, obf = OB_FRAGEN[obk].feld;
-        S.prefs[obf] = obk === "diet" || obk === "niveau" ? obv : +obv; if (obk === "persons") { portionenLeer(); V.personen(haushaltPortionen()); } save("prefs"); render();
-        UI.ob.i++; if (UI.ob.i >= obSchritte().length) { obNachtragFertig(); break; } setTimeout(function () { onboardSheet(); }, 180); break;
+        S.prefs[obf] = obk === "diet" || obk === "niveau" ? obv : +obv; gewaehltMerken(obk); if (obk === "persons") { portionenLeer(); V.personen(haushaltPortionen()); } save("prefs"); render(); onboardSheet(); break; // wählt nur aus, weiter geht es überall mit „Weiter“ (Jakob, 1.1.2027)
       case "ob-weiter": UI.ob.i++; if (UI.ob.i >= obSchritte().length) { obNachtragFertig(); break; } onboardSheet(); break;
       case "ob-zurueck": UI.ob.i = Math.max(0, UI.ob.i - 1); onboardSheet(); break;
       case "onboard-save":
@@ -604,7 +603,7 @@
   });
   document.addEventListener("change", function (ev) {
     if (ev.target.id === "expfile") { S.meta.exportHinweisWeg = true; save("meta"); closeSheet(); handleExportFiles(ev.target.files); }
-    if (ev.target.id === "restorefile" && ev.target.files[0]) ev.target.files[0].text().then(restore);
+    if (ev.target.id === "restorefile" && ev.target.files[0]) ev.target.files[0].text().then(function (t) { return standAnlegen(true).then(function () { restore(t); }); });
   });
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape" && $("#tipp").innerHTML) { tippZu(true); return; }
