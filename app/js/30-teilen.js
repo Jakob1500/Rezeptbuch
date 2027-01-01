@@ -171,16 +171,17 @@
     if (!S.prefs.onboarded || (S.prefs.erstbefragung || 1) >= ERSTBEFRAGUNG_VERSION || einwilligungFehlt()) return;
     (function zeigen() { if (!ebeneFrei()) { setTimeout(zeigen, 1500); return; } if ((S.prefs.erstbefragung || 1) < ERSTBEFRAGUNG_VERSION) { S.prefs.erstbefragung = ERSTBEFRAGUNG_VERSION; save("prefs"); onboardSheet(true); } })(); // nur einmal fragen, auch wenn das Fenster weggewischt wird
   }
-  // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
+  // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen.
+  // „wichtig“ = ein kurzer Satz, den jeder wissen muss, steht im Fenster nach dem Update. Ohne „wichtig“ kommt kein Fenster. Alle Punkte stehen immer unter Einstellungen → „Neu in der App“ (Jakob, 1.1.2027)
   var NEUIGKEITEN = [
     { id: 33, version: "0.20.129", punkte: ["Der Code für deine Sicherung lässt sich auf Apple-Geräten als Passwort sichern. Beim Laden schlägt dein Gerät ihn vor."] },
-    { id: 32, version: "0.20.128", punkte: ["Sicherung mit Code: Die Datei wird verschlüsselt, auch im Ordner am Rechner. Einschalten: Einstellungen, „Sicherung und Daten“.", "Ist dir Datensicherheit wichtig, zeigt dir die Einführung auf Wunsch mehr dazu.", "Dein Profil am Ende der Einführung: alles auf einen Blick und gleich dort zu ändern."] },
-    { id: 31, version: "0.20.127", punkte: ["Einführung: Antippen wählt nur aus, weiter geht es immer mit „Weiter“. Nichts ist mehr vorausgewählt, und der Sanddorn gibt die Farbe an. Neu ist eine Seite, die zeigt, wo deine Daten liegen.", "Jeden Tag ein früherer Stand zum Zurückholen, die fünf neuesten bleiben: Einstellungen → „Sicherung und Daten“.", "In Chrome und Edge sichert die App auf Wunsch von selbst in einen Ordner."] },
+    { id: 32, version: "0.20.128", wichtig: "Deine Sicherung kannst du jetzt mit einem Code schützen.", punkte: ["Sicherung mit Code: Die Datei wird verschlüsselt, auch im Ordner am Rechner. Einschalten: Einstellungen, „Sicherung und Daten“.", "Ist dir Datensicherheit wichtig, zeigt dir die Einführung auf Wunsch mehr dazu.", "Dein Profil am Ende der Einführung: alles auf einen Blick und gleich dort zu ändern."] },
+    { id: 31, version: "0.20.127", wichtig: "Etwas gelöscht? Die App hebt jeden Tag einen früheren Stand auf, den du zurückholen kannst.", punkte: ["Einführung: Antippen wählt nur aus, weiter geht es immer mit „Weiter“. Nichts ist mehr vorausgewählt, und der Sanddorn gibt die Farbe an. Neu ist eine Seite, die zeigt, wo deine Daten liegen.", "Jeden Tag ein früherer Stand zum Zurückholen, die fünf neuesten bleiben: Einstellungen → „Sicherung und Daten“.", "In Chrome und Edge sichert die App auf Wunsch von selbst in einen Ordner."] },
     { id: 30, version: "0.20.126", punkte: ["„Kurzbefehl hinzufügen“ klappt jetzt auch in der App vom Home-Bildschirm: Es geht gleich in Safari weiter.", "Während der Kurzbefehl dein Rezept holt, wächst jetzt der Sanddorn."] },
     { id: 28, version: "0.20.122", punkte: ["Drei neue Farbwelten: Pflaume, Blaubeere und Buttermilch. Auch die anderen haben jetzt eine passende zweite Farbe. Auswählen: „Ich & Haushalt“, „Aussehen“, „Baukasten öffnen“."] },
     { id: 27, version: "0.20.120", punkte: ["Neu unter „Ich & Haushalt“: Zyklus. Trag deine Periode ein, dann siehst du passende Rezepte. Alles bleibt auf deinem Gerät.", "Die Einführung zeigt am Ende dein ganzes Profil. Lädt etwas, wächst jetzt überall der Sanddorn."] },
-    { id: 26, version: "0.20.119", punkte: ["Rezepte aus PDF: auf + und „Foto oder PDF“ tippen. Auch mehrere Rezepte in einer Datei. Die PDF bleibt auf deinem Gerät."] },
-    { id: 25, version: "0.20.118", punkte: ["Nachricht mit Rezept-Link bekommen? Kopieren, auf + und „Geteiltes einfügen“ tippen. Die App findet den Link selbst, auch von Blogs.", "„Geteiltes einfügen“ kann jetzt alles: Instagram, Blog-Link, Nachricht oder ganzes Rezept."] },
+    { id: 26, version: "0.20.119", wichtig: "Rezepte kannst du jetzt auch aus einer PDF holen.", punkte: ["Rezepte aus PDF: auf + und „Foto oder PDF“ tippen. Auch mehrere Rezepte in einer Datei. Die PDF bleibt auf deinem Gerät."] },
+    { id: 25, version: "0.20.118", wichtig: "Nachricht mit Rezept-Link? Kopieren, auf + tippen und einfügen.", punkte: ["Nachricht mit Rezept-Link bekommen? Kopieren, auf + und „Geteiltes einfügen“ tippen. Die App findet den Link selbst, auch von Blogs.", "„Geteiltes einfügen“ kann jetzt alles: Instagram, Blog-Link, Nachricht oder ganzes Rezept."] },
     { id: 24, version: "0.20.117", punkte: ["Rezepte holen klappt genauer: alte Kochbuch-Maße, „1 EL + 1 TL“, niederländische und jetzt auch polnische und türkische Zutaten.", "Rezept fotografieren: Kommt der App eine Menge komisch vor, fragt sie nach. Helle Schrift auf farbigem Kasten liest sie jetzt auch."] },
     { id: 23, version: "0.20.116", punkte: ["Kompass, „Worauf ich achte“: Such dir einen Fokus aus. Ausgewogen, eiweißreich, ballaststoffreich oder abnehmen bei Adipositas."] },
     { id: 21, version: "0.20.115", punkte: ["Rezept anpassen: Mengen ändern, weglassen oder ergänzen, direkt bei den Zutaten.", "„Gekocht“ gilt für Vorrat und Kompass zugleich. Was du im Fenster änderst, zählt für beide, auch wie viel du gegessen hast.", "Kompass, „Statistik“: nach Tag, Woche und vier Wochen, bis zur einzelnen Zutat. Einschalten unten im Kompass.", "Zweimal „Gekocht“? Die App erkennt selbst, ob es dasselbe Mal war, und zieht nichts doppelt ab. Ein Tipp in der Meldung ändert es.", "Kompass: „Was gab es?“ jetzt mit Bildern und klaren Gruppen. Mit Zahlen siehst du deine Woche gleich auf der ersten Seite, antippen öffnet die Statistik.", "Vorrat einsprechen: versteht viel mehr Sätze, Gerichte, Snacks und Mengen.", "Kompass: Jeden Tag ein Tipp, passend zu deiner Ernährung und dem, was gerade selten vorkommt. Als kleines Fenster, abschaltbar im Profil.", "Link in Ecosia oder einem anderen Browser geöffnet? Auf dem iPhone geht es gleich in Safari weiter.", "iPad: Die Einführung zeigt wieder alle Texte, und quer passt auch das niedrige Safari-Fenster.", "Einführung unterbrochen? Beim nächsten Öffnen wählst du „Von vorn“ oder „Weitermachen“."] },
@@ -261,20 +262,20 @@
       "Ist ein Beitrag gelöscht oder privat, sagt dir die App das, statt ein leeres Rezept anzulegen." ] }
   ];
   function neuigkeitenListe() { return NEUIGKEITEN.filter(function (x) { return TESTPROTOKOLL || x.id !== 13; }); }
-  function neuigkeitenSheet() { // zum Nachlesen, die letzten fünf
-    sheet('<button class="btn ghost zurueckzu" data-a="settings">' + ic("back") + 'Einstellungen</button><h2>Neu in der App</h2>' + neuigkeitenListe().slice(0, 5).map(function (x) { return '<section class="sec"><div class="sec-head"><h3>Version ' + esc(x.version) + '</h3></div><ul class="small">' + x.punkte.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join("") + '</ul></section>'; }).join("") + '<button class="btn soft" data-a="close-sheet">Fertig</button>');
+  function neuigkeitenTeil(x) { return '<section class="sec"><div class="sec-head"><h3>Version ' + esc(x.version) + '</h3></div><ul class="small">' + x.punkte.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join("") + '</ul></section>'; }
+  function neuigkeitenSheet() { // alles zum Nachlesen, die neuesten drei offen
+    var l = neuigkeitenListe(); sheet('<button class="btn ghost zurueckzu" data-a="settings">' + ic("back") + 'Einstellungen</button><h2>Neu in der App</h2>' + l.slice(0, 3).map(neuigkeitenTeil).join("") + '<details class="neualt"><summary>Ältere Versionen</summary>' + l.slice(3).map(neuigkeitenTeil).join("") + '</details><button class="btn soft" data-a="close-sheet">Fertig</button>');
   }
-  function neuigkeitenPruefen() {
-    var neu = neuigkeitenListe()[0]; if (!neu) return; // 13 = nur Geldsparen (Test-App)
-    if (!S.prefs.onboarded) { S.meta.neuigkeiten = neu.id; save("meta"); return; } // Neue Nutzer kennen schon alles
-    if ((S.meta.neuigkeiten || 0) >= neu.id || einwilligungFehlt()) return;
+  function neuigkeitenPruefen() { // nur Wichtiges, auch aus übersprungenen Versionen, höchstens drei Sätze
+    var l = neuigkeitenListe(), id = l.length ? l[0].id : 0, alt = S.meta.neuigkeiten || 0; if (!id || alt >= id) return;
+    var merken = function () { S.meta.neuigkeiten = id; save("meta"); }, neu = l.filter(function (x) { return x.id > alt && x.wichtig; }).slice(0, 3);
+    if (!S.prefs.onboarded || !neu.length) return merken(); // Neue Nutzer kennen schon alles
+    if (einwilligungFehlt()) return;
     (function zeigen() {
       if (!ebeneFrei()) { setTimeout(zeigen, 1500); return; }
-      if ((S.meta.neuigkeiten || 0) >= neu.id) return;
-      S.meta.neuigkeiten = neu.id; save("meta");
-      sheet('<p class="small" style="margin:0;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--brand-text)">Neu in der Kombüse</p><h2>Das hat sich verbessert</h2>' +
-        '<ul class="small">' + neu.punkte.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' +
-        '<button class="btn accent" data-a="close-sheet">Alles klar</button>');
+      if ((S.meta.neuigkeiten || 0) >= id) return; merken();
+      sheet('<h2>Neu in der Kombüse</h2><ul class="neuliste">' + neu.map(function (x) { return '<li>' + ic("sparkle") + '<span>' + esc(x.wichtig) + '</span></li>'; }).join("") + '</ul>' +
+        '<button class="btn accent" data-a="close-sheet">Alles klar</button><button class="btn ghost" data-a="neuigkeiten">Alles nachlesen</button>');
     })();
   }
   function wasNeuPruefen() {

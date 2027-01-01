@@ -6,6 +6,7 @@
 - Neuer Bereich = neue Datei in `app/js/` (Nummer bestimmt die Reihenfolge) + Rechenteil ohne Oberfläche und Netz in `kern/`.
 - Muss in Safari, Ecosia, Chrome und Firefox laufen (`tools/browser-test.js`).
 - Vor dem Veröffentlichen: `node tools/build-app.js`, `python3 tools/test-app-bauen.py <main>/docs/test`, `node tools/alle-tests.js <main>/docs`; neue Punkte in `tools/unveroeffentlicht.json`.
+- Neuigkeiten (`NEUIGKEITEN` in `30-teilen.js`): alle Punkte in `punkte`; nur was für alle wichtig ist, zusätzlich als EIN kurzer Satz in `wichtig`. Nur das zeigt das Fenster nach dem Update, der Rest steht in den Einstellungen.
 - Unbenutztes gleich löschen, nicht auskommentieren. Git merkt sich alles.
 - Neue Option: betrifft sie Menschen oder Küche → „Ich & Haushalt“ (`profilSheet`); betrifft sie die App → passende Seite in `EINSTELL` (`27-fenster.js`). Jede Option nur einmal, `app-rauchtest` prüft das.
 - `ingredient.weg` = im Rezept durchgestrichen. Jede neue Stelle, die Zutaten zählt oder auflistet, überspringt sie.
