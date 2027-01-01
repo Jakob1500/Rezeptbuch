@@ -173,6 +173,7 @@
   }
   // „Was ist neu“ für Nutzer – nur bei spürbaren Änderungen (Jakob, 16.11.): neuen Eintrag oben anfügen, kleine Korrekturen bekommen keinen
   var NEUIGKEITEN = [
+    { id: 31, version: "0.20.127", punkte: ["Einführung: Antippen wählt nur aus, weiter geht es immer mit „Weiter“. Nichts ist mehr vorausgewählt, und der Sanddorn gibt die Farbe an. Neu ist eine Seite, die zeigt, wo deine Daten liegen.", "Jeden Tag ein früherer Stand zum Zurückholen, die fünf neuesten bleiben: Einstellungen → „Sicherung und Daten“.", "In Chrome und Edge sichert die App auf Wunsch von selbst in einen Ordner."] },
     { id: 30, version: "0.20.126", punkte: ["„Kurzbefehl hinzufügen“ klappt jetzt auch in der App vom Home-Bildschirm: Es geht gleich in Safari weiter.", "Während der Kurzbefehl dein Rezept holt, wächst jetzt der Sanddorn."] },
     { id: 28, version: "0.20.122", punkte: ["Drei neue Farbwelten: Pflaume, Blaubeere und Buttermilch. Auch die anderen haben jetzt eine passende zweite Farbe. Auswählen: „Ich & Haushalt“, „Aussehen“, „Baukasten öffnen“."] },
     { id: 27, version: "0.20.120", punkte: ["Neu unter „Ich & Haushalt“: Zyklus. Trag deine Periode ein, dann siehst du passende Rezepte. Alles bleibt auf deinem Gerät.", "Die Einführung zeigt am Ende dein ganzes Profil. Lädt etwas, wächst jetzt überall der Sanddorn."] },

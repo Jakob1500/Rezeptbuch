@@ -80,6 +80,14 @@
   {
    "name": "Überall, wo etwas lädt, wächst der Sanddorn (PDF, Fotos, Prospekt, Übersetzer, Läden, Spracherkennung, langsamer Start)",
    "merkmal": "ladestart"
+  },
+  {
+   "name": "Frühere Stände zum Zurückholen und Sicherungsordner in Chrome und Edge",
+   "merkmal": "Einmal am Tag, die fünf neuesten bleiben."
+  },
+  {
+   "name": "Einführung: nichts vorausgewählt, überall „Weiter“, Speichern ohne Konto erklärt",
+   "merkmal": "Gespeichert wie deine Fotos"
   }
  ]
 }

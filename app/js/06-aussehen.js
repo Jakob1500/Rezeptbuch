@@ -61,7 +61,7 @@
     else if (t === "dunkel") R.setAttribute("data-theme", "dark");
     else R.removeAttribute("data-theme");
     var a = dk ? F[6] : F[3], ai = dk ? "#151412" : "#FFFFFF", soft = dk ? misch(F[4], 26, "#201F1D") : F[4], auf = dk ? misch(F[4], 70, "#FFFFFF") : F[5];
-    var v = { "accent": a, "brand": a, "brand-text": a, "accent-ink": ai, "brand-ink": ai, "accent-soft": soft, "brand-soft": soft, "auf-soft": auf,
+    var v = { "accent": a, "brand": a, "brand-text": a, "accent-ink": ai, "brand-ink": ai, "accent-soft": soft, "brand-soft": soft, "auf-soft": auf, "einf-stark": misch(F[6], dk ? 20 : 62, dk ? "#131211" : F[0]), "einf-grund": misch(F[6], dk ? 7 : 16, dk ? "#131211" : F[0]), "einf-karte": dk ? misch(F[6], 9, "#2A2825") : "#FFFFFF", "einf-grau": misch(F[6], dk ? 20 : 34, dk ? "#201F1D" : F[0]),
       "bg": dk ? "#131211" : weiss ? "#FFFFFF" : F[0], "surface": dk ? "#201F1D" : weiss ? "#F5F4F2" : "#FFFFFF", "surface-2": dk ? "#2E2C29" : misch(weiss ? "#F5F4F2" : F[0], 94, F[1]), "ink": dk ? "#F4F1EB" : F[1], "muted": dk ? "#ABA59B" : F[2] };
     Object.keys(v).forEach(function (k) { R.style.setProperty("--" + k, v[k]); });
     ["ecke", "schrift", "menu"].forEach(function (k) { R.setAttribute("data-" + k, dz(k)); });
