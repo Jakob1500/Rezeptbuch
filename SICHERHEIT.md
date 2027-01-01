@@ -79,6 +79,7 @@ Gilt für jede neue Funktion. `tools/sicherheit-test.js` greift die App an (prä
 ## Sicherung mit Code (1.1.2027)
 - `kern/tresor-kern.js`: Code mit 100 Bit Zufall → PBKDF2-SHA256 (600.000 Runden) → Hauptschlüssel (nicht auslesbar) → AES-256-GCM. Jede Datei hat einen neuen IV, der Kopf ist mitgeprüft.
 - Der Code wird einmal gezeigt, einmal abgefragt und nie gespeichert. Im Gerät liegt unter „tresor“ nur der nicht auslesbare Schlüssel.
+- Auf Apple-Geräten (Safari, App vom Home-Bildschirm) lässt sich der Code im Passwort-Manager des Geräts sichern, wenn der Mensch zustimmt. Chrome, Edge, Firefox und andere bekommen kein Passwortfeld. Jeder Code ist ein eigener Eintrag. Nicht auf einem echten iPhone geprüft, „Kopieren“ bleibt deshalb.
 - Ist der Code an, der Schlüssel aber nicht lesbar, sichert die App gar nicht, statt offen zu sichern.
 - Ordner am Rechner (Chrome, Edge): gleiche Verschlüsselung. Eigene ältere Dateien ohne Code löscht ein Knopf, nie von selbst.
 
