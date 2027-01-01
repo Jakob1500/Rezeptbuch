@@ -10,6 +10,9 @@
       '<div class="datensperre">' + ic("schloss") + '<span>Hier ist Schluss</span></div>';
   }
   function datenSeite(k) {
+    // Die beiden nächsten Seiten sieht nur, wer hier „Ja“ antippt; sonst wirkt es abschreckend (Jakob, 1.1.2027). Was hinausgeht („aussen“), sehen alle
+    if (k === "wichtig") return ['Willst du genauer wissen, wie deine Daten geschützt sind?', '', '<div class="group" role="radiogroup" aria-label="Mehr über Datensicherheit">' + [[1, "Ja, zeig mir mehr", istApple() ? "Zwei kurze Seiten mit einem Tipp für dein iPhone" : "Eine kurze Seite"], [0, "Nein, das reicht mir", "Nachlesen geht immer in den Einstellungen"]].map(function (w) { var ist = S.meta.datenWichtig === !!w[0]; return '<button class="row" role="radio" aria-checked="' + ist + '" data-a="einf-wichtig" data-v="' + w[0] + '"><span class="main"><span class="title">' + w[1] + '</span><span class="sub">' + w[2] + '</span></span>' + (ist ? ic("check") : '') + '</button>'; }).join("") + '</div>'];
+    if (k === "icloud") return ['So schützt du auch deine iCloud', 'Mit „Erweiterter Datenschutz“ kann selbst Apple deine Dateien in iCloud Drive nicht lesen.', datenZeilen([["sliders", "Einstellungen öffnen", "Oben auf deinen Namen tippen, dann auf „iCloud“."], ["schloss", "„Erweiterter Datenschutz“ einschalten", "Fast ganz unten. Alle deine Apple-Geräte brauchen ein aktuelles System."], ["person", "Notfallzugang festlegen", "Eine Vertrauensperson oder ein Schlüssel. Gut aufbewahren, Apple kann dir dann nicht mehr helfen."]]) + '<p class="small muted">Deine Kombüse-Sicherung verschlüsselt die App auf Wunsch zusätzlich mit einem eigenen Code.</p>'];
     if (k === "schutz") return ['So bleibt alles in der App', 'Tippe auf ein Fach. Es gibt keinen Kombüse-Server, an den es gehen könnte.', datenHandy() + datenZeilen([["cloud", "Dein Browser sperrt fremde Adressen", "Erlaubt sind nur wenige feste Adressen, etwa für die Produktsuche."]]) + einfMehrKnopf("Genau nachlesen", "daten")];
     if (k === "sensoren") return ['Standort, Stimme und Kamera', 'Die App fragt immer erst. Du kannst jedes Mal Nein sagen.', datenZeilen([
       ["compass", "Dein Standort", "Bleibt auf dem Gerät, ohne Verlauf."],
@@ -32,7 +35,7 @@
         ["person", "Kein Konto, keine Werbung", "Keine E-Mail, kein Passwort, keine Werbefirmen, die mitlesen."],
         ["schloss", "Fremde Adressen sind gesperrt", "Die App darf nur wenige fest eingetragene Adressen abrufen. Alles andere blockiert dein Browser, auch fremden Code."],
         ["file", "So ist der Speicher gebaut", "Eine Datenbank im Browser deines Geräts, mit eigenem Fach für Rezepte, Vorrat, Einkauf, Profil und Kompass. Webseiten anderer Anbieter kommen nicht heran."],
-        ["schloss", "Was du selbst schützt", "Die Fächer und deine Sicherungsdatei sind nicht extra verschlüsselt. Davor steht die Sperre deines Geräts, also Code oder Gesicht."],
+        ["schloss", "Was du selbst schützt", "Deine Sicherung verschlüsselt die App auf Wunsch mit einem Code, den nur du hast. Die Fächer im Gerät sind nicht extra verschlüsselt, davor steht die Sperre deines Geräts."],
         ["compass", "Dein Standort bleibt auf dem Gerät", "Läden sucht die App auf dem Gerät, ohne Verlauf. Gespeichert wird ein Ort nur, wenn du einen Laden selbst merkst."],
         ["mikro", "Deine Stimme bleibt auf dem Gerät", "Beim Kochen und im Vorrat hört die App nur zu, wenn du es antippst. Die Spracherkennung läuft auf deinem Gerät, der Ton wird danach verworfen. Dafür lädt sie einmal eine Datei von derselben Adresse wie die App."],
         ["camera", "Kamerabilder bleiben auf dem Gerät", "Bon und Barcode liest dein Gerät selbst. Beim Barcode geht nur die Nummer hinaus."],

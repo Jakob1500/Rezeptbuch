@@ -74,8 +74,19 @@ Gilt für jede neue Funktion. `tools/sicherheit-test.js` greift die App an (prä
 ## Grenzen
 - GitHub Pages erlaubt keine eigenen Server-Kopfzeilen: Schutz gegen Einbetten gibt es deshalb nur im Programm (siehe „Einbetten“).
 - Test-App und echte App liegen auf derselben Adresse. Technisch könnte die eine an den Speicher der anderen; getrennt sind sie nur durch verschiedene Namen.
-- Die Sicherungsdatei ist nicht verschlüsselt.
+- Die Sicherungsdatei ist nur mit Code verschlüsselt; wer „Ohne Code sichern“ wählt, bekommt Klartext. Der Speicher im Gerät selbst ist nicht extra verschlüsselt.
+
+## Sicherung mit Code (1.1.2027)
+- `kern/tresor-kern.js`: Code mit 100 Bit Zufall → PBKDF2-SHA256 (600.000 Runden) → Hauptschlüssel (nicht auslesbar) → AES-256-GCM. Jede Datei hat einen neuen IV, der Kopf ist mitgeprüft.
+- Der Code wird einmal gezeigt, einmal abgefragt und nie gespeichert. Im Gerät liegt unter „tresor“ nur der nicht auslesbare Schlüssel.
+- Ist der Code an, der Schlüssel aber nicht lesbar, sichert die App gar nicht, statt offen zu sichern.
+- Ordner am Rechner (Chrome, Edge): gleiche Verschlüsselung. Eigene ältere Dateien ohne Code löscht ein Knopf, nie von selbst.
+
+## Späterer Server-Abgleich: gleich so geplant (Jakob, 1.1.2027)
+- Derselbe Code. Aus dem Hauptschlüssel entsteht mit `fuer("abgleich")` ein eigener Schlüssel; verschlüsselt wird auf dem Gerät, der Server speichert nur Unlesbares.
+- Nie an den Server: Code, Hauptschlüssel, Salz zusammen mit einem Namen, E-Mail-Adresse. Auch der Betreiber kann nichts lesen und nichts wiederherstellen.
+- Weitere Geräte bekommen den Zugang nur über den Code oder den Einladungslink (Schlüssel hinter `#`).
 
 ## Zyklus und Geschlecht (30.12.2026)
-Liegen nur in `S.zyklus` (eigener Eintrag „zyklus“). Nie in `prefs`, Sicherung, Gelerntem, Testprotokoll, Zählung oder Links; `tools/zyklus-test.js` prüft das. Kein Eisprung-Datum, Vorhersage nur als Zeitraum, keine Phasen mit Pille, in Schwangerschaft und Stillzeit. In die Sicherung erst, wenn sie verschlüsselt ist (Jakob, „Nächste Schritte“).
+Liegen nur in `S.zyklus` (eigener Eintrag „zyklus“). Nie in `prefs`, offener Sicherung, Gelerntem, Testprotokoll, Zählung oder Links; `tools/zyklus-test.js` prüft das. Kein Eisprung-Datum, Vorhersage nur als Zeitraum, keine Phasen mit Pille, in Schwangerschaft und Stillzeit. In die Sicherung nur, wenn sie mit Code verschlüsselt ist (Jakob, „Nächste Schritte“).
 Die fremde Lebensmittelliste steht nur in `kern/zyklus-liste.js`. Bei einer Beschwerde dort den Schalter auf „aus“ stellen, bauen, veröffentlichen.

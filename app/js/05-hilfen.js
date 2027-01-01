@@ -1,6 +1,7 @@
   // ------------------------------------------------------------------ Hilfen
   // Bewegung an einer Stelle: nur transform und opacity, jederzeit unterbrechbar. Regeln und Werte: BEWEGUNG.md
   // Auf dem iPad steht überall „iPad“ statt „iPhone“, auf einem Android-Tablet „Tablet“ (Jakob, 27.12.2026)
+  function istApple() { return /iPhone|iPod/.test(navigator.userAgent || "") || istIpad(); }
   function geraetWort(h) { if (Array.isArray(h)) return h.map(geraetWort); if (typeof h !== "string") return h; /* Einführungsseiten sind Listen: Titel, Text, Inhalt (29.12.2026) */ var w = istIpad() ? "iPad" : /Android/.test(navigator.userAgent || "") && !/Mobile/.test(navigator.userAgent) ? "Tablet" : ""; return w ? String(h).replace(/\b(diesem|deinem|dein|dem|das|am|im|vom|aufs|ein|neues|Dein|Das|Im|Am|Auf dem) iPhone\b/g, "$1 " + w) : h; }
   var KURVE = { raus: "cubic-bezier(.23,1,.32,1)", fenster: "cubic-bezier(.32,.72,0,1)" }, ruhig = window.matchMedia("(prefers-reduced-motion: reduce)");
   function lauf(el, von, nach, ms, kurve, bleibt) { return el && el.animate ? el.animate([von, nach], { duration: ms, easing: kurve || KURVE.raus, fill: bleibt ? "forwards" : "none" }) : null; }

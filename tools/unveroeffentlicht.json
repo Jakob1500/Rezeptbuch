@@ -75,7 +75,7 @@
   },
   {
    "name": "Einführung: am Ende dein ganzes Profil, jede Zeile lässt sich antippen und ändern",
-   "merkmal": "Tippe an, was du ändern willst."
+   "merkmal": "Mehr zum Aussehen"
   },
   {
    "name": "Überall, wo etwas lädt, wächst der Sanddorn (PDF, Fotos, Prospekt, Übersetzer, Läden, Spracherkennung, langsamer Start)",
@@ -88,6 +88,14 @@
   {
    "name": "Einführung: nichts vorausgewählt, überall „Weiter“, Speichern ohne Konto erklärt",
    "merkmal": "Gespeichert wie deine Fotos"
+  },
+  {
+   "name": "Sicherung mit Code verschlüsseln, auch im Ordner; zweites Gerät lädt mit demselben Code",
+   "merkmal": "Code für die Sicherung"
+  },
+  {
+   "name": "Einführung: mehr zur Datensicherheit und iCloud-Tipp nur nach „Ja“",
+   "merkmal": "So schützt du auch deine iCloud"
   }
  ]
 }
