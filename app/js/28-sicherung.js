@@ -9,12 +9,15 @@
     save("konto");
   }
   function kontoNummer() { var id = String((S.konto && S.konto.id) || "").replace(/[^a-z0-9]/gi, "").toUpperCase(); return id ? "K-" + id.slice(0, 4) + "-" + id.slice(4, 8) : "–"; }
-  function backupData(fuerStand) {
-    return JSON.stringify({ app: "rezeptbuch", version: 1, erstellt: new Date().toISOString(), konto: S.konto ? { id: S.konto.id, erstellt: S.konto.erstellt } : null, recipes: S.recipes, pantry: S.pantry, shopping: S.shopping, follow: S.follow, zuord: S.zuord, lernen: S.lernen, prefs: S.prefs, plan: S.plan, listen: S.listen, fotos: fuerStand ? {} : S.fotos, kompass: fuerStand ? undefined : S.kompass, preise: S.preise, portionen: S.meta.portionen || {}, planOk: S.meta.planOk || {}, esser: S.meta.esser || {}, produkte: S.meta.produkte || {} }, null, 0);
+  function backupData(fuerStand, mitCode) { // Zyklus nur in der verschlüsselten Datei (Jakob, „Nächste Schritte“)
+    return JSON.stringify({ app: "rezeptbuch", version: 1, erstellt: new Date().toISOString(), konto: S.konto ? { id: S.konto.id, erstellt: S.konto.erstellt } : null, recipes: S.recipes, pantry: S.pantry, shopping: S.shopping, follow: S.follow, zuord: S.zuord, lernen: S.lernen, prefs: S.prefs, plan: S.plan, listen: S.listen, fotos: fuerStand ? {} : S.fotos, kompass: fuerStand ? undefined : S.kompass, zyklus: mitCode && S.zyklus ? zyDaten() : undefined, preise: S.preise, portionen: S.meta.portionen || {}, planOk: S.meta.planOk || {}, esser: S.meta.esser || {}, produkte: S.meta.produkte || {} }, null, 0);
   }
   function doBackup() {
     if (/claude|claudeusercontent/.test(location.hostname)) { toast("Sichern funktioniert in der installierten App, nicht in dieser Vorschau"); return; }
-    var text = backupData(), name = "Kombuese-Sicherung.json";
+    if (!tresorFragen("backup")) sicherungText().then(sicherungAblegen, function () { toast("Sichern ist hier nicht möglich"); });
+  }
+  function sicherungAblegen(text) {
+    var name = "Kombuese-Sicherung.json";
     var done = function () { S.meta.lastBackup = Date.now(); save("meta"); render(); toast("Gesichert"); };
     try {
       var file = new File([text], name, { type: "application/json" });
@@ -59,7 +62,7 @@
     var g = istObjekt(j.lernen) && j.lernen.gaenge; if (istObjekt(g)) { S.lernen.gaenge = {}; Object.keys(g).slice(0, 2000).forEach(function (k) { if (K.AISLES.indexOf(g[k]) !== -1) S.lernen.gaenge[k.slice(0, 120)] = g[k]; }); save("lernen"); }
     save("meta");
   }
-  function restore(text) {
+  function restore(text, mitCode) {
     var j; try { j = sicherungPruefen(jsonLesen(text, 300)); } catch (e) { toast("Die Datei ist keine Kombüse-Sicherung"); return; }
     if (!j) { toast("Die Datei ist keine Kombüse-Sicherung"); return; }
     var frisch = !Object.keys(S.recipes).some(function (k) { return !S.recipes[k].example; }); // neues Gerät ohne eigene Rezepte
@@ -94,6 +97,7 @@
       save("lernen");
     }
     if (frisch) merkerUebernehmen(j);
+    if (mitCode && istObjekt(j.zyklus) && !zyDaten().l.length) { S.zyklus = ZY.pruefen(j.zyklus); zyMerken(); }
     if (designUebernehmen(j.prefs)) { save("prefs"); applyTheme(); }
     if (j.prefs && Array.isArray(j.prefs.ohne)) { j.prefs.ohne.forEach(function (w) { if (!S.prefs.ohne.some(function (x) { return x.toLowerCase() === String(w).toLowerCase(); })) S.prefs.ohne.push(String(w)); }); save("prefs"); }
     if (j.shopping && Array.isArray(j.shopping.extra)) { S.shopping.extra = S.shopping.extra || []; j.shopping.extra.forEach(function (x) { if (x && x.t && !S.shopping.extra.some(function (y) { return y.t === x.t; })) S.shopping.extra.push(x); }); save("shopping"); }

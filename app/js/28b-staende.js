@@ -27,19 +27,20 @@
   }
   function sicherungTeil() { // Teil der Seite „Sicherung und Daten“
     var n = staende().length, kann = !!window.showDirectoryPicker, z = function (a, i, t, s, h) { return '<button class="row" data-a="' + a + '">' + ic(i) + '<span class="main"><span class="title">' + t + '</span><span class="sub">' + s + '</span></span>' + (h || ic("chev", "chev")) + '</button>'; };
-    return '<div class="group">' + (!kann ? '' : !ORDNER.h ? z("ordner-waehlen", "jar", "Ordner wählen", "Einen auf deinem Rechner. Nicht in OneDrive oder Google Drive, sonst liegt die Datei auch dort") : ORDNER.ok ? z("ordner-aus", "check", "Sichert von selbst", "Ordner „" + esc(ORDNER.name) + "“ · antippen zum Ausschalten") : z("ordner-erlauben", "jar", "Ordner wieder erlauben", "Der Browser fragt nach „" + esc(ORDNER.name) + "“")) +
+    return '<div class="group">' + tresorZeile() + (!kann ? '' : !ORDNER.h ? z("ordner-waehlen", "jar", "Ordner wählen", TRESOR.s ? "Dann sichert die App von selbst, verschlüsselt" : "Einen auf deinem Rechner. In OneDrive oder Google Drive nur mit Code") : ORDNER.ok ? z("ordner-aus", "check", "Sichert von selbst", "Ordner „" + esc(ORDNER.name) + "“ · antippen zum Ausschalten") : z("ordner-erlauben", "jar", "Ordner wieder erlauben", "Der Browser fragt nach „" + esc(ORDNER.name) + "“")) +
       z("staende", "clock", "Frühere Stände", n ? n + (n === 1 ? " Stand" : " Stände") + " auf diesem Gerät" : "Kommen von selbst, einmal am Tag") + '</div>';
   }
   function ordnerSchreiben() {
     if (!ORDNER.h || !ORDNER.ok || ORDNER.laeuft || !eigeneRezepte() || (S.meta.lastChange || 0) <= (S.meta.lastBackup || 0) || Object.keys(UNLESBAR).length) return Promise.resolve(false);
-    ORDNER.laeuft = true; var jetzt = Date.now(), text = backupData(), namen = [];
-    return ORDNER.h.getFileHandle(StaendeKern.datei(jetzt), { create: true }).then(function (f) { return f.createWritable(); }).then(function (w) { return w.write(text).then(function () { return w.close(); }); }).then(async function () {
+    ORDNER.laeuft = true; var jetzt = Date.now(), text, namen = [];
+    return sicherungText().then(function (t) { text = t; return ORDNER.h.getFileHandle(StaendeKern.datei(jetzt), { create: true }); }).then(function (f) { return f.createWritable(); }).then(function (w) { return w.write(text).then(function () { return w.close(); }); }).then(async function () {
       S.meta.lastBackup = jetzt; save("meta"); for await (var k of ORDNER.h.keys()) namen.push(k);
       for (var a of StaendeKern.alteDateien(namen)) await ORDNER.h.removeEntry(a);
       ORDNER.laeuft = false; return true;
     }).catch(function () { ORDNER.laeuft = false; if (S.meta.lastBackup !== jetzt) { ORDNER.ok = false; toast("Der Sicherungsordner ist nicht erreichbar"); } return false; });
   }
   function ordnerWaehlen() {
+    if (tresorFragen("ordner")) return;
     window.showDirectoryPicker({ id: "kombuese", mode: "readwrite", startIn: "documents" }).then(function (d) { return d.name === ORDNER_NAME ? d : d.getDirectoryHandle(ORDNER_NAME, { create: true }); }).then(function (h) {
       return ablegen("ordner", h).then(function () { ORDNER.h = h; ORDNER.name = h.name; ORDNER.ok = true; S.meta.lastBackup = 0; return ordnerSchreiben(); });
     }).then(function () { einstellSeite("daten"); toast("Die App sichert jetzt von selbst"); }, function (e) { if (!e || e.name !== "AbortError") toast("Dieser Ordner geht nicht. Nimm einen anderen"); });
@@ -52,7 +53,8 @@
     else if (a === "ordner-erlauben") ORDNER.h.requestPermission({ mode: "readwrite" }).then(function (r) { ORDNER.ok = r === "granted"; return ordnerSchreiben(); }).then(function () { einstellSeite("daten"); }, function () { toast("Das hat nicht geklappt"); });
     else if (a === "ordner-aus") ablegen("ordner", null).then(function () { ORDNER.h = null; ORDNER.ok = false; einstellSeite("daten"); toast("Aus. Deine Dateien bleiben im Ordner"); });
   }
-  function staendeStart() {
+  function staendeStart() { tresorStart().then(ordnerStart); }
+  function ordnerStart() {
     setTimeout(standAnlegen, 6000); setInterval(ordnerSchreiben, 60000); document.addEventListener("visibilitychange", function () { if (document.hidden) ordnerSchreiben(); else standAnlegen(); });
     if (window.showDirectoryPicker) dbGet("ordner").then(function (h) { if (!h || !h.queryPermission) return; ORDNER.h = h; ORDNER.name = h.name; return h.queryPermission({ mode: "readwrite" }).then(function (r) { ORDNER.ok = r === "granted"; ordnerSchreiben(); }); }).catch(function () {});
   }
